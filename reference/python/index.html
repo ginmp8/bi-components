@@ -2477,6 +2477,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guides/chat-kit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A conversational app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guides/evals/" class="md-nav__link">
         
   
@@ -3569,6 +3597,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A conversation: the loop and its parts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#store" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4058,6 +4097,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A conversation: the loop and its parts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#store" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4504,6 +4554,106 @@
 </tbody>
 </table>
 <p>The server is a <code>FastMCP</code>: mount <code>http_app</code> in FastAPI, or open it with the in-memory <code>fastmcp.Client</code>, as the playground does. <code>MODEL_TOOLS</code> names the tools a model calls (<code>run_queries</code> is for the dashboards). The <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/tools.py">example server</a> wires it on its engine, stores and identity. <code>import bi_components</code> needs no FastMCP; <code>import bi_components.mcp</code> without it says what to install.</p>
+<h2 id="agent">A conversation: the loop and its parts<a class="headerlink" href="#agent" title="Permanent link">¶</a></h2>
+<p><code>bi_components.agent</code> is the loop of a conversation whose model calls the tools of <code>create_mcp_server</code>: it asks the model, calls the tools it names through the in-memory client of FastMCP, gives it their results (a refusal too: the model corrects itself), and stops when it answers without a call. Behind the <code>mcp</code> extra; no provider SDK.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.agent</span><span class="w"> </span><span class="kn">import</span> <span class="n">checked_history</span><span class="p">,</span> <span class="n">run_turn</span>
+
+<span class="n">server</span> <span class="o">=</span> <span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">artifacts</span><span class="o">=</span><span class="n">store</span><span class="p">,</span> <span class="n">artifact_url</span><span class="o">=</span><span class="k">lambda</span> <span class="n">saved</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"/artifacts/</span><span class="si">{</span><span class="n">saved</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">turn</span> <span class="o">=</span> <span class="k">await</span> <span class="n">run_turn</span><span class="p">(</span><span class="n">ask</span><span class="p">,</span> <span class="p">[</span><span class="o">*</span><span class="n">checked_history</span><span class="p">(</span><span class="n">history</span><span class="p">),</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">question</span><span class="p">}],</span> <span class="n">server</span><span class="p">)</span>
+<span class="k">return</span> <span class="n">turn</span><span class="o">.</span><span class="n">as_dict</span><span class="p">()</span>            <span class="c1"># {"parts", "history", "title"}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>run_turn(model, messages, tools, *, ...)</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td><code>ask(*, system, messages, tools)</code>, sync or async: returns a text, or <code>{"text", "tool_calls": [{"id", "name", "arguments"}]}</code> (<code>arguments</code> as a dict or as JSON text).</td>
+</tr>
+<tr>
+<td><code>messages</code></td>
+<td>The history, then the question. Each is <code>{"role": "user", "content"}</code>, <code>{"role": "assistant", "content", "tool_calls"}</code> or <code>{"role": "tool", "tool_call_id", "name", "content", "is_error"}</code>. Not changed: the new ones are in <code>turn.history</code>.</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td>The server (<code>create_mcp_server</code>, a <code>FastMCP</code>), or an open <code>fastmcp.Client</code>. The model gets each tool as <code>{"name", "description", "input_schema"}</code>, all but <code>hidden</code> (<code>run_queries</code>).</td>
+</tr>
+<tr>
+<td><code>system</code></td>
+<td>What the model is told: the <code>instructions</code> of the server by default. <code>system_prompt(server, template="...{{instructions}}...")</code> puts them in a text of yours.</td>
+</tr>
+<tr>
+<td><code>max_steps</code></td>
+<td>The calls of the model for one question, 12 by default: then a text says it was stopped.</td>
+</tr>
+</tbody>
+</table>
+<p>It returns a <code>Turn</code>: <code>parts</code>, <code>history</code> and <code>title</code> (that of the first visual or artifact, or the question). <code>run_turn_sync</code> is the same outside an event loop. <code>checked_history(history)</code> checks a history a browser sent back (roles, keys, at most 200 messages and 2 MB): it raises <code>ValueError</code>. <code>recorded_model(steps)</code> is a model that answers recorded steps, <code>{"text", "calls": [{"name", "arguments"}]}</code>, where <code>"$q1"</code> is the first result of <code>query_data</code> and <code>"$a1"</code> the first saved artifact: a demo or a test with no key (the recorded conversations of the playground).</p>
+<p><strong>The parts</strong> are the contract between the loop and any interface: the <a href="../../guides/chat-kit/">chat kit</a>, the playground, or your own chat.</p>
+<table>
+<thead>
+<tr>
+<th><code>type</code></th>
+<th>Fields</th>
+<th>Shown with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td><code>text</code></td>
+<td>Your text, as paragraphs.</td>
+</tr>
+<tr>
+<td><code>tool</code></td>
+<td><code>name</code>, <code>input</code> and <code>output</code> (shortened to 600 characters, without the HTML), <code>error</code></td>
+<td>A line under the answer; <code>error</code> is a refusal the model read.</td>
+</tr>
+<tr>
+<td><code>visual</code></td>
+<td><code>title</code>, <code>html</code> (the figures written in it by <code>show_dashboard</code>), <code>version</code> (of the library that checked it)</td>
+<td><a href="../embed-dashboard/#conversation-parts"><code>mountVisual</code></a>: a sealed frame that asks nothing.</td>
+</tr>
+<tr>
+<td><code>artifact</code></td>
+<td><code>id</code>, <code>version</code>, <code>title</code>, <code>html</code> (live: named measures, no figures), <code>url</code></td>
+<td><a href="../embed-dashboard/#conversation-parts"><code>mountArtifactPanel</code></a>: its queries go to your server, with the rights of who looks.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="chat">The chat kit, served<a class="headerlink" href="#chat" title="Permanent link">¶</a></h3>
+<p><code>python -m bi_components chat</code> serves the kit on your data, with Starlette: <code>pip install "bi-components[chat]"</code> (FastMCP, DuckDB, PyYAML). A starting point, to copy and adapt (<a href="https://github.com/unytics/bi-components/blob/main/python/src/bi_components/chat.py"><code>chat.py</code></a>).</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--model module:function</code></td>
+<td>The model, as above. Without it, the page says no model is connected.</td>
+</tr>
+<tr>
+<td><code>--measures file.yaml</code>, <code>--data [table=]file.csv</code></td>
+<td>The measures engine on DuckDB, with the files as tables (CSV, Parquet, JSON). Without <code>--measures</code>, the measures are guessed from the columns (<code>guess_measures</code>).</td>
+</tr>
+<tr>
+<td><code>--engine module:attribute</code></td>
+<td>An engine of yours, or a function that returns one, instead.</td>
+</tr>
+<tr>
+<td><code>--context</code>, <code>--title</code>, <code>--host</code>, <code>--port</code></td>
+<td>What the model is told of the data, the title of the page, where it listens (127.0.0.1:8000).</td>
+</tr>
+</tbody>
+</table>
+<p><code>create_chat_app(engine, model, *, artifacts=None, rights=None, context="", system=None, title=..., name=None)</code> is the ASGI app: <code>GET /</code>, the library under <code>static/</code> (<code>static_dir()</code>), <code>POST api/ask</code>, <code>POST api/queries</code> and <code>GET api/artifacts/{id}</code>.</p>
 <h2 id="store">Keep artifacts and conversations<a class="headerlink" href="#store" title="Permanent link">¶</a></h2>
 <p>An application that saves the dashboards of a model, and the conversations that wrote them, keeps both with <code>bi_components.store</code>: a base class each, <code>ArtifactStore</code> and <code>ConversationStore</code>, and their implementation in a folder.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Conversation</span><span class="p">,</span> <span class="n">FileSystemArtifactStore</span><span class="p">,</span> <span class="n">FileSystemConversationStore</span>

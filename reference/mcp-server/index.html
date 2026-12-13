@@ -2477,6 +2477,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guides/chat-kit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A conversational app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guides/evals/" class="md-nav__link">
         
   
@@ -4116,11 +4144,11 @@
 <li>A tag that cites a result names its columns as they are, or with a label of its own: <code>measure="ca_2025 as CA 2025, evolution as Évolution"</code> reads the columns <code>ca_2025</code> and <code>evolution</code> and shows "CA 2025" and "Évolution"; <code>format</code> and <code>sort-by</code> name the label or the column. <code>by</code> names every text or date column of the result (<code>by="country, month"</code> for a result by country and month).</li>
 </ul>
 <h2 id="in-your-own-chat">In your own chat<a class="headerlink" href="#in-your-own-chat" title="Permanent link">¶</a></h2>
-<p>The <a href="https://unytics.io/bi-components/examples/playground/">playground</a> is this model in a page of your own, the Host. Its model calls the same tools as a model in Claude, <code>bi_components_reference</code>, <code>query_data</code>, <code>show_dashboard</code> and <code>save_artifact</code>, from the same MCP server (<code>agent.py</code> of the <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/server">example server</a> calls it through the in-memory client of FastMCP): there is no second set of tools to keep in step.</p>
+<p>The <a href="https://unytics.io/bi-components/examples/playground/">playground</a> is this model in a page of your own, the Host. Its model calls the same tools as a model in Claude, <code>bi_components_reference</code>, <code>query_data</code>, <code>show_dashboard</code> and <code>save_artifact</code>, from the same MCP server (<code>run_turn</code> of <a href="../python/#agent"><code>bi_components.agent</code></a> calls it through the in-memory client of FastMCP): there is no second set of tools to keep in step.</p>
 <ul>
 <li><strong>The thread</strong> holds the messages. Each visual of <code>show_dashboard</code> is a sandboxed frame of its own (<code>embedDashboard</code>), under the text of its answer, with its frozen figures: it sends no query, and its <code>resolveQuery</code> refuses any.</li>
 <li><strong>The panel</strong> shows the artifacts <code>save_artifact</code> keeps: a card in the thread opens a version. Its frame asks the Host, which sends the queries to <code>/api/queries</code>, with the rights of the viewer, as the page <code>/artifacts/{id}</code>.</li>
-<li><strong>One look.</strong> The playground, the page <code>/artifacts/{id}</code> and your own Host link <code>conversation.css</code> (the thread, the visual cards, the panel), and <code>embedDashboard</code> gives every frame <code>layout.css</code> and Inter: a visual looks the same in Claude, in the playground, on the page of an artifact and on a static page.</li>
+<li><strong>One look.</strong> The playground, the page <code>/artifacts/{id}</code> and your own Host link <code>chat.css</code> (the thread, the visual cards, the panel; <code>mountVisual</code> and <code>mountArtifactPanel</code> of the <a href="../embed-dashboard/#conversation-parts">host library</a> draw them), and <code>embedDashboard</code> gives every frame <code>layout.css</code> and Inter: a visual looks the same in Claude, in the playground, on the page of an artifact and on a static page.</li>
 </ul>
 <p><strong>In Streamlit</strong>, the <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit">Streamlit example</a> is the same model in a Python app: it imports the tools and the loop of the example server, shows each visual with <code>visual</code> (a frame of its own, frozen) and each saved dashboard with <code>dashboard</code> (live, in a panel beside the thread), with the look of the playground. See <a href="../python/#visual">Python, FastAPI, Streamlit</a>.</p>
 <p>Another chat can follow the same model: one frame per visual, its figures written in it, and the live dashboards apart. The <a href="../../examples/code/open-webui/">Open WebUI example</a> already shows one frame per dashboard, but a live one, whose queries its page asks the server with a signed token.</p>

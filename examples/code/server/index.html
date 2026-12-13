@@ -2586,6 +2586,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../guides/chat-kit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A conversational app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../guides/evals/" class="md-nav__link">
         
   
@@ -4058,11 +4086,11 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 </tr>
 <tr>
 <td><code>agent.py</code>, <code>system_prompt.md</code>, <code>conversations.py</code></td>
-<td>The loop of the model (at most 12 calls per question), its prompt, the recordings</td>
+<td>The model, its prompt, the recordings; the loop is <code>run_turn</code> of <code>bi_components.agent</code></td>
 </tr>
 <tr>
 <td><code>playground.py</code>, <code>static/playground_ui.*</code></td>
-<td>The page of the playground and its interface</td>
+<td>The page of the playground: the chat kit, with its sidebar and menu</td>
 </tr>
 <tr>
 <td><code>artifact_page.py</code>, <code>static/artifact.js</code></td>

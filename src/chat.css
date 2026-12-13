@@ -1,0 +1,309 @@
+/* chat.css: the look of a conversation with a model, and of the chat kit (bi-components-chat.js). The package also
+   publishes it as conversation.css, its former name: the same file.
+
+   1. The elements of a conversation, plain elements with no JavaScript of their own, which any Host may write (the
+      playground, the page of a saved artifact, the Streamlit component, your own page):
+   - <bi-conversation>: the thread;
+   - <bi-message from="user"> and <bi-message from="assistant">: a message (`from`, not `role`, which is an
+     attribute of ARIA);
+   - <bi-message from="assistant" pending>: the answer to come, empty, while the agent thinks: a loader;
+   - <bi-visual>: a frozen visual of an answer (mountVisual of bi-components-host.js puts its frame in it);
+   - <bi-tool-calls>: the calls of the model under an answer;
+   - <bi-artifact-card>: the card of a dashboard. It holds a <button> (or an <a>), which holds the parts the Host
+     writes: .bic-artifact-card-icon, .bic-artifact-card-text (<b> title, <small> detail) and
+     .bic-artifact-card-open. aria-current="true" on the button marks the card on screen;
+   - the panel that shows a dashboard beside the thread (mountArtifactPanel of bi-components-host.js writes it):
+     <bi-artifact-panel>, <bi-panel-header>, <bi-panel-title>, <bi-versions>, <bi-panel-actions>, <bi-panel-body>,
+     <bi-code-view>, <bi-segmented> (see their section below).
+   2. The chat kit (.bic-chat, at the end): the layout of the thread, the composer and the panel, narrow screens.
+
+   The colours and the font are the --bic-* variables of theme.css, light and dark (light-dark()), with the values of
+   the default theme when the page has none: a page without bi-components.js gets them too. Its own, all optional:
+   --bic-bubble (the message of the person), --bic-message-font (the text of the assistant),
+   --bic-conversation-accent (the icon of the card on screen, the send button of the kit), and the --bic-chat-*
+   of the kit (its section).
+
+   Its selectors are elements, with one attribute or one class at most: a rule of yours wins when it comes after
+   this file. Every frame of embedDashboard gets layout.css and Inter: one look, wherever a dashboard is shown. The
+   package publishes it as `bi-components/chat.css` (dist/chat.css, and dist/conversation.css), next to Inter
+   (dist/inter.woff2), the font it declares. */
+
+/* Inter (SIL Open Font License, dist/inter-LICENSE.txt), next to this file: the font of the Host, as of the frames */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("inter.woff2") format("woff2"); }
+
+bi-conversation {
+  display: flex; flex-direction: column; gap: 22px;
+  max-width: 46rem; margin: 0 auto; padding: 12px 24px 40px;
+  font: 400 14px/1.4 var(--bic-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  color: var(--bic-fg, light-dark(#141413, #e9ecf5));
+}
+bi-message { display: block; }
+
+/* The person: a bubble on the right */
+bi-message[from="user"] {
+  align-self: flex-end; max-width: 85%; padding: 10px 16px;
+  background: var(--bic-bubble, light-dark(#f0eee6, #262b36)); border-radius: 16px;
+  font-size: 15px; line-height: 1.5; overflow-wrap: anywhere;
+}
+bi-message[from="user"] p { margin: 0; }
+
+/* The assistant: text without a bubble, in a reading font */
+bi-message[from="assistant"] { padding: 0 4px; }
+bi-message[from="assistant"] p {
+  margin: 0 0 12px;
+  font: 400 16px/1.62 var(--bic-message-font, ui-serif, Georgia, Cambria, "Times New Roman", Times, serif);
+  letter-spacing: 0;
+}
+/* A chart, a table or a score card in an answer: a card, as on a dashboard */
+bi-message[from="assistant"] > :is(bar-chart, line-chart, area-chart, pie-chart, doughnut-chart, scatter-chart,
+  histogram-chart, heatmap-chart, funnel-chart, waterfall-chart, bar-chart-grid, score-card, data-table) {
+  display: block; margin: 4px 0 4px; padding: 12px 14px;
+  background: var(--bic-bg, light-dark(#ffffff, #11162a));
+  border: 1px solid var(--bic-border, light-dark(#e3e0d5, #2f3846)); border-radius: 12px;
+}
+
+/* The answer to come, while the agent thinks: three dots that breathe, in place of the text */
+bi-message[pending] { min-height: 1.5em; }
+bi-message[pending]::after {
+  content: ""; display: block; width: 6px; height: 6px; margin: 9px 0 9px 2px; border-radius: 50%;
+  color: var(--bic-muted, light-dark(#73726c, #a2aac0)); background: currentColor;
+  box-shadow: 10px 0 currentColor, 20px 0 currentColor; animation: bi-pending 1.2s ease-in-out infinite;
+}
+@keyframes bi-pending { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { bi-message[pending]::after { animation: none; opacity: .6; } }
+
+/* A visual of the answer: frozen figures (the result of show_dashboard), in a sandboxed frame of its own, under the
+   text, as Claude shows it. The Host puts the frame of embedDashboard in it; the cards are those of layout.css, in
+   the frame. A <figcaption> before the frame names it. */
+bi-visual { display: block; margin: 6px 0 14px; }
+bi-visual > figcaption { margin: 0 0 6px; font-size: 12.5px; color: var(--bic-muted, light-dark(#73726c, #a2aac0)); }
+bi-visual iframe { display: block; width: 100%; border: 0; }
+
+/* The calls of the model under an answer (query_data, show_dashboard...): a line that opens on what was sent and
+   what came back. data-error on an item: a refusal, which the model read and corrected. */
+bi-tool-calls { display: block; margin: 2px 0 12px; font-size: 12.5px; color: var(--bic-muted, light-dark(#73726c, #a2aac0)); }
+bi-tool-calls > details > summary { cursor: pointer; padding: 2px 0; }
+bi-tool-calls ol { margin: 6px 0 0; padding: 0 0 0 18px; }
+bi-tool-calls li { margin: 0 0 6px; }
+bi-tool-calls li > b { font-weight: 600; color: var(--bic-fg, light-dark(#141413, #e9ecf5)); }
+bi-tool-calls li[data-error] > b { color: var(--bic-error, light-dark(#b42318, #f97066)); }
+bi-tool-calls code {
+  display: block; margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 400 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* The card of a dashboard the assistant made: a click opens it */
+bi-artifact-card { display: block; width: min(100%, 26rem); margin-top: 14px; }
+bi-artifact-card > :is(button, a) {
+  display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 10px 14px 10px 10px;
+  font: inherit; color: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  background: var(--bic-bg, light-dark(#ffffff, #11162a));
+  border: 1px solid var(--bic-border, light-dark(#e3e0d5, #2f3846)); border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, .03); transition: border-color .15s, box-shadow .15s, background .15s;
+}
+bi-artifact-card > :hover { border-color: color-mix(in srgb, var(--bic-fg, light-dark(#141413, #e9ecf5)) 22%, transparent); box-shadow: 0 2px 10px rgba(20, 20, 19, .07); }
+.bic-artifact-card-icon {
+  flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 8px;
+  background: var(--bic-bubble, light-dark(#f0eee6, #262b36)); border: 1px solid var(--bic-border, light-dark(#e3e0d5, #2f3846));
+  color: var(--bic-muted, light-dark(#73726c, #a2aac0));
+}
+.bic-artifact-card-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bic-artifact-card-text b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bic-artifact-card-text small { font-size: 12.5px; color: var(--bic-muted, light-dark(#73726c, #a2aac0)); }
+.bic-artifact-card-open { flex: none; font-size: 12px; color: var(--bic-muted, light-dark(#a3a199, #7f89a3)); opacity: 0; transition: opacity .15s; }
+bi-artifact-card > :is(:hover, :focus-visible) .bic-artifact-card-open { opacity: 1; }
+bi-artifact-card > [aria-current="true"] {
+  border-color: color-mix(in srgb, var(--bic-fg, light-dark(#141413, #e9ecf5)) 22%, transparent);
+  background: color-mix(in srgb, var(--bic-ground, light-dark(#faf9f5, #151a22)) 40%, var(--bic-bg, light-dark(#ffffff, #11162a)));
+}
+bi-artifact-card > [aria-current="true"] .bic-artifact-card-icon {
+  color: var(--bic-conversation-accent, light-dark(#c96442, #e08a6b));
+  background: color-mix(in srgb, var(--bic-conversation-accent, light-dark(#c96442, #e08a6b)) 10%, transparent);
+  border-color: color-mix(in srgb, var(--bic-conversation-accent, light-dark(#c96442, #e08a6b)) 25%, transparent);
+}
+
+/* The panel that shows an artifact beside the thread, as in the playground: a header (the views, the title, the
+   versions, the actions), then its body, where each view fills the panel.
+
+   <bi-artifact-panel>
+     <bi-panel-header>
+       <bi-segmented><button aria-pressed="true">Preview</button><button aria-pressed="false">Code</button></bi-segmented>
+       <bi-panel-title>Sales by region</bi-panel-title>
+       <bi-versions><button aria-label="Previous version">‹</button>Version 2 of 3<button aria-label="Next version">›</button></bi-versions>
+       <bi-panel-actions><button>Copy</button></bi-panel-actions>
+     </bi-panel-header>
+     <bi-panel-body>
+       <div><!-- the frame of embedDashboard --></div>
+       <bi-code-view hidden><p>What this text is.</p><pre>…</pre></bi-code-view>
+     </bi-panel-body>
+   </bi-artifact-panel>
+
+   <bi-panel-header>, <bi-panel-body> and <bi-segmented> also serve outside a panel: the header of the thread, a
+   thread with a Code view. A <button> in a header is a text button; in <bi-versions>, a small square one. In the
+   text of <bi-code-view>, a Host that colours the code marks its parts with <span data-token="tag | attr | string |
+   comment">. */
+bi-artifact-panel {
+  flex: 1.45 1 0; min-width: 0; display: flex; flex-direction: column; margin: 8px 8px 8px 0; overflow: hidden;
+  font-family: var(--bic-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  color: var(--bic-fg, light-dark(#141413, #e9ecf5));
+  background: var(--bic-bg, light-dark(#ffffff, #11162a));
+  border: 1px solid var(--bic-border, light-dark(#e3e0d5, #2f3846)); border-radius: 16px;
+  box-shadow: 0 2px 14px rgba(20, 20, 19, .05);
+}
+bi-panel-header {
+  flex: none; height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 12px; box-sizing: border-box;
+  font: 400 14px/1.4 var(--bic-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  color: var(--bic-fg, light-dark(#141413, #e9ecf5));
+}
+bi-artifact-panel > bi-panel-header { gap: 10px; padding: 0 8px 0 10px; border-bottom: 1px solid var(--bic-border, light-dark(#e3e0d5, #2f3846)); }
+bi-panel-title { display: block; min-width: 0; padding: 0 6px; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+bi-artifact-panel bi-panel-title { padding: 0; font-size: 13.5px; }
+bi-panel-actions { flex: none; margin-left: auto; display: flex; align-items: center; gap: 2px; }
+bi-panel-header button {
+  height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; margin: 0; border: 0; border-radius: 8px;
+  font: inherit; font-size: 13px; color: color-mix(in srgb, var(--bic-fg, light-dark(#141413, #e9ecf5)) 82%, transparent);
+  background: none; white-space: nowrap; cursor: pointer; transition: background .12s;
+}
+bi-panel-header button:hover { background: color-mix(in srgb, var(--bic-fg, light-dark(#141413, #e9ecf5)) 5%, transparent); }
+bi-panel-header [hidden] { display: none; }  /* a button the Host hides (Copy in the Preview view) */
+bi-artifact-panel .bic-short { display: none; }  /* "2 / 3": the versions on a narrow screen (the kit) */
+bi-panel-header button svg { flex: none; display: block; color: var(--bic-muted, light-dark(#73726c, #a2aac0)); }
+
+/* The versions: previous, "Version n of m", next */
+bi-versions {
+  flex: none; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;
+  font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--bic-muted, light-dark(#73726c, #a2aac0));
+}
+bi-versions button { width: 28px; height: 28px; padding: 0; justify-content: center; border-radius: 6px; color: inherit; }
+bi-versions button svg { color: inherit; }
+bi-versions button:disabled { opacity: .3; cursor: default; background: none; }
+
+/* A segmented control: the chosen button has aria-pressed="true" */
+bi-segmented {
+  display: inline-flex; flex: none; padding: 2px; gap: 2px; border-radius: 9px;
+  background: var(--bic-bubble, light-dark(#f0eee6, #262b36));
+}
+bi-segmented button {
+  height: 26px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; margin: 0; border: 0; border-radius: 7px;
+  font: inherit; font-size: 13px; color: var(--bic-muted, light-dark(#73726c, #a2aac0)); background: none;
+  white-space: nowrap; cursor: pointer; transition: color .12s, background .12s;
+}
+bi-segmented button:hover { color: var(--bic-fg, light-dark(#141413, #e9ecf5)); background: none; }
+bi-segmented button[aria-pressed="true"] {
+  background: var(--bic-bg, light-dark(#ffffff, #11162a)); color: var(--bic-fg, light-dark(#141413, #e9ecf5));
+  box-shadow: 0 1px 2px rgba(20, 20, 19, .1), 0 0 0 .5px rgba(20, 20, 19, .06);
+}
+
+/* The body: each view fills it, one shown at a time (hidden on the others). A frame keeps the ground of the page;
+   the Code view the surface of what holds it. */
+bi-panel-body { display: block; position: relative; flex: 1 1 auto; min-height: 0; }
+bi-panel-body > * { position: absolute; inset: 0; overflow: hidden; background: var(--bic-ground, light-dark(#faf9f5, #151a22)); }
+bi-panel-body > [hidden] { display: none; }
+
+/* The Code view: the text the Host holds, never interpreted */
+bi-code-view { display: block; overflow: auto; }
+bi-panel-body > bi-code-view { overflow: auto; background: none; }
+bi-code-view > p {
+  margin: 0; padding: 12px 22px; font-size: 13px; line-height: 1.5;
+  color: var(--bic-muted, light-dark(#73726c, #a2aac0)); background: var(--bic-ground, light-dark(#faf9f5, #151a22));
+  border-bottom: 1px solid var(--bic-border, light-dark(#e3e0d5, #2f3846));
+}
+bi-code-view > pre {
+  margin: 0; padding: 18px 22px 28px; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 2;
+  font: 400 12.5px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  color: color-mix(in srgb, var(--bic-fg, light-dark(#141413, #e9ecf5)) 82%, transparent);
+}
+bi-code-view [data-token="tag"] { color: light-dark(#a0452b, #f0a58a); }
+bi-code-view [data-token="attr"] { color: light-dark(#6b5b1e, #e3cf7d); }
+bi-code-view [data-token="string"] { color: light-dark(#2f6f4f, #8fd1ad); }
+bi-code-view [data-token="comment"] { font-style: italic; color: var(--bic-muted, light-dark(#a3a199, #7f89a3)); }
+
+/* ---------------------------------------------------------------- 2. the chat kit
+   createChat of bi-components-chat.js: a thread and its composer (.bic-chat-main), then <bi-artifact-panel>. The
+   root fills what holds it: give it a height (a page of its own: position: fixed; inset: 0). data-panel="open"
+   shows the panel, data-wide="true" the panel alone. Its colours, all optional: */
+.bic-chat {
+  --bic-chat-ground: var(--bic-ground, light-dark(#faf9f5, #151a22));
+  --bic-chat-surface: var(--bic-bg, light-dark(#ffffff, #11162a));
+  --bic-chat-ink: var(--bic-fg, light-dark(#141413, #e9ecf5));
+  --bic-chat-ink-2: light-dark(#3d3d3a, #c9cfdd);
+  --bic-chat-muted: var(--bic-muted, light-dark(#73726c, #a2aac0));
+  --bic-chat-faint: light-dark(#a3a199, #7f89a3);
+  --bic-chat-line: light-dark(rgba(31, 30, 29, .12), rgba(233, 236, 245, .14));
+  --bic-chat-line-strong: light-dark(rgba(31, 30, 29, .22), rgba(233, 236, 245, .26));
+  --bic-chat-hover: light-dark(rgba(20, 20, 19, .05), rgba(233, 236, 245, .07));
+  --bic-chat-accent: var(--bic-conversation-accent, light-dark(#c96442, #e08a6b));
+  --bic-chat-accent-hover: light-dark(#b5573a, #ec9d80);
+  --bic-chat-online: #3f9b5c;
+  position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; overflow: hidden; box-sizing: border-box;
+  background: var(--bic-chat-ground); color: var(--bic-chat-ink);
+  font: 400 14px/1.4 var(--bic-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+}
+.bic-chat *, .bic-chat *::before, .bic-chat *::after { box-sizing: border-box; }
+:where(.bic-chat) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+.bic-chat svg { flex: none; display: block; }
+.bic-chat [hidden] { display: none !important; }
+.bic-chat :focus-visible { outline: 2px solid var(--bic-chat-accent); outline-offset: 1px; }
+
+.bic-chat-icon { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 8px; color: var(--bic-chat-muted); transition: background .12s, color .12s; }
+.bic-chat-icon:hover { background: var(--bic-chat-hover); color: var(--bic-chat-ink); }
+.bic-chat-icon.small { width: 28px; height: 28px; border-radius: 6px; }
+
+/* The thread */
+.bic-chat-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.bic-chat-title { display: flex; align-items: center; gap: 8px; }  /* <bi-panel-title>, with what a Host adds after the title */
+.bic-chat-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bic-chat-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; scroll-behavior: smooth; }
+.bic-chat-actions { display: flex; gap: 2px; margin: 8px 0 0 -6px; }
+.bic-chat-actions .bic-chat-icon { color: var(--bic-chat-faint); }
+.bic-chat-actions .bic-chat-icon:hover { color: var(--bic-chat-ink-2); }
+
+/* The composer */
+.bic-chat-composer-wrap { position: relative; flex: none; width: 100%; max-width: 46rem; margin: 0 auto; padding: 0 24px 10px; }
+.bic-chat-composer-wrap::before { content: ""; position: absolute; left: 0; right: 12px; bottom: 100%; height: 28px; background: linear-gradient(to bottom, color-mix(in srgb, var(--bic-chat-ground) 0%, transparent), var(--bic-chat-ground)); pointer-events: none; }
+.bic-chat-composer { display: flex; flex-direction: column; gap: 10px; padding: 14px 12px 10px 16px; background: var(--bic-chat-surface); border: 1px solid var(--bic-chat-line); border-radius: 20px; box-shadow: 0 4px 24px rgba(20, 20, 19, .05), 0 1px 2px rgba(20, 20, 19, .03); transition: border-color .15s, box-shadow .15s; }
+.bic-chat-composer:focus-within { border-color: var(--bic-chat-line-strong); box-shadow: 0 6px 28px rgba(20, 20, 19, .08), 0 1px 2px rgba(20, 20, 19, .04); }
+.bic-chat-composer textarea { width: 100%; min-height: 24px; max-height: 160px; padding: 0; border: 0; outline: 0; resize: none; background: transparent; color: var(--bic-chat-ink); font: 400 15.5px/1.5 var(--bic-font, "Inter", system-ui, sans-serif); }
+.bic-chat-composer textarea:focus-visible { outline: 0; }
+.bic-chat-composer textarea::placeholder { color: var(--bic-chat-faint); }
+.bic-chat-composer-bar { display: flex; align-items: center; gap: 8px; margin-left: -6px; }
+.bic-chat-composer-bar .bic-chat-icon { border: 1px solid var(--bic-chat-line); }
+.bic-chat-status { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 0 6px; font-size: 13px; color: var(--bic-chat-muted); white-space: nowrap; }
+.bic-chat-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--bic-chat-faint); }
+.bic-chat-status[data-connected] i { background: var(--bic-chat-online); }
+.bic-chat-send { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; background: var(--bic-chat-accent); color: #fff; transition: background .12s, opacity .12s; }
+.bic-chat-send:hover { background: var(--bic-chat-accent-hover); }
+.bic-chat-send:disabled { opacity: .45; cursor: default; }
+.bic-chat-note { margin: 8px 0 0; text-align: center; font-size: 11.5px; color: var(--bic-chat-muted); }
+.bic-chat-note:empty { display: none; }
+.bic-chat-toast { position: absolute; left: 50%; bottom: 24px; z-index: 60; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: var(--bic-chat-ink); color: var(--bic-chat-ground); font-size: 13px; box-shadow: 0 8px 24px rgba(20, 20, 19, .2); animation: bic-chat-fade .18s ease; }
+@keyframes bic-chat-fade { from { opacity: 0; } }
+
+/* The panel */
+.bic-chat[data-panel="closed"] bi-artifact-panel { display: none; }
+.bic-chat[data-wide="true"] .bic-chat-main { display: none; }
+.bic-chat[data-wide="true"] bi-artifact-panel { margin-left: 8px; }
+.bic-chat[data-wide="true"] .bic-chat-wide-on, .bic-chat[data-wide="false"] .bic-chat-wide-off { display: none; }
+.bic-chat-back { display: none; }
+@media (min-width: 921px) {
+  .bic-chat[data-panel="open"] .bic-chat-thread, .bic-chat[data-panel="open"] .bic-chat-composer-wrap { max-width: 42rem; }
+}
+
+/* Narrow screens: one pane at a time */
+@media (max-width: 920px) {
+  .bic-chat bi-artifact-panel { position: absolute; inset: 0; z-index: 25; margin: 0; border: 0; border-radius: 0; }
+  .bic-chat-thread, .bic-chat-composer-wrap { padding-left: 16px; padding-right: 16px; }
+  .bic-chat .bic-chat-wide-on, .bic-chat .bic-chat-wide-off { display: none; }  /* the dashboard already takes the whole screen */
+  /* The header must fit a phone: a way back to the conversation first, then the views and the version */
+  .bic-chat bi-artifact-panel > bi-panel-header { gap: 4px; padding: 0 4px 0 2px; }
+  .bic-chat bi-panel-actions button { padding: 0 7px; }
+  .bic-chat bi-versions button { width: 24px; }
+  .bic-chat .bic-chat-back { display: inline-flex; flex: none; padding: 0 6px 0 2px; gap: 0; font-weight: 500; color: var(--bic-chat-ink); }
+  .bic-chat bi-artifact-panel bi-panel-title, .bic-chat .bic-long, .bic-chat .bic-chat-close { display: none; }
+  .bic-chat .bic-short { display: inline; }
+  .bic-chat bi-segmented button { padding: 0 7px; }
+  .bic-chat[data-wide="true"] .bic-chat-main { display: flex; }
+}
+@media (max-width: 370px) {
+  .bic-chat-back-label { display: none; }  /* very small phones: the arrow alone */
+}

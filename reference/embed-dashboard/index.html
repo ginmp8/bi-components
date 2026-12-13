@@ -2477,6 +2477,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guides/chat-kit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A conversational app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guides/evals/" class="md-nav__link">
         
   
@@ -3215,6 +3243,17 @@
     <span class="md-ellipsis">
       
         Engines in the Host
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conversation-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conversation parts
       
     </span>
   </a>
@@ -4047,6 +4086,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#conversation-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conversation parts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#restrictfiltersfilters-allowed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4468,6 +4518,51 @@
 <span class="p">});</span>
 </code></pre></div>
 <p>The frame keeps <code>connect-src 'none'</code>. See <a href="../semantic-layers/#in-a-sandboxed-frame">Cube: in a sandboxed frame</a>.</p>
+<h2 id="conversation-parts">Conversation parts<a class="headerlink" href="#conversation-parts" title="Permanent link">¶</a></h2>
+<p>The parts of a conversation tied to the sealed frame, for a Host whose model calls the tools of an MCP server: the <code>visual</code> and <code>artifact</code> parts of <a href="../python/#agent"><code>bi_components.agent</code></a>. Their look is <code>chat.css</code> (also published as <code>conversation.css</code>); the <a href="../../guides/chat-kit/">chat kit</a> puts them in a thread.</p>
+<h3 id="mountvisualelement-part-options"><code>mountVisual(element, part, options)</code><a class="headerlink" href="#mountvisualelement-part-options" title="Permanent link">¶</a></h3>
+<p>A <code>visual</code> part (<code>{ html, title }</code>), frozen: <code>embedDashboard</code> with <code>autoHeight: true</code> and a <code>resolveQuery</code> that refuses every query (its figures are in its HTML). <code>options</code> are those of <code>embedDashboard</code>: <code>resources</code>, <code>lang</code>, <code>theme</code>, <code>css</code>... It returns the handle of <code>embedDashboard</code>.</p>
+<h3 id="mountartifactpanelelement-settings"><code>mountArtifactPanel(element, settings)</code><a class="headerlink" href="#mountartifactpanelelement-settings" title="Permanent link">¶</a></h3>
+<p>An <code>artifact</code> part, live, in a <code>&lt;bi-artifact-panel&gt;</code> (<code>element</code>, or a new one in it): Preview and Code, the title, the versions, Copy.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>artifact</code>, <code>versions</code></td>
+<td>The part shown, and every version of it, oldest first: the arrows go through them.</td>
+</tr>
+<tr>
+<td><code>resolveQuery(spec, { artifact })</code></td>
+<td>The queries of the dashboard. A query on a <code>&lt;source-view&gt;</code> of the artifact carries its SQL (<code>view</code>), read here in the HTML (the frame never gets it), for your server to check and run.</td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td>Those of <code>embedDashboard</code> for its frame (<code>resources</code>, <code>lang</code>, <code>state</code>, <code>outputs</code>...).</td>
+</tr>
+<tr>
+<td><code>state(artifact, current)</code></td>
+<td>The state each artifact opens with (<code>dateRange</code>, <code>variables</code>), from <code>current</code>, the state of the frame: the selection is reset at each artifact, theme and variables kept.</td>
+</tr>
+<tr>
+<td><code>views</code></td>
+<td>Views of yours after Code, <code>[{ id, label, render(element), copy() }]</code>: <code>render</code> fills a <code>&lt;bi-code-view&gt;</code>, <code>copy</code> gives the text Copy copies.</td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td>The words: <code>preview</code>, <code>code</code>, <code>copy</code>, <code>empty</code>, <code>emptyText</code>, <code>codeText</code>, <code>version</code>, <code>of</code>...</td>
+</tr>
+<tr>
+<td><code>onVersion(artifact, index)</code>, <code>onView(id)</code>, <code>onCopy(text)</code></td>
+<td>Your hooks; without <code>onCopy</code>, Copy writes to the clipboard.</td>
+</tr>
+</tbody>
+</table>
+<p>The handle: <code>show(artifact, versions)</code>, <code>setView(id)</code>, <code>render()</code>, <code>destroy()</code>, and <code>artifact</code>, <code>versions</code>, <code>view</code>, <code>dashboard</code> (the handle of <code>embedDashboard</code>: <code>setState</code>, <code>state</code>), <code>element</code>, <code>header</code>, <code>actions</code> (add your buttons) and <code>body</code>.</p>
 <h2 id="restrictfiltersfilters-allowed"><code>restrictFilters(filters, allowed)</code><a class="headerlink" href="#restrictfiltersfilters-allowed" title="Permanent link">¶</a></h2>
 <p>Row-level security for <code>resolveQuery</code>: <strong>intersects</strong> what the frame asked with what the viewer may see, instead of overwriting it.</p>
 <div class="highlight"><pre><span></span><code><span class="nx">resolveQuery</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">query</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">callYourEngine</span><span class="p">({</span><span class="w"> </span><span class="p">...</span><span class="nx">query</span><span class="p">,</span><span class="w"> </span><span class="nx">filters</span><span class="o">:</span><span class="w"> </span><span class="nx">restrictFilters</span><span class="p">(</span><span class="nx">query</span><span class="p">.</span><span class="nx">filters</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">store_code</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'M001'</span><span class="p">,</span><span class="w"> </span><span class="s1">'M002'</span><span class="p">,</span><span class="w"> </span><span class="s1">'M003'</span><span class="p">]</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">})</span>
@@ -4495,8 +4590,8 @@
 <tbody>
 <tr>
 <td><code>bi-components-host.js</code></td>
-<td>In your page: <code>embedDashboard</code>, <code>restrictFilters</code>, <code>validateTableSpec</code>, <code>createDuckDBEngine</code></td>
-<td>60 kB</td>
+<td>In your page: <code>embedDashboard</code>, <code>restrictFilters</code>, <code>validateTableSpec</code>, <code>createDuckDBEngine</code>, <code>mountVisual</code>, <code>mountArtifactPanel</code></td>
+<td>85 kB</td>
 </tr>
 <tr>
 <td><code>bi-components-duckdb.js</code></td>

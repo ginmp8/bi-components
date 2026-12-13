@@ -892,8 +892,8 @@ The playground is at <http://localhost:8080/>, the MCP endpoint at `http://local
 | `engines/` | One file per engine: DuckDB on `measures.yaml`, MetricFlow, the dbt Semantic Layer, Cube |
 | `stores.py` | Dashboards, conversations |
 | `identity.py` | The viewer profiles, the rights of an MCP session |
-| `agent.py`, `system_prompt.md`, `conversations.py` | The loop of the model (at most 12 calls per question), its prompt, the recordings |
-| `playground.py`, `static/playground_ui.*` | The page of the playground and its interface |
+| `agent.py`, `system_prompt.md`, `conversations.py` | The model, its prompt, the recordings; the loop is `run_turn` of `bi_components.agent` |
+| `playground.py`, `static/playground_ui.*` | The page of the playground: the chat kit, with its sidebar and menu |
 | `artifact_page.py`, `static/artifact.js` | The page of a dashboard saved by `save_artifact` |
 | `demo_data.py` | The sample orders, their dates moved so that the last one is yesterday |
 | `tests/` | `pytest docs/examples/server`: no browser, no network, a fake model |
@@ -4051,6 +4051,148 @@ The words are written for the selection the model saw: a filter changes the figu
 
 ---
 
+Page: A conversational app
+Address: https://unytics.io/bi-components/guides/chat-kit/
+
+# A conversational app
+
+<span class="setup__tag setup__tag--accent">Who writes the tags? 2 · A model in your app</span>
+
+Your model answers with figures and dashboards, in a chat of your own. The library holds the hard parts: the loop that calls the tools of the [MCP server](../reference/mcp-server.md), and the sealed frames that show what the model wrote. The chat around them is a starter kit, or yours.
+
+<figure class="dg-figure">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="356" viewBox="0 0 340 356" role="img" aria-label="Your model calls the tools of the MCP server through run_turn, which gives parts: text, tool, visual, artifact. The chat kit (createChat) or your own chat renders them; both show the visuals and the artifacts with mountVisual and mountArtifactPanel of the host module, in sealed frames.">
+<style>
+/* The diagram kit (docs/assets/diagrams/kit.css), copied into each diagram by node scripts/diagrams.mjs. Light: boxes are outlines, one tint (cyan) carries the meaning, dashes mean written by a model or a user */
+.dg{--dg-ink:#1d2a33;--dg-muted:#4f5f68;--dg-line:#9aabb3;--dg-zone:#eef3f5;--dg-bg:#fff;--dg-cy:#0b7891;--dg-cybg:#e6f6fa;color:var(--dg-ink);font-family:Inter,Roboto,system-ui,sans-serif}
+/* Dark only when what is around it is dark: the file alone (an image in a README) follows the system, in a page the dark theme of the page */
+@media (prefers-color-scheme:dark){.dg:root{--dg-ink:#e2ecef;--dg-muted:#a9bcc5;--dg-line:#5b6e76;--dg-zone:#172226;--dg-bg:#0c1316;--dg-cy:#5ccde3;--dg-cybg:#0f2a31}}
+[data-md-color-scheme="slate"] .dg,[data-theme="dark"] .dg{--dg-ink:#e2ecef;--dg-muted:#a9bcc5;--dg-line:#5b6e76;--dg-zone:#172226;--dg-bg:#0c1316;--dg-cy:#5ccde3;--dg-cybg:#0f2a31}
+.dg text{fill:currentColor;font-size:13px}
+.dg .dg-q{font-size:18px;font-weight:700}
+.dg .dg-title{font-weight:600}
+.dg .dg-note{fill:var(--dg-muted)}
+.dg .dg-label{fill:var(--dg-cy);font-weight:600}
+.dg .dg-warn{font-weight:600}
+.dg .dg-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dg .dg-box{fill:none;stroke:var(--dg-line);stroke-width:1.3}
+.dg .dg-yours{fill:var(--dg-cybg);stroke:var(--dg-cy);stroke-width:1.5}
+.dg .dg-untrusted{fill:none;stroke:currentColor;stroke-width:1.4;stroke-dasharray:6 4}
+.dg .dg-yours.dg-untrusted{fill:var(--dg-cybg);stroke:var(--dg-cy)}
+.dg .dg-zone{fill:var(--dg-zone);stroke:none}
+.dg .dg-pill{fill:var(--dg-bg);stroke:var(--dg-cy);stroke-width:1.2}
+.dg .dg-arrow{fill:none;stroke:currentColor;stroke-width:1.4}
+.dg .dg-arrow.dg-back{stroke:var(--dg-cy);stroke-width:1.6}
+.dg .dg-head{fill:currentColor}
+.dg .dg-head.dg-back{fill:var(--dg-cy)}
+.dg .dg-bar{fill:var(--dg-cy)}
+.dg .dg-bar.dg-warn{fill:currentColor;opacity:.3}
+</style>
+<defs><marker id="chat-kit-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="dg-q" x="170" y="24" text-anchor="middle">Who shows the answer?</text>
+<rect class="dg-box" x="50" y="40" width="240" height="56" rx="12"/><text class="dg-title dg-mono" x="170" y="63" text-anchor="middle">run_turn</text><text class="dg-note" x="170" y="83" text-anchor="middle">your model calls the MCP tools</text>
+<path class="dg-arrow" d="M170 96V124" marker-end="url(#chat-kit-a)"/><text class="dg-note" x="178" y="116">parts</text>
+<rect class="dg-zone" x="1" y="128" width="338" height="40" rx="10"/>
+<rect class="dg-pill" x="10" y="136" width="70" height="24" rx="12"/><text class="dg-label" x="45" y="152" text-anchor="middle">text</text>
+<rect class="dg-pill" x="88" y="136" width="70" height="24" rx="12"/><text class="dg-label" x="123" y="152" text-anchor="middle">tool</text>
+<rect class="dg-pill" x="166" y="136" width="76" height="24" rx="12"/><text class="dg-label" x="204" y="152" text-anchor="middle">visual</text>
+<rect class="dg-pill" x="250" y="136" width="80" height="24" rx="12"/><text class="dg-label" x="290" y="152" text-anchor="middle">artifact</text>
+<path class="dg-arrow" d="M80 168V196" marker-end="url(#chat-kit-a)"/>
+<path class="dg-arrow" d="M260 168V196" marker-end="url(#chat-kit-a)"/>
+<rect class="dg-yours" x="1" y="200" width="159" height="56" rx="12"/><text class="dg-title" x="14" y="222">The chat kit</text><text class="dg-note dg-mono" x="14" y="242">createChat</text>
+<rect class="dg-box" x="180" y="200" width="159" height="56" rx="12"/><text class="dg-title" x="194" y="222">Your own chat</text><text class="dg-note" x="194" y="242">React, Open WebUI</text>
+<path class="dg-arrow" d="M80 256V284" marker-end="url(#chat-kit-a)"/>
+<path class="dg-arrow" d="M260 256V284" marker-end="url(#chat-kit-a)"/>
+<rect class="dg-box" x="1" y="288" width="338" height="60" rx="12"/><text class="dg-title" x="14" y="310">The host module: sealed frames</text><text class="dg-note dg-mono" x="14" y="332">mountVisual, mountArtifactPanel</text>
+</svg>
+</figure>
+
+**Choose it when** your users ask questions in your app, with your model. In Claude or ChatGPT, the client is the chat: see [Claude and ChatGPT](claude-chatgpt.md). For a dashboard you show yourself, without a conversation: [A model in your app](model-in-your-app.md).
+
+<div class="ex-card" markdown>
+[![Playground](../assets/examples/playground.jpg#only-light){ loading=lazy }![Playground](../assets/examples/playground-dark.jpg#only-dark){ loading=lazy }](https://unytics.io/bi-components/examples/playground/)
+<div class="ex-card__body" markdown>
+**Playground** <span class="ex-card__tag">2 · B</span>
+
+A chat whose answers are dashboards, through the tools of an MCP server, with the rights of the viewer.
+
+[Open live](https://unytics.io/bi-components/examples/playground/){ .md-button .md-button--primary } [How it is built](../examples/code/server.md){ .md-button }
+</div>
+</div>
+
+The playground is the kit, with a sidebar, viewer profiles and recorded conversations around it.
+
+## Start in 5 minutes
+
+### 1. Write the call to your model
+
+One function, any provider: the system prompt, the messages and the tools in; a text and tool calls out.
+
+``` python
+# my_models.py
+def ask(*, system, messages, tools):
+    reply = my_client.complete(system=system, messages=messages, tools=tools)   # your SDK
+    return {"text": reply.text, "tool_calls": [{"id": c.id, "name": c.name, "arguments": c.input} for c in reply.calls]}
+```
+
+The shapes of `messages` and `tools` are in the [reference](../reference/python.md#agent). Adapt them to your provider in this function: the package has no SDK of its own.
+
+### 2. Serve the kit
+
+``` bash
+pip install "bi-components[chat]"
+python -m bi_components chat --model my_models:ask --measures measures.yaml --data orders.csv
+```
+
+Open <http://127.0.0.1:8000/>. Without `--measures`, the measures are guessed from the columns: one sum per number, a dimension per text. `--engine module:attribute` takes an engine of yours.
+
+### 3. Copy it, then adapt
+
+The app is [`bi_components/chat.py`](https://github.com/unytics/bi-components/blob/main/python/src/bi_components/chat.py), a page and three endpoints. Copy it to add a sign-in, the rights of each viewer, a store for the dashboards and your own prompt. The page is `createChat` of `bi-components/chat`, with `chat.css`: replace its texts, its colours (`--bic-chat-*`) or its parts.
+
+## Bring your own chat
+
+Open WebUI, the AI SDK or your React app keep their thread. They need three pieces of the library, not the kit.
+
+``` python
+from bi_components.agent import run_turn
+from bi_components.mcp import create_mcp_server
+
+server = create_mcp_server(engine, artifacts=store, artifact_url=lambda saved: f"/artifacts/{saved.id}")
+turn = await run_turn(ask, [*history, {"role": "user", "content": question}], server)
+# turn.parts: what to show; turn.history: what to send back with the next question
+```
+
+Each part is a `text`, a `tool` (a call, shortened), a `visual` or an `artifact`: the [parts format](../reference/python.md#agent) is the contract any interface renders. Show a visual and an artifact in sealed frames:
+
+``` js
+import { mountVisual, mountArtifactPanel, httpResolver } from 'bi-components';   // dist/bi-components-host.js
+
+mountVisual(element, part);   // frozen figures: the frame asks nothing
+const panel = mountArtifactPanel(side, { artifact: part, resolveQuery: httpResolver('/api/queries') });
+```
+
+A visual holds its figures, read by `query_data` with the rights of who asked. An artifact holds none: its queries go to your server with the rights of who looks at it.
+
+## Who checks what
+
+| Check | The frame | The tools | Your server |
+|---|---|---|---|
+| The dashboard cannot reach your page | yes | | |
+| The tags, names and figures of a visual | | yes | |
+| The queries of a live dashboard | | | yes, with the viewer's rights |
+
+## Go further
+
+| To | See |
+|---|---|
+| The loop and the parts | [`bi_components.agent`](../reference/python.md#agent) |
+| The options of `mountVisual` and `mountArtifactPanel` | [Conversation parts](../reference/embed-dashboard.md#conversation-parts) |
+| The tools the model calls | [MCP server](../reference/mcp-server.md) |
+| A complete app on the kit | [Playground](../examples/code/server.md) |
+
+---
+
 Page: Evaluations and observability
 Address: https://unytics.io/bi-components/guides/evals/
 
@@ -6445,9 +6587,9 @@ A `<source-view>` is not a connector: it gives its view to the one of the page, 
 | A conversation in an MCP client (Claude, ChatGPT) | The client shows `ui://bi-components/dashboard.html`; it loads `bi-components-host.js` from our server, and its frame loads `bi-components.js`, `layout.css` and `echarts.js` at the version of the result, from jsDelivr, or from the server for its own version | Nobody: the figures are in the result. `query_data` ran them before, on the server, with the rights of the person who converses |
 | A Claude artifact | Its script line loads `bi-components.js` from jsDelivr, at the exact version; the library adds `layout.css` and Inter from the same folder, and loads `echarts.js` when a chart needs it | `run_queries` of the first declared connector that has it, through `window.claude.use("mcp")`, with the viewer's connection and rights |
 | A saved artifact, `/artifacts/{id}` | A Host page of the server imports its `bi-components-host.js`; `embedDashboard` gives its frame the server's `bi-components.js`, `layout.css` and Inter, in place of the script line | The Host, through `/api/queries` on the server, the same function as `run_queries`, with the rights of the viewer; the frame has no network |
-| The playground, a visual of the thread | The page imports `bi-components-host.js` and links `conversation.css`; `embedDashboard` gives each frame `bi-components.js`, `layout.css` and Inter | Nobody: `query_data` ran them, its figures are in the frame |
+| The playground, a visual of the thread | The page imports the chat kit, `bi-components-chat.js` (which imports `bi-components-host.js`), and links `chat.css`; `embedDashboard` gives each frame `bi-components.js`, `layout.css` and Inter | Nobody: `query_data` ran them, its figures are in the frame |
 | The playground, the panel | The same | The Host, through `/api/queries`, with the rights of the viewer the page names and the engine it chose |
-| The Streamlit example, a visual or a saved dashboard | Streamlit serves the component of the package and its files; the component gives each frame `bi-components.js`, `layout.css` and Inter, and links `conversation.css` | A visual: nobody, as in the playground. A saved dashboard: Python (`resolve_query`), with the rights of the viewer the page names |
+| The Streamlit example, a visual or a saved dashboard | Streamlit serves the component of the package and its files; the component gives each frame `bi-components.js`, `layout.css` and Inter, and links `conversation.css` (`chat.css`, under its former name) | A visual: nobody, as in the playground. A saved dashboard: Python (`resolve_query`), with the rights of the viewer the page names |
 | Your application | The Host page imports `bi-components-host.js`; `embedDashboard` gives its frame `bi-components.js`, `layout.css` and Inter | The Host (`resolveQuery`), with the session of the page; the frame has no network |
 | A plain page, `<source-table>` | The script line; DuckDB-WASM from jsDelivr when the first query needs it. `<source-table>` is the only tag that installs it | DuckDB-WASM, in the browser, on the files of the page |
 | A plain page, `<source-view>` | Nothing more: it is no connector | The connector of the page: a view of DuckDB-WASM with `<source-table>`; sent with each query with `<source-api>` and in a Claude artifact, for the server to check and run; not supported by Cube and Supabase |
@@ -7417,6 +7559,30 @@ const dashboard = embedDashboard(container, {
 
 The frame keeps `connect-src 'none'`. See [Cube: in a sandboxed frame](semantic-layers.md#in-a-sandboxed-frame).
 
+## Conversation parts { #conversation-parts }
+
+The parts of a conversation tied to the sealed frame, for a Host whose model calls the tools of an MCP server: the `visual` and `artifact` parts of [`bi_components.agent`](python.md#agent). Their look is `chat.css` (also published as `conversation.css`); the [chat kit](../guides/chat-kit.md) puts them in a thread.
+
+### `mountVisual(element, part, options)`
+
+A `visual` part (`{ html, title }`), frozen: `embedDashboard` with `autoHeight: true` and a `resolveQuery` that refuses every query (its figures are in its HTML). `options` are those of `embedDashboard`: `resources`, `lang`, `theme`, `css`... It returns the handle of `embedDashboard`.
+
+### `mountArtifactPanel(element, settings)`
+
+An `artifact` part, live, in a `<bi-artifact-panel>` (`element`, or a new one in it): Preview and Code, the title, the versions, Copy.
+
+| Setting | |
+|---|---|
+| `artifact`, `versions` | The part shown, and every version of it, oldest first: the arrows go through them. |
+| `resolveQuery(spec, { artifact })` | The queries of the dashboard. A query on a `<source-view>` of the artifact carries its SQL (`view`), read here in the HTML (the frame never gets it), for your server to check and run. |
+| `options` | Those of `embedDashboard` for its frame (`resources`, `lang`, `state`, `outputs`...). |
+| `state(artifact, current)` | The state each artifact opens with (`dateRange`, `variables`), from `current`, the state of the frame: the selection is reset at each artifact, theme and variables kept. |
+| `views` | Views of yours after Code, `[{ id, label, render(element), copy() }]`: `render` fills a `<bi-code-view>`, `copy` gives the text Copy copies. |
+| `labels` | The words: `preview`, `code`, `copy`, `empty`, `emptyText`, `codeText`, `version`, `of`... |
+| `onVersion(artifact, index)`, `onView(id)`, `onCopy(text)` | Your hooks; without `onCopy`, Copy writes to the clipboard. |
+
+The handle: `show(artifact, versions)`, `setView(id)`, `render()`, `destroy()`, and `artifact`, `versions`, `view`, `dashboard` (the handle of `embedDashboard`: `setState`, `state`), `element`, `header`, `actions` (add your buttons) and `body`.
+
 ## `restrictFilters(filters, allowed)`
 
 Row-level security for `resolveQuery`: **intersects** what the frame asked with what the viewer may see, instead of overwriting it.
@@ -7444,7 +7610,7 @@ A Host uses these files, in one folder, and loads only the first two itself:
 
 | File | Runs | Compressed |
 |---|---|---|
-| `bi-components-host.js` | In your page: `embedDashboard`, `restrictFilters`, `validateTableSpec`, `createDuckDBEngine` | 60 kB |
+| `bi-components-host.js` | In your page: `embedDashboard`, `restrictFilters`, `validateTableSpec`, `createDuckDBEngine`, `mountVisual`, `mountArtifactPanel` | 85 kB |
 | `bi-components-duckdb.js` | In your page, with the first `createDuckDBEngine()`: the engine of `<source-table>` (DuckDB-WASM itself comes from jsDelivr) | 24 kB |
 | `bi-components.js` | In each frame: the components | 118 kB, downloaded once for every frame |
 | `layout.css` | In each frame, unless `layout: false`: the page around the components | 3 kB, once |
@@ -9419,20 +9585,22 @@ With the `query` events of the dashboard that shows the answer, an `answer` is w
 
 ### In Python
 
-In Python, the loop is the one of an MCP server: the model calls tools, `query_data` to read figures, `show_dashboard` to draw them frozen, `save_artifact` to keep a live dashboard, and reads their refusals to correct itself, as in Claude. The [example server](https://github.com/unytics/bi-components/tree/main/docs/examples/server) has both: its tools (`create_mcp_server` of [`bi_components.mcp`](python.md#mcp), wired in `tools.py`) and the loop of its playground (`agent.py`), which calls them for the model of your choice:
+In Python, the loop is the one of an MCP server: the model calls tools, `query_data` to read figures, `show_dashboard` to draw them frozen, `save_artifact` to keep a live dashboard, and reads their refusals to correct itself, as in Claude. The package has both: the tools (`create_mcp_server` of [`bi_components.mcp`](python.md#mcp)) and the loop ([`run_turn`](python.md#agent) of `bi_components.agent`), which calls them for the model of your choice, through the in-memory client of FastMCP:
 
 ``` python
-from agent import Agent   # docs/examples/server/agent.py
+from bi_components.agent import run_turn_sync
+from bi_components.mcp import create_mcp_server
 
 def ask(*, system, messages, tools):
     # messages: {"role": "user" | "assistant" | "tool", ...}; tools: name, description, input_schema, as tools/list gives them
     reply = my_client.complete(system=system, messages=messages, tools=tools)   # your provider
     return {"text": reply.text, "tool_calls": [{"id": ..., "name": ..., "arguments": {...}}]}
 
-agent = Agent(ask, "my model", engines=engines, identity=identity, artifacts=artifacts)
-answer = agent.ask("Revenue by country, compared with last year", history, profile="global_hq")
-# answer["parts"]: texts, tool calls, visuals (frozen HTML), artifacts (live HTML); answer["history"]: for the next question
+turn = run_turn_sync(ask, [*history, {"role": "user", "content": "Revenue by country"}], create_mcp_server(engine))
+# turn.parts: texts, tool calls, visuals (frozen HTML), artifacts (live HTML); turn.history: for the next question
 ```
+
+The playground of the [example server](https://github.com/unytics/bi-components/tree/main/docs/examples/server) runs this loop (`agent.py` adds its viewer and its engine), and so does the [chat kit](../guides/chat-kit.md), served by `python -m bi_components chat`.
 
 The package gives the parts of a loop of your own: `system_prompt`, `dictionary_text`, `extract_html`, `correction_message` and the validator, [`validate_dashboard`](python.md#check-a-dashboard-before-you-show-it), in Python: nothing else to install. The validator also checks each query of the dashboard as the engine of the file of measures would (`measures=`): a sort on a measure the chart does not ask for, a `limit` above the maximum, an attribute without its dimension.
 
@@ -9450,7 +9618,7 @@ for part in answer["parts"]:
         dashboard(part["html"], resolve_query=resolve, key=f"artifact-{part['id']}")
 ```
 
-`visual` shows the HTML `show_dashboard` returned in a sandboxed frame of its own, with the look of the playground (`conversation.css`): its figures are written in it, and it asks nothing. A dashboard saved with `save_artifact` is a [`dashboard`](python.md#streamlit), whose queries your `resolve_query` answers. The [Streamlit example](https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit) is this conversation, with the tools and the loop of the example server, imported, and a toy model that needs no key.
+`visual` shows the HTML `show_dashboard` returned in a sandboxed frame of its own, with the look of the playground (`chat.css`): its figures are written in it, and it asks nothing. A dashboard saved with `save_artifact` is a [`dashboard`](python.md#streamlit), whose queries your `resolve_query` answers. The [Streamlit example](https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit) is this conversation, with the tools and the loop of the example server, imported, and a toy model that needs no key.
 
 ### In a chat you do not build
 
@@ -9609,11 +9777,11 @@ client (Claude, ChatGPT...)
 
 ## In your own chat
 
-The [playground](https://unytics.io/bi-components/examples/playground/) is this model in a page of your own, the Host. Its model calls the same tools as a model in Claude, `bi_components_reference`, `query_data`, `show_dashboard` and `save_artifact`, from the same MCP server (`agent.py` of the [example server](https://github.com/unytics/bi-components/tree/main/docs/examples/server) calls it through the in-memory client of FastMCP): there is no second set of tools to keep in step.
+The [playground](https://unytics.io/bi-components/examples/playground/) is this model in a page of your own, the Host. Its model calls the same tools as a model in Claude, `bi_components_reference`, `query_data`, `show_dashboard` and `save_artifact`, from the same MCP server (`run_turn` of [`bi_components.agent`](python.md#agent) calls it through the in-memory client of FastMCP): there is no second set of tools to keep in step.
 
 - **The thread** holds the messages. Each visual of `show_dashboard` is a sandboxed frame of its own (`embedDashboard`), under the text of its answer, with its frozen figures: it sends no query, and its `resolveQuery` refuses any.
 - **The panel** shows the artifacts `save_artifact` keeps: a card in the thread opens a version. Its frame asks the Host, which sends the queries to `/api/queries`, with the rights of the viewer, as the page `/artifacts/{id}`.
-- **One look.** The playground, the page `/artifacts/{id}` and your own Host link `conversation.css` (the thread, the visual cards, the panel), and `embedDashboard` gives every frame `layout.css` and Inter: a visual looks the same in Claude, in the playground, on the page of an artifact and on a static page.
+- **One look.** The playground, the page `/artifacts/{id}` and your own Host link `chat.css` (the thread, the visual cards, the panel; `mountVisual` and `mountArtifactPanel` of the [host library](embed-dashboard.md#conversation-parts) draw them), and `embedDashboard` gives every frame `layout.css` and Inter: a visual looks the same in Claude, in the playground, on the page of an artifact and on a static page.
 
 **In Streamlit**, the [Streamlit example](https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit) is the same model in a Python app: it imports the tools and the loop of the example server, shows each visual with `visual` (a frame of its own, frozen) and each saved dashboard with `dashboard` (live, in a panel beside the thread), with the look of the playground. See [Python, FastAPI, Streamlit](python.md#visual).
 
@@ -11502,6 +11670,50 @@ app = mcp.http_app(path="/mcp", stateless_http=True, json_response=True)   # uvi
 
 The server is a `FastMCP`: mount `http_app` in FastAPI, or open it with the in-memory `fastmcp.Client`, as the playground does. `MODEL_TOOLS` names the tools a model calls (`run_queries` is for the dashboards). The [example server](https://github.com/unytics/bi-components/blob/main/docs/examples/server/tools.py) wires it on its engine, stores and identity. `import bi_components` needs no FastMCP; `import bi_components.mcp` without it says what to install.
 
+## A conversation: the loop and its parts { #agent }
+
+`bi_components.agent` is the loop of a conversation whose model calls the tools of `create_mcp_server`: it asks the model, calls the tools it names through the in-memory client of FastMCP, gives it their results (a refusal too: the model corrects itself), and stops when it answers without a call. Behind the `mcp` extra; no provider SDK.
+
+```python
+from bi_components.agent import checked_history, run_turn
+
+server = create_mcp_server(engine, artifacts=store, artifact_url=lambda saved: f"/artifacts/{saved.id}")
+turn = await run_turn(ask, [*checked_history(history), {"role": "user", "content": question}], server)
+return turn.as_dict()            # {"parts", "history", "title"}
+```
+
+| `run_turn(model, messages, tools, *, ...)` | |
+|---|---|
+| `model` | `ask(*, system, messages, tools)`, sync or async: returns a text, or `{"text", "tool_calls": [{"id", "name", "arguments"}]}` (`arguments` as a dict or as JSON text). |
+| `messages` | The history, then the question. Each is `{"role": "user", "content"}`, `{"role": "assistant", "content", "tool_calls"}` or `{"role": "tool", "tool_call_id", "name", "content", "is_error"}`. Not changed: the new ones are in `turn.history`. |
+| `tools` | The server (`create_mcp_server`, a `FastMCP`), or an open `fastmcp.Client`. The model gets each tool as `{"name", "description", "input_schema"}`, all but `hidden` (`run_queries`). |
+| `system` | What the model is told: the `instructions` of the server by default. `system_prompt(server, template="...{{instructions}}...")` puts them in a text of yours. |
+| `max_steps` | The calls of the model for one question, 12 by default: then a text says it was stopped. |
+
+It returns a `Turn`: `parts`, `history` and `title` (that of the first visual or artifact, or the question). `run_turn_sync` is the same outside an event loop. `checked_history(history)` checks a history a browser sent back (roles, keys, at most 200 messages and 2 MB): it raises `ValueError`. `recorded_model(steps)` is a model that answers recorded steps, `{"text", "calls": [{"name", "arguments"}]}`, where `"$q1"` is the first result of `query_data` and `"$a1"` the first saved artifact: a demo or a test with no key (the recorded conversations of the playground).
+
+**The parts** are the contract between the loop and any interface: the [chat kit](../guides/chat-kit.md), the playground, or your own chat.
+
+| `type` | Fields | Shown with |
+|---|---|---|
+| `text` | `text` | Your text, as paragraphs. |
+| `tool` | `name`, `input` and `output` (shortened to 600 characters, without the HTML), `error` | A line under the answer; `error` is a refusal the model read. |
+| `visual` | `title`, `html` (the figures written in it by `show_dashboard`), `version` (of the library that checked it) | [`mountVisual`](embed-dashboard.md#conversation-parts): a sealed frame that asks nothing. |
+| `artifact` | `id`, `version`, `title`, `html` (live: named measures, no figures), `url` | [`mountArtifactPanel`](embed-dashboard.md#conversation-parts): its queries go to your server, with the rights of who looks. |
+
+### The chat kit, served { #chat }
+
+`python -m bi_components chat` serves the kit on your data, with Starlette: `pip install "bi-components[chat]"` (FastMCP, DuckDB, PyYAML). A starting point, to copy and adapt ([`chat.py`](https://github.com/unytics/bi-components/blob/main/python/src/bi_components/chat.py)).
+
+| Option | |
+|---|---|
+| `--model module:function` | The model, as above. Without it, the page says no model is connected. |
+| `--measures file.yaml`, `--data [table=]file.csv` | The measures engine on DuckDB, with the files as tables (CSV, Parquet, JSON). Without `--measures`, the measures are guessed from the columns (`guess_measures`). |
+| `--engine module:attribute` | An engine of yours, or a function that returns one, instead. |
+| `--context`, `--title`, `--host`, `--port` | What the model is told of the data, the title of the page, where it listens (127.0.0.1:8000). |
+
+`create_chat_app(engine, model, *, artifacts=None, rights=None, context="", system=None, title=..., name=None)` is the ASGI app: `GET /`, the library under `static/` (`static_dir()`), `POST api/ask`, `POST api/queries` and `GET api/artifacts/{id}`.
+
 ## Keep artifacts and conversations { #store }
 
 An application that saves the dashboards of a model, and the conversations that wrote them, keeps both with `bi_components.store`: a base class each, `ArtifactStore` and `ConversationStore`, and their implementation in a folder.
@@ -12070,9 +12282,10 @@ There is nothing to build. You load one file, and it loads the others it needs f
 | `echarts.js` | Never: `bi-components.js` does | [Apache ECharts](https://echarts.apache.org/), whole, loaded when the first chart renders. A page with only score cards, tables and filters never downloads it. |
 | `ssf.js` | Never: `bi-components.js` does | SSF, which writes the spreadsheet formats (`format='#,##0.0,"k"'`), loaded when a score card needs it. |
 | `layout.css` | Never in a page with a classic `<script>`: `bi-components.js` adds it, with Inter, from its folder (`data-layout="false"` leaves both out). A module or a bundle: `<link rel="stylesheet" href="...">`, if you want it. A Host adds it to each frame | The page around the components: a grid, the score cards in one row, a card for each chart and table. Optional: see [Layout](customization.md#layout). |
-| `conversation.css` | `<link rel="stylesheet" href="...">` in the page or the frame that shows a conversation with a model | The look of the thread: the message of the person in a bubble, the answer of the assistant in a reading font, a loader while it thinks, its charts and tables as cards, the cards of the dashboards it made; and the panel that shows a dashboard beside it (header, Preview and Code, versions, Copy). The [playground](https://unytics.io/bi-components/examples/playground/) uses it. Light and dark, from the `--bic-*` variables. 15 kB, 4 kB compressed. |
+| `chat.css` | `<link rel="stylesheet" href="...">` in the page or the frame that shows a conversation with a model | The look of the thread: the message of the person in a bubble, the answer of the assistant in a reading font, a loader while it thinks, its charts and tables as cards, the cards of the dashboards it made; the panel that shows a dashboard beside it (header, Preview and Code, versions, Copy); and the chat kit. The [playground](https://unytics.io/bi-components/examples/playground/) uses it. Light and dark, from the `--bic-*` variables. `conversation.css`, its former name, is the same file. |
+| `bi-components-chat.js` | `import { createChat } from '...'`, optional | The [chat kit](chat-kit.md): a thread, a composer and the panel, on `bi-components-host.js`, to copy and adapt. |
 
-Their weight, in version 1.16.0:
+Their weight, in version 1.16.0 (`chat.css` and the chat kit: in the next version):
 
 | File | Size | Compressed (gzip) |
 |---|---|---|
@@ -12082,7 +12295,8 @@ Their weight, in version 1.16.0:
 | `bi-components-host.js` | 167 kB | 60 kB |
 | `bi-components-duckdb.js` | 69 kB | 24 kB |
 | `layout.css` | 18 kB | 3 kB |
-| `conversation.css` | 15 kB | 4 kB |
+| `chat.css` | 22 kB | 6 kB |
+| `bi-components-chat.js` | 12 kB | 5 kB |
 
 A page of score cards and tables downloads 118 kB compressed (126 kB with a spreadsheet format), and a page with charts 487 kB. The build fails when `bi-components.js` grows by more than 5% (`scripts/sizes.json` in the repository).
 
@@ -12154,7 +12368,7 @@ The package also holds:
 | `bi-components/react`, `bi-components/vue` | Components for React and Vue, with types: see [React, Vue, Svelte](../reference/frameworks.md#react-and-vue-components). React and Vue are not installed with the package: your app has its own. |
 | `bi-components/theme.css` | The [theme file](customization.md#the-theme-file), to copy and change. |
 | `bi-components/layout.css` | The [layout](customization.md#layout) of the page around the components, for a page of your own. |
-| `bi-components/conversation.css` | The look of a conversation with a model: `<bi-conversation>`, `<bi-message from="user">`, `<bi-message from="assistant">` (`pending` while the agent thinks), `<bi-artifact-card>`, and the panel of a dashboard: `<bi-artifact-panel>`, `<bi-panel-header>`, `<bi-panel-title>`, `<bi-versions>`, `<bi-panel-actions>`, `<bi-panel-body>`, `<bi-code-view>`, `<bi-segmented>`. The comment at the top of the file lists them. |
+| `bi-components/chat.css` (`bi-components/conversation.css`) | The look of a conversation with a model: `<bi-conversation>`, `<bi-message from="user">`, `<bi-message from="assistant">` (`pending` while the agent thinks), `<bi-artifact-card>`, and the panel of a dashboard: `<bi-artifact-panel>`, `<bi-panel-header>`, `<bi-panel-title>`, `<bi-versions>`, `<bi-panel-actions>`, `<bi-panel-body>`, `<bi-code-view>`, `<bi-segmented>`. The comment at the top of the file lists them. `bi-components/chat`: the [chat kit](chat-kit.md). |
 | `bi-components/manifest`, `bi-components/validate` | The tags as data, and the validator. |
 | `bi-components/schema/*.json` | The [contract](../reference/query-contract.md#the-contract). |
 

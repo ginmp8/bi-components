@@ -2477,6 +2477,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../chat-kit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A conversational app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../evals/" class="md-nav__link">
         
   
@@ -4048,13 +4076,18 @@
 <td>The page around the components: a grid, the score cards in one row, a card for each chart and table. Optional: see <a href="../customization/#layout">Layout</a>.</td>
 </tr>
 <tr>
-<td><code>conversation.css</code></td>
+<td><code>chat.css</code></td>
 <td><code>&lt;link rel="stylesheet" href="..."&gt;</code> in the page or the frame that shows a conversation with a model</td>
-<td>The look of the thread: the message of the person in a bubble, the answer of the assistant in a reading font, a loader while it thinks, its charts and tables as cards, the cards of the dashboards it made; and the panel that shows a dashboard beside it (header, Preview and Code, versions, Copy). The <a href="https://unytics.io/bi-components/examples/playground/">playground</a> uses it. Light and dark, from the <code>--bic-*</code> variables. 15 kB, 4 kB compressed.</td>
+<td>The look of the thread: the message of the person in a bubble, the answer of the assistant in a reading font, a loader while it thinks, its charts and tables as cards, the cards of the dashboards it made; the panel that shows a dashboard beside it (header, Preview and Code, versions, Copy); and the chat kit. The <a href="https://unytics.io/bi-components/examples/playground/">playground</a> uses it. Light and dark, from the <code>--bic-*</code> variables. <code>conversation.css</code>, its former name, is the same file.</td>
+</tr>
+<tr>
+<td><code>bi-components-chat.js</code></td>
+<td><code>import { createChat } from '...'</code>, optional</td>
+<td>The <a href="../chat-kit/">chat kit</a>: a thread, a composer and the panel, on <code>bi-components-host.js</code>, to copy and adapt.</td>
 </tr>
 </tbody>
 </table>
-<p>Their weight, in version 1.16.0:</p>
+<p>Their weight, in version 1.16.0 (<code>chat.css</code> and the chat kit: in the next version):</p>
 <table>
 <thead>
 <tr>
@@ -4095,9 +4128,14 @@
 <td>3 kB</td>
 </tr>
 <tr>
-<td><code>conversation.css</code></td>
-<td>15 kB</td>
-<td>4 kB</td>
+<td><code>chat.css</code></td>
+<td>22 kB</td>
+<td>6 kB</td>
+</tr>
+<tr>
+<td><code>bi-components-chat.js</code></td>
+<td>12 kB</td>
+<td>5 kB</td>
 </tr>
 </tbody>
 </table>
@@ -4162,8 +4200,8 @@
 <td>The <a href="../customization/#layout">layout</a> of the page around the components, for a page of your own.</td>
 </tr>
 <tr>
-<td><code>bi-components/conversation.css</code></td>
-<td>The look of a conversation with a model: <code>&lt;bi-conversation&gt;</code>, <code>&lt;bi-message from="user"&gt;</code>, <code>&lt;bi-message from="assistant"&gt;</code> (<code>pending</code> while the agent thinks), <code>&lt;bi-artifact-card&gt;</code>, and the panel of a dashboard: <code>&lt;bi-artifact-panel&gt;</code>, <code>&lt;bi-panel-header&gt;</code>, <code>&lt;bi-panel-title&gt;</code>, <code>&lt;bi-versions&gt;</code>, <code>&lt;bi-panel-actions&gt;</code>, <code>&lt;bi-panel-body&gt;</code>, <code>&lt;bi-code-view&gt;</code>, <code>&lt;bi-segmented&gt;</code>. The comment at the top of the file lists them.</td>
+<td><code>bi-components/chat.css</code> (<code>bi-components/conversation.css</code>)</td>
+<td>The look of a conversation with a model: <code>&lt;bi-conversation&gt;</code>, <code>&lt;bi-message from="user"&gt;</code>, <code>&lt;bi-message from="assistant"&gt;</code> (<code>pending</code> while the agent thinks), <code>&lt;bi-artifact-card&gt;</code>, and the panel of a dashboard: <code>&lt;bi-artifact-panel&gt;</code>, <code>&lt;bi-panel-header&gt;</code>, <code>&lt;bi-panel-title&gt;</code>, <code>&lt;bi-versions&gt;</code>, <code>&lt;bi-panel-actions&gt;</code>, <code>&lt;bi-panel-body&gt;</code>, <code>&lt;bi-code-view&gt;</code>, <code>&lt;bi-segmented&gt;</code>. The comment at the top of the file lists them. <code>bi-components/chat</code>: the <a href="../chat-kit/">chat kit</a>.</td>
 </tr>
 <tr>
 <td><code>bi-components/manifest</code>, <code>bi-components/validate</code></td>
