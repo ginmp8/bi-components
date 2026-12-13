@@ -3558,6 +3558,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An MCP server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#store" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4036,6 +4047,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An MCP server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#store" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4258,6 +4280,11 @@
 <td>The body is a batch, of at most <code>max_queries</code> queries. A <code>QueryError</code> or a <code>ValueError</code> raised by <code>resolve</code> becomes the error of that query alone. Any other exception is logged (logger <code>bi_components</code>) and answered with "Query failed": its detail never reaches the browser. Dates and <code>Decimal</code> values are made plain for JSON. <code>on_event</code> is called after each query, answered or refused, with its names and duration, never its rows: see <a href="../evals/#observability">Observability</a>.</td>
 <td>The HTTP layer: <code>answer_batch</code> takes a <code>dict</code> and returns one. Answer a <code>QueryError</code> it raises itself with a 400.</td>
 </tr>
+<tr>
+<td><code>answer_queries(queries, resolve, limits=Limits())</code></td>
+<td><code>answer_batch</code>, then the limits of a page: an answer of more than <code>max_rows</code> rows (2,000) or <code>max_bytes</code> (256 KB) is refused, and so is each answer past <code>max_batch_bytes</code> (1 MB) for the batch. Each answer gets <code>meta.computed_at</code>.</td>
+<td>The same as <code>answer_batch</code>; it raises a <code>ValueError</code> for a batch that is not one, or of more than <code>max_queries</code>.</td>
+</tr>
 </tbody>
 </table>
 <p>Other arguments of <code>validate_spec</code>: <code>comparisons</code> (the values of <code>compare</code> you know), <code>time_column</code> (the name of the time column of a time series, <code>"date"</code>), <code>values_metric</code> (a metric to add when a filter asks for the values of a dimension), and <code>sanitize_params</code>, a function that gets the <a href="../query-contract/#your-own-parameters"><code>param-*</code> attributes</a> and returns those to keep. Without it they are dropped.</p>
@@ -4403,6 +4430,80 @@
 </tbody>
 </table>
 <p>The render runs a small renderer: a wheel of your platform (Linux x64 and arm64, macOS, Windows) carries it as one executable, so there is no Node to install; the pure wheel uses the system's <code>node</code> (18 or later), and <code>BIC_RENDER_BIN</code> names one of your own. Each call starts it and waits for it to exit. Every argument, every class: <a href="../outputs/#python">Outputs, Python</a>. An example host: <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py"><code>render.py</code></a>.</p>
+<h2 id="mcp">An MCP server<a class="headerlink" href="#mcp" title="Permanent link">¶</a></h2>
+<p><code>bi_components.mcp</code> is an <a href="../mcp-server/">MCP server</a> whose answers are dashboards, with <a href="https://gofastmcp.com">FastMCP</a>: the five tools and the <code>ui://</code> resource of the example server, by the same names, with the same answers.</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"bi-components[mcp,yaml]"</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileSystemArtifactStore</span><span class="p">,</span> <span class="n">load_measures</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_mcp_server</span>
+
+<span class="n">engine</span> <span class="o">=</span> <span class="n">load_measures</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">)</span><span class="o">.</span><span class="n">duckdb</span><span class="p">(</span><span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"sales.duckdb"</span><span class="p">))</span>
+<span class="n">mcp</span> <span class="o">=</span> <span class="n">create_mcp_server</span><span class="p">(</span>
+    <span class="n">engine</span><span class="p">,</span>
+    <span class="n">rights</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>                                   <span class="c1"># every row; read the token of the session instead</span>
+    <span class="n">artifacts</span><span class="o">=</span><span class="n">FileSystemArtifactStore</span><span class="p">(</span><span class="s2">"artifacts"</span><span class="p">),</span>
+    <span class="n">artifact_url</span><span class="o">=</span><span class="k">lambda</span> <span class="n">saved</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"https://example.com/artifacts/</span><span class="si">{</span><span class="n">saved</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+    <span class="n">context</span><span class="o">=</span><span class="s2">"The orders of the shop, one row per order."</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="nd">@mcp</span><span class="o">.</span><span class="n">tool</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">search_sources</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>                      <span class="c1"># a tool of your application, next to them</span>
+    <span class="k">return</span> <span class="s2">"..."</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">mcp</span><span class="o">.</span><span class="n">http_app</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"/mcp"</span><span class="p">,</span> <span class="n">stateless_http</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">json_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>   <span class="c1"># uvicorn app:app</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>create_mcp_server(engine, *, ...)</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>engine</code></td>
+<td><code>query(spec, rights)</code> and <code>capabilities</code>: an engine of the package, or yours. With <code>check_select(sql)</code> and <code>select(sql)</code>, <code>query_data</code> also takes one <code>SELECT</code>.</td>
+</tr>
+<tr>
+<td><code>rights()</code></td>
+<td>The rights of whoever calls a tool, read at each call (<code>{dimension: [values]}</code>; <code>None</code>: every row).</td>
+</tr>
+<tr>
+<td><code>author()</code></td>
+<td>Who saves an artifact: the email or subject of the OAuth token by default (<code>token_author</code>).</td>
+</tr>
+<tr>
+<td><code>results</code></td>
+<td>Where the results of <code>query_data</code> are kept, a <code>ResultStore</code>: a <code>MemoryResultStore()</code> by default. Another storage (shared by the instances of a server) is a subclass with <code>save</code>, <code>get</code> and <code>spec</code>.</td>
+</tr>
+<tr>
+<td><code>artifacts</code>, <code>artifact_url</code></td>
+<td>Where <code>save_artifact</code> saves: an <code>ArtifactStore</code>, or a function <code>save(html, *, title, artifact_id, author)</code> that returns what it saved (<code>id</code>, <code>version</code>) and raises <code>ValueError</code> to refuse (a review, a pull request); <code>artifact_url(saved)</code>, the address the tool gives. Without <code>artifacts</code>, no <code>save_artifact</code>.</td>
+</tr>
+<tr>
+<td><code>script</code></td>
+<td>The address of <code>bi-components-host.js</code> the interface loads: jsDelivr at the version of the package by default, or your server's (<a href="#static-dir"><code>static_dir()</code></a>).</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>What the model is told of the data, at the end of the reference.</td>
+</tr>
+<tr>
+<td><code>limits</code></td>
+<td><code>ToolLimits</code>: the <code>Limits</code> of <code>answer_queries</code> (<code>max_rows</code> also bounds a result of <code>query_data</code>), <code>max_html</code> (200,000), <code>max_shown</code> (120,000), <code>max_state_bytes</code> (100,000), <code>extract_rows</code> (20).</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td>The tools to register, among <code>TOOLS</code>: all by default. Leave one out to write your own under its name.</td>
+</tr>
+<tr>
+<td><code>name</code>, <code>version</code>, <code>instructions</code>, and the rest</td>
+<td>Given to <code>FastMCP</code> (<code>website_url</code>, <code>icons</code>, <code>auth</code>...).</td>
+</tr>
+</tbody>
+</table>
+<p>The server is a <code>FastMCP</code>: mount <code>http_app</code> in FastAPI, or open it with the in-memory <code>fastmcp.Client</code>, as the playground does. <code>MODEL_TOOLS</code> names the tools a model calls (<code>run_queries</code> is for the dashboards). The <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/tools.py">example server</a> wires it on its engine, stores and identity. <code>import bi_components</code> needs no FastMCP; <code>import bi_components.mcp</code> without it says what to install.</p>
 <h2 id="store">Keep artifacts and conversations<a class="headerlink" href="#store" title="Permanent link">¶</a></h2>
 <p>An application that saves the dashboards of a model, and the conversations that wrote them, keeps both with <code>bi_components.store</code>: a base class each, <code>ArtifactStore</code> and <code>ConversationStore</code>, and their implementation in a folder.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Conversation</span><span class="p">,</span> <span class="n">FileSystemArtifactStore</span><span class="p">,</span> <span class="n">FileSystemConversationStore</span>
@@ -4451,7 +4552,7 @@
 </tr>
 </tbody>
 </table>
-<p>In the folder, an artifact is a folder of JSON files, one per version (<code>&lt;id&gt;/1.json</code>), and a conversation one JSON file (<code>&lt;id&gt;.json</code>). A version is written in a temporary file, then linked to its number only if no other writer took it: two processes that save at once get two versions, and no reader sees half a file. An id is 1 to 64 lowercase letters, digits, <code>-</code> and <code>_</code>, so never a path: anything else raises <code>ValueError</code>. <code>FileSystemArtifactStore(root, limit=500)</code> keeps the 500 artifacts saved last. The methods are synchronous: call them from a thread in an async server. Another storage, a database or object storage, is a subclass with the same methods. The example server keeps the artifacts of <code>save_artifact</code> and the conversations of the playground with them (<a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/stores.py"><code>stores.py</code></a>).</p>
+<p>In the folder, an artifact is a folder of JSON files, one per version (<code>&lt;id&gt;/1.json</code>), and a conversation one JSON file (<code>&lt;id&gt;.json</code>). A version is written in a temporary file, then linked to its number only if no other writer took it: two processes that save at once get two versions, and no reader sees half a file. An id is 1 to 64 lowercase letters, digits, <code>-</code> and <code>_</code>, so never a path: anything else raises <code>ValueError</code>. <code>FileSystemArtifactStore(root, limit=500)</code> keeps the 500 artifacts saved last. The methods are synchronous: call them from a thread in an async server. Another storage, a database or object storage, is a subclass with the same methods. <code>ResultStore</code> and <code>MemoryResultStore</code>, the results of <code>query_data</code>, are in <code>bi_components.store</code> too: see <a href="#mcp">An MCP server</a>. The example server keeps the artifacts of <code>save_artifact</code> and the conversations of the playground with them (<a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/stores.py"><code>stores.py</code></a>).</p>
 <h2 id="three-examples-one-engine">Three examples, one engine<a class="headerlink" href="#three-examples-one-engine" title="Permanent link">¶</a></h2>
 <p>All three run on the same <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml"><code>measures.yaml</code></a>, and the engine of the package: <code>load_measures(...).duckdb(connection)</code> calls <code>validate_spec</code> and <code>restrict_filters</code>, then looks the names up in the file. <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py"><code>engines/duckdb.py</code></a> wraps it and declares a named query; <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py"><code>demo_data.py</code></a> loads the data. The playground can also answer with <a href="../semantic-layers/#metricflow">MetricFlow</a>, on a dbt project with the same names: a choice of its account menu.</p>
 <table>

@@ -4000,8 +4000,8 @@
 <p><img alt="The playground: a model calls the tools of an MCP server; frozen figures in the thread, live dashboards in a panel, every query answered by the server with the rights of the viewer" src="https://unytics.io/bi-components/assets/diagrams/playground.svg" /></p>
 <ol>
 <li>The model of the playground calls the <strong>same tools as a model in Claude</strong>: <code>bi_components_reference</code>, <code>query_data</code>, <code>show_dashboard</code>, <code>save_artifact</code>. <code>agent.py</code> calls the MCP server of <code>tools.py</code> through the in-memory client of FastMCP. No model runs online: the conversations are recorded (<code>conversations.py</code>) and replayed through the same tools when the server starts.</li>
-<li>A <strong>visual</strong> of the thread holds frozen figures (<code>table="q_..."</code>), in a sandboxed frame that asks nothing. A <strong>live dashboard</strong> is an artifact, opened in the panel: <code>embedDashboard</code> checks each query, gathers them for 10 ms, and sends them to <code>POST api/queries</code> with the profile and the engine.</li>
-<li>The MCP tools and the API are two doors to one function, <code>answer_queries</code> in <code>tools.py</code>: the same caps (2,000 rows and 256 KB per answer, 100 queries per batch), the same errors. Every query is rebuilt from known names and read with the rights of the viewer; an empty list of allowed values means "access denied".</li>
+<li>A <strong>visual</strong> of the thread holds frozen figures (<code>table="q_..."</code>), in a sandboxed frame that asks nothing. A <strong>live dashboard</strong> is an artifact, opened in the panel: <code>embedDashboard</code> checks each query and sends it alone to <code>POST api/queries</code>, with the profile and the engine.</li>
+<li>The MCP tools and the API are two doors to one function, <code>answer_queries</code> of the package: the same caps (2,000 rows and 256 KB per answer, 100 queries per batch), the same errors. Every query is rebuilt from known names and read with the rights of the viewer; an empty list of allowed values means "access denied".</li>
 </ol>
 <h2 id="run-it-locally">Run it locally<a class="headerlink" href="#run-it-locally" title="Permanent link">¶</a></h2>
 <p>From the root of the repository:</p>
@@ -4042,7 +4042,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 </tr>
 <tr>
 <td><code>tools.py</code></td>
-<td>The MCP server: five tools, the <code>ui://</code> resource, <code>answer_queries()</code></td>
+<td>The MCP server: <code>create_mcp_server</code> of <code>bi_components.mcp</code>, wired</td>
 </tr>
 <tr>
 <td><code>engines/</code></td>
@@ -4050,7 +4050,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 </tr>
 <tr>
 <td><code>stores.py</code></td>
-<td>Results, dashboards, conversations</td>
+<td>Dashboards, conversations</td>
 </tr>
 <tr>
 <td><code>identity.py</code></td>
@@ -4102,7 +4102,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 <tr>
 <td>Stores</td>
 <td><code>stores.py</code></td>
-<td><code>save</code>, <code>get</code>, <code>spec</code>, <code>forget</code> (results); subclasses of <code>ArtifactStore</code>, <code>ConversationStore</code></td>
+<td>subclasses of <code>ResultStore</code> (<code>save</code>, <code>get</code>, <code>spec</code>), <code>ArtifactStore</code>, <code>ConversationStore</code></td>
 </tr>
 <tr>
 <td>Identity</td>
