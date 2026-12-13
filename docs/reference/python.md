@@ -36,6 +36,26 @@ def queries(body: dict, user = Depends(current_user)):
 
 This endpoint answers the components written with `table="sales"` (SQL expressions). For named measures (`measure="revenue"`), `resolve` looks the names up in your own dictionary instead of calling `compile_sql`: see [Your server](../guides/your-server.md).
 
+### Serve the library from your server { #static-dir }
+
+The package carries the JavaScript library at exactly its own version. `static_dir()` is its folder: mount it, and your pages load the library from your own origin, at the version that checks their queries.
+
+``` python
+from fastapi.staticfiles import StaticFiles
+from bi_components import static_dir
+
+app.mount("/bi", StaticFiles(directory=static_dir()), name="bi")
+
+@app.middleware("http")
+async def library_cors(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/bi/"):
+        response.headers["Access-Control-Allow-Origin"] = "*"  # sandboxed frames have no origin
+    return response
+```
+
+A page then loads `<script src="/bi/bi-components.js" defer></script>`, or imports `embedDashboard` from `/bi/bi-components-host.js`; an MCP App gets the full address, `mcp_app_page("https://example.com/bi/bi-components-host.js")`. Run from a clone of the repository without building the package, it is `dist/`. Two cases load another copy: a result of `show_dashboard` written with another version is shown with that version, from jsDelivr (`mcp_app_page(..., version=...)`), and an artifact saved in Claude loads `artifact_script()`, pinned on jsDelivr, since Claude serves no file of yours.
+
 ## Streamlit in five lines { #streamlit }
 
 ``` bash
@@ -231,7 +251,7 @@ conversations.save(conversation)
 | | |
 |---|---|
 | `ArtifactVersion` | `id`, `version` (from 1), `title`, `html`, `author`, `created_at`, `metadata`: a version never changes, but for its `metadata`. |
-| `save(html, *, title, artifact_id=None, author=None, metadata=None)` | A new version of `artifact_id` (its first if it has none), or a new artifact under a random id. |
+| `save(html, *, title, artifact_id=None, author=None, metadata=None)` | A new version of `artifact_id` (its first if it has none), or a new artifact under a random id. Its `metadata` records `library_version`, the version of the library of the package, unless you give one. |
 | `get(id, version=None)`, `versions(id)`, `list()`, `delete(id)` | The latest or one version, every version, the latest of each artifact, and deletion. |
 | `update_metadata(id, version, changes)` | A status, a pull request, a review: merged into the `metadata` of a version. |
 | `Conversation` | `id`, `title`, `messages` (JSON objects with a `role`, in the format of your model), `artifacts` (`{"id", "version"}`), `metadata`, `created_at`, `updated_at`. |

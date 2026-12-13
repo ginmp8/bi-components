@@ -2,6 +2,17 @@
 
 The API is still settling: until 2.0.0, a minor version (1.x.0) may change it, and its section says what to change. Pin a version for a page that must not change. From 2.0.0, versions will follow [semantic versioning](https://semver.org/): only a new major version breaks an existing dashboard or integration.
 
+## Unreleased
+
+### Added
+
+- `bi_components.static_dir()`: the folder of the JavaScript library the Python package carries, at exactly its version (`dist/` when the package is used from a clone, not built). Mount it in FastAPI, `app.mount("/bi", StaticFiles(directory=static_dir()))`, and pages load `/bi/bi-components.js` from your own origin. See [Serve the library from your server](https://unytics.io/bi-components/reference/python/#static-dir).
+- `ArtifactStore.save` records `library_version`, the version of the library of the package, in the metadata of each version, unless the caller gives one.
+
+### Changed
+
+- The example server (the MCP App, the page of a saved artifact, the playground) and the Open WebUI example serve the library from the Python package (`static_dir()`), from their own origin: the playground no longer loads the build of the main branch from the site, and `BI_COMPONENTS_URL` and `STATIC_DIR` are gone. Two cases still load jsDelivr: a result of `show_dashboard` written with another version (`mcp_app_page(..., version=...)`), and an artifact saved in Claude (`artifact_script()`).
+
 ## 1.16.0 (2026-12-13)
 
 Artifacts and conversations kept in Python, and Send a test of a card. One change a viewer sees: the Teams, Slack and Google Chat tabs no longer download JSON files nor have **Copy JSON** in their row of actions; the JSON is in their new Code view (see **Changed** below).

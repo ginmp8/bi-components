@@ -125,7 +125,7 @@ pytest docs/examples/server                           # the tests of the server,
 | Variable | |
 |---|---|
 | `PUBLIC_URL` | The public address of the MCP endpoint, `http://localhost:8080/mcp` by default. The endpoint is served at its path, and the interface loads `PUBLIC_URL/static/bi-components-host.js`: the client lets it load from that origin only. Behind a tunnel, give the address of the tunnel. |
-| `STATIC_DIR`, `DATA_DIR` | Where `dist/` and `orders.csv` are: those of the repository by default. |
+| `DATA_DIR` | Where `orders.csv` is: that of the repository by default. The library comes from the Python package (`static_dir()`). |
 
 ### The online server
 

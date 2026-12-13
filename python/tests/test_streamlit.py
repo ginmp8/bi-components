@@ -28,6 +28,7 @@ PYTHON = HERE.parent
 sys.path.insert(0, str(PYTHON / "src"))
 
 import bi_components  # noqa: E402
+import bi_components.mcp_app  # noqa: E402
 import bi_components.streamlit as module  # noqa: E402
 
 PACKAGE = Path(bi_components.__file__).resolve().parent
@@ -293,6 +294,22 @@ class PackagingTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "npm run build"):
                 module._component()
         module._component.cache_clear()
+
+    def test_static_dir_is_the_folder_of_the_library(self):
+        import bi_components.validate as validate
+
+        folder = bi_components.static_dir()
+        self.assertIn("static_dir", bi_components.__all__)
+        # The files a page and its frames load, at the version of the package: the copy in the package, else dist/
+        for name in ("bi-components.js", "bi-components-host.js", "echarts.js", "ssf.js", "layout.css", "inter.woff2", "conversation.css"):
+            self.assertTrue((folder / name).is_file(), name)
+        self.assertEqual(json.loads((folder / "bi-components.manifest.json").read_text(encoding="utf-8"))["version"], bi_components.mcp_app.library_version())
+        with tempfile.TemporaryDirectory() as empty, tempfile.TemporaryDirectory() as dist:
+            (Path(dist) / "bi-components-host.js").write_text("// dist", encoding="utf-8")
+            with mock.patch.object(validate, "PLACES", (Path(empty), Path(dist))):
+                self.assertEqual(bi_components.static_dir(), Path(dist))   # from the repository, not built
+            with mock.patch.object(validate, "PLACES", (Path(empty),)), self.assertRaisesRegex(RuntimeError, "npm run build"):
+                bi_components.static_dir()
 
     def build_script(self, root: Path):
         """setup.py of a copy of python/, imported: what every build of the package runs before setuptools.
