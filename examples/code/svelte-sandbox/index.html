@@ -4000,7 +4000,7 @@
 <p><img alt="The sandbox setup: the dashboard runs in a frame without network, the Host checks each query and your server answers" src="https://unytics.io/bi-components/assets/diagrams/sandbox.svg" /></p>
 <ol>
 <li>An <a href="https://svelte.dev/docs/svelte/@attach">attachment</a> (<code>{@attach sandbox}</code>) creates the frame when its <code>&lt;div&gt;</code> enters the page and destroys it when it leaves. The module of the Host is imported there, in the browser.</li>
-<li><code>resolveQuery</code> (<code>src/lib/queries.js</code>) sends the queries of one render in one <code>POST</code>, with the viewer it reads when the batch leaves: another viewer never creates the frame again.</li>
+<li><code>resolveQuery</code> (<code>src/lib/queries.js</code>, <code>httpResolver</code> of the library) sends each query in its own <code>POST</code>, with the viewer it reads when the query leaves: each component draws as soon as its answer arrives, and another viewer never creates the frame again.</li>
 <li><code>$effect</code> calls <code>dashboard.setState</code>, and the dashboard asks again. The server applies the row-level security of the viewer; in a real app it reads the viewer from the session.</li>
 </ol>
 <h2 id="run-it-locally">Run it locally<a class="headerlink" href="#run-it-locally" title="Permanent link">¶</a></h2>

@@ -764,17 +764,13 @@ One endpoint of yours, one `POST` per render. Behind it, any engine: a file of m
 
 === "Sandbox"
 
-    The queries of one render leave together, in one `POST` (`send`, in the same file).
+    One `POST` per query (`httpResolver`): each component draws as soon as its own answer arrives.
 
     ``` js title="fastapi-sandbox/index.html"
-    function resolveQuery(spec) {
-      return new Promise((resolve, reject) => {
-        pending.push({ spec, resolve, reject });
-        if (pending.length === 1) {
-          setTimeout(send, 10);
-        }
-      });
-    }
+    // One request per query, with who is looking: each component draws as soon as its own answer arrives.
+    //   POST { profile, queries: { q: query } }  ->  { answers: { q: { rows, meta } | { error } } }
+    // A real application identifies the viewer from its session instead (its cookies go with each request).
+    const resolveQuery = httpResolver(QUERIES_URL, { body: () => ({ profile: profile.value }) });
     ```
 
 ### Cube
@@ -1936,7 +1932,7 @@ A model writes the dashboard, your backend decides what each viewer sees. The gu
 ![The sandbox setup: the dashboard runs in a frame without network, the Host checks each query and your server answers](https://unytics.io/bi-components/assets/diagrams/sandbox.svg)
 
 1. The page fetches `../data/dashboard.html` and gives it to `embedDashboard`, in a frame with no network.
-2. The frame asks for measures by name. `resolveQuery` sends the queries of one render in one `POST`, with the profile.
+2. The frame asks for measures by name. `resolveQuery` (`httpResolver` of the library) sends each query in its own `POST`, with the profile: each component draws as soon as its answer arrives.
 3. The server of the playground answers `api/queries` on DuckDB, after the row-level security of the profile. In a real app it reads the viewer from the session.
 
 ## Run it locally
@@ -2338,7 +2334,7 @@ A model or another user writes the dashboard; your app shows it without trusting
 ![The sandbox setup: the dashboard runs in a frame without network, the Host checks each query and your server answers](https://unytics.io/bi-components/assets/diagrams/sandbox.svg)
 
 1. `SandboxedDashboard` puts `data/dashboard.html` in a frame with no network and no access to the app.
-2. The frame asks for measures by name. The Host checks each query, then `resolveQuery` (`src/queries.js`) sends the queries of one render in one `POST`, with the viewer.
+2. The frame asks for measures by name. The Host checks each query, then `resolveQuery` (`src/queries.js`, `httpResolver` of the library) sends each query in its own `POST`, with the viewer: each component draws as soon as its answer arrives.
 3. The server of the playground answers `POST api/queries` on DuckDB, after the row-level security of the viewer. In a real app it reads the viewer from the session.
 
 ## Run it locally
@@ -2436,7 +2432,7 @@ A model or another user writes the dashboard; your app shows it without trusting
 ![The sandbox setup: the dashboard runs in a frame without network, the Host checks each query and your server answers](https://unytics.io/bi-components/assets/diagrams/sandbox.svg)
 
 1. `SandboxedDashboard` puts `data/dashboard.html` in a frame with no network and no access to the app.
-2. The frame asks for measures by name. The Host checks each query, then `resolveQuery` (`src/queries.js`) sends the queries of one render in one `POST`, with the viewer.
+2. The frame asks for measures by name. The Host checks each query, then `resolveQuery` (`src/queries.js`, `httpResolver` of the library) sends each query in its own `POST`, with the viewer: each component draws as soon as its answer arrives.
 3. The server of the playground answers `POST api/queries` on DuckDB, after the row-level security of the viewer. In a real app it reads the viewer from the session.
 
 ## Run it locally
@@ -2533,7 +2529,7 @@ A model or another user writes the dashboard; your app shows it without trusting
 ![The sandbox setup: the dashboard runs in a frame without network, the Host checks each query and your server answers](https://unytics.io/bi-components/assets/diagrams/sandbox.svg)
 
 1. An [attachment](https://svelte.dev/docs/svelte/@attach) (`{@attach sandbox}`) creates the frame when its `<div>` enters the page and destroys it when it leaves. The module of the Host is imported there, in the browser.
-2. `resolveQuery` (`src/lib/queries.js`) sends the queries of one render in one `POST`, with the viewer it reads when the batch leaves: another viewer never creates the frame again.
+2. `resolveQuery` (`src/lib/queries.js`, `httpResolver` of the library) sends each query in its own `POST`, with the viewer it reads when the query leaves: each component draws as soon as its answer arrives, and another viewer never creates the frame again.
 3. `$effect` calls `dashboard.setState`, and the dashboard asks again. The server applies the row-level security of the viewer; in a real app it reads the viewer from the session.
 
 ## Run it locally
@@ -2993,11 +2989,11 @@ A chat whose answers are dashboards, through the tools of an MCP server, with th
 ``` html
 <div id="dashboard" style="height: 600px"></div>
 <script type="module">
-  import { embedDashboard } from 'https://unytics.io/bi-components/dist/bi-components-host.js';
+  import { embedDashboard, httpResolver } from 'https://unytics.io/bi-components/dist/bi-components-host.js';
 
   embedDashboard(document.getElementById('dashboard'), {
     html: dashboardHtml,   // untrusted: it only ever lives in the frame
-    resolveQuery: (query) => fetch('/api/query', { method: 'POST', body: JSON.stringify(query) }).then((r) => r.json()),
+    resolveQuery: httpResolver('/api/queries'),   // one POST per query
   });
 </script>
 ```
@@ -3006,7 +3002,7 @@ A chat whose answers are dashboards, through the tools of an MCP server, with th
 
 ## 2. Answer the queries
 
-`resolveQuery` receives a description of a chart, never SQL. Return `{ rows, meta }`, most often from [your server](your-server.md#2-answer-the-queries), which says which names exist, or from a [file](on-a-file.md#3-in-a-sealed-frame). Throw an `Error` to refuse: its message shows in the chart, and goes back to the model.
+`resolveQuery` receives a description of a chart, never SQL. Return `{ rows, meta }`, most often from [your server](your-server.md#2-answer-the-queries), which says which names exist, or from a [file](on-a-file.md#3-in-a-sealed-frame). Throw an `Error` to refuse: its message shows in the chart, and goes back to the model. With a server like FastAPI, [`httpResolver`](../reference/embed-dashboard.md#httpresolver) sends one request per query, not a batch: each chart draws as soon as its own answer arrives, and a fast score card never waits for a slow table.
 
 ``` json
 { "mode": "semantic", "metrics": ["revenue"], "dimensions": ["country"], "filters": { "channel": "Web" } }
@@ -7203,7 +7199,7 @@ const dashboard = embedDashboard(container, options);
 
 | Option | |
 |---|---|
-| `resolveQuery(query)` | **Required.** Gets every query once validated, and answers it: `{ rows, meta }`, or a promise of it. `query.mode` is `'semantic'`, `'table'` or `'named'`. Throw for what you do not accept: the message is shown in the component that asked. |
+| `resolveQuery(query)` | **Required.** Gets every query once validated, and answers it: `{ rows, meta }`, or a promise of it. `query.mode` is `'semantic'`, `'table'` or `'named'`. Throw for what you do not accept: the message is shown in the component that asked. On an endpoint of yours: `httpResolver(url)`, below. |
 | `html` | The dashboard: a string of HTML. Without it, nothing is shown until `load(html)`. |
 | `json` | The dashboard in its [JSON form](../guides/api.md#the-json-form), in place of `html`. |
 | `state` | `{ filters, dateRange, options, variables, theme }` at start. |
@@ -7330,6 +7326,16 @@ The option is off by default: without it the frame is never asked, and `print()`
 ## Engines in the Host
 
 The frame never calls an engine itself, even one that runs in the browser. Your page does, in `resolveQuery`, after the checks of `embedDashboard`.
+
+### `httpResolver(url, options)`: your endpoint { #httpresolver }
+
+``` js
+import { embedDashboard, httpResolver } from 'https://cdn.jsdelivr.net/npm/bi-components@1.16.0/dist/bi-components-host.js';
+
+embedDashboard(element, { html, resolveQuery: httpResolver('/api/queries', { body: () => ({ profile }) }) });
+```
+
+One `POST` per query, in the protocol of [`<source-api>`](../components.md#source-api) with one query: `{ ...body, queries: { q: query } }`, answered `{ answers: { q: { rows, meta } | { error } } }`, which `answer_batch` of the Python package answers. Each component draws as soon as its own answer arrives: a fast score card never waits for a slow table. `body` and `headers` are objects, or functions called for each query; the cookies of the page go to its own origin. A refusal, an HTTP error or a missing answer is the error of that query, shown in its component.
 
 ### DuckDB-WASM: dashboards with `<source-table>`
 
@@ -7730,14 +7736,10 @@ Behind your backend, any engine: a [file of measures](../guides/measures-and-sql
     ```
 
     ``` js title="fastapi-sandbox/index.html"
-    function resolveQuery(spec) {
-      return new Promise((resolve, reject) => {
-        pending.push({ spec, resolve, reject });
-        if (pending.length === 1) {
-          setTimeout(send, 10);
-        }
-      });
-    }
+    // One request per query, with who is looking: each component draws as soon as its own answer arrives.
+    //   POST { profile, queries: { q: query } }  ->  { answers: { q: { rows, meta } | { error } } }
+    // A real application identifies the viewer from its session instead (its cookies go with each request).
+    const resolveQuery = httpResolver(QUERIES_URL, { body: () => ({ profile: profile.value }) });
     ```
 
 === "Cube"

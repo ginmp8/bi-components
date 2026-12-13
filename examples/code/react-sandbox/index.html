@@ -4000,7 +4000,7 @@
 <p><img alt="The sandbox setup: the dashboard runs in a frame without network, the Host checks each query and your server answers" src="https://unytics.io/bi-components/assets/diagrams/sandbox.svg" /></p>
 <ol>
 <li><code>SandboxedDashboard</code> puts <code>data/dashboard.html</code> in a frame with no network and no access to the app.</li>
-<li>The frame asks for measures by name. The Host checks each query, then <code>resolveQuery</code> (<code>src/queries.js</code>) sends the queries of one render in one <code>POST</code>, with the viewer.</li>
+<li>The frame asks for measures by name. The Host checks each query, then <code>resolveQuery</code> (<code>src/queries.js</code>, <code>httpResolver</code> of the library) sends each query in its own <code>POST</code>, with the viewer: each component draws as soon as its answer arrives.</li>
 <li>The server of the playground answers <code>POST api/queries</code> on DuckDB, after the row-level security of the viewer. In a real app it reads the viewer from the session.</li>
 </ol>
 <h2 id="run-it-locally">Run it locally<a class="headerlink" href="#run-it-locally" title="Permanent link">¶</a></h2>
