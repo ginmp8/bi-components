@@ -3558,6 +3558,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep artifacts and conversations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#three-examples-one-engine" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4025,6 +4036,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep artifacts and conversations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#three-examples-one-engine" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4366,6 +4388,55 @@
 </tbody>
 </table>
 <p>The render runs a small renderer: a wheel of your platform (Linux x64 and arm64, macOS, Windows) carries it as one executable, so there is no Node to install; the pure wheel uses the system's <code>node</code> (18 or later), and <code>BIC_RENDER_BIN</code> names one of your own. Each call starts it and waits for it to exit. Every argument, every class: <a href="../outputs/#python">Outputs, Python</a>. An example host: <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py"><code>render.py</code></a>.</p>
+<h2 id="store">Keep artifacts and conversations<a class="headerlink" href="#store" title="Permanent link">¶</a></h2>
+<p>An application that saves the dashboards of a model, and the conversations that wrote them, keeps both with <code>bi_components.store</code>: a base class each, <code>ArtifactStore</code> and <code>ConversationStore</code>, and their implementation in a folder.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Conversation</span><span class="p">,</span> <span class="n">FileSystemArtifactStore</span><span class="p">,</span> <span class="n">FileSystemConversationStore</span>
+
+<span class="n">artifacts</span> <span class="o">=</span> <span class="n">FileSystemArtifactStore</span><span class="p">(</span><span class="s2">"data/artifacts"</span><span class="p">)</span>
+<span class="n">saved</span> <span class="o">=</span> <span class="n">artifacts</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">)</span>            <span class="c1"># a new artifact: version 1, a new id</span>
+<span class="n">artifacts</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">html2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="n">artifact_id</span><span class="o">=</span><span class="n">saved</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>           <span class="c1"># version 2</span>
+
+<span class="n">conversations</span> <span class="o">=</span> <span class="n">FileSystemConversationStore</span><span class="p">(</span><span class="s2">"data/conversations"</span><span class="p">)</span>
+<span class="n">conversation</span> <span class="o">=</span> <span class="n">Conversation</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">)</span>
+<span class="n">conversation</span><span class="o">.</span><span class="n">add_message</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"How are sales?"</span><span class="p">})</span>
+<span class="n">conversation</span><span class="o">.</span><span class="n">add_artifact</span><span class="p">(</span><span class="n">saved</span><span class="p">)</span>                                    <span class="c1"># {"id", "version"}</span>
+<span class="n">conversations</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">conversation</span><span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ArtifactVersion</code></td>
+<td><code>id</code>, <code>version</code> (from 1), <code>title</code>, <code>html</code>, <code>author</code>, <code>created_at</code>, <code>metadata</code>: a version never changes, but for its <code>metadata</code>.</td>
+</tr>
+<tr>
+<td><code>save(html, *, title, artifact_id=None, author=None, metadata=None)</code></td>
+<td>A new version of <code>artifact_id</code> (its first if it has none), or a new artifact under a random id.</td>
+</tr>
+<tr>
+<td><code>get(id, version=None)</code>, <code>versions(id)</code>, <code>list()</code>, <code>delete(id)</code></td>
+<td>The latest or one version, every version, the latest of each artifact, and deletion.</td>
+</tr>
+<tr>
+<td><code>update_metadata(id, version, changes)</code></td>
+<td>A status, a pull request, a review: merged into the <code>metadata</code> of a version.</td>
+</tr>
+<tr>
+<td><code>Conversation</code></td>
+<td><code>id</code>, <code>title</code>, <code>messages</code> (JSON objects with a <code>role</code>, in the format of your model), <code>artifacts</code> (<code>{"id", "version"}</code>), <code>metadata</code>, <code>created_at</code>, <code>updated_at</code>.</td>
+</tr>
+<tr>
+<td><code>ConversationStore</code></td>
+<td><code>save(conversation)</code>, <code>get(id)</code>, <code>list()</code> (the most recent first), <code>delete(id)</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>In the folder, an artifact is a folder of JSON files, one per version (<code>&lt;id&gt;/1.json</code>), and a conversation one JSON file (<code>&lt;id&gt;.json</code>). A version is written in a temporary file, then linked to its number only if no other writer took it: two processes that save at once get two versions, and no reader sees half a file. An id is 1 to 64 lowercase letters, digits, <code>-</code> and <code>_</code>, so never a path: anything else raises <code>ValueError</code>. <code>FileSystemArtifactStore(root, limit=500)</code> keeps the 500 artifacts saved last. The methods are synchronous: call them from a thread in an async server. Another storage, a database or object storage, is a subclass with the same methods. The example server keeps the artifacts of <code>save_artifact</code> and the conversations of the playground with them (<a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/stores.py"><code>stores.py</code></a>).</p>
 <h2 id="three-examples-one-engine">Three examples, one engine<a class="headerlink" href="#three-examples-one-engine" title="Permanent link">¶</a></h2>
 <p>All three run on the same <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml"><code>measures.yaml</code></a>, and the engine of the package: <code>load_measures(...).duckdb(connection)</code> calls <code>validate_spec</code> and <code>restrict_filters</code>, then looks the names up in the file. <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py"><code>engines/duckdb.py</code></a> wraps it and declares a named query; <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py"><code>demo_data.py</code></a> loads the data. The playground can also answer with <a href="../semantic-layers/#metricflow">MetricFlow</a>, on a dbt project with the same names: a choice of its account menu.</p>
 <table>

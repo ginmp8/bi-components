@@ -4023,6 +4023,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 | `CORS_ORIGINS` | Pages of other origins allowed to call the API, e.g. `http://localhost:8000`. None by default. |
 | `STATIC_DIR` | Where `dist/` is: that of the repository by default. |
 | `DATA_DIR` | Where the example data is: `docs/examples/data` by default. |
+| `STORE_DIR` | The folder of the stores (temporary). |
 | `DEMO_TODAY` | Today, `YYYY-MM-DD`, for the tests: the orders end the day before (`2026-12-01` leaves the dates of the file). The date of the server by default. |
 
 </details>
@@ -4050,7 +4051,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 </tr>
 <tr>
 <td><code>stores.py</code></td>
-<td>The results of <code>query_data</code> and the saved dashboards, in memory</td>
+<td>Results, dashboards, conversations</td>
 </tr>
 <tr>
 <td><code>identity.py</code></td>
@@ -4102,7 +4103,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 <tr>
 <td>Stores</td>
 <td><code>stores.py</code></td>
-<td><code>save</code>, <code>get</code>, <code>spec</code>, <code>forget</code> (results); <code>save</code>, <code>get</code>, <code>versions</code> (dashboards)</td>
+<td><code>save</code>, <code>get</code>, <code>spec</code>, <code>forget</code> (results); subclasses of <code>ArtifactStore</code>, <code>ConversationStore</code></td>
 </tr>
 <tr>
 <td>Identity</td>
@@ -4116,7 +4117,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 </tr>
 </tbody>
 </table>
-<p>The stores are in memory, so the online service runs <strong>one instance at most</strong>. With stores that last (object storage, a database), it can run as many as you like: nothing else keeps state between two requests.</p>
+<p>The stores are in the instance, so the online service runs <strong>one instance at most</strong>. With stores that last (object storage, a database), it can run as many as you like: nothing else keeps state between two requests.</p>
 
 
 

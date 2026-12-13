@@ -883,6 +883,7 @@ The playground is at <http://localhost:8080/>, the MCP endpoint at `http://local
 | `CORS_ORIGINS` | Pages of other origins allowed to call the API, e.g. `http://localhost:8000`. None by default. |
 | `STATIC_DIR` | Where `dist/` is: that of the repository by default. |
 | `DATA_DIR` | Where the example data is: `docs/examples/data` by default. |
+| `STORE_DIR` | The folder of the stores (temporary). |
 | `DEMO_TODAY` | Today, `YYYY-MM-DD`, for the tests: the orders end the day before (`2026-12-01` leaves the dates of the file). The date of the server by default. |
 
 </details>
@@ -894,7 +895,7 @@ The playground is at <http://localhost:8080/>, the MCP endpoint at `http://local
 | `server.py` | The wiring: the block "Configuration", one line per part; `create_app()`; the routes |
 | `tools.py` | The MCP server: five tools, the `ui://` resource, `answer_queries()` |
 | `engines/` | One file per engine: DuckDB on `measures.yaml`, MetricFlow, the dbt Semantic Layer, Cube |
-| `stores.py` | The results of `query_data` and the saved dashboards, in memory |
+| `stores.py` | Results, dashboards, conversations |
 | `identity.py` | The viewer profiles, the rights of an MCP session |
 | `agent.py`, `system_prompt.md`, `conversations.py` | The loop of the model (at most 12 calls per question), its prompt, the recordings |
 | `playground.py`, `static/playground_ui.*` | The page of the playground and its interface |
@@ -912,11 +913,11 @@ Write a class with the same methods, instantiate it in the block "Configuration"
 | Piece | File | Methods to write |
 |---|---|---|
 | Engine | `engines/` | `query(spec, rights) -> {"rows", "meta"}` (a `ValueError` refuses), `capabilities`; `select(sql, rights)` to take SQL too |
-| Stores | `stores.py` | `save`, `get`, `spec`, `forget` (results); `save`, `get`, `versions` (dashboards) |
+| Stores | `stores.py` | `save`, `get`, `spec`, `forget` (results); subclasses of `ArtifactStore`, `ConversationStore` |
 | Identity | `identity.py` | `rights(profile)`, `session_rights()`, `author()`, from your session or token |
 | Model | `BIC_MODEL=module:function` | `ask(*, system, messages, tools) -> {"text", "tool_calls"}` |
 
-The stores are in memory, so the online service runs **one instance at most**. With stores that last (object storage, a database), it can run as many as you like: nothing else keeps state between two requests.
+The stores are in the instance, so the online service runs **one instance at most**. With stores that last (object storage, a database), it can run as many as you like: nothing else keeps state between two requests.
 
 ---
 
@@ -9803,9 +9804,9 @@ The parts that come from the package: `bi_components.mcp_app` (the page of the i
 
 
     def mcp_server(*, engine: Any, results: Any, artifacts: Any, identity: Any, public_url: str, context: str = "",
-                   artifact_url: Callable[[dict], str] | None = None) -> FastMCP:
+                   artifact_url: Callable[[Any], str] | None = None) -> FastMCP:
         """The MCP server: its tools and the ui:// resource of its interface, on `engine`, keeping the results of
-        query_data in `results` and the saved artifacts in `artifacts` (stores.py). `public_url` is the public address of
+        query_data in `results` and the saved artifacts in `artifacts` (an ArtifactStore of bi_components, stores.py). `public_url` is the public address of
         the MCP endpoint: the interface loads the library from PUBLIC_URL/static/. `context` tells the model the data.
         `artifact_url(saved)`: the address save_artifact gives for a saved artifact, PUBLIC_URL/artifacts/{id} by default
         (the playground gives its own page: playground.py)."""
@@ -9982,17 +9983,20 @@ The parts that come from the package: `bi_components.mcp_app` (the page of the i
             if problems:
                 return refused("The artifact was not saved. Fix these errors and call save_artifact again:\n" + "\n".join(problem_lines(problems)))
             try:
-                saved = artifacts.save(title=title, html=written, author=identity.author(), artifact=artifact)
-            except KeyError:
+                known = artifact is None or artifacts.get(artifact) is not None
+            except ValueError:  # not an id
+                known = False
+            if not known:
                 return refused(f"No artifact {str(artifact)[:40]} was saved on this server: leave artifact out to save a new one.")
-            url = artifact_url(saved) if artifact_url else f"{public_url}/artifacts/{saved['id']}"
+            saved = artifacts.save(written, title=title, author=identity.author(), artifact_id=artifact)
+            url = artifact_url(saved) if artifact_url else f"{public_url}/artifacts/{saved.id}"
             # What each output of the dashboard simplifies (a chart drawn as text bars in Google Chat...): saved all the
             # same, told to the model so that it can say so or choose another component
             notes = problem_lines([warning for warning in checked["warnings"] if warning.get("output")])
             return ToolResult(
-                content=text(f"Artifact {json.dumps(title)} saved, version {saved['version']}: {url}"
+                content=text(f"Artifact {json.dumps(title)} saved, version {saved.version}: {url}"
                              + ("\nOutputs:\n" + "\n".join(notes) if notes else "")),
-                structured_content={"id": saved["id"], "version": saved["version"], "url": url},
+                structured_content={"id": saved.id, "version": saved.version, "url": url},
             )
 
         return mcp
@@ -10043,7 +10047,7 @@ The parts that come from the package: `bi_components.mcp_app` (the page of the i
     from identity import DemoIdentity
     from origin_auth import OriginAuth
     from playground import Playground
-    from stores import MemoryArtifactStore, MemoryResultStore
+    from stores import MemoryResultStore, artifact_json, find_artifact, artifact_store, conversation_store
     from tools import answer_queries, mcp_server
 
     HERE = Path(__file__).resolve().parent
@@ -10078,11 +10082,14 @@ The parts that come from the package: `bi_components.mcp_app` (the page of the i
     file_orders = orders_connection()
     cube = CubeFromThePage(rows=measures_engine(file_orders), dates=data_dates(file_orders))
 
-    # 2. Where results and saved artifacts are kept (stores.py). In memory: one instance at most. The dashboards the
-    #    model of the playground saves are kept apart: their queries go to the engines of the playground.
+    # 2. Where results, saved artifacts and conversations are kept (stores.py): the results in memory, the artifacts and
+    #    the conversations in a folder (FileSystemArtifactStore, FileSystemConversationStore of bi_components), in the
+    #    memory of the instance on Cloud Run: one instance at most. The dashboards the model of the playground saves are
+    #    kept apart: their queries go to the engines of the playground.
     results = MemoryResultStore()
-    artifacts = MemoryArtifactStore()
-    playground_artifacts = MemoryArtifactStore()
+    artifacts = artifact_store("artifacts")
+    playground_artifacts = artifact_store("playground-artifacts")
+    playground_conversations = conversation_store("playground-conversations")
 
     # 3. Who is looking, and their rights (identity.py). The demo has no sign-in.
     identity = DemoIdentity()
@@ -10176,10 +10183,10 @@ The parts that come from the package: `bi_components.mcp_app` (the page of the i
 
         @app.get(f"{mcp_path}/artifacts/{{artifact}}")
         def artifact_route(artifact: str, version: int | None = None) -> HTMLResponse:
-            saved = artifacts.get(artifact, version)
+            saved = find_artifact(artifacts, artifact, version)
             if saved is None:
                 raise HTTPException(status_code=404, detail="No such artifact")
-            return HTMLResponse(artifact_page(saved, len(artifacts.versions(artifact)), mcp_path), headers=ARTIFACT_HEADERS)
+            return HTMLResponse(artifact_page(artifact_json(saved), len(artifacts.versions(artifact)), mcp_path), headers=ARTIFACT_HEADERS)
 
         @app.get(f"{mcp_path}/artifact.js")
         def artifact_script() -> FileResponse:
@@ -10244,10 +10251,10 @@ The parts that come from the package: `bi_components.mcp_app` (the page of the i
             def saved_artifact(artifact: str, version: int | None = None) -> dict:
                 """A dashboard the model of the playground saved (save_artifact gives its address, ?artifact=...): the page
                 shows it in its panel. Its HTML is data, shown in a sandboxed frame only."""
-                saved = playground.artifacts.get(artifact, version)
+                saved = find_artifact(playground.artifacts, artifact, version)
                 if saved is None:
                     raise HTTPException(status_code=404, detail="No such artifact")
-                return {**saved, "versions": len(playground.artifacts.versions(artifact))}
+                return {**artifact_json(saved), "versions": len(playground.artifacts.versions(artifact))}
 
             @router.post("/api/ask")
             def ask(body: Question) -> dict:
@@ -10274,7 +10281,8 @@ The parts that come from the package: `bi_components.mcp_app` (the page of the i
         return app
 
 
-    playground = Playground(engines=engines, identity=identity, agent=agent, cube=cube, last_day=data_dates(orders)[1])
+    playground = Playground(engines=engines, identity=identity, agent=agent, cube=cube, last_day=data_dates(orders)[1],
+                            conversations=playground_conversations)
     app = create_app(engine=engine, results=results, artifacts=artifacts, identity=identity, playground=playground, context=CONTEXT)
     ```
 
@@ -10296,7 +10304,7 @@ pytest docs/examples/server                           # the tests of the server,
 
 ### The online server
 
-`Dockerfile`, built from the root of the repository, is the online server: Node.js builds `dist/`, then the image runs Python only. Cloud Run runs it (`.github/workflows/deploy-example-apps.yml`) with `PUBLIC_URL=https://unytics.io/bi-components/examples/mcp-app/mcp`, behind unytics.io, and one instance at most: the results of `query_data` and the saved dashboards are kept in memory (`stores.py`; a store that lasts lifts the limit).
+`Dockerfile`, built from the root of the repository, is the online server: Node.js builds `dist/`, then the image runs Python only. Cloud Run runs it (`.github/workflows/deploy-example-apps.yml`) with `PUBLIC_URL=https://unytics.io/bi-components/examples/mcp-app/mcp`, behind unytics.io, and one instance at most: the results of `query_data` are kept in memory and the saved dashboards in a folder of the instance (`stores.py`; a store that lasts lifts the limit).
 
 ```bash
 docker build -f docs/examples/server/Dockerfile -t bi-components-example-server .
@@ -10440,7 +10448,7 @@ The queries of a render are one watch (`mcp.watchTool`), whose identity is its i
 When the person asks to save the artifact, the model calls `save_artifact({ title, html })` with the same HTML as the Claude artifact, or `save_artifact({ title, html, artifact })` to save a new version of an artifact saved before. Its description says to call it only then; there is no tool that shows an artifact in the conversation, and no "Explorer" button.
 
 - **Checked as a live dashboard**: `validate_dashboard` (named measures, a `<source-view>` checked by `check_view` as at each run, filters allowed), and `artifact_problems` of `bi_components.mcp_app`: no `table="q_..."` (an artifact has no state), no date written in the SQL of a view. Entries of state written in the HTML are removed. With errors, nothing is saved and the model reads them.
-- **Kept** with its title, its version (1, then one more each time the same `artifact` is saved), `created_at`, and its author: the identity of the token of the session (`get_access_token()`), none in the example, which has no authentication. The example keeps them in memory (`MemoryArtifactStore` of `stores.py`, lost at a restart, hence one instance at most): a real server keeps them in its database, with a class of the same methods, `save`, `get` and `versions`, given to `create_app`.
+- **Kept** with its title, its version (1, then one more each time the same `artifact` is saved), `created_at`, and its author: the identity of the token of the session (`get_access_token()`), none in the example, which has no authentication. The example keeps them in a folder with `FileSystemArtifactStore` of the Python package ([Keep artifacts and conversations](python.md#store)), in the memory of its instance on Cloud Run (lost at a restart, hence one instance at most): a real server keeps them in its database, with a subclass of `ArtifactStore` given to `create_app`.
 - **Answered** with `structuredContent: { id, version, url }`, `url` being `PUBLIC_URL/artifacts/{id}`.
 - **Served** at that address (`?version=n` for an earlier one) by a Host page, as every page that shows HTML written by a model: its title, its version, the time of its figures, and `artifact.js` of the example, which loads `bi-components-host.js` of the server and shows the HTML with `embedDashboard`, in a sandboxed frame (`sandbox="allow-scripts"`, no network). The scripts of the model run there, as in a Claude artifact, with no access to the origin of the server, its cookies or its API. `embedDashboard` leaves out the script line (jsDelivr) and the `layout.css` line, since the frame has both from the server, and keeps the `<source-view>` on the side of the Host: the page adds the SQL of a view to each query on its name (`view: { sql, date_column }`), and sends the queries of the frame to `PUBLIC_URL/api/queries`, answered by the same function, engine and rights as `run_queries` (`check_view` again at each run), with the session of whoever opens the page. The HTML reaches the page as data, JSON in a `<script type="application/json">` in which `<`, `>` and `&` are escaped, never as its markup.
 
@@ -11736,6 +11744,35 @@ message = result.email.to_mime(sender="reports@example.com", to=["team@example.c
 | `python -m bi_components render` | The command line of `bi-components render`, with the same arguments. |
 
 The render runs a small renderer: a wheel of your platform (Linux x64 and arm64, macOS, Windows) carries it as one executable, so there is no Node to install; the pure wheel uses the system's `node` (18 or later), and `BIC_RENDER_BIN` names one of your own. Each call starts it and waits for it to exit. Every argument, every class: [Outputs, Python](outputs.md#python). An example host: [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py).
+
+## Keep artifacts and conversations { #store }
+
+An application that saves the dashboards of a model, and the conversations that wrote them, keeps both with `bi_components.store`: a base class each, `ArtifactStore` and `ConversationStore`, and their implementation in a folder.
+
+```python
+from bi_components import Conversation, FileSystemArtifactStore, FileSystemConversationStore
+
+artifacts = FileSystemArtifactStore("data/artifacts")
+saved = artifacts.save(html, title="Sales", author="ana")            # a new artifact: version 1, a new id
+artifacts.save(html2, title="Sales", artifact_id=saved.id)           # version 2
+
+conversations = FileSystemConversationStore("data/conversations")
+conversation = Conversation(title="Sales")
+conversation.add_message({"role": "user", "content": "How are sales?"})
+conversation.add_artifact(saved)                                    # {"id", "version"}
+conversations.save(conversation)
+```
+
+| | |
+|---|---|
+| `ArtifactVersion` | `id`, `version` (from 1), `title`, `html`, `author`, `created_at`, `metadata`: a version never changes, but for its `metadata`. |
+| `save(html, *, title, artifact_id=None, author=None, metadata=None)` | A new version of `artifact_id` (its first if it has none), or a new artifact under a random id. |
+| `get(id, version=None)`, `versions(id)`, `list()`, `delete(id)` | The latest or one version, every version, the latest of each artifact, and deletion. |
+| `update_metadata(id, version, changes)` | A status, a pull request, a review: merged into the `metadata` of a version. |
+| `Conversation` | `id`, `title`, `messages` (JSON objects with a `role`, in the format of your model), `artifacts` (`{"id", "version"}`), `metadata`, `created_at`, `updated_at`. |
+| `ConversationStore` | `save(conversation)`, `get(id)`, `list()` (the most recent first), `delete(id)`. |
+
+In the folder, an artifact is a folder of JSON files, one per version (`<id>/1.json`), and a conversation one JSON file (`<id>.json`). A version is written in a temporary file, then linked to its number only if no other writer took it: two processes that save at once get two versions, and no reader sees half a file. An id is 1 to 64 lowercase letters, digits, `-` and `_`, so never a path: anything else raises `ValueError`. `FileSystemArtifactStore(root, limit=500)` keeps the 500 artifacts saved last. The methods are synchronous: call them from a thread in an async server. Another storage, a database or object storage, is a subclass with the same methods. The example server keeps the artifacts of `save_artifact` and the conversations of the playground with them ([`stores.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/stores.py)).
 
 ## Three examples, one engine
 
