@@ -4119,6 +4119,21 @@
 </code></pre></div>
 <p><code>run</code> is yours: it sends the SQL to your database and returns a list of rows, each a <code>dict</code>. A complete server, with DuckDB, is in the <a href="https://github.com/unytics/bi-components/tree/main/python#fastapi">README of the package</a>.</p>
 <p>This endpoint answers the components written with <code>table="sales"</code> (SQL expressions). For named measures (<code>measure="revenue"</code>), <code>resolve</code> looks the names up in your own dictionary instead of calling <code>compile_sql</code>: see <a href="../../guides/your-server/">Your server</a>.</p>
+<h3 id="static-dir">Serve the library from your server<a class="headerlink" href="#static-dir" title="Permanent link">¶</a></h3>
+<p>The package carries the JavaScript library at exactly its own version. <code>static_dir()</code> is its folder: mount it, and your pages load the library from your own origin, at the version that checks their queries.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.staticfiles</span><span class="w"> </span><span class="kn">import</span> <span class="n">StaticFiles</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">static_dir</span>
+
+<span class="n">app</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="s2">"/bi"</span><span class="p">,</span> <span class="n">StaticFiles</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="n">static_dir</span><span class="p">()),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"bi"</span><span class="p">)</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">middleware</span><span class="p">(</span><span class="s2">"http"</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">library_cors</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">call_next</span><span class="p">):</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">call_next</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"/bi/"</span><span class="p">):</span>
+        <span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">"Access-Control-Allow-Origin"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"*"</span>  <span class="c1"># sandboxed frames have no origin</span>
+    <span class="k">return</span> <span class="n">response</span>
+</code></pre></div>
+<p>A page then loads <code>&lt;script src="/bi/bi-components.js" defer&gt;&lt;/script&gt;</code>, or imports <code>embedDashboard</code> from <code>/bi/bi-components-host.js</code>; an MCP App gets the full address, <code>mcp_app_page("https://example.com/bi/bi-components-host.js")</code>. Run from a clone of the repository without building the package, it is <code>dist/</code>. Two cases load another copy: a result of <code>show_dashboard</code> written with another version is shown with that version, from jsDelivr (<code>mcp_app_page(..., version=...)</code>), and an artifact saved in Claude loads <code>artifact_script()</code>, pinned on jsDelivr, since Claude serves no file of yours.</p>
 <h2 id="streamlit">Streamlit in five lines<a class="headerlink" href="#streamlit" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"bi-components[streamlit]"</span>
 </code></pre></div>
@@ -4416,7 +4431,7 @@
 </tr>
 <tr>
 <td><code>save(html, *, title, artifact_id=None, author=None, metadata=None)</code></td>
-<td>A new version of <code>artifact_id</code> (its first if it has none), or a new artifact under a random id.</td>
+<td>A new version of <code>artifact_id</code> (its first if it has none), or a new artifact under a random id. Its <code>metadata</code> records <code>library_version</code>, the version of the library of the package, unless you give one.</td>
 </tr>
 <tr>
 <td><code>get(id, version=None)</code>, <code>versions(id)</code>, <code>list()</code>, <code>delete(id)</code></td>

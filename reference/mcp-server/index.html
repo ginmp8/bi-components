@@ -4548,6 +4548,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.staticfiles</span><span class="w"> </span><span class="kn">import</span> <span class="n">StaticFiles</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">static_dir</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">agent</span><span class="w"> </span><span class="kn">import</span> <span class="n">Agent</span><span class="p">,</span> <span class="n">model_from_env</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">artifact_page</span><span class="w"> </span><span class="kn">import</span> <span class="n">HEADERS</span> <span class="k">as</span> <span class="n">ARTIFACT_HEADERS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">artifact_page</span><span class="w"> </span><span class="kn">import</span> <span class="n">artifact_page</span>
@@ -4559,7 +4561,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">engines.metricflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">metricflow_engine</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">identity</span><span class="w"> </span><span class="kn">import</span> <span class="n">DemoIdentity</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">origin_auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">OriginAuth</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">playground</span><span class="w"> </span><span class="kn">import</span> <span class="n">Playground</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">playground</span><span class="w"> </span><span class="kn">import</span> <span class="n">LIBRARY_FOLDER</span><span class="p">,</span> <span class="n">SOURCE_FOLDER</span><span class="p">,</span> <span class="n">Playground</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stores</span><span class="w"> </span><span class="kn">import</span> <span class="n">MemoryResultStore</span><span class="p">,</span> <span class="n">artifact_json</span><span class="p">,</span> <span class="n">find_artifact</span><span class="p">,</span> <span class="n">artifact_store</span><span class="p">,</span> <span class="n">conversation_store</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">answer_queries</span><span class="p">,</span> <span class="n">mcp_server</span>
 
@@ -4569,8 +4571,13 @@
 <span class="n">PUBLIC_URL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PUBLIC_URL"</span><span class="p">,</span> <span class="s2">"http://localhost:8080/mcp"</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
 <span class="c1"># The path of the playground page ("" at the root), e.g. bi-components/examples/playground</span>
 <span class="n">PLAYGROUND_PATH</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PLAYGROUND_PATH"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
-<span class="c1"># The files of the library the interface of the MCP App loads: dist/ of the repository, or of the image</span>
-<span class="n">STATIC</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"STATIC_DIR"</span><span class="p">,</span> <span class="n">HERE</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="s2">"dist"</span><span class="p">))</span>
+<span class="c1"># The files of the library the pages load, from this origin: the copy the Python package carries, at its version</span>
+<span class="c1"># (dist/ of the repository when the package is used from it, not built). The MCP App, the page of a saved artifact</span>
+<span class="c1"># and the playground load them from here; only a result of show_dashboard written with another version is shown with</span>
+<span class="c1"># that version, from jsDelivr (mcp_app_page `version`), and an artifact saved in Claude loads artifact_script().</span>
+<span class="n">STATIC</span> <span class="o">=</span> <span class="n">static_dir</span><span class="p">()</span>
+<span class="c1"># The modules of src/ the playground imports to ask Cube itself (src/connectors/cube.js): in the repository and the image</span>
+<span class="n">SOURCE</span> <span class="o">=</span> <span class="n">HERE</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="s2">"src"</span>
 
 
 <span class="c1"># ==================================================================================================== Configuration</span>
@@ -4670,11 +4677,15 @@
             <span class="n">request</span><span class="o">.</span><span class="n">scope</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]</span> <span class="o">=</span> <span class="n">mcp_path</span>
         <span class="k">return</span> <span class="k">await</span> <span class="n">call_next</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
 
+    <span class="n">library_prefix</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"/</span><span class="si">{</span><span class="n">playground_path</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">LIBRARY_FOLDER</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">playground_path</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"/</span><span class="si">{</span><span class="n">LIBRARY_FOLDER</span><span class="si">}</span><span class="s2">"</span>
+
     <span class="nd">@app</span><span class="o">.</span><span class="n">middleware</span><span class="p">(</span><span class="s2">"http"</span><span class="p">)</span>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">library_headers</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">call_next</span><span class="p">):</span>
         <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">call_next</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
-        <span class="c1"># The interface imports bi-components-host.js as a module, from a frame of the client: it needs CORS</span>
-        <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mcp_path</span><span class="si">}</span><span class="s2">/static/"</span><span class="p">):</span>
+        <span class="c1"># The interface imports bi-components-host.js as a module, from a frame of the client, and the sandboxed frames</span>
+        <span class="c1"># of every page (their origin is null) load layout.css and Inter with CORS: the files of the library allow it</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="o">.</span><span class="n">path</span>
+        <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mcp_path</span><span class="si">}</span><span class="s2">/static/"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">playground</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">path</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">library_prefix</span><span class="si">}</span><span class="s2">/"</span><span class="p">)):</span>
             <span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">"Access-Control-Allow-Origin"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"*"</span>
         <span class="k">return</span> <span class="n">response</span>
 
@@ -4781,6 +4792,9 @@
                 <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">422</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
 
         <span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">router</span><span class="p">)</span>
+        <span class="c1"># The library of the package and the modules of src/, under the page (playground.py names them relatively)</span>
+        <span class="n">app</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">LIBRARY_FOLDER</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">StaticFiles</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="n">STATIC</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"playground-library"</span><span class="p">)</span>
+        <span class="n">app</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">SOURCE_FOLDER</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">StaticFiles</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="n">SOURCE</span><span class="p">,</span> <span class="n">check_dir</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"playground-src"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">base</span><span class="p">:</span>
             <span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">include_in_schema</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
             <span class="k">def</span><span class="w"> </span><span class="nf">with_trailing_slash</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">RedirectResponse</span><span class="p">:</span>
@@ -4819,8 +4833,8 @@ pytest<span class="w"> </span>docs/examples/server<span class="w">              
 <td>The public address of the MCP endpoint, <code>http://localhost:8080/mcp</code> by default. The endpoint is served at its path, and the interface loads <code>PUBLIC_URL/static/bi-components-host.js</code>: the client lets it load from that origin only. Behind a tunnel, give the address of the tunnel.</td>
 </tr>
 <tr>
-<td><code>STATIC_DIR</code>, <code>DATA_DIR</code></td>
-<td>Where <code>dist/</code> and <code>orders.csv</code> are: those of the repository by default.</td>
+<td><code>DATA_DIR</code></td>
+<td>Where <code>orders.csv</code> is: that of the repository by default. The library comes from the Python package (<code>static_dir()</code>).</td>
 </tr>
 </tbody>
 </table>
