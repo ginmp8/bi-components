@@ -10,7 +10,7 @@
 // inside a sandboxed dashboard (whose first script removes every nested frame), the email cleaned by
 // sanitizeSnapshot in a shadow root: no script, no event attribute, the styles of the page kept out.
 import { msg } from '../i18n.js';
-import { saveFile, PNG, XLSX, JSON_TYPE, EML } from '../export.js';
+import { saveFile, PNG, XLSX, EML } from '../export.js';
 import { planOutputs } from './plan.js';
 import { renderOutputs } from './render.js';
 import { readOutputs } from './select.js';
@@ -20,6 +20,7 @@ import { shortPeriod, todayIn } from './text.js';
 import { cellText } from './content.js';
 import { base64 } from './mime.js';
 import { sanitizeSnapshot } from '../snapshot.js';
+import { WEBHOOK_EXAMPLES, webhookUrl } from './webhooks.js';
 
 const ORDER = ['email', 'teams', 'slack', 'chat', 'xlsx', 'png'];
 const CHANNELS = { teams: 'Teams', slack: 'Slack', chat: 'Google Chat' };
@@ -28,6 +29,14 @@ const DESIGNERS = {
   slack: 'https://app.slack.com/block-kit-builder',
   chat: 'https://addons.gsuite.google.com/uikit/builder',
 };
+// How to get the address of a webhook, for "Send a test" (opened through the Host, if its `links` allow it)
+const WEBHOOK_HELP = {
+  teams: 'https://unytics.io/bi-components/guides/outputs-teams/#send-a-test-from-the-preview',
+  slack: 'https://unytics.io/bi-components/guides/outputs-slack/#send-a-test-from-the-preview',
+  chat: 'https://unytics.io/bi-components/guides/outputs-google-chat/#send-a-test-from-the-preview',
+};
+// The official tool of each channel, by its name ("Open in Block Kit Builder")
+const TOOLS = { teams: 'Adaptive Cards Designer', slack: 'Block Kit Builder', chat: 'Card Builder' };
 const UI = 'bic-outputs';
 // The longest address of a prefilled Block Kit Builder (the card then goes by Copy JSON)
 const MAX_PREFILL = 30000;
@@ -44,7 +53,23 @@ const CSS = `
 .${UI}-panel[hidden] { display: none; }
 .${UI}-note { font-size: .875em; color: var(--bic-muted, #73726c); margin: 0; }
 .${UI}-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.${UI}-row button, .${UI}-row a { font: inherit; font-size: .875em; padding: .4em .8em; border: 1px solid var(--bic-border, #d6d3c8); border-radius: 6px; background: var(--bic-bg, #fff); color: var(--bic-fg, #141413); cursor: pointer; text-decoration: none; }
+.${UI}-row button, .${UI}-row a, .${UI}-dialog .${UI}-buttons button, .${UI}-copy { box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; margin: 0; font: inherit; font-size: 13px; line-height: 1; white-space: nowrap; border: 1px solid var(--bic-border, #d6d3c8); border-radius: 8px; background: var(--bic-bg, #fff); color: var(--bic-fg, #141413); cursor: pointer; text-decoration: none; }
+.${UI}-row button:hover, .${UI}-row a:hover, .${UI}-copy:hover { background: color-mix(in srgb, var(--bic-fg, #141413) 4%, var(--bic-bg, #fff)); }
+.${UI}-row button:focus-visible, .${UI}-row a:focus-visible, .${UI}-copy:focus-visible, .${UI}-seg button:focus-visible { outline: 2px solid var(--bic-primary, Highlight); outline-offset: 1px; }
+/* A segmented control, as the Preview | Code switch of the playground: 30 px high, as every button here */
+.${UI}-seg { display: inline-flex; justify-self: start; width: max-content; max-width: 100%; padding: 2px; gap: 2px; border-radius: 9px; background: color-mix(in srgb, var(--bic-fg, #141413) 6%, var(--bic-bg, #fff)); }
+.${UI}-seg button { box-sizing: border-box; height: 26px; padding: 0 10px; margin: 0; display: inline-flex; align-items: center; border: 0; border-radius: 7px; font: inherit; font-size: 13px; line-height: 1; white-space: nowrap; color: var(--bic-muted, #73726c); background: none; cursor: pointer; }
+.${UI}-seg button:hover { color: var(--bic-fg, #141413); }
+.${UI}-seg button[aria-pressed="true"] { background: var(--bic-bg, #fff); color: var(--bic-fg, #141413); box-shadow: 0 1px 2px rgba(20,20,19,.1), 0 0 0 .5px rgba(20,20,19,.06); }
+/* The Code view: the JSON as sent, a Copy button in its corner */
+.${UI}-code { display: grid; gap: .5rem; max-width: 760px; min-width: 0; }
+.${UI}-code[hidden] { display: none; }
+.${UI}-code-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.${UI}-code-note { font-size: 13px; color: var(--bic-muted, #73726c); margin: 0; }
+.${UI}-code-block { position: relative; min-width: 0; }
+.${UI}-code pre { box-sizing: border-box; margin: 0; max-height: 560px; overflow: auto; padding: 14px 16px; border: 1px solid var(--bic-border, #e3e0d5); border-radius: 8px; background: color-mix(in srgb, var(--bic-fg, #141413) 3%, var(--bic-bg, #fff)); color: var(--bic-fg, #141413); font: 400 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; white-space: pre; tab-size: 2; }
+.${UI}-code pre:focus-visible { outline: 2px solid var(--bic-primary, Highlight); outline-offset: 1px; }
+.${UI}-copy { position: absolute; top: 8px; right: 8px; }
 .${UI}-caption { font-size: .875em; color: var(--bic-muted, #73726c); margin: -.25rem 0 0; }
 .${UI}-subject { font-weight: 600; margin: 0; }
 .${UI}-status { font-size: .875em; color: var(--bic-muted, #73726c); margin: 0; }
@@ -84,10 +109,34 @@ const CSS = `
 .${UI}-frame { width: 100%; max-width: 640px; height: 900px; border: 1px solid var(--bic-border, #e3e0d5); border-radius: 8px; background: #f1f0ea; }
 .${UI}-preview { box-sizing: border-box; overflow: auto; }
 .${UI}-tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.${UI}-tools button, .${UI}-tools a { font: inherit; font-size: .875em; padding: .4em .8em; border: 1px solid var(--bic-border, #d6d3c8); border-radius: 6px; background: var(--bic-bg, #fff); color: var(--bic-fg, #141413); cursor: pointer; text-decoration: none; }
 .${UI}-tools .${UI}-url { font-size: .8em; color: var(--bic-muted, #73726c); overflow-wrap: anywhere; user-select: all; }
-.${UI}-manual-label { display: block; font-size: 12px; color: #555; }
-.${UI}-manual { display: block; margin-top: 4px; width: 100%; max-width: 760px; height: 8em; font: 12px ui-monospace, monospace; box-sizing: border-box; }
+.${UI}-dialog { box-sizing: border-box; width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding: 1.25rem; border: 1px solid var(--bic-border, #e3e0d5); border-radius: 12px; background: var(--bic-bg, #fff); color: var(--bic-fg, #141413); font: 1rem/1.45 var(--bic-font, system-ui, sans-serif); box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+.${UI}-dialog::backdrop { background: rgba(20,20,19,.45); }
+.${UI}-dialog h2 { font-size: 1.125rem; margin: 0 0 .75rem; }
+.${UI}-dialog label { display: block; font-size: .875em; font-weight: 600; margin: 0 0 .25rem; }
+.${UI}-dialog input { box-sizing: border-box; width: 100%; font: inherit; font-size: .875em; padding: .5em .6em; border: 1px solid var(--bic-border, #d6d3c8); border-radius: 6px; background: var(--bic-bg, #fff); color: var(--bic-fg, #141413); }
+.${UI}-dialog input:focus-visible { outline: 2px solid var(--bic-primary, #0e7490); outline-offset: 1px; }
+.${UI}-dialog input[aria-invalid="true"] { border-color: #b42318; }
+.${UI}-dialog .${UI}-hint:empty { display: none; }
+.${UI}-dialog .${UI}-hint { font-size: .8em; color: var(--bic-muted, #73726c); margin: .3rem 0 0; overflow-wrap: anywhere; }
+.${UI}-dialog .${UI}-hint[data-level="error"] { color: #b42318; }
+.${UI}-dialog .${UI}-steps { font-size: .875em; color: var(--bic-muted, #73726c); margin: .9rem 0 0; padding-left: 1.25rem; display: grid; gap: .15rem; }
+.${UI}-dialog .${UI}-help { font-size: .875em; margin: .35rem 0 0; }
+.${UI}-dialog .${UI}-help button { font: inherit; padding: 0; border: 0; background: none; color: var(--bic-primary, #0e7490); text-decoration: underline; cursor: pointer; }
+.${UI}-dialog .${UI}-secret { font-size: .8em; color: var(--bic-muted, #73726c); margin: .6rem 0 0; }
+.${UI}-dialog .${UI}-result { font-size: .875em; margin: .9rem 0 0; padding: .5em .7em; border-radius: 6px; background: color-mix(in srgb, currentColor 6%, transparent); }
+.${UI}-dialog .${UI}-result:empty { display: none; }
+.${UI}-dialog .${UI}-result[data-level="ok"] { color: #107c10; font-weight: 600; }
+.${UI}-dialog .${UI}-result[data-level="error"] { color: #b42318; }
+.${UI}-dialog .${UI}-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin: 1rem 0 0; }
+.${UI}-dialog .${UI}-buttons button[data-action="send"] { background: var(--bic-primary, #0e7490); border-color: var(--bic-primary, #0e7490); color: #fff; }
+.${UI}-dialog .${UI}-buttons button[disabled] { opacity: .55; cursor: not-allowed; }
+.${UI}-dialog .${UI}-buttons button[aria-busy="true"] { cursor: progress; }
+.${UI}-dialog .${UI}-buttons button[aria-busy="true"]::before { content: ""; width: .9em; height: .9em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ${UI}-spin .8s linear infinite; }
+@keyframes ${UI}-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .${UI}-dialog .${UI}-buttons button[aria-busy="true"]::before { animation-duration: 2.4s; } }
+.${UI}-status .${UI}-sent[data-level="ok"] { color: #107c10; }
+.${UI}-status .${UI}-sent[data-level="error"] { color: #b42318; font-weight: 600; }
 
 /* ---- the mock-ups: a message as each tool draws it, approximately (hand-written, light theme) ---- */
 .${UI}-mock { box-sizing: border-box; width: 100%; max-width: 760px; padding: 20px 16px; border-radius: 8px; border: 1px solid var(--bic-border, #e3e0d5); overflow: hidden; }
@@ -686,6 +735,16 @@ export function officialToolUrl(kind, json, { prefill = true } = {}) {
   return DESIGNERS[kind];
 }
 
+// What the Code view of a card shows, in two forms: what the official tool takes (cardJson: the Adaptive Card, the
+// blocks, the card of cardsV2), and the whole message a webhook or an API takes (teams.message.json, slack.json,
+// chat.json). The first is shown first.
+export function codeForms(kind, data) {
+  return [
+    { id: 'card', label: kind === 'slack' ? 'output.code_blocks' : 'output.code_card', note: `output.code_${kind}_card`, json: cardJson(kind, data) },
+    { id: 'message', label: 'output.code_message', note: `output.code_${kind}_message`, json: data.payload },
+  ];
+}
+
 // Copy a text: the Clipboard API, else a selected textarea and execCommand('copy') (an older browser, a page that is
 // not a secure context). false: nothing was copied, and the caller shows the text selected for the keyboard.
 async function copyText(doc, text) {
@@ -816,50 +875,219 @@ export function mountOutputs({ document: doc = globalThis.document, dashboard = 
     return panel;
   }
 
-  // Under a card: Copy JSON, and the official tool of the channel, where the exact rendering is. In a sandboxed frame
-  // the frame opens nothing itself: the Host opens the address if its `links` allow it, else the address is shown
-  function toolsFor(row, kind, card) {
-    const text = `${JSON.stringify(card, null, 2)}\n`;
+  // The addresses of webhooks the viewer pasted, per channel, while the page is open: never stored (a secret)
+  const webhookAddresses = {};
+
+  // "Send a test", for a Host that sends (embedDashboard's `webhooks`): a button in the row of actions opens a dialog,
+  // where the viewer pastes the address of a webhook of their channel; the Host posts the message there, for the click
+  // on Send. The result is said in the dialog, then on the status line of the tab once it closes.
+  function sendTest(row, kind, payload) {
+    const engine = dashboard();
     const channel = CHANNELS[kind];
-    row.classList.add(`${UI}-tools`);
-    const copy = el(doc, 'button', { type: 'button', 'data-action': 'copy-json', text: msg('output.copy_json', {}, lang) });
+    const toggle = el(doc, 'button', { type: 'button', 'data-action': 'send-test', 'aria-haspopup': 'dialog', text: msg('output.send_test', {}, lang) });
+    row.append(toggle);
+    let dialog = null;
+    let last = null;  // { text, level } of the last send, for the status line
+    const build = () => {
+      const id = `${UI}-webhook-${kind}-${Math.random().toString(36).slice(2, 8)}`;
+      const input = el(doc, 'input', { id, type: 'url', inputmode: 'url', autocomplete: 'off', spellcheck: 'false', placeholder: WEBHOOK_EXAMPLES[kind], 'data-kind': kind, 'aria-describedby': `${id}-hint` });
+      // Said only for an address that is not one of the channel (the placeholder shows how one starts)
+      const hint = el(doc, 'p', { id: `${id}-hint`, class: `${UI}-hint`, 'aria-live': 'polite' });
+      const steps = el(doc, 'ol', { class: `${UI}-steps`, 'aria-label': msg('output.webhook_how', {}, lang) },
+        ...msg(`output.webhook_steps_${kind}`, {}, lang).split('\n').map((line) => el(doc, 'li', { text: line })));
+      const help = typeof engine?.open === 'function' ? el(doc, 'p', { class: `${UI}-help` }) : null;
+      if (help) {
+        const how = el(doc, 'button', { type: 'button', 'data-action': 'webhook-help', text: `${msg('output.webhook_how', {}, lang)} ↗` });
+        how.addEventListener('click', () => engine.open(WEBHOOK_HELP[kind]));
+        help.append(how);
+      }
+      const result = el(doc, 'p', { class: `${UI}-result`, role: 'status', 'aria-live': 'polite' });
+      const cancel = el(doc, 'button', { type: 'button', 'data-action': 'cancel', text: msg('output.cancel', {}, lang) });
+      const send = el(doc, 'button', { type: 'button', 'data-action': 'send', disabled: true, text: msg('output.send', {}, lang) });
+      const box = el(doc, 'dialog', { class: `${UI}-dialog`, 'data-kind': kind, 'aria-labelledby': `${id}-title` },
+        el(doc, 'h2', { id: `${id}-title`, text: msg('output.send_test_to', { channel }, lang) }),
+        el(doc, 'label', { for: id, text: msg('output.webhook_label', { channel }, lang) }),
+        input, hint, steps, help,
+        el(doc, 'p', { class: `${UI}-secret`, text: msg('output.webhook_secret', {}, lang) }),
+        result,
+        el(doc, 'div', { class: `${UI}-buttons` }, cancel, send));
+      let sending = false;
+      const check = () => {
+        const value = input.value.trim();
+        const valid = Boolean(webhookUrl(kind, value));
+        send.disabled = sending || !valid;
+        input.setAttribute('aria-invalid', String(Boolean(value) && !valid));
+        hint.dataset.level = value && !valid ? 'error' : '';
+        hint.textContent = value && !valid ? msg('output.webhook_invalid', { channel, example: WEBHOOK_EXAMPLES[kind] }, lang) : '';
+        return valid;
+      };
+      const say = (text, level) => {
+        result.textContent = text;
+        result.dataset.level = level;
+        if (level !== 'pending') {
+          last = { text, level };
+        }
+      };
+      const go = async () => {
+        const address = webhookUrl(kind, input.value);
+        if (!address || sending) {
+          return;
+        }
+        webhookAddresses[kind] = input.value.trim();
+        sending = true;
+        send.disabled = true;
+        send.setAttribute('aria-busy', 'true');
+        say(`${msg('output.sending', {}, lang)}…`, 'pending');
+        // Sent from the click: the Host sends only for it
+        const answer = await engine.sendWebhook(kind, address.href, JSON.stringify(payload));
+        sending = false;
+        send.removeAttribute('aria-busy');
+        check();
+        if (answer.ok && answer.confirmed) {
+          say(`✓ ${msg(answer.status === 202 ? 'output.webhook_accepted' : 'output.webhook_sent', { channel }, lang)}`, 'ok');
+        }
+        else if (answer.ok) {
+          say(`✓ ${msg('output.webhook_unconfirmed', { channel }, lang)}`, 'ok');
+        }
+        else if (answer.status) {
+          const hint_ = kind === 'slack' && /invalid_blocks|invalid_payload/.test(answer.error || '') ? ` ${msg('output.webhook_slack_blocks', {}, lang)}` : '';
+          say(`✕ ${msg('output.webhook_refused', { channel, error: `${answer.error} (HTTP ${answer.status})` }, lang)}${hint_}`, 'error');
+        }
+        else {
+          say(`✕ ${msg('output.webhook_not_sent', { error: answer.error || '' }, lang)}`, 'error');
+        }
+      };
+      input.addEventListener('input', () => {
+        check();
+        result.textContent = '';
+      });
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          go();
+        }
+      });
+      send.addEventListener('click', go);
+      cancel.addEventListener('click', () => box.close());
+      // A click on the backdrop (outside the box) closes it too
+      box.addEventListener('click', (event) => {
+        if (event.target === box) {
+          const rect = box.getBoundingClientRect();
+          if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+            box.close();
+          }
+        }
+      });
+      // Closed (Cancel, Escape, the backdrop): the status line says the last result, the focus goes back to the button
+      box.addEventListener('close', () => {
+        const status = row.parentNode?.querySelector(`.${UI}-status`);
+        if (status && last) {
+          let line = status.querySelector(`.${UI}-sent`);
+          if (!line) {
+            line = el(doc, 'span', { class: `${UI}-sent` });
+            status.append(line);
+          }
+          line.textContent = ` · ${last.text}`;
+          line.dataset.level = last.level;
+        }
+        toggle.focus({ preventScroll: true });
+      });
+      box.reset = () => {
+        input.value = webhookAddresses[kind] || '';
+        result.textContent = '';
+        check();
+      };
+      box.input = input;
+      // In the panel, so that it goes with the tab (a modal dialog is drawn in the top layer, over everything)
+      row.after(box);
+      return box;
+    };
+    toggle.addEventListener('click', () => {
+      dialog = dialog || build();
+      dialog.reset();
+      dialog.showModal();
+      dialog.input.focus();
+    });
+  }
+
+  // A segmented control (Preview | Code, Card | Message): one button pressed, `choose(id)` on a click
+  function segmented(choices, choose, label) {
+    const box = el(doc, 'div', { class: `${UI}-seg`, role: 'group', 'aria-label': label });
+    const buttons = choices.map(([id, text], index) => {
+      const button = el(doc, 'button', { type: 'button', 'data-view': id, 'aria-pressed': String(index === 0), text });
+      button.addEventListener('click', () => {
+        buttons.forEach((one) => one.setAttribute('aria-pressed', String(one === button)));
+        choose(id);
+      });
+      return button;
+    });
+    box.append(...buttons);
+    return box;
+  }
+
+  // The Code view of a card: the JSON as sent, pretty-printed, a Copy button in the corner (the Host copies in a
+  // sandboxed frame, as the frame may not write the clipboard; else the text is selected for Ctrl+C), and the form
+  // shown (Card | Message) with one line that says what it is for
+  function codeView(kind, data) {
+    const forms = codeForms(kind, data);
+    const pre = el(doc, 'pre', { tabindex: '0', 'data-kind': kind });
+    const note = el(doc, 'p', { class: `${UI}-code-note` });
+    const copy = el(doc, 'button', { type: 'button', class: `${UI}-copy`, 'data-action': 'copy-code', text: msg('output.copy', {}, lang) });
     let reset = null;
+    const show = (id) => {
+      const form = forms.find((one) => one.id === id);
+      pre.textContent = `${JSON.stringify(form.json, null, 2)}\n`;
+      pre.dataset.form = id;
+      note.textContent = msg(form.note, {}, lang);
+      clearTimeout(reset);
+      copy.textContent = msg('output.copy', {}, lang);
+    };
     copy.addEventListener('click', async () => {
-      // In a sandboxed frame, the Host copies when it can (the frame itself may not write the clipboard); then the
-      // frame tries, then the JSON is shown selected, under its channel, for the keyboard
+      const text = pre.textContent;
       const engine = dashboard();
       const copied = (embedded && typeof engine?.copy === 'function' && await engine.copy(text)) || await copyText(doc, text);
       clearTimeout(reset);
       if (copied) {
-        copy.textContent = msg('output.copied', { channel }, lang);
-        reset = setTimeout(() => { copy.textContent = msg('output.copy_json', {}, lang); }, 2500);
+        copy.textContent = msg('output.copied_short', {}, lang);
+        reset = setTimeout(() => { copy.textContent = msg('output.copy', {}, lang); }, 2500);
         return;
       }
-      let area = row.parentNode?.querySelector(`.${UI}-manual`);
-      if (!area) {
-        const label = el(doc, 'label', { class: `${UI}-manual-label`, text: msg('output.copy_manual', { channel }, lang) });
-        area = el(doc, 'textarea', { class: `${UI}-manual`, readonly: true, 'data-kind': kind, 'aria-label': msg('output.copy_manual', { channel }, lang) });
-        area.value = text;
-        label.append(area);
-        row.after(label);
-      }
-      copy.textContent = msg('output.copy_manual', { channel }, lang);
-      area.focus();
-      area.select();
+      // Nothing could write the clipboard: the JSON selected, for the keyboard
+      const range = doc.createRange();
+      range.selectNodeContents(pre);
+      const selection = doc.defaultView.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      pre.focus({ preventScroll: true });
+      copy.textContent = msg('output.copy_keys', {}, lang);
     });
-    row.append(copy);
+    const head = el(doc, 'div', { class: `${UI}-code-head` },
+      segmented(forms.map((form) => [form.id, msg(form.label, {}, lang)]), show, msg('output.code_form', {}, lang)), note);
+    show(forms[0].id);
+    return el(doc, 'div', { class: `${UI}-code`, 'data-kind': kind, hidden: true }, head, el(doc, 'div', { class: `${UI}-code-block` }, pre, copy));
+  }
+
+  // Under a card: Send a test (a Host that sends), and the official tool of the channel, where the exact rendering is.
+  // In a sandboxed frame the frame opens nothing itself: the Host opens the address if its `links` allow it, else the
+  // address is shown. `payload`: the message a webhook of the channel takes.
+  function toolsFor(row, kind, card, payload) {
+    row.classList.add(`${UI}-tools`);
     const engine = dashboard();
+    if (embedded && typeof engine?.sendWebhook === 'function' && Array.isArray(engine.webhooks) && engine.webhooks.includes(kind)) {
+      sendTest(row, kind, payload);
+    }
+    const label = msg('output.open_in', { tool: TOOLS[kind] }, lang);
     if (!embedded) {
-      row.append(el(doc, 'a', { href: officialToolUrl(kind, card), target: '_blank', rel: 'noopener', 'data-action': 'official-tool', text: msg('output.official_tool', {}, lang) }));
+      row.append(el(doc, 'a', { href: officialToolUrl(kind, card), target: '_blank', rel: 'noopener', 'data-action': 'official-tool', text: `${label} ↗` }));
     }
     else if (typeof engine?.open === 'function') {
       // The Host checks each address (embedDashboard's `links`); a long one would be refused: the tool, empty
-      const open = el(doc, 'button', { type: 'button', 'data-action': 'official-tool', text: msg('output.official_tool', {}, lang) });
+      const open = el(doc, 'button', { type: 'button', 'data-action': 'official-tool', text: `${label} ↗` });
       open.addEventListener('click', () => engine.open(officialToolUrl(kind, card, { prefill: false })));
       row.append(open);
     }
     else {
-      row.append(el(doc, 'span', { class: `${UI}-url`, 'data-action': 'official-tool', text: `${msg('output.official_tool', {}, lang)}: ${DESIGNERS[kind]}` }));
+      row.append(el(doc, 'span', { class: `${UI}-url`, 'data-action': 'official-tool', text: `${label}: ${DESIGNERS[kind]}` }));
     }
   }
 
@@ -884,15 +1112,17 @@ export function mountOutputs({ document: doc = globalThis.document, dashboard = 
     const saveButton = (label, action) => (canSave ? button(label, action) : null);
     if (report.ok && data) {
       if (['teams', 'slack', 'chat'].includes(output.kind)) {
+        // Preview | Code at the top, the card under it; the JSON in Code (to copy: no file to download)
         const card = output.kind === 'teams' ? await teamsMock(doc, data.card, draw) : output.kind === 'slack' ? await slackMock(doc, data.payload, draw) : chatMock(doc, data.payload, lang);
-        previews.push(messageChrome(doc, output.kind, card, lang));
-        toolsFor(row, output.kind, cardJson(output.kind, data));
-        const json = `${JSON.stringify(output.kind === 'teams' ? data.card : data.payload, null, 2)}\n`;
-        downloads.append(saveButton(`${msg('output.download', {}, lang)} ${output.kind}.json`, () => save(`${output.kind}.json`, JSON_TYPE, textBytes(json), () => json)));
-        if (output.kind === 'teams') {
-          const message = `${JSON.stringify(data.payload, null, 2)}\n`;
-          downloads.append(saveButton(`${msg('output.download', {}, lang)} teams.message.json`, () => save('teams.message.json', JSON_TYPE, textBytes(message), () => message)));
-        }
+        const mock = messageChrome(doc, output.kind, card, lang);
+        const code = codeView(output.kind, data);
+        const views = segmented([['preview', msg('output.view_preview', {}, lang)], ['code', msg('output.view_code', {}, lang)]], (id) => {
+          mock.hidden = id !== 'preview';
+          code.hidden = id !== 'code';
+        }, msg('output.view', {}, lang));
+        views.classList.add(`${UI}-views`);
+        previews.push(views, mock, code);
+        toolsFor(row, output.kind, cardJson(output.kind, data), data.payload);
       }
       else if (output.kind === 'email') {
         const eml = files.find((file) => file.name === 'email.eml');

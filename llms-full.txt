@@ -4824,17 +4824,17 @@ A [`<bi-markdown>`](../components.md#text) goes into every message as text, its 
 
 ## 2. See them in the page
 
-A page with two outputs or more shows a tab bar: **Dashboard · Email · Teams · Slack · Chat · Excel · PNG**. Each tab renders its output from the answers of the page, the same way for every output: the preview first; under it, one line, « Approximate preview · November 2026 (default selection) »; one row of actions (Copy JSON, the official tool, the files: the `.eml`, the card JSON, the `.xlsx`, the `.png`); then a status line, « ✓ 6 checks · 3.0 KB of 28.0 KB ». What the channel refuses stays in view; its warnings (the experimental charts of Slack and Teams) and each check are in **Details**. The Excel tab draws the file as a spreadsheet: a grid per sheet, the sheet tabs at the bottom, the value of the cell you click. In a sandboxed dashboard (`embedDashboard`), the Host checks and saves them. The [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-complete) shows each output: [the examples](../examples/outputs/README.md).
+A page with two outputs or more shows a tab bar: **Dashboard · Email · Teams · Slack · Chat · Excel · PNG**. Each tab renders its output from the answers of the page, the same way for every output: the preview first; under it, one line, « Approximate preview · November 2026 (default selection) »; one row of actions (the official tool; the files: `.eml`, `.xlsx`, `.png`); then a status line, « ✓ 6 checks · 3.0 KB of 28.0 KB ». What the channel refuses stays in view; its warnings (the experimental charts of Slack and Teams) and each check are in **Details**. The Excel tab draws the file as a spreadsheet: a grid per sheet, the sheet tabs at the bottom, the value of the cell you click. In a sandboxed dashboard (`embedDashboard`), the Host checks and saves them. The [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-complete) shows each output: [the examples](../examples/outputs/README.md).
 
-The Teams, Slack and Chat tabs draw an **approximate preview**: the message of a bot, « BI reports », as each tool lays it out, drawn by BI Components (no library of Microsoft, Slack or Google). Under it, **Copy JSON** copies what the official tool takes, and **Open the official tool** opens it: paste the JSON there to see the exact rendering. The real test remains the tool itself.
+The Teams, Slack and Chat tabs open on **Preview**: an approximate mock-up of the message of a bot, « BI reports », drawn by BI Components (no library of Microsoft, Slack or Google). **Code** shows its JSON, with **Copy**: what the official tool takes, or the whole **Message** a webhook takes. **Open in** the tool, paste, and see the exact rendering.
 
-| Tab | Copy JSON copies | Official tool |
+| Tab | Code (first form) | Official tool |
 |---|---|---|
 | Teams | the Adaptive Card | [Adaptive Cards Designer](https://adaptivecards.microsoft.com/designer) |
 | Slack | `{ "blocks": [...] }` | [Block Kit Builder](https://app.slack.com/block-kit-builder), opened with the blocks already in |
 | Chat | the `card` of `cardsV2` | [Card Builder](https://addons.gsuite.google.com/uikit/builder) |
 
-The button says what it copied (« Copied: Slack JSON »): what you paste is that card, not one copied before. In a sandboxed dashboard (the playground, `embedDashboard`), the frame may not write the clipboard: the Host copies the JSON for your click, unless its [`clipboard`](../reference/embed-dashboard.md) option is `false`. When the Host cannot copy, the JSON is shown selected, under the name of its channel, for Ctrl+C. The frame opens no tool either: the Host opens it if its [`links`](../reference/embed-dashboard.md) allow the address, otherwise the address is shown.
+In a sandboxed dashboard (the playground, `embedDashboard`), the Host copies for your click unless its [`clipboard`](../reference/embed-dashboard.md) is `false`; otherwise the JSON is selected, for Ctrl+C. The Host opens the tool if its [`links`](../reference/embed-dashboard.md) allow it. In the playground, **Send a test** posts the card to a webhook you paste ([Slack](outputs-slack.md#send-a-test-from-the-preview)).
 
 The order of the tabs: in a published dashboard, **Dashboard** comes first and opens. In a preview, `<meta name="bi-components-outputs" content="preview">` (or `embedDashboard({ outputs: 'preview' })`, as the playground does), the messages (email, Teams, Slack, Chat) come first in the order of the page, then Dashboard, then the files (Excel, PNG); the first tab opens.
 
@@ -4931,7 +4931,13 @@ From Node, post `slack.json` the same way, with the `channel` added. `rights_of_
 - Tables: 20 rows by default (`max-rows`), and at most 100 rows, 20 columns and 10,000 characters across the tables of a message.
 - Every text of the data is escaped (`&`, `<`, `>`), so a value never becomes a mention or a link. A link is a button, when it is an `https` address.
 
-Check a message in the [Block Kit Builder](https://app.slack.com/block-kit-builder): the Slack tab of a page draws an approximate preview of the message; under it, **Copy JSON** copies its blocks and **Open the official tool** opens the Builder with them already in (in the fragment of its address, as the links of Slack's documentation do). The [reference](../reference/outputs.md#limits) lists every limit, with its source.
+Check a message in the [Block Kit Builder](https://app.slack.com/block-kit-builder): the Slack tab of a page draws an approximate preview of the message; its **Code** view copies the blocks (or the whole message), and **Open in Block Kit Builder** opens the Builder with them already in (in the fragment of its address, as the links of Slack's documentation do). The [reference](../reference/outputs.md#limits) lists every limit, with its source.
+
+## Send a test from the preview
+
+In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-slack), or a Host with [`webhooks`](../reference/embed-dashboard.md), **Send a test** under the Slack preview opens a dialog: paste an incoming webhook, Send. To get one: at [api.slack.com/apps](https://api.slack.com/apps), an app (the one above, or **Create New App**, **From scratch**), **Incoming Webhooks**, turn it on, **Add New Webhook**, choose the channel, copy the URL (`https://hooks.slack.com/services/…`). The address is a secret: the page keeps it nowhere.
+
+A webhook may refuse a block a bot can post (the charts, the tables): the dialog then gives Slack's own error (`invalid_blocks`). Copy the blocks from Code and check them in the Block Kit Builder.
 
 ---
 
@@ -4976,7 +4982,11 @@ urllib.request.urlopen(request)   # 202 Accepted: the workflow runs, then posts
 - A card of 28 KB at most: the render refuses a larger one. Six components read well on a phone; the validator warns above.
 - Texts of the data are escaped for the Markdown of Teams; a link is an `Action.OpenUrl` button when it is an `https` address.
 
-Check a card in the [Adaptive Cards Designer](https://adaptivecards.microsoft.com/designer) (the host app: Teams): the Teams tab of a page draws an approximate preview of the message, and under it **Copy JSON** copies the card and **Open the official tool** opens the Designer. Paste the card there for the exact rendering. The [reference](../reference/outputs.md#limits) lists every limit.
+Check a card in the [Adaptive Cards Designer](https://adaptivecards.microsoft.com/designer) (the host app: Teams): the Teams tab of a page draws an approximate preview of the message, its **Code** view copies the card (or, under **Message**, `teams.message.json`), and **Open in Adaptive Cards Designer** opens the Designer. Paste the card there for the exact rendering. The [reference](../reference/outputs.md#limits) lists every limit.
+
+## Send a test from the preview
+
+In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-teams), or a Host with [`webhooks`](../reference/embed-dashboard.md), **Send a test** under the Teams preview opens a dialog: paste the URL of a workflow, Send, and it posts `teams.message.json`. To get one, create a workflow as in step 1 and copy its URL (`https://….environment.api.powerplatform.com/…`). The workflow answers « Accepted » at once and posts a moment later. The page keeps the address nowhere.
 
 ---
 
@@ -5015,7 +5025,11 @@ From Node, post `chat.json` the same way. Add `&messageReplyOption=REPLY_MESSAGE
 - 32,000 bytes and 100 widgets at most: the render refuses a larger card.
 - Texts of the data are escaped for the HTML subset of Google Chat; a link is a button when it is an `https` address.
 
-Check a card in the [Card Builder](https://addons.gsuite.google.com/uikit/builder): the Chat tab of a page draws an approximate preview of the message; under it, **Copy JSON** copies the `card` of `cardsV2`, what the Builder takes, and **Open the official tool** opens it. Paste the card there for the exact rendering. The [reference](../reference/outputs.md#limits) lists every limit.
+Check a card in the [Card Builder](https://addons.gsuite.google.com/uikit/builder): the Chat tab of a page draws an approximate preview of the message; its **Code** view copies the `card` of `cardsV2`, what the Builder takes (or, under **Message**, `chat.json`), and **Open in Card Builder** opens it. Paste the card there for the exact rendering. The [reference](../reference/outputs.md#limits) lists every limit.
+
+## Send a test from the preview
+
+In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-chat), or a Host with [`webhooks`](../reference/embed-dashboard.md), **Send a test** under the Chat preview opens a dialog: paste the webhook of a space, Send, and it posts `chat.json`. To get one, add a webhook to a space as in step 1 and copy its URL (`https://chat.googleapis.com/v1/spaces/…`). The page keeps the address nowhere.
 
 ---
 
@@ -7207,8 +7221,9 @@ const dashboard = embedDashboard(container, options);
 | `comparisons` | The comparison methods you accept (`['yoy', 'mom', 'prev_period']`). |
 | `maxLimit` | The highest `limit` a query may ask (10000). |
 | `maxPendingQueries` | Queries running at the same time (200); the others are refused. |
-| `downloads` | `false` by default: a dashboard cannot save a file, and its components show no [download](../components.md#download) button. `true`: the Host saves the files the dashboard asks for, after [its checks](security-controls.md#downloads) (CSV, Excel and PNG; with [outputs](outputs.md), card JSON and `.eml` too; a name it rebuilds, 20 MB, one per second and five per minute). A function `downloads({ name, type, content })` is called with each checked file before it is saved, to log it or send it to your own export service; return `false` to refuse it, or when you handled it yourself. |
-| `clipboard` | `true` by default: **Copy JSON** under a card of the [outputs](outputs.md) asks the Host to copy the JSON, as the frame may not write the clipboard. The Host copies only a JSON object or list of 1 MB at most, only right after a click of the viewer, and tells the frame, which shows the JSON to copy by hand otherwise. `false`: the request is ignored. See [its checks](security-controls.md#copy-json). |
+| `downloads` | `false` by default: a dashboard cannot save a file, and its components show no [download](../components.md#download) button. `true`: the Host saves the files the dashboard asks for, after [its checks](security-controls.md#downloads) (CSV, Excel and PNG; with [outputs](outputs.md), the files of the Email, Excel and PNG tabs: `.eml`, `.xlsx`, `.png`, never the cards, which are copied from their Code view; a name it rebuilds, 20 MB, one per second and five per minute). A function `downloads({ name, type, content })` is called with each checked file before it is saved, to log it or send it to your own export service; return `false` to refuse it, or when you handled it yourself. |
+| `clipboard` | `true` by default: **Copy** in the Code view of a card of the [outputs](outputs.md) asks the Host to copy the JSON, as the frame may not write the clipboard. The Host copies only a JSON object or list of 1 MB at most, only right after a click of the viewer, and tells the frame, which shows the JSON to copy by hand otherwise. `false`: the request is ignored. See [its checks](security-controls.md#copy-the-code-of-a-card). |
+| `webhooks` | `false` by default. `true`: **Send a test** under a Teams, Slack or Google Chat card of the [outputs](outputs.md) lets the viewer paste the webhook of their own channel, and the Host posts the card there; a list (`['slack']`) for some channels only. The Host sends only right after a click, only to the host of the channel (`hooks.slack.com`, Power Automate, `chat.googleapis.com`), and keeps the address nowhere. Your page's `connect-src`, if it has one, must allow those hosts. See [its checks](security-controls.md#send-a-test). |
 | `outputs` | `true` (the default): a page with two outputs or more shows a tab bar, the dashboard then each [output](outputs.md) as it will be sent. `'always'`: the tab bar for one output too. `'preview'`: the tab bar for one output too, the messages first and open (a playground). `false`: the dashboard only. |
 | `print` | `false` by default. `true`: `print()` of the handle can ask the frame for a copy of the dashboard and print it. See [Print a dashboard](#print) and [its checks](security-controls.md#print). |
 | `autoHeight` | `false` by default: the iframe takes the height of `container`. `true`: the iframe takes the height of the dashboard, which its frame reports with a `SIZE` message, at most 5,000 px; a number of pixels is the highest height instead. For a page that grows with its content, a Streamlit app, an [MCP App](../guides/claude-chatgpt.md). See the [security model](security-controls.md#the-height-of-the-frame). |
@@ -7565,9 +7580,11 @@ A `<histogram-chart table="...">` needs `bin-width`, and a `<bar-chart-grid>` ne
 ## In the browser
 
 - **0 or 1 output**: the page is the dashboard, unchanged; the output tags draw nothing.
-- **2 outputs or more**: a tab bar at the top, **Dashboard · Email · Teams · Slack · Chat · Excel · PNG**, only those declared. Each tab renders from the answers of the page, through the same code as `render`: first the preview (the email in a 600 px frame, an approximate mock-up of each card, the Excel file as a spreadsheet with its sheet tabs, the images); under it a line with the period of the default selection; one row of actions (Copy JSON, the official tool, the downloads); a status line (the checks, the size against the limit), the errors in view, the warnings and each check in **Details**, open when something is refused. Its code, `bi-components-outputs.js`, loads only then.
+- **2 outputs or more**: a tab bar at the top, **Dashboard · Email · Teams · Slack · Chat · Excel · PNG**, only those declared. Each tab renders from the answers of the page, through the same code as `render`: first the preview (the email in a 600 px frame, an approximate mock-up of each card, the Excel file as a spreadsheet with its sheet tabs, the images); under it a line with the period of the default selection; one row of actions (the official tool, Send a test, the files); a status line (the checks, the size against the limit), the errors in view, the warnings and each check in **Details**, open when something is refused. Its code, `bi-components-outputs.js`, loads only then.
 - `<meta name="bi-components-outputs" content="always">` shows the tab bar for one output too, `content="off"` never. `content="preview"`, for a page that previews its outputs (the playground): the tab bar for one output too, the messages (email, Teams, Slack, Chat) first in the order of the page, then Dashboard, then the files (Excel, PNG), and the first tab opens. Otherwise Dashboard comes first and opens.
-- Under each card mock-up: **Copy JSON** (the Adaptive Card; the `blocks` of the Slack message; the `card` of `cardsV2`) and **Open the official tool** (the Adaptive Cards Designer, the Block Kit Builder with the blocks in the fragment of its address, the Card Builder of Google Chat). The button names the channel it copied (« Copied: Slack JSON »). In a sandboxed frame the Host copies the JSON for the click (`clipboard`, on by default), else the JSON is selected for Ctrl+C under the name of its channel; and the tool opens through the Host when its `links` allow the address. In a sandboxed frame, the `outputs` option of [`embedDashboard`](embed-dashboard.md) writes that line, and the Host [checks and saves](security-controls.md#downloads) the files with `downloads`.
+- A Teams, Slack or Chat tab: **Preview | Code** at its top, Preview first. **Code** shows the JSON, pretty-printed, with **Copy** in its corner, in two forms: **Card** (the Adaptive Card alone, for the Designer; the `blocks` for the Block Kit Builder; the `card` of `cardsV2` for the Card Builder) and **Message** (what a webhook or an API takes: `teams.message.json`, `slack.json`, `chat.json`). These tabs offer no download: copy from Code. Under the card, **Open in** the official tool (the Adaptive Cards Designer, the Block Kit Builder with the blocks in the fragment of its address, the Card Builder of Google Chat). In a sandboxed frame the Host copies for the click (`clipboard`, on by default), else the JSON is selected for Ctrl+C; the tool opens through the Host when its `links` allow the address.
+- The files keep their buttons: the `.eml`, the `.xlsx`, the `.png`. In a sandboxed frame, the `outputs` option of [`embedDashboard`](embed-dashboard.md) writes that line, and the Host [checks and saves](security-controls.md#downloads) the files with `downloads`.
+- **Send a test**, with the [`webhooks`](embed-dashboard.md) option of the Host (the playground has it): a dialog takes the address of a webhook (Send stays disabled until it is one of the channel), says how to get one, and the Host posts the message the webhook takes (`teams.message.json`, `slack.json`, `chat.json`). The dialog says the result: « ✓ Sent to Slack », « ✓ Accepted by the Teams workflow », « ✓ Sent, check the channel » when the answer could not be read, or the channel's own error; once closed, the status line says it too. The address is kept while the page is open, never stored. The library itself never sends.
 - An element whose `for` does not name `dashboard` is hidden in the dashboard.
 - The [Open Data Analytics](https://opendata.unytics.io) gallery shows the dashboard only (`outputs: false`): its rules neither require nor refuse output tags, it sends nothing, and a page keeps them in its source for whoever reuses it.
 
@@ -11964,16 +11981,28 @@ The outputs (`<output-email>`, `<output-teams>`, `<output-slack>`, `<output-chat
 | A formula in a cell (`=HYPERLINK(...)`) | The Excel file holds values; a text that starts with `=`, `+`, `-` or `@` stays text |
 | A file from a sandboxed dashboard | The frame sends the parts (the HTML and images of the email, the tables of the Excel file, the bytes of a PNG, a card as JSON); the Host cleans the HTML (`sanitizeSnapshot`, `cid:` of its own parts only), checks each image and card, and builds the `.eml` and the `.xlsx` itself. It never takes a ZIP or a MIME message from the frame |
 | Who sees what | An output shows what its queries returned: run a delivery with an identity scoped to its recipients (`render_with_engine(rights=...)` applies `restrict_filters`, as for a viewer) |
-| Secrets | The SMTP password, the Slack token, the URLs of a Teams workflow and of a Google Chat webhook are your server's: never in the document, the page, the files or a prompt |
+| Secrets | The SMTP password, the Slack token, the URLs of a Teams workflow and of a Google Chat webhook are your server's: never in the document, the page, the files or a prompt. A test from the preview ([Send a test](#send-a-test)) takes an address the viewer pastes, for that send only |
 
-### Copy JSON
+### Copy the code of a card
 
-A sandboxed frame may not write the clipboard. **Copy JSON** under a card asks the Host with a `COPY_REQ` message holding the text, and the Host writes it from its own page. On by default: what is copied is a card the viewer sees and asked for, and a dashboard could as well show any text to copy by hand. `clipboard: false` turns it off; the message is then ignored like any unknown one. The threat is a dashboard that replaces what the viewer copied with a text of its choice, to be pasted in a terminal or a form. So the Host:
+A sandboxed frame may not write the clipboard. **Copy**, in the Code view of a card, asks the Host with a `COPY_REQ` message holding the text, and the Host writes it from its own page. On by default: what is copied is a card the viewer sees and asked for, and a dashboard could as well show any text to copy by hand. `clipboard: false` turns it off; the message is then ignored like any unknown one. The threat is a dashboard that replaces what the viewer copied with a text of its choice, to be pasted in a terminal or a form. So the Host:
 
 - copies only while its page has the activation of a click: the click of the viewer in the frame activates every frame above it, up to your page (`navigator.userActivation.isActive`); a script that sends the message on its own copies nothing;
 - copies only a string of 1 MB at most that is a JSON object or list, never a line of text;
 - answers `COPY_RES` with whether it copied, so the frame shows the JSON to copy by hand otherwise; what it refuses is reported to `onRuntimeError`;
 - listens to its own frame only, as for every message.
+
+### Send a test
+
+The library renders and never sends. With `webhooks: true`, a Host lets the viewer test a card in their own channel: **Send a test** under a Teams, Slack or Google Chat preview opens a dialog, the viewer pastes the address of a webhook, and the frame sends a `WEBHOOK_REQ` message with the channel, the address and the message. The frame has no network: the Host posts it, and answers `WEBHOOK_RES`. Off by default; without the option the message is ignored like any unknown one, and no button shows. The threats are a dashboard that sends what it wants where it wants, with the network of your page, and the address leaking: whoever has it posts in the channel. So the Host:
+
+- sends only while its page has the activation of a click, as for copies: a script that sends the message on its own sends nothing;
+- sends only to the host of the channel, the address read as a URL: `https://hooks.slack.com/services/T…/B…/…`; a Power Automate workflow, `https://….environment.api.powerplatform.com/powerautomate/automations/direct/workflows/…/invoke?…&sig=…`, or `https://prod-….logic.azure.com/workflows/…`; `https://chat.googleapis.com/v1/spaces/…/messages?key=…&token=…`. No other host, port, user or fragment; the frame checks it too: its Send button stays disabled until the address is one of the channel;
+- sends only a message of the shape of the channel, 100 KB at most: a Workflows message holding an Adaptive Card, Slack `blocks`, Google Chat `cardsV2`;
+- sends without cookies, referrer or redirect, at most one every 2 seconds and ten a minute;
+- never puts the address in a log (`onLog` sees it hidden), an event (`webhook`: channel, sent, status), an error, the address of a page or any storage.
+
+The three answer a browser: Slack's answer allows any origin, the message going as a form (`payload=`, no preflight); Power Automate and Google Chat answer the preflight of JSON. When an answer cannot be read, the frame says « Sent, check the channel ».
 
 ## Links
 

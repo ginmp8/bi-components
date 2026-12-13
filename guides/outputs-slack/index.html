@@ -2837,6 +2837,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#send-a-test-from-the-preview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Send a test from the preview
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3951,6 +3962,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#send-a-test-from-the-preview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Send a test from the preview
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4022,7 +4044,10 @@
 <li>Tables: 20 rows by default (<code>max-rows</code>), and at most 100 rows, 20 columns and 10,000 characters across the tables of a message.</li>
 <li>Every text of the data is escaped (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>), so a value never becomes a mention or a link. A link is a button, when it is an <code>https</code> address.</li>
 </ul>
-<p>Check a message in the <a href="https://app.slack.com/block-kit-builder">Block Kit Builder</a>: the Slack tab of a page draws an approximate preview of the message; under it, <strong>Copy JSON</strong> copies its blocks and <strong>Open the official tool</strong> opens the Builder with them already in (in the fragment of its address, as the links of Slack's documentation do). The <a href="../../reference/outputs/#limits">reference</a> lists every limit, with its source.</p>
+<p>Check a message in the <a href="https://app.slack.com/block-kit-builder">Block Kit Builder</a>: the Slack tab of a page draws an approximate preview of the message; its <strong>Code</strong> view copies the blocks (or the whole message), and <strong>Open in Block Kit Builder</strong> opens the Builder with them already in (in the fragment of its address, as the links of Slack's documentation do). The <a href="../../reference/outputs/#limits">reference</a> lists every limit, with its source.</p>
+<h2 id="send-a-test-from-the-preview">Send a test from the preview<a class="headerlink" href="#send-a-test-from-the-preview" title="Permanent link">¶</a></h2>
+<p>In the <a href="https://unytics.io/bi-components/examples/playground/?c=outputs-slack">playground</a>, or a Host with <a href="../../reference/embed-dashboard/"><code>webhooks</code></a>, <strong>Send a test</strong> under the Slack preview opens a dialog: paste an incoming webhook, Send. To get one: at <a href="https://api.slack.com/apps">api.slack.com/apps</a>, an app (the one above, or <strong>Create New App</strong>, <strong>From scratch</strong>), <strong>Incoming Webhooks</strong>, turn it on, <strong>Add New Webhook</strong>, choose the channel, copy the URL (<code>https://hooks.slack.com/services/…</code>). The address is a secret: the page keeps it nowhere.</p>
+<p>A webhook may refuse a block a bot can post (the charts, the tables): the dialog then gives Slack's own error (<code>invalid_blocks</code>). Copy the blocks from Code and check them in the Block Kit Builder.</p>
 
 
 
