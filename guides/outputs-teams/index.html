@@ -2883,10 +2883,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#send-from-the-preview" class="md-nav__link">
+  <a href="#send-it-from-your-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Send from the preview
+        Send it from your server
       
     </span>
   </a>
@@ -3969,10 +3969,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#send-from-the-preview" class="md-nav__link">
+  <a href="#send-it-from-your-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Send from the preview
+        Send it from your server
       
     </span>
   </a>
@@ -4030,9 +4030,9 @@
 <li>A card of 28 KB at most: the render refuses a larger one. Six components read well on a phone; the validator warns above.</li>
 <li>Texts of the data are escaped for the Markdown of Teams; a link is an <code>Action.OpenUrl</code> button when it is an <code>https</code> address.</li>
 </ul>
-<p>Check a card in the <a href="https://adaptivecards.microsoft.com/designer">Adaptive Cards Designer</a> (the host app: Teams): the Teams tab of a page draws an approximate preview of the message, its <strong>Code</strong> view copies the card (or, under <strong>Message</strong>, <code>teams.message.json</code>), and <strong>Open in Adaptive Cards Designer</strong> opens the Designer. Paste the card there for the exact rendering. The <a href="../../reference/outputs/#limits">reference</a> lists every limit.</p>
-<h2 id="send-from-the-preview">Send from the preview<a class="headerlink" href="#send-from-the-preview" title="Permanent link">¶</a></h2>
-<p>BI Components renders and never sends. A Host that passes <a href="../../reference/embed-dashboard/"><code>send</code></a> to <code>embedDashboard</code> shows <strong>Send…</strong> next to Preview | Code: a click gives the Host the message as rendered, and the Host sends it its own way, to a destination it configured or one the viewer chooses. In the <a href="https://unytics.io/bi-components/examples/playground/?c=outputs-teams">playground</a>, a dialog takes a destination of the server, or the URL of a workflow (the playground's server takes the addresses of Azure Logic Apps, <code>https://prod-….logic.azure.com/workflows/…</code>, only), and the server posts the card; the address goes to the server for that send only. To send on a schedule, render on your server with <a href="../../reference/python/"><code>render_with_engine</code></a> and post the <code>payload</code> of the card.</p>
+<p>Check a card in the <a href="https://adaptivecards.microsoft.com/designer">Adaptive Cards Designer</a> (the host app: Teams): the Teams tab of a page draws an approximate preview of the message, its <strong>Code</strong> view copies the card (or, under <strong>Message</strong>, <code>teams.message.json</code>). Paste the card in the Designer for the exact rendering. The <a href="../../reference/outputs/#limits">reference</a> lists every limit.</p>
+<h2 id="send-it-from-your-server">Send it from your server<a class="headerlink" href="#send-it-from-your-server" title="Permanent link">¶</a></h2>
+<p>BI Components renders and never sends: your server renders with <a href="../../reference/python/"><code>render_with_engine</code></a> and posts the <code>payload</code> of the card, on a schedule or on demand. In the <a href="https://unytics.io/bi-components/examples/playground/?c=outputs-teams">playground</a>, <strong>Schedule</strong> in the header of the panel does it on its server; <strong>Send now</strong> runs the same render and send at once, to a destination of the server or the URL of a workflow you paste (step 1; the playground's server takes the addresses of Azure Logic Apps, <code>https://prod-….logic.azure.com/workflows/…</code>, only), used for that send only.</p>
 
 
 

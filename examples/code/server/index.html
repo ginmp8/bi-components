@@ -4073,7 +4073,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 | `CORS_ORIGINS` | Other origins allowed to call the API, e.g. `http://localhost:8000`. |
 | `DATA_DIR` | The example data (`docs/examples/data`). |
 | `STORE_DIR` | The folder of the stores, where the recordings are copied at start. |
-| `BIC_DESTINATIONS`, `SCHEDULE_TOKEN` | Named webhooks (JSON); the token of `api/run-schedules` (`sending.py`). |
+| `BIC_DESTINATIONS`, `SCHEDULE_TOKEN` | Named destinations (JSON); the token of `api/run-schedules` (`sending.py`). |
 
 </details>
 
@@ -4124,7 +4124,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 </tr>
 <tr>
 <td><code>sending.py</code></td>
-<td><strong>Send…</strong> and <strong>Schedule</strong>: this server sends</td>
+<td><strong>Schedule</strong> and <strong>Send now</strong>: server-side</td>
 </tr>
 <tr>
 <td><code>demo_data.py</code></td>

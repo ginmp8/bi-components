@@ -2866,10 +2866,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#send-from-the-preview" class="md-nav__link">
+  <a href="#send-it-from-your-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Send from the preview
+        Send it from your server
       
     </span>
   </a>
@@ -3991,10 +3991,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#send-from-the-preview" class="md-nav__link">
+  <a href="#send-it-from-your-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Send from the preview
+        Send it from your server
       
     </span>
   </a>
@@ -4072,9 +4072,9 @@
 <li>Tables: 20 rows by default (<code>max-rows</code>), and at most 100 rows, 20 columns and 10,000 characters across the tables of a message.</li>
 <li>Every text of the data is escaped (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>), so a value never becomes a mention or a link. A link is a button, when it is an <code>https</code> address.</li>
 </ul>
-<p>Check a message in the <a href="https://app.slack.com/block-kit-builder">Block Kit Builder</a>: the Slack tab of a page draws an approximate preview of the message; its <strong>Code</strong> view copies the blocks (or the whole message), and <strong>Open in Block Kit Builder</strong> opens the Builder with them already in (in the fragment of its address, as the links of Slack's documentation do). The <a href="../../reference/outputs/#limits">reference</a> lists every limit, with its source.</p>
-<h2 id="send-from-the-preview">Send from the preview<a class="headerlink" href="#send-from-the-preview" title="Permanent link">¶</a></h2>
-<p>BI Components renders and never sends. A Host that passes <a href="../../reference/embed-dashboard/"><code>send</code></a> to <code>embedDashboard</code> shows <strong>Send…</strong> next to Preview | Code: a click gives the Host the message as rendered, and the Host sends it its own way, to a destination it configured or one the viewer chooses. In the <a href="https://unytics.io/bi-components/examples/playground/?c=outputs-slack">playground</a>, a dialog takes a destination of the server, or an incoming webhook (at <a href="https://api.slack.com/apps">api.slack.com/apps</a>, <strong>Incoming Webhooks</strong>, <strong>Add New Webhook</strong>), and the server posts the card; the address goes to the server for that send only. To send on a schedule, render on your server with <a href="../../reference/python/"><code>render_with_engine</code></a> and post the <code>payload</code> of the card.</p>
+<p>Check a message in the <a href="https://app.slack.com/block-kit-builder">Block Kit Builder</a>: the Slack tab of a page draws an approximate preview of the message; its <strong>Code</strong> view copies the blocks (or the whole message): paste them in the Builder for the exact rendering. The <a href="../../reference/outputs/#limits">reference</a> lists every limit, with its source.</p>
+<h2 id="send-it-from-your-server">Send it from your server<a class="headerlink" href="#send-it-from-your-server" title="Permanent link">¶</a></h2>
+<p>BI Components renders and never sends: your server renders with <a href="../../reference/python/"><code>render_with_engine</code></a> and posts the <code>payload</code> of the card, on a schedule or on demand. In the <a href="https://unytics.io/bi-components/examples/playground/?c=outputs-slack">playground</a>, <strong>Schedule</strong> in the header of the panel does it on its server; <strong>Send now</strong> runs the same render and send at once, to a destination of the server or an incoming webhook you paste (at <a href="https://api.slack.com/apps">api.slack.com/apps</a>, <strong>Incoming Webhooks</strong>, <strong>Add New Webhook</strong>), used for that send only.</p>
 
 
 

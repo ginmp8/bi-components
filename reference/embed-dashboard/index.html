@@ -4242,10 +4242,6 @@
 <td><code>true</code> by default: <strong>Copy</strong> in the Code view of a card of the <a href="../outputs/">outputs</a> asks the Host to copy the JSON, as the frame may not write the clipboard. The Host copies only a JSON object or list of 1 MB at most, only right after a click of the viewer, and tells the frame, which shows the JSON to copy by hand otherwise. <code>false</code>: the request is ignored. See <a href="../security-controls/#copy-the-code-of-a-card">its checks</a>.</td>
 </tr>
 <tr>
-<td><code>send</code></td>
-<td>None by default. A function of your page, <code>send(output)</code>: each tab of the <a href="../outputs/">outputs</a> shows <strong>Send…</strong>, and a click gives your function the output as rendered, checked by the Host: <code>{ kind, channel, name, message }</code> for a Teams, Slack or Google Chat card (the JSON the channel takes), <code>{ kind, channel, name, subject, files }</code> for an email, an Excel file or PNG images (<code>files</code>: <code>[{ name, type, content }]</code>, <code>content</code> the bytes the Host wrote, the <code>.eml</code>, the <code>.xlsx</code>, the <code>.png</code>). Your function decides what to do: a dialog of its own, its destinations, a call to your server. It may return <code>{ ok, message }</code>, which the button shows for a few seconds (« ✓ Sent to #sales », « ✕ … »); nothing to show nothing. Called only right after a click of the viewer, at most once every 2 seconds and ten a minute. The library itself never sends. See <a href="../security-controls/#send-an-output">its checks</a>.</td>
-</tr>
-<tr>
 <td><code>outputs</code></td>
 <td><code>true</code> (the default): a page with two outputs or more shows a tab bar, the dashboard then each <a href="../outputs/">output</a> as it will be sent. <code>'always'</code>: the tab bar for one output too. <code>'preview'</code>: the tab bar for one output too, the messages first and open (a playground). <code>false</code>: the dashboard only.</td>
 </tr>

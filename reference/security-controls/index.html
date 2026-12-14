@@ -4470,7 +4470,7 @@
 </tr>
 <tr>
 <td>Secrets</td>
-<td>The SMTP password, the Slack token, the URLs of a Teams workflow and of a Google Chat webhook are your server's: never in the document, the page, the files or a prompt. <strong>Send…</strong> in the preview (<a href="#send-an-output">Send an output</a>) hands the output to your page, which sends it its own way</td>
+<td>The SMTP password, the Slack token, the URLs of a Teams workflow and of a Google Chat webhook are your server's: never in the document, the page, the files or a prompt. Your server renders and sends (<a href="#sending">Sending</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -4482,15 +4482,8 @@
 <li>answers <code>COPY_RES</code> with whether it copied, so the frame shows the JSON to copy by hand otherwise; what it refuses is reported to <code>onRuntimeError</code>;</li>
 <li>listens to its own frame only, as for every message.</li>
 </ul>
-<h3 id="send-an-output">Send an output<a class="headerlink" href="#send-an-output" title="Permanent link">¶</a></h3>
-<p>The library renders and never sends. With <code>send</code>, a function of your page, a Host lets the viewer send an output: <strong>Send…</strong> in a tab of the outputs makes the frame send a <code>SEND_REQ</code> message with the output as rendered, and the Host calls your function, then answers <code>SEND_RES</code> with what it returned (<code>{ ok, message }</code>). The frame has no network, and holds no address, token or recipient. Off by default; without the option the message is ignored like any unknown one, and no button shows. The threat is a dashboard that makes your page send what it wants, with your page's rights. So the Host:</p>
-<ul>
-<li>calls <code>send</code> only while its page has the activation of a click, as for copies: a script that sends the message on its own gets <code>no click of the viewer just before</code>, and your function is not called;</li>
-<li>calls it only for a known kind, with what it checked and rebuilt itself: a card is a JSON object of 100 KB at most; an email, an Excel file or PNG images are rebuilt as for a <a href="#downloads">download</a> (the <code>.eml</code> and the <code>.xlsx</code> written by the Host, the bytes of a PNG checked), 20 files at most;</li>
-<li>calls it at most once every 2 seconds and ten times a minute, and reports what it refuses to <code>onRuntimeError</code> and the <code>send</code> event;</li>
-<li>clips what your function returns to one line of 200 characters before the frame sees it.</li>
-</ul>
-<p>Where the output goes is your function's decision: a dialog of your own, destinations your server keeps (their webhook addresses and tokens never reach the page), a check of who may send what. The playground's server posts a card to <code>hooks.slack.com</code>, <code>*.logic.azure.com</code> or <code>chat.googleapis.com</code> only, with a timeout, and never logs the address (<code>docs/examples/server/sending.py</code>).</p>
+<h3 id="sending">Sending<a class="headerlink" href="#sending" title="Permanent link">¶</a></h3>
+<p>The library renders the outputs and never sends them: no option of <code>embedDashboard</code> sends, no message of the frame asks the Host to send, and the tabs show no button to send. A frame has no network, and holds no address, token or recipient. Sending is your server's job: it renders the outputs again with the <a href="../outputs/">Python package</a> (<code>render_with_engine</code>, with the rights of whoever the output is for) and posts them with its own secrets, on a schedule or when a viewer asks. The playground's server does it from <strong>Schedule</strong> and its <strong>Send now</strong>: one render on the server, then each output to its destination; a pasted webhook address must be on <code>hooks.slack.com</code>, <code>*.logic.azure.com</code> or <code>chat.googleapis.com</code>, is used for that send only, and is never stored or logged (<code>docs/examples/server/sending.py</code>).</p>
 <h2 id="links">Links<a class="headerlink" href="#links" title="Permanent link">¶</a></h2>
 <p>A sandboxed frame cannot open a page: its sandbox has no <code>allow-popups</code> and no <code>allow-top-navigation</code>, on purpose. A link of a <a href="../../components/#data-table"><code>&lt;data-table link="..."&gt;</code></a> therefore asks the Host, with an <code>OPEN_REQ</code> message holding the address, and the Host opens it in a new tab from its own page.</p>
 <p>This is <strong>off by default</strong>: without the <code>links</code> option of <code>embedDashboard</code>, the message is ignored like any unknown one, the frame is told nothing, and the tables write their values as text.</p>
