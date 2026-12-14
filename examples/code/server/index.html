@@ -4070,9 +4070,10 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 | `CONTACT_URL`, `CONTACT_LABEL` | The contact button of that dialog (the issues of the repository by default). |
 | `DBT_SL_TOKEN`, `DBT_SL_ENVIRONMENT_ID`, `DBT_SL_HOST` | The dbt Semantic Layer of the playground (`DBT_SL_HOST` outside the US); shown disabled without them. |
 | `CUBE_URL` | Another Cube for the playground page, e.g. `http://localhost:4000/cubejs-api/v1`. |
-| `CORS_ORIGINS` | Pages of other origins allowed to call the API, e.g. `http://localhost:8000`. None by default. |
-| `DATA_DIR` | Where the example data is: `docs/examples/data` by default. |
-| `STORE_DIR` | The folder of the stores (temporary), where the recordings are copied at start. |
+| `CORS_ORIGINS` | Other origins allowed to call the API, e.g. `http://localhost:8000`. |
+| `DATA_DIR` | The example data (`docs/examples/data`). |
+| `STORE_DIR` | The folder of the stores, where the recordings are copied at start. |
+| `BIC_DESTINATIONS`, `SCHEDULE_TOKEN` | Named webhooks (JSON); the token of `api/run-schedules` (`sending.py`). |
 
 </details>
 
@@ -4120,6 +4121,10 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 <tr>
 <td><code>artifact_page.py</code>, <code>static/artifact.js</code></td>
 <td>The page of a dashboard saved by <code>save_artifact</code></td>
+</tr>
+<tr>
+<td><code>sending.py</code></td>
+<td><strong>Send…</strong> and <strong>Schedule</strong>: this server sends</td>
 </tr>
 <tr>
 <td><code>demo_data.py</code></td>

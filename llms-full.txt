@@ -876,9 +876,10 @@ The playground is at <http://localhost:8080/>, the MCP endpoint at `http://local
 | `CONTACT_URL`, `CONTACT_LABEL` | The contact button of that dialog (the issues of the repository by default). |
 | `DBT_SL_TOKEN`, `DBT_SL_ENVIRONMENT_ID`, `DBT_SL_HOST` | The dbt Semantic Layer of the playground (`DBT_SL_HOST` outside the US); shown disabled without them. |
 | `CUBE_URL` | Another Cube for the playground page, e.g. `http://localhost:4000/cubejs-api/v1`. |
-| `CORS_ORIGINS` | Pages of other origins allowed to call the API, e.g. `http://localhost:8000`. None by default. |
-| `DATA_DIR` | Where the example data is: `docs/examples/data` by default. |
-| `STORE_DIR` | The folder of the stores (temporary), where the recordings are copied at start. |
+| `CORS_ORIGINS` | Other origins allowed to call the API, e.g. `http://localhost:8000`. |
+| `DATA_DIR` | The example data (`docs/examples/data`). |
+| `STORE_DIR` | The folder of the stores, where the recordings are copied at start. |
+| `BIC_DESTINATIONS`, `SCHEDULE_TOKEN` | Named webhooks (JSON); the token of `api/run-schedules` (`sending.py`). |
 
 </details>
 
@@ -895,6 +896,7 @@ The playground is at <http://localhost:8080/>, the MCP endpoint at `http://local
 | `record.py`, `data/` | The recordings, and the files it writes |
 | `playground.py`, `static/playground_ui.*` | The page of the playground: the chat kit, with its sidebar and menu |
 | `artifact_page.py`, `static/artifact.js` | The page of a dashboard saved by `save_artifact` |
+| `sending.py` | **Send…** and **Schedule**: this server sends |
 | `demo_data.py` | The sample orders, generated from 2025-01-01 to yesterday |
 | `tests/` | `pytest docs/examples/server`: no browser, no network |
 | `Dockerfile` | The online server, deployed by `deploy-example-apps.yml` |
@@ -4977,7 +4979,7 @@ The Teams, Slack and Chat tabs open on **Preview**: an approximate mock-up of th
 | Slack | `{ "blocks": [...] }` | [Block Kit Builder](https://app.slack.com/block-kit-builder), opened with the blocks already in |
 | Chat | the `card` of `cardsV2` | [Card Builder](https://addons.gsuite.google.com/uikit/builder) |
 
-In a sandboxed dashboard (the playground, `embedDashboard`), the Host copies for your click unless its [`clipboard`](../reference/embed-dashboard.md) is `false`; otherwise the JSON is selected, for Ctrl+C. The Host opens the tool if its [`links`](../reference/embed-dashboard.md) allow it. In the playground, **Send a test** posts the card to a webhook you paste ([Slack](outputs-slack.md#send-a-test-from-the-preview)).
+In a sandboxed dashboard (the playground, `embedDashboard`), the Host copies for your click unless its [`clipboard`](../reference/embed-dashboard.md) is `false`; otherwise the JSON is selected, for Ctrl+C. The Host opens the tool if its [`links`](../reference/embed-dashboard.md) allow it. With the Host's [`send`](../reference/embed-dashboard.md), **Send…** gives the output to the Host, which sends it its own way; in the playground, to a webhook you paste ([Slack](outputs-slack.md#send-from-the-preview)).
 
 The order of the tabs: in a published dashboard, **Dashboard** comes first and opens. In a preview, `<meta name="bi-components-outputs" content="preview">` (or `embedDashboard({ outputs: 'preview' })`, as the playground does), the messages (email, Teams, Slack, Chat) come first in the order of the page, then Dashboard, then the files (Excel, PNG); the first tab opens.
 
@@ -5076,11 +5078,9 @@ From Node, post `slack.json` the same way, with the `channel` added. `rights_of_
 
 Check a message in the [Block Kit Builder](https://app.slack.com/block-kit-builder): the Slack tab of a page draws an approximate preview of the message; its **Code** view copies the blocks (or the whole message), and **Open in Block Kit Builder** opens the Builder with them already in (in the fragment of its address, as the links of Slack's documentation do). The [reference](../reference/outputs.md#limits) lists every limit, with its source.
 
-## Send a test from the preview
+## Send from the preview
 
-In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-slack), or a Host with [`webhooks`](../reference/embed-dashboard.md), **Send a test** under the Slack preview opens a dialog: paste an incoming webhook, Send. To get one: at [api.slack.com/apps](https://api.slack.com/apps), an app (the one above, or **Create New App**, **From scratch**), **Incoming Webhooks**, turn it on, **Add New Webhook**, choose the channel, copy the URL (`https://hooks.slack.com/services/…`). The address is a secret: the page keeps it nowhere.
-
-A webhook may refuse a block a bot can post (the charts, the tables): the dialog then gives Slack's own error (`invalid_blocks`). Copy the blocks from Code and check them in the Block Kit Builder.
+BI Components renders and never sends. A Host that passes [`send`](../reference/embed-dashboard.md) to `embedDashboard` shows **Send…** next to Preview | Code: a click gives the Host the message as rendered, and the Host sends it its own way, to a destination it configured or one the viewer chooses. In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-slack), a dialog takes a destination of the server, or an incoming webhook (at [api.slack.com/apps](https://api.slack.com/apps), **Incoming Webhooks**, **Add New Webhook**), and the server posts the card; the address goes to the server for that send only. To send on a schedule, render on your server with [`render_with_engine`](../reference/python.md) and post the `payload` of the card.
 
 ---
 
@@ -5127,9 +5127,9 @@ urllib.request.urlopen(request)   # 202 Accepted: the workflow runs, then posts
 
 Check a card in the [Adaptive Cards Designer](https://adaptivecards.microsoft.com/designer) (the host app: Teams): the Teams tab of a page draws an approximate preview of the message, its **Code** view copies the card (or, under **Message**, `teams.message.json`), and **Open in Adaptive Cards Designer** opens the Designer. Paste the card there for the exact rendering. The [reference](../reference/outputs.md#limits) lists every limit.
 
-## Send a test from the preview
+## Send from the preview
 
-In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-teams), or a Host with [`webhooks`](../reference/embed-dashboard.md), **Send a test** under the Teams preview opens a dialog: paste the URL of a workflow, Send, and it posts `teams.message.json`. To get one, create a workflow as in step 1 and copy its URL (`https://….environment.api.powerplatform.com/…`). The workflow answers « Accepted » at once and posts a moment later. The page keeps the address nowhere.
+BI Components renders and never sends. A Host that passes [`send`](../reference/embed-dashboard.md) to `embedDashboard` shows **Send…** next to Preview | Code: a click gives the Host the message as rendered, and the Host sends it its own way, to a destination it configured or one the viewer chooses. In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-teams), a dialog takes a destination of the server, or the URL of a workflow (the playground's server takes the addresses of Azure Logic Apps, `https://prod-….logic.azure.com/workflows/…`, only), and the server posts the card; the address goes to the server for that send only. To send on a schedule, render on your server with [`render_with_engine`](../reference/python.md) and post the `payload` of the card.
 
 ---
 
@@ -5170,9 +5170,9 @@ From Node, post `chat.json` the same way. Add `&messageReplyOption=REPLY_MESSAGE
 
 Check a card in the [Card Builder](https://addons.gsuite.google.com/uikit/builder): the Chat tab of a page draws an approximate preview of the message; its **Code** view copies the `card` of `cardsV2`, what the Builder takes (or, under **Message**, `chat.json`), and **Open in Card Builder** opens it. Paste the card there for the exact rendering. The [reference](../reference/outputs.md#limits) lists every limit.
 
-## Send a test from the preview
+## Send from the preview
 
-In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-chat), or a Host with [`webhooks`](../reference/embed-dashboard.md), **Send a test** under the Chat preview opens a dialog: paste the webhook of a space, Send, and it posts `chat.json`. To get one, add a webhook to a space as in step 1 and copy its URL (`https://chat.googleapis.com/v1/spaces/…`). The page keeps the address nowhere.
+BI Components renders and never sends. A Host that passes [`send`](../reference/embed-dashboard.md) to `embedDashboard` shows **Send…** next to Preview | Code: a click gives the Host the message as rendered, and the Host sends it its own way, to a destination it configured or one the viewer chooses. In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-chat), a dialog takes a destination of the server, or the webhook of a space (step 1), and the server posts the card; the address goes to the server for that send only. To send on a schedule, render on your server with [`render_with_engine`](../reference/python.md) and post the `payload` of the card.
 
 ---
 
@@ -7366,7 +7366,7 @@ const dashboard = embedDashboard(container, options);
 | `maxPendingQueries` | Queries running at the same time (200); the others are refused. |
 | `downloads` | `false` by default: a dashboard cannot save a file, and its components show no [download](../components.md#download) button. `true`: the Host saves the files the dashboard asks for, after [its checks](security-controls.md#downloads) (CSV, Excel and PNG; with [outputs](outputs.md), the files of the Email, Excel and PNG tabs: `.eml`, `.xlsx`, `.png`, never the cards, which are copied from their Code view; a name it rebuilds, 20 MB, one per second and five per minute). A function `downloads({ name, type, content })` is called with each checked file before it is saved, to log it or send it to your own export service; return `false` to refuse it, or when you handled it yourself. |
 | `clipboard` | `true` by default: **Copy** in the Code view of a card of the [outputs](outputs.md) asks the Host to copy the JSON, as the frame may not write the clipboard. The Host copies only a JSON object or list of 1 MB at most, only right after a click of the viewer, and tells the frame, which shows the JSON to copy by hand otherwise. `false`: the request is ignored. See [its checks](security-controls.md#copy-the-code-of-a-card). |
-| `webhooks` | `false` by default. `true`: **Send a test** under a Teams, Slack or Google Chat card of the [outputs](outputs.md) lets the viewer paste the webhook of their own channel, and the Host posts the card there; a list (`['slack']`) for some channels only. The Host sends only right after a click, only to the host of the channel (`hooks.slack.com`, Power Automate, `chat.googleapis.com`), and keeps the address nowhere. Your page's `connect-src`, if it has one, must allow those hosts. See [its checks](security-controls.md#send-a-test). |
+| `send` | None by default. A function of your page, `send(output)`: each tab of the [outputs](outputs.md) shows **Send…**, and a click gives your function the output as rendered, checked by the Host: `{ kind, channel, name, message }` for a Teams, Slack or Google Chat card (the JSON the channel takes), `{ kind, channel, name, subject, files }` for an email, an Excel file or PNG images (`files`: `[{ name, type, content }]`, `content` the bytes the Host wrote, the `.eml`, the `.xlsx`, the `.png`). Your function decides what to do: a dialog of its own, its destinations, a call to your server. It may return `{ ok, message }`, which the button shows for a few seconds (« ✓ Sent to #sales », « ✕ … »); nothing to show nothing. Called only right after a click of the viewer, at most once every 2 seconds and ten a minute. The library itself never sends. See [its checks](security-controls.md#send-an-output). |
 | `outputs` | `true` (the default): a page with two outputs or more shows a tab bar, the dashboard then each [output](outputs.md) as it will be sent. `'always'`: the tab bar for one output too. `'preview'`: the tab bar for one output too, the messages first and open (a playground). `false`: the dashboard only. |
 | `print` | `false` by default. `true`: `print()` of the handle can ask the frame for a copy of the dashboard and print it. See [Print a dashboard](#print) and [its checks](security-controls.md#print). |
 | `autoHeight` | `false` by default: the iframe takes the height of `container`. `true`: the iframe takes the height of the dashboard, which its frame reports with a `SIZE` message, at most 5,000 px; a number of pixels is the highest height instead. For a page that grows with its content, a Streamlit app, an [MCP App](../guides/claude-chatgpt.md). See the [security model](security-controls.md#the-height-of-the-frame). |
@@ -7757,11 +7757,11 @@ A `<histogram-chart table="...">` needs `bin-width`, and a `<bar-chart-grid>` ne
 ## In the browser
 
 - **0 or 1 output**: the page is the dashboard, unchanged; the output tags draw nothing.
-- **2 outputs or more**: a tab bar at the top, **Dashboard · Email · Teams · Slack · Chat · Excel · PNG**, only those declared. Each tab renders from the answers of the page, through the same code as `render`: first the preview (the email in a 600 px frame, an approximate mock-up of each card, the Excel file as a spreadsheet with its sheet tabs, the images); under it a line with the period of the default selection; one row of actions (the official tool, Send a test, the files); a status line (the checks, the size against the limit), the errors in view, the warnings and each check in **Details**, open when something is refused. Its code, `bi-components-outputs.js`, loads only then.
+- **2 outputs or more**: a tab bar at the top, **Dashboard · Email · Teams · Slack · Chat · Excel · PNG**, only those declared. Each tab renders from the answers of the page, through the same code as `render`: first the preview (the email in a 600 px frame, an approximate mock-up of each card, the Excel file as a spreadsheet with its sheet tabs, the images); under it a line with the period of the default selection; one row of actions (the official tool, the files); a status line (the checks, the size against the limit), the errors in view, the warnings and each check in **Details**, open when something is refused. Its code, `bi-components-outputs.js`, loads only then.
 - `<meta name="bi-components-outputs" content="always">` shows the tab bar for one output too, `content="off"` never. `content="preview"`, for a page that previews its outputs (the playground): the tab bar for one output too, the messages (email, Teams, Slack, Chat) first in the order of the page, then Dashboard, then the files (Excel, PNG), and the first tab opens. Otherwise Dashboard comes first and opens.
 - A Teams, Slack or Chat tab: **Preview | Code** at its top, Preview first. **Code** shows the JSON, pretty-printed, with **Copy** in its corner, in two forms: **Card** (the Adaptive Card alone, for the Designer; the `blocks` for the Block Kit Builder; the `card` of `cardsV2` for the Card Builder) and **Message** (what a webhook or an API takes: `teams.message.json`, `slack.json`, `chat.json`). These tabs offer no download: copy from Code. Under the card, **Open in** the official tool (the Adaptive Cards Designer, the Block Kit Builder with the blocks in the fragment of its address, the Card Builder of Google Chat). In a sandboxed frame the Host copies for the click (`clipboard`, on by default), else the JSON is selected for Ctrl+C; the tool opens through the Host when its `links` allow the address.
 - The files keep their buttons: the `.eml`, the `.xlsx`, the `.png`. In a sandboxed frame, the `outputs` option of [`embedDashboard`](embed-dashboard.md) writes that line, and the Host [checks and saves](security-controls.md#downloads) the files with `downloads`.
-- **Send a test**, with the [`webhooks`](embed-dashboard.md) option of the Host (the playground has it): a dialog takes the address of a webhook (Send stays disabled until it is one of the channel), says how to get one, and the Host posts the message the webhook takes (`teams.message.json`, `slack.json`, `chat.json`). The dialog says the result: « ✓ Sent to Slack », « ✓ Accepted by the Teams workflow », « ✓ Sent, check the channel » when the answer could not be read, or the channel's own error; once closed, the status line says it too. The address is kept while the page is open, never stored. The library itself never sends.
+- **Send…**, with the [`send`](embed-dashboard.md) option of the Host (the playground has it): at the top of each tab, next to Preview | Code for a card. A click gives the Host's function the output as rendered (the message a webhook takes, `teams.message.json`, `slack.json`, `chat.json`; or the `.eml`, `.xlsx`, `.png` the Host writes), and the Host decides where it goes; what it answers shows on the button for a few seconds. The library itself never sends.
 - An element whose `for` does not name `dashboard` is hidden in the dashboard.
 - The [Open Data Analytics](https://opendata.unytics.io) gallery shows the dashboard only (`outputs: false`): its rules neither require nor refuse output tags, it sends nothing, and a page keeps them in its source for whoever reuses it.
 
@@ -9870,6 +9870,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
     from __future__ import annotations
 
     import hashlib
+    import hmac
     import json
     import mimetypes
     import os
@@ -9878,7 +9879,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
     from typing import Annotated, Any
     from urllib.parse import urlsplit
 
-    from fastapi import APIRouter, Body, FastAPI, HTTPException, Request, Response
+    from fastapi import APIRouter, Body, FastAPI, Header, HTTPException, Request, Response
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.middleware.gzip import GZipMiddleware
     from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
@@ -9899,6 +9900,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
     from identity import DemoIdentity
     from origin_auth import OriginAuth
     from playground import LIBRARY_FOLDER, SOURCE_FOLDER, Playground
+    from sending import Destinations, RateLimit, SendError, card_renderer, check_message, post_webhook, run_schedules, set_schedule
     from stores import artifact_json, artifact_store, find_artifact, seeded_artifact_store, seeded_conversation_store
     from tools import mcp_server
 
@@ -9960,6 +9962,11 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
     agent = Agent(*model_from_env(), engines=engines, identity=identity, artifacts=playground_artifacts, cube=cube,
                   context=PLAYGROUND_CONTEXT, public_url=PUBLIC_URL)
 
+    # 6. Where the outputs of the playground are sent (sending.py): the destinations named in BIC_DESTINATIONS, their
+    #    webhook addresses kept here. The schedules of the artifacts run when POST /api/run-schedules is called with the
+    #    header X-Schedule-Token set to SCHEDULE_TOKEN (off without it).
+    destinations = Destinations()
+
 
     # ==================================================================================================== The app
 
@@ -9977,6 +9984,23 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
         queries: dict[str, Any]      # a query on a view of the dashboard carries its SQL (view), checked at each run
 
 
+    class SendRequest(BaseModel):
+        """A card the viewer sends from a tab of the outputs (the `send` of the playground page): to a destination of this
+        server, or to a webhook address they pasted (the public demo). The address is used for this send only."""
+        kind: str
+        message: dict[str, Any]
+        destination: str | None = None
+        url: str | None = None
+
+
+    class ScheduleRequest(BaseModel):
+        """The schedule of an artifact: how often (None: none), to which destination, for which viewer and engine."""
+        frequency: str | None = None
+        destination: str | None = None
+        profile: str | None = None
+        engine: str | None = None
+
+
     class Question(BaseModel):
         question: str
         history: list[Any] = []      # the messages /api/ask gave back: the questions, the calls of the model, their results
@@ -9986,7 +10010,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
 
     def create_app(*, engine: Any, results: Any, artifacts: Any, identity: Any, playground: Playground | None = None,
                    public_url: str = PUBLIC_URL, playground_path: str = PLAYGROUND_PATH, context: str = "",
-                   origin_auth: str | None = None) -> FastAPI:
+                   origin_auth: str | None = None, send: Any = post_webhook) -> FastAPI:
         """The ASGI app: the MCP endpoint at the path of `public_url`, the files of the library and the page of the saved
         artifacts under it, and the playground page at `playground_path` (none without `playground`). With `origin_auth`
         (ORIGIN_AUTH by default), only the proxy in front of it, which sends it in X-Origin-Auth, is answered."""
@@ -10113,6 +10137,54 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
                     raise HTTPException(status_code=404, detail="No such artifact")
                 return {**artifact_json(saved), "versions": len(playground.artifacts.versions(artifact))}
 
+            sends = RateLimit()
+
+            @router.post("/api/send")
+            def send_output(body: SendRequest) -> dict:
+                """A card of the outputs, sent for the viewer: to a destination of this server, or to the webhook they
+                pasted (Slack, Teams workflows, Google Chat only). The address is never logged nor returned."""
+                try:
+                    sends.take()
+                    message = check_message(body.message)
+                    if body.destination:
+                        target = playground.destinations.get(body.destination)
+                        if target.kind != body.kind:
+                            raise SendError(f"{target.name} takes the {target.kind} output, not {body.kind}")
+                        return send(target.kind, target.url, message)
+                    return send(body.kind, body.url, message)
+                except SendError as error:
+                    return {"ok": False, "message": str(error)}
+
+            @router.get("/api/artifacts/{artifact}/schedule")
+            def get_schedule(artifact: str) -> dict:
+                saved = find_artifact(playground.artifacts, artifact)
+                if saved is None:
+                    raise HTTPException(status_code=404, detail="No such artifact")
+                return {"schedule": saved.metadata.get("schedule")}
+
+            @router.post("/api/artifacts/{artifact}/schedule")
+            def schedule(artifact: str, body: ScheduleRequest) -> dict:
+                """Keeps the schedule of an artifact in its metadata (update_metadata of the store)."""
+                if find_artifact(playground.artifacts, artifact) is None:
+                    raise HTTPException(status_code=404, detail="No such artifact")
+                try:
+                    return {"schedule": set_schedule(playground.artifacts, artifact, frequency=body.frequency, destination=body.destination,
+                                                     destinations=playground.destinations, profile=body.profile, engine=body.engine)}
+                except SendError as error:
+                    raise HTTPException(status_code=422, detail=str(error)) from None
+
+            @router.post("/api/run-schedules")
+            def run_due_schedules(x_schedule_token: Annotated[str | None, Header()] = None) -> dict:
+                """Renders the artifacts whose schedule is due and sends them (called by a scheduler: Cloud Scheduler,
+                cron), with the shared token of SCHEDULE_TOKEN in X-Schedule-Token. Off when SCHEDULE_TOKEN is unset."""
+                token = os.environ.get("SCHEDULE_TOKEN", "")
+                if not token:
+                    raise HTTPException(status_code=503, detail="Schedules are off: SCHEDULE_TOKEN is not set")
+                if not x_schedule_token or not hmac.compare_digest(x_schedule_token.encode(), token.encode()):
+                    raise HTTPException(status_code=401, detail="Wrong or missing X-Schedule-Token")
+                return {"runs": run_schedules(playground.artifacts, render=card_renderer(playground.engines, identity),
+                                              destinations=playground.destinations, send=send)}
+
             @router.post("/api/ask")
             def ask(body: Question) -> dict:
                 """The loop of agent.py: the model calls the tools of the MCP server (query_data, show_dashboard,
@@ -10142,7 +10214,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
 
 
     playground = Playground(engines=engines, identity=identity, agent=agent, cube=cube, last_day=data_dates(orders)[1],
-                            conversations=playground_conversations)
+                            conversations=playground_conversations, destinations=destinations)
     app = create_app(engine=engine, results=results, artifacts=artifacts, identity=identity, playground=playground, context=CONTEXT)
     ```
 
@@ -10846,6 +10918,7 @@ const dashboard = embedDashboard(element, {
 | `runtime_error` | A script of the dashboard failed | `message`, `line` |
 | `download` | The dashboard asked to save a file | `file_type`, `saved`, `error` when refused |
 | `print` | `print()` of the handle | `printed`, `error` when it failed |
+| `send` | **Send…** in a tab of the outputs (the `send` option) | `output_kind`, `sent` (what your function said, when it said it), `error` when refused |
 
 `first_figure` is measured on the Host, when the first answer is sent to the frame: drawing it takes a few milliseconds more. `dashboardId` changes with `dashboard.configure({ dashboardId })`, before `load`.
 
@@ -11944,7 +12017,7 @@ The outputs (`<output-email>`, `<output-teams>`, `<output-slack>`, `<output-chat
 | A formula in a cell (`=HYPERLINK(...)`) | The Excel file holds values; a text that starts with `=`, `+`, `-` or `@` stays text |
 | A file from a sandboxed dashboard | The frame sends the parts (the HTML and images of the email, the tables of the Excel file, the bytes of a PNG, a card as JSON); the Host cleans the HTML (`sanitizeSnapshot`, `cid:` of its own parts only), checks each image and card, and builds the `.eml` and the `.xlsx` itself. It never takes a ZIP or a MIME message from the frame |
 | Who sees what | An output shows what its queries returned: run a delivery with an identity scoped to its recipients (`render_with_engine(rights=...)` applies `restrict_filters`, as for a viewer) |
-| Secrets | The SMTP password, the Slack token, the URLs of a Teams workflow and of a Google Chat webhook are your server's: never in the document, the page, the files or a prompt. A test from the preview ([Send a test](#send-a-test)) takes an address the viewer pastes, for that send only |
+| Secrets | The SMTP password, the Slack token, the URLs of a Teams workflow and of a Google Chat webhook are your server's: never in the document, the page, the files or a prompt. **Send…** in the preview ([Send an output](#send-an-output)) hands the output to your page, which sends it its own way |
 
 ### Copy the code of a card
 
@@ -11955,17 +12028,16 @@ A sandboxed frame may not write the clipboard. **Copy**, in the Code view of a c
 - answers `COPY_RES` with whether it copied, so the frame shows the JSON to copy by hand otherwise; what it refuses is reported to `onRuntimeError`;
 - listens to its own frame only, as for every message.
 
-### Send a test
+### Send an output
 
-The library renders and never sends. With `webhooks: true`, a Host lets the viewer test a card in their own channel: **Send a test** under a Teams, Slack or Google Chat preview opens a dialog, the viewer pastes the address of a webhook, and the frame sends a `WEBHOOK_REQ` message with the channel, the address and the message. The frame has no network: the Host posts it, and answers `WEBHOOK_RES`. Off by default; without the option the message is ignored like any unknown one, and no button shows. The threats are a dashboard that sends what it wants where it wants, with the network of your page, and the address leaking: whoever has it posts in the channel. So the Host:
+The library renders and never sends. With `send`, a function of your page, a Host lets the viewer send an output: **Send…** in a tab of the outputs makes the frame send a `SEND_REQ` message with the output as rendered, and the Host calls your function, then answers `SEND_RES` with what it returned (`{ ok, message }`). The frame has no network, and holds no address, token or recipient. Off by default; without the option the message is ignored like any unknown one, and no button shows. The threat is a dashboard that makes your page send what it wants, with your page's rights. So the Host:
 
-- sends only while its page has the activation of a click, as for copies: a script that sends the message on its own sends nothing;
-- sends only to the host of the channel, the address read as a URL: `https://hooks.slack.com/services/T…/B…/…`; a Power Automate workflow, `https://….environment.api.powerplatform.com/powerautomate/automations/direct/workflows/…/invoke?…&sig=…`, or `https://prod-….logic.azure.com/workflows/…`; `https://chat.googleapis.com/v1/spaces/…/messages?key=…&token=…`. No other host, port, user or fragment; the frame checks it too: its Send button stays disabled until the address is one of the channel;
-- sends only a message of the shape of the channel, 100 KB at most: a Workflows message holding an Adaptive Card, Slack `blocks`, Google Chat `cardsV2`;
-- sends without cookies, referrer or redirect, at most one every 2 seconds and ten a minute;
-- never puts the address in a log (`onLog` sees it hidden), an event (`webhook`: channel, sent, status), an error, the address of a page or any storage.
+- calls `send` only while its page has the activation of a click, as for copies: a script that sends the message on its own gets `no click of the viewer just before`, and your function is not called;
+- calls it only for a known kind, with what it checked and rebuilt itself: a card is a JSON object of 100 KB at most; an email, an Excel file or PNG images are rebuilt as for a [download](#downloads) (the `.eml` and the `.xlsx` written by the Host, the bytes of a PNG checked), 20 files at most;
+- calls it at most once every 2 seconds and ten times a minute, and reports what it refuses to `onRuntimeError` and the `send` event;
+- clips what your function returns to one line of 200 characters before the frame sees it.
 
-The three answer a browser: Slack's answer allows any origin, the message going as a form (`payload=`, no preflight); Power Automate and Google Chat answer the preflight of JSON. When an answer cannot be read, the frame says « Sent, check the channel ».
+Where the output goes is your function's decision: a dialog of your own, destinations your server keeps (their webhook addresses and tokens never reach the page), a check of who may send what. The playground's server posts a card to `hooks.slack.com`, `*.logic.azure.com` or `chat.googleapis.com` only, with a timeout, and never logs the address (`docs/examples/server/sending.py`).
 
 ## Links
 
