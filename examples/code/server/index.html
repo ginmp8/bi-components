@@ -663,6 +663,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-data-and-the-recordings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The data and the recordings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#swap-a-piece" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3989,6 +4000,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-data-and-the-recordings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The data and the recordings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#swap-a-piece" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4027,7 +4049,7 @@
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">¶</a></h2>
 <p><img alt="The playground: a model calls the tools of an MCP server; frozen figures in the thread, live dashboards in a panel, every query answered by the server with the rights of the viewer" src="https://unytics.io/bi-components/assets/diagrams/playground.svg" /></p>
 <ol>
-<li>The model of the playground calls the <strong>same tools as a model in Claude</strong>: <code>bi_components_reference</code>, <code>query_data</code>, <code>show_dashboard</code>, <code>save_artifact</code>. <code>agent.py</code> calls the MCP server of <code>tools.py</code> through the in-memory client of FastMCP. No model runs online: the conversations are recorded (<code>conversations.py</code>) and replayed through the same tools when the server starts.</li>
+<li>The model of the playground calls the <strong>same tools as a model in Claude</strong>: <code>bi_components_reference</code>, <code>query_data</code>, <code>show_dashboard</code>, <code>save_artifact</code>. <code>agent.py</code> calls the MCP server of <code>tools.py</code> through the in-memory client of FastMCP. No model runs online: the server reads recorded conversations.</li>
 <li>A <strong>visual</strong> of the thread holds frozen figures (<code>table="q_..."</code>), in a sandboxed frame that asks nothing. A <strong>live dashboard</strong> is an artifact, opened in the panel: <code>embedDashboard</code> checks each query and sends it alone to <code>POST api/queries</code>, with the profile and the engine.</li>
 <li>The MCP tools and the API are two doors to one function, <code>answer_queries</code> of the package: the same caps (2,000 rows and 256 KB per answer, 100 queries per batch), the same errors. Every query is rebuilt from known names and read with the rights of the viewer; an empty list of allowed values means "access denied".</li>
 </ol>
@@ -4050,8 +4072,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 | `CUBE_URL` | Another Cube for the playground page, e.g. `http://localhost:4000/cubejs-api/v1`. |
 | `CORS_ORIGINS` | Pages of other origins allowed to call the API, e.g. `http://localhost:8000`. None by default. |
 | `DATA_DIR` | Where the example data is: `docs/examples/data` by default. |
-| `STORE_DIR` | The folder of the stores (temporary). |
-| `DEMO_TODAY` | Today, `YYYY-MM-DD`, for the tests: the orders end the day before (`2026-12-01` leaves the dates of the file). The date of the server by default. |
+| `STORE_DIR` | The folder of the stores (temporary), where the recordings are copied at start. |
 
 </details>
 
@@ -4085,8 +4106,12 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 <td>The viewer profiles, the rights of an MCP session</td>
 </tr>
 <tr>
-<td><code>agent.py</code>, <code>system_prompt.md</code>, <code>conversations.py</code></td>
-<td>The model, its prompt, the recordings; the loop is <code>run_turn</code> of <code>bi_components.agent</code></td>
+<td><code>agent.py</code>, <code>system_prompt.md</code></td>
+<td>The model and its prompt; the loop is <code>run_turn</code> of <code>bi_components.agent</code></td>
+</tr>
+<tr>
+<td><code>record.py</code>, <code>data/</code></td>
+<td>The recordings, and the files it writes</td>
 </tr>
 <tr>
 <td><code>playground.py</code>, <code>static/playground_ui.*</code></td>
@@ -4098,11 +4123,11 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 </tr>
 <tr>
 <td><code>demo_data.py</code></td>
-<td>The sample orders, their dates moved so that the last one is yesterday</td>
+<td>The sample orders, generated from 2025-01-01 to yesterday</td>
 </tr>
 <tr>
 <td><code>tests/</code></td>
-<td><code>pytest docs/examples/server</code>: no browser, no network, a fake model</td>
+<td><code>pytest docs/examples/server</code>: no browser, no network</td>
 </tr>
 <tr>
 <td><code>Dockerfile</code></td>
@@ -4110,7 +4135,9 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 </tr>
 </tbody>
 </table>
-<p>To keep only the MCP server, drop <code>playground.py</code>, <code>agent.py</code>, <code>conversations.py</code>, <code>system_prompt.md</code>, <code>static/playground_ui.*</code> and their lines in <code>server.py</code>.</p>
+<p>To keep only the MCP server, drop <code>playground.py</code>, <code>agent.py</code>, <code>record.py</code>, <code>data/</code>, <code>system_prompt.md</code>, <code>static/playground_ui.*</code> and their lines in <code>server.py</code>.</p>
+<h2 id="the-data-and-the-recordings">The data and the recordings<a class="headerlink" href="#the-data-and-the-recordings" title="Permanent link">¶</a></h2>
+<p><code>demo_data.py</code> generates the orders up to yesterday; past days never change. <code>record.py</code> writes the recordings (<code>data/</code>) with the real tools, each frozen figure on a closed period, checked by <code>tests/test_recorded.py</code> on today's data. Cube keeps <code>orders.csv</code>.</p>
 <h2 id="swap-a-piece">Swap a piece<a class="headerlink" href="#swap-a-piece" title="Permanent link">¶</a></h2>
 <p>Write a class with the same methods, instantiate it in the block "Configuration" of <code>server.py</code>, and run the tests: <code>tests/test_components.py</code> plugs its own three into <code>create_app</code>.</p>
 <table>
@@ -4144,7 +4171,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 </tr>
 </tbody>
 </table>
-<p>The stores are in the instance, so the online service runs <strong>one instance at most</strong>. With stores that last (object storage, a database), it can run as many as you like: nothing else keeps state between two requests.</p>
+<p>The stores are in the instance, so the online service runs <strong>one instance at most</strong>. With stores that last (object storage, a database), it can run as many as you like.</p>
 
 
 

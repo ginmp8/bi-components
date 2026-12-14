@@ -850,7 +850,7 @@ A model that answers with figures and dashboards, with every query checked by yo
 
 ![The playground: a model calls the tools of an MCP server; frozen figures in the thread, live dashboards in a panel, every query answered by the server with the rights of the viewer](https://unytics.io/bi-components/assets/diagrams/playground.svg)
 
-1. The model of the playground calls the **same tools as a model in Claude**: `bi_components_reference`, `query_data`, `show_dashboard`, `save_artifact`. `agent.py` calls the MCP server of `tools.py` through the in-memory client of FastMCP. No model runs online: the conversations are recorded (`conversations.py`) and replayed through the same tools when the server starts.
+1. The model of the playground calls the **same tools as a model in Claude**: `bi_components_reference`, `query_data`, `show_dashboard`, `save_artifact`. `agent.py` calls the MCP server of `tools.py` through the in-memory client of FastMCP. No model runs online: the server reads recorded conversations.
 2. A **visual** of the thread holds frozen figures (`table="q_..."`), in a sandboxed frame that asks nothing. A **live dashboard** is an artifact, opened in the panel: `embedDashboard` checks each query and sends it alone to `POST api/queries`, with the profile and the engine.
 3. The MCP tools and the API are two doors to one function, `answer_queries` of the package: the same caps (2,000 rows and 256 KB per answer, 100 queries per batch), the same errors. Every query is rebuilt from known names and read with the rights of the viewer; an empty list of allowed values means "access denied".
 
@@ -878,8 +878,7 @@ The playground is at <http://localhost:8080/>, the MCP endpoint at `http://local
 | `CUBE_URL` | Another Cube for the playground page, e.g. `http://localhost:4000/cubejs-api/v1`. |
 | `CORS_ORIGINS` | Pages of other origins allowed to call the API, e.g. `http://localhost:8000`. None by default. |
 | `DATA_DIR` | Where the example data is: `docs/examples/data` by default. |
-| `STORE_DIR` | The folder of the stores (temporary). |
-| `DEMO_TODAY` | Today, `YYYY-MM-DD`, for the tests: the orders end the day before (`2026-12-01` leaves the dates of the file). The date of the server by default. |
+| `STORE_DIR` | The folder of the stores (temporary), where the recordings are copied at start. |
 
 </details>
 
@@ -892,14 +891,19 @@ The playground is at <http://localhost:8080/>, the MCP endpoint at `http://local
 | `engines/` | One file per engine: DuckDB on `measures.yaml`, MetricFlow, the dbt Semantic Layer, Cube |
 | `stores.py` | Dashboards, conversations |
 | `identity.py` | The viewer profiles, the rights of an MCP session |
-| `agent.py`, `system_prompt.md`, `conversations.py` | The model, its prompt, the recordings; the loop is `run_turn` of `bi_components.agent` |
+| `agent.py`, `system_prompt.md` | The model and its prompt; the loop is `run_turn` of `bi_components.agent` |
+| `record.py`, `data/` | The recordings, and the files it writes |
 | `playground.py`, `static/playground_ui.*` | The page of the playground: the chat kit, with its sidebar and menu |
 | `artifact_page.py`, `static/artifact.js` | The page of a dashboard saved by `save_artifact` |
-| `demo_data.py` | The sample orders, their dates moved so that the last one is yesterday |
-| `tests/` | `pytest docs/examples/server`: no browser, no network, a fake model |
+| `demo_data.py` | The sample orders, generated from 2025-01-01 to yesterday |
+| `tests/` | `pytest docs/examples/server`: no browser, no network |
 | `Dockerfile` | The online server, deployed by `deploy-example-apps.yml` |
 
-To keep only the MCP server, drop `playground.py`, `agent.py`, `conversations.py`, `system_prompt.md`, `static/playground_ui.*` and their lines in `server.py`.
+To keep only the MCP server, drop `playground.py`, `agent.py`, `record.py`, `data/`, `system_prompt.md`, `static/playground_ui.*` and their lines in `server.py`.
+
+## The data and the recordings
+
+`demo_data.py` generates the orders up to yesterday; past days never change. `record.py` writes the recordings (`data/`) with the real tools, each frozen figure on a closed period, checked by `tests/test_recorded.py` on today's data. Cube keeps `orders.csv`.
 
 ## Swap a piece
 
@@ -912,7 +916,7 @@ Write a class with the same methods, instantiate it in the block "Configuration"
 | Identity | `identity.py` | `rights(profile)`, `session_rights()`, `author()`, from your session or token |
 | Model | `BIC_MODEL=module:function` | `ask(*, system, messages, tools) -> {"text", "tool_calls"}` |
 
-The stores are in the instance, so the online service runs **one instance at most**. With stores that last (object storage, a database), it can run as many as you like: nothing else keeps state between two requests.
+The stores are in the instance, so the online service runs **one instance at most**. With stores that last (object storage, a database), it can run as many as you like.
 
 ---
 
@@ -1286,13 +1290,13 @@ Address: https://unytics.io/bi-components/examples/code/outputs-complete/
 
 The dashboard of the guide with the six outputs: an email with two attachments, a Teams card, a Slack message, a Google Chat card, an Excel file and a PNG image. A tab bar shows each one.
 
-[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-complete) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
+[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-complete) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
 
 ## How it works
 
 Six output tags after the content. The detail table has `for="xlsx"`: in the Excel file, not in the dashboard. The email attaches the Excel file and the image by their ids (`attach="#data, #chart"`).
 
-The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-complete`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_COMPLETE` in `conversations.py`). Nothing is sent.
+The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-complete`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_COMPLETE` in `record.py`, recorded in `data/`). Nothing is sent.
 
 ## Render it on a server
 
@@ -1316,7 +1320,7 @@ npx bi-components render page.html --answers answers.json --out out/
 | File | Role |
 |---|---|
 | [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) | The server side, in Python: plan, answer with DuckDB, render, write |
-| [`conversations.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) | The dashboard, `OUTPUTS_COMPLETE`, as the playground saves it |
+| [`record.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) | The dashboard, `OUTPUTS_COMPLETE`, as the playground saves it |
 | [`server/`](https://unytics.io/bi-components/examples/code/server/) | The example server of the playground: its Host shows the tabs of the outputs |
 
 ---
@@ -1328,13 +1332,13 @@ Address: https://unytics.io/bi-components/examples/code/outputs-email/
 
 An email of tables, as mail clients draw them: the key figures, two charts as PNG images, the detail table, and two files attached.
 
-[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-email) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
+[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-email) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
 
 ## How it works
 
 `<output-email>` takes `#kpis, #charts, #categories` and attaches `#data` (an `<output-xlsx>`) and `#chart` (an `<output-png>`). The charts are images inside the email (`cid:`), drawn by ECharts at twice the pixels. The `.eml` opens in Outlook, Apple Mail or Thunderbird.
 
-The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-email`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_EMAIL` in `conversations.py`). Nothing is sent.
+The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-email`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_EMAIL` in `record.py`, recorded in `data/`). Nothing is sent.
 
 ## Render it on a server
 
@@ -1358,7 +1362,7 @@ npx bi-components render page.html --answers answers.json --out out/
 | File | Role |
 |---|---|
 | [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) | The server side, in Python: plan, answer with DuckDB, render, write |
-| [`conversations.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) | The dashboard, `OUTPUTS_EMAIL`, as the playground saves it |
+| [`record.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) | The dashboard, `OUTPUTS_EMAIL`, as the playground saves it |
 | [`server/`](https://unytics.io/bi-components/examples/code/server/) | The example server of the playground: its Host shows the tabs of the outputs |
 
 ---
@@ -1370,13 +1374,13 @@ Address: https://unytics.io/bi-components/examples/code/outputs-teams/
 
 An Adaptive Card 1.5 with native charts: three key figures, then a tab group drawn as buttons that show one section at a time.
 
-[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-teams) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
+[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-teams) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
 
 ## How it works
 
 `<output-teams>` writes `teams.json` (the card) and `teams.message.json` (the message a Teams workflow posts). Teams draws the charts itself (`Chart.HorizontalBar`, `Chart.Pie`); on its mobile apps they are experimental, each with a text fallback. [Teams](https://unytics.io/bi-components/guides/outputs-teams/) says how to post it.
 
-The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-teams`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_TEAMS` in `conversations.py`). Nothing is sent.
+The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-teams`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_TEAMS` in `record.py`, recorded in `data/`). Nothing is sent.
 
 ## Render it on a server
 
@@ -1400,7 +1404,7 @@ npx bi-components render page.html --answers answers.json --out out/
 | File | Role |
 |---|---|
 | [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) | The server side, in Python: plan, answer with DuckDB, render, write |
-| [`conversations.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) | The dashboard, `OUTPUTS_TEAMS`, as the playground saves it |
+| [`record.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) | The dashboard, `OUTPUTS_TEAMS`, as the playground saves it |
 | [`server/`](https://unytics.io/bi-components/examples/code/server/) | The example server of the playground: its Host shows the tabs of the outputs |
 
 ---
@@ -1412,13 +1416,13 @@ Address: https://unytics.io/bi-components/examples/code/outputs-slack/
 
 Block Kit blocks for a Slack app (a bot): the key figures as fields, two native charts and a table block, with no image.
 
-[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-slack) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
+[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-slack) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
 
 ## How it works
 
 `<output-slack>` writes `slack.json`, the blocks and the text of the notification, for `chat.postMessage`. Slack draws the charts (`data_visualization`, experimental) and the table (`table` block). [Slack](https://unytics.io/bi-components/guides/outputs-slack/) gives the manifest of the app.
 
-The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-slack`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_SLACK` in `conversations.py`). Nothing is sent.
+The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-slack`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_SLACK` in `record.py`, recorded in `data/`). Nothing is sent.
 
 ## Render it on a server
 
@@ -1442,7 +1446,7 @@ npx bi-components render page.html --answers answers.json --out out/
 | File | Role |
 |---|---|
 | [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) | The server side, in Python: plan, answer with DuckDB, render, write |
-| [`conversations.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) | The dashboard, `OUTPUTS_SLACK`, as the playground saves it |
+| [`record.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) | The dashboard, `OUTPUTS_SLACK`, as the playground saves it |
 | [`server/`](https://unytics.io/bi-components/examples/code/server/) | The example server of the playground: its Host shows the tabs of the outputs |
 
 ---
@@ -1454,13 +1458,13 @@ Address: https://unytics.io/bi-components/examples/code/outputs-chat/
 
 A Google Chat card (cardsV2), text only: the key figures, the charts as text bars, a tab group as collapsible sections.
 
-[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-chat) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
+[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-chat) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
 
 ## How it works
 
 `<output-chat>` writes `chat.json`, the body a webhook of a space takes. Google Chat draws no chart and takes no image here: a bar chart becomes ten text bars at most. [Google Chat](https://unytics.io/bi-components/guides/outputs-google-chat/) says how to post it.
 
-The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-chat`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_CHAT` in `conversations.py`). Nothing is sent.
+The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-chat`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_CHAT` in `record.py`, recorded in `data/`). Nothing is sent.
 
 ## Render it on a server
 
@@ -1484,7 +1488,7 @@ npx bi-components render page.html --answers answers.json --out out/
 | File | Role |
 |---|---|
 | [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) | The server side, in Python: plan, answer with DuckDB, render, write |
-| [`conversations.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) | The dashboard, `OUTPUTS_CHAT`, as the playground saves it |
+| [`record.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) | The dashboard, `OUTPUTS_CHAT`, as the playground saves it |
 | [`server/`](https://unytics.io/bi-components/examples/code/server/) | The example server of the playground: its Host shows the tabs of the outputs |
 
 ---
@@ -1496,13 +1500,13 @@ Address: https://unytics.io/bi-components/examples/code/outputs-xlsx/
 
 An Excel file with a sheet per component and an About sheet; the detailed table is for the Excel file only.
 
-[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-xlsx) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
+[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-xlsx) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
 
 ## How it works
 
 `<output-xlsx>` takes the key figures, the chart and the detail table. The section of the table has `for="xlsx"`: the dashboard does not show it. The file holds values and number formats, never a formula.
 
-The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-xlsx`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_XLSX` in `conversations.py`). Nothing is sent.
+The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-xlsx`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_XLSX` in `record.py`, recorded in `data/`). Nothing is sent.
 
 ## Render it on a server
 
@@ -1526,7 +1530,7 @@ npx bi-components render page.html --answers answers.json --out out/
 | File | Role |
 |---|---|
 | [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) | The server side, in Python: plan, answer with DuckDB, render, write |
-| [`conversations.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) | The dashboard, `OUTPUTS_XLSX`, as the playground saves it |
+| [`record.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) | The dashboard, `OUTPUTS_XLSX`, as the playground saves it |
 | [`server/`](https://unytics.io/bi-components/examples/code/server/) | The example server of the playground: its Host shows the tabs of the outputs |
 
 ---
@@ -1538,13 +1542,13 @@ Address: https://unytics.io/bi-components/examples/code/outputs-png/
 
 One PNG file per chart, drawn by ECharts at twice the pixels: for a slide, a wiki or a message.
 
-[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-png) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
+[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-png) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
 
 ## How it works
 
 `<output-png include="#countries">` writes `countries.png`, 1200 pixels wide, and its alternative text. Add a chart to `include`: one more file.
 
-The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-png`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_PNG` in `conversations.py`). Nothing is sent.
+The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-png`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_PNG` in `record.py`, recorded in `data/`). Nothing is sent.
 
 ## Render it on a server
 
@@ -1568,7 +1572,7 @@ npx bi-components render page.html --answers answers.json --out out/
 | File | Role |
 |---|---|
 | [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) | The server side, in Python: plan, answer with DuckDB, render, write |
-| [`conversations.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/conversations.py) | The dashboard, `OUTPUTS_PNG`, as the playground saves it |
+| [`record.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) | The dashboard, `OUTPUTS_PNG`, as the playground saves it |
 | [`server/`](https://unytics.io/bi-components/examples/code/server/) | The example server of the playground: its Host shows the tabs of the outputs |
 
 ---
@@ -9789,7 +9793,7 @@ Another chat can follow the same model: one frame per visual, its figures writte
 
 ## Run the example
 
-[`docs/examples/server/`](https://github.com/unytics/bi-components/tree/main/docs/examples/server) is the server, with FastMCP, FastAPI and DuckDB; the same app serves the [playground](https://unytics.io/bi-components/examples/playground/). The MCP part is `create_mcp_server` of the package, wired by `tools.py` on the engine, the stores and the identity of `server.py`, where the engine, the stores and the identity are each one line to change. It runs on the sample orders of the documentation, the same data as the playground: 3,836 orders in five countries, with a table `countries` for joins. The file (`docs/examples/data/orders.csv`) ends on 30 November 2026; when it starts, the server moves every date by the same number of whole days so that the last one is yesterday (`demo_data.py`): a relative period, `this_month` or `30d`, always has data. Named measures: `revenue`, `net_revenue`, `orders`, `units`, `avg_order_value`, `discount_rate`, on `country`, `channel` and `category`. No key is needed to run it.
+[`docs/examples/server/`](https://github.com/unytics/bi-components/tree/main/docs/examples/server) is the server, with FastMCP, FastAPI and DuckDB; the same app serves the [playground](https://unytics.io/bi-components/examples/playground/). The MCP part is `create_mcp_server` of the package, wired by `tools.py` on the engine, the stores and the identity of `server.py`, where the engine, the stores and the identity are each one line to change. It runs on sample orders, the same data as the playground: about 2,400 orders a year in five countries, with a table `countries` for joins, and the columns of the sample orders of the documentation (`docs/examples/data/orders.csv`). When it starts, the server generates them from 2025-01-01 to yesterday (`demo_data.py`): a relative period, `this_month` or `30d`, always has data, and the rows of a past day never change. Named measures: `revenue`, `net_revenue`, `orders`, `units`, `avg_order_value`, `discount_rate`, on `country`, `channel` and `category`. No key is needed to run it.
 
 **Try it online.** The server runs at this address, over streamable HTTP, read-only, with no authentication:
 
@@ -9886,7 +9890,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
     from agent import Agent, model_from_env
     from artifact_page import HEADERS as ARTIFACT_HEADERS
     from artifact_page import artifact_page
-    from demo_data import data_dates, orders_connection, today
+    from demo_data import contexts, data_dates, file_orders_connection, orders_connection
     from engines import Engines
     from engines.cube import CubeFromThePage
     from engines.dbt_semantic_layer import dbt_semantic_layer_engine
@@ -9895,7 +9899,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
     from identity import DemoIdentity
     from origin_auth import OriginAuth
     from playground import LIBRARY_FOLDER, SOURCE_FOLDER, Playground
-    from stores import artifact_json, find_artifact, artifact_store, conversation_store
+    from stores import artifact_json, artifact_store, find_artifact, seeded_artifact_store, seeded_conversation_store
     from tools import mcp_server
 
     HERE = Path(__file__).resolve().parent
@@ -9915,10 +9919,10 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
 
     # ==================================================================================================== Configuration
 
-    # 1. What answers the queries (engines/), on one dataset: the sample orders, ending yesterday (demo_data.py). The MCP
-    #    tools and the artifacts read them with the file of measures and the views of the model; the playground page
-    #    offers a choice of engines on the same orders (the first is its default).
-    orders = orders_connection(day=today())
+    # 1. What answers the queries (engines/), on one dataset: the sample orders, generated up to yesterday (demo_data.py).
+    #    The MCP tools and the artifacts read them with the file of measures and the views of the model; the playground
+    #    page offers a choice of engines on the same orders (the first is its default).
+    orders = orders_connection()
     engine = DuckDBEngine(orders, ORDERS_MEASURES, named_queries=NAMED_QUERIES)
 
     engines = (
@@ -9930,30 +9934,26 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
         .add("explore", "Exploration (views)", "The file of measures, and views the model writes, run on DuckDB",
              DuckDBEngine(orders, ORDERS_MEASURES, named_queries=NAMED_QUERIES, max_rows=10_000))
     )
-    # Asked by the playground page itself, from the browser. Cube keeps its own copy of the orders, with the dates of the
-    # file: the tools of its model read the same rows (measures_engine on the file), not those moved to end yesterday.
-    file_orders = orders_connection()
+    # Asked by the playground page itself, from the browser. Cube keeps its own copy of the orders, docs/examples/data/
+    # orders.csv with its dates: the tools of its model read the same rows (measures_engine on the file), not the generated ones.
+    file_orders = file_orders_connection()
     cube = CubeFromThePage(rows=measures_engine(file_orders), dates=data_dates(file_orders))
 
     # 2. Where results, saved artifacts and conversations are kept (stores.py): the results in memory, the artifacts and
     #    the conversations in a folder (FileSystemArtifactStore, FileSystemConversationStore of bi_components), in the
     #    memory of the instance on Cloud Run: one instance at most. The dashboards the model of the playground saves are
-    #    kept apart: their queries go to the engines of the playground.
+    #    kept apart: their queries go to the engines of the playground. Its stores start with the recorded conversations
+    #    and their artifacts, the files of data/ (record.py writes them).
     results = MemoryResultStore()
     artifacts = artifact_store("artifacts")
-    playground_artifacts = artifact_store("playground-artifacts")
-    playground_conversations = conversation_store("playground-conversations")
+    playground_artifacts = seeded_artifact_store("playground-artifacts")
+    playground_conversations = seeded_conversation_store("playground-conversations")
 
     # 3. Who is looking, and their rights (identity.py). The demo has no sign-in.
     identity = DemoIdentity()
 
     # 4. What the model is told of the data: the same for the MCP tools and the playground
-    first_day, last_day = (day.isoformat() for day in data_dates(orders))
-    CONTEXT = (f"## The data\n\nThe sample orders of an online optician, one row per order, from {first_day} to {last_day}, in five "
-               f"countries. Today is {today().isoformat()}: the data end yesterday, {last_day}.")
-    PLAYGROUND_CONTEXT = (f"{CONTEXT}\n\nWith Cube and the dbt Semantic Layer, which keep their own copy of the orders, the dates "
-                          f"are those of the file: from {cube.dates[0].isoformat()} to {cube.dates[1].isoformat()}. A <period-filter> of a live dashboard: "
-                          "presets and no default (the page opens on the last 26 weeks of the data).")
+    CONTEXT, PLAYGROUND_CONTEXT = contexts(*data_dates(orders), cube.dates)
 
     # 5. The model of the playground (agent.py): BIC_MODEL="module:function", or none. It calls the same tools as the
     #    MCP endpoint, on the engine and with the rights the page chooses, and saves its dashboards in playground_artifacts.
@@ -11690,7 +11690,7 @@ return turn.as_dict()            # {"parts", "history", "title"}
 | `system` | What the model is told: the `instructions` of the server by default. `system_prompt(server, template="...{{instructions}}...")` puts them in a text of yours. |
 | `max_steps` | The calls of the model for one question, 12 by default: then a text says it was stopped. |
 
-It returns a `Turn`: `parts`, `history` and `title` (that of the first visual or artifact, or the question). `run_turn_sync` is the same outside an event loop. `checked_history(history)` checks a history a browser sent back (roles, keys, at most 200 messages and 2 MB): it raises `ValueError`. `recorded_model(steps)` is a model that answers recorded steps, `{"text", "calls": [{"name", "arguments"}]}`, where `"$q1"` is the first result of `query_data` and `"$a1"` the first saved artifact: a demo or a test with no key (the recorded conversations of the playground).
+It returns a `Turn`: `parts`, `history` and `title` (that of the first visual or artifact, or the question). `run_turn_sync` is the same outside an event loop. `checked_history(history)` checks a history a browser sent back (roles, keys, at most 200 messages and 2 MB): it raises `ValueError`. `recorded_model(steps)` is a model that answers recorded steps, `{"text", "calls": [{"name", "arguments"}]}`, where `"$q1"` is the first result of `query_data` and `"$a1"` the first saved artifact: a demo or a test with no key (`record.py` of the playground records its conversations with it).
 
 **The parts** are the contract between the loop and any interface: the [chat kit](../guides/chat-kit.md), the playground, or your own chat.
 

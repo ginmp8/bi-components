@@ -4592,7 +4592,7 @@
 </tr>
 </tbody>
 </table>
-<p>It returns a <code>Turn</code>: <code>parts</code>, <code>history</code> and <code>title</code> (that of the first visual or artifact, or the question). <code>run_turn_sync</code> is the same outside an event loop. <code>checked_history(history)</code> checks a history a browser sent back (roles, keys, at most 200 messages and 2 MB): it raises <code>ValueError</code>. <code>recorded_model(steps)</code> is a model that answers recorded steps, <code>{"text", "calls": [{"name", "arguments"}]}</code>, where <code>"$q1"</code> is the first result of <code>query_data</code> and <code>"$a1"</code> the first saved artifact: a demo or a test with no key (the recorded conversations of the playground).</p>
+<p>It returns a <code>Turn</code>: <code>parts</code>, <code>history</code> and <code>title</code> (that of the first visual or artifact, or the question). <code>run_turn_sync</code> is the same outside an event loop. <code>checked_history(history)</code> checks a history a browser sent back (roles, keys, at most 200 messages and 2 MB): it raises <code>ValueError</code>. <code>recorded_model(steps)</code> is a model that answers recorded steps, <code>{"text", "calls": [{"name", "arguments"}]}</code>, where <code>"$q1"</code> is the first result of <code>query_data</code> and <code>"$a1"</code> the first saved artifact: a demo or a test with no key (<code>record.py</code> of the playground records its conversations with it).</p>
 <p><strong>The parts</strong> are the contract between the loop and any interface: the <a href="../../guides/chat-kit/">chat kit</a>, the playground, or your own chat.</p>
 <table>
 <thead>
