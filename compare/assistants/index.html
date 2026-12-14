@@ -4147,7 +4147,7 @@
 <tr>
 <td><a href="#nao">nao</a></td>
 <td>Results the agent stored</td>
-<td>The owner of the story</td>
+<td>The owner of the story; the viewer with Enterprise passthrough</td>
 <td>People of your company, in nao</td>
 <td>In nao, Slack, PDF</td>
 </tr>
@@ -4179,8 +4179,9 @@
 </ul>
 <p>Choose them when your company has adopted the platform: the conversation is one more door into it. BI Components is for a dashboard that belongs to your own app, on the engine you have.</p>
 <h2 id="nao">nao<a class="headerlink" href="#nao" title="Permanent link">¶</a></h2>
-<p><a href="https://getnao.io">nao</a> is an open-source analytics agent. People ask about the data of their company in a chat, in Slack or in Claude, and an agent answers with figures, charts and "stories", its dashboards. It calls itself an agentic BI builder. A data team sets it up: the agent, the context it reads (your tables, your dbt project, your rules), the bots, the sharing, and tests that tell you whether the agent is right.</p>
-<p>Written in December 2026, from the source of nao 0.4.11 and <a href="https://docs.getnao.io">its documentation</a>. nao releases several times a week.</p>
+<p><a href="https://getnao.io">nao</a> is an open-source analytics agent for your company. People ask about the data in a chat, in Slack, in Teams or in Claude, and an agent answers with figures, charts and "stories", its dashboards. It calls itself an agentic BI builder. A data team sets it up: the agent, the context it reads (your tables, your dbt project, your rules), the bots, the sharing, and tests that tell you whether the agent is right.</p>
+<p>nao is one application, not a library. Its packages (a Fastify backend, a React frontend) are private, not on npm. On PyPI, <code>nao-core</code> is a command line (<code>init</code>, <code>sync</code>, <code>chat</code>, <code>test</code>, <code>deploy</code>) that runs the same backend. To use any part, you deploy a nao instance: its database, its users, its projects. Its MCP server is part of that backend, for users of a nao project. Its embed links (a story, a chart, a map) are signed links to the instance, valid 7 days. There is no component to put in your own app.</p>
+<p>Written in December 2026, from the source of nao (commit <code>884cafe</code>), <code>nao-core</code> 0.4.12 and <a href="https://docs.getnao.io">its documentation</a>. nao releases several times a week.</p>
 <div class="compare">
 <table>
 <thead>
@@ -4193,8 +4194,8 @@
 <tbody>
 <tr>
 <td>You want</td>
-<td>An analytics agent, ready to use</td>
-<td>One server that answers your assistants and your app</td>
+<td>An analytics agent for your company, ready to use</td>
+<td>Bricks for your own product or agent</td>
 </tr>
 <tr>
 <td>Who reads the dashboards</td>
@@ -4204,29 +4205,39 @@
 <tr>
 <td>The agent</td>
 <td>nao's, on the model of your choice</td>
-<td>Claude, ChatGPT, or the model of your app</td>
+<td>Claude, ChatGPT, or yours, with <code>run_turn</code></td>
 </tr>
 <tr>
 <td>A dashboard is</td>
-<td>Markdown with tags that name stored query results</td>
+<td>Markdown with tags that name stored query results, or a React app the agent writes</td>
 <td>HTML tags that each ask a question</td>
 </tr>
 <tr>
+<td>Engines</td>
+<td>Many warehouses; dbt MetricFlow as semantic layer</td>
+<td>Any engine, Cube and the dbt Semantic Layer included</td>
+</tr>
+<tr>
 <td>Who runs the queries</td>
-<td>nao's server, on your warehouse, as the owner of the story</td>
+<td>nao's server, as the owner of the story; as the viewer with Enterprise passthrough</td>
 <td>Your server, as the viewer</td>
 </tr>
 <tr>
+<td>Outputs</td>
+<td>PNG, PDF, HTML, CSV, Excel, e-mails, Slack</td>
+<td>E-mail, Teams, Slack, Google Chat, Excel, PNG</td>
+</tr>
+<tr>
 <td>Price</td>
-<td>Open source; Cloud $50 per user and month, free up to 3</td>
+<td>Apache 2.0, with Enterprise files (SSO, row-level security, passthrough, white label) under a commercial licence; Cloud $50 per user and month, free up to 3</td>
 <td>Free</td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>A nao tag draws a result that exists: the agent ran SQL first and names the result (<code>query_f0ac20cd</code>). A live BI Components tag asks a question, answered when the dashboard is displayed: it holds no data, so it can be shown to anyone, later, with other filters. Both projects sandbox what the model writes the same way (<code>&lt;iframe sandbox="allow-scripts"&gt;</code>, <code>connect-src 'none'</code>, data through messages); a nao app can send SQL, a BI Components dashboard only a description of a query, <a href="../../reference/security-controls/#what-the-browser-checks-a-first-line">checked by the page</a> and by your server.</p>
-<p><strong>Where nao wins.</strong> Everything around the agent: the context layer as files in Git, <code>nao test</code> to score the agent on your key questions, Slack, Teams and Claude, scheduled e-mails, slides and PDFs, maps, snapshots of a dashboard.</p>
-<p><strong>Where BI Components wins.</strong> Its dashboards live in your product, for your users, with your sign-in. The model writes no SQL statement unless your server allows it. Every display asks again, as the reader.</p>
+<p><strong>Where nao wins.</strong> It is a product, ready for your company. Everything around the agent: the context layer as files in Git, that any agent can read; <code>nao test</code> to score the agent on your key questions; bots in Slack and Teams; scheduled stories and automations to e-mail and Slack; PDFs and slides; maps.</p>
+<p><strong>Where BI Components wins.</strong> It is bricks, for your product. Its dashboards live in your app, for your users, with your sign-in. Every display asks your engine again, as the reader, with no Enterprise licence. The model writes no SQL statement unless your server allows it. The <a href="../../reference/python/">Python package</a> brings the MCP server, the <a href="../../reference/python/#agent">agent loop</a>, the <a href="../../reference/python/#store">stores</a> and the <a href="../../reference/python/#outputs">outputs</a>, Teams and Google Chat cards included.</p>
 <h2 id="when-to-use-which">When to use which<a class="headerlink" href="#when-to-use-which" title="Permanent link">¶</a></h2>
 <ul>
 <li><strong>Your analysts explore new questions, and all have accounts.</strong> Use Claude or ChatGPT.</li>
