@@ -4088,12 +4088,12 @@
 <h2 id="2-answer-the-queries">2. Answer the queries<a class="headerlink" href="#2-answer-the-queries" title="Permanent link">¶</a></h2>
 <p>The tags never say how a figure is computed, so your rules stay where they are: one definition of <code>revenue</code>, your calendar for <code>compare="year"</code>, the rights of the viewer. With the Python package and a <a href="../measures-and-sql/#a-file-of-measures">file of measures</a>:</p>
 <div class="highlight"><span class="filename">server.py</span><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">DuckDBEngine</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">MeasuresEngine</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
 
 <span class="n">db</span> <span class="o">=</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
 <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"create table orders as select * from read_csv('orders.csv')"</span><span class="p">)</span>
-<span class="n">engine</span> <span class="o">=</span> <span class="n">DuckDBEngine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">db</span><span class="p">)</span>   <span class="c1"># each measure, its SQL, label and format</span>
+<span class="n">engine</span> <span class="o">=</span> <span class="n">MeasuresEngine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">db</span><span class="p">)</span>   <span class="c1"># each measure, its SQL, label and format</span>
 <span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
 
 <span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/api/queries"</span><span class="p">)</span>

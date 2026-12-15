@@ -4187,13 +4187,14 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">mcp_server</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">engine</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">results</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">artifacts</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">identity</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">public_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-               <span class="n">artifact_url</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">result_secret</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FastMCP</span><span class="p">:</span>
+               <span class="n">artifact_url</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">result_secret</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+               <span class="n">clock</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FastMCP</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The MCP server on `engine`, keeping the results of query_data in `results` (a ResultStore) and the saved</span>
 <span class="sd">    artifacts in `artifacts` (an ArtifactStore), with the rights of `identity` (identity.py). `public_url` is the public</span>
 <span class="sd">    address of the MCP endpoint: the interface loads the library from PUBLIC_URL/static/, and a saved artifact is at</span>
 <span class="sd">    PUBLIC_URL/artifacts/{id} unless `artifact_url(saved)` says otherwise (the playground gives its own page).</span>
 <span class="sd">    `result_secret`: the key that signs the names of the results, the same for every server on `results` (random</span>
-<span class="sd">    by default)."""</span>
+<span class="sd">    by default). `clock()`: the time a result is computed at, now by default (record.py fixes it)."""</span>
     <span class="k">return</span> <span class="n">create_mcp_server</span><span class="p">(</span>
         <span class="n">engine</span><span class="p">,</span>
         <span class="n">rights</span><span class="o">=</span><span class="n">identity</span><span class="o">.</span><span class="n">session_rights</span><span class="p">,</span>
@@ -4204,6 +4205,7 @@
         <span class="n">script</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">public_url</span><span class="si">}</span><span class="s2">/static/bi-components-host.js"</span><span class="p">,</span>
         <span class="n">context</span><span class="o">=</span><span class="n">context</span><span class="p">,</span>
         <span class="n">result_secret</span><span class="o">=</span><span class="n">result_secret</span><span class="p">,</span>
+        <span class="n">clock</span><span class="o">=</span><span class="n">clock</span><span class="p">,</span>
     <span class="p">)</span>
 </code></pre></div>
 </details>
