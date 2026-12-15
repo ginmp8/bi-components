@@ -4166,6 +4166,8 @@ pip install "bi-components[chat]"
 python -m bi_components chat --model my_models:ask --measures measures.yaml --data orders.csv
 ```
 
+To stream the answer, give `ask` a `stream` of the same call, which yields `{"thinking": delta}`, `{"text": delta}`, then `{"tool_calls": [...]}`: the page shows the thinking in a block that folds once the answer starts, the text as it is written, each call as it starts and ends, with a Stop button. Without it, the answer comes whole.
+
 Open <http://127.0.0.1:8000/>. Without `--measures`, the measures are guessed from the columns: one sum per number, a dimension per text. `--engine module:attribute` takes an engine of yours.
 
 ### 3. Copy it, then adapt
@@ -4185,7 +4187,7 @@ turn = await run_turn(ask, [*history, {"role": "user", "content": question}], se
 # turn.parts: what to show; turn.history: what to send back with the next question
 ```
 
-Each part is a `text`, a `tool` (a call, shortened), a `visual` or an `artifact`: the [parts format](../reference/python.md#agent) is the contract any interface renders. Show a visual and an artifact in sealed frames:
+`run_turn_stream`, with the same arguments, gives the same turn as events, as they happen: the thinking and the text as the model writes them, each call as it starts and ends, then the turn ([streaming](../reference/python.md#agent)). Each part is a `text`, a `thinking`, a `tool` (a call, shortened), a `visual` or an `artifact`: the [parts format](../reference/python.md#agent) is the contract any interface renders. Show a visual and an artifact in sealed frames:
 
 ``` js
 import { mountVisual, mountArtifactPanel, httpResolver } from 'bi-components';   // dist/bi-components-host.js
@@ -10020,6 +10022,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
     import hashlib
     import hmac
     import json
+    import logging
     import mimetypes
     import os
     import time
@@ -10031,11 +10034,13 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
     from fastapi import APIRouter, Body, Depends, FastAPI, Header, HTTPException, Request, Response
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.middleware.gzip import GZipMiddleware
-    from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+    from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, StreamingResponse
     from fastapi.staticfiles import StaticFiles
     from pydantic import BaseModel
 
     from bi_components import MemoryResultStore, static_dir
+    from bi_components.agent import sse
+    from bi_components.chat import STREAM_HEADERS
 
     from agent import Agent, model_from_env
     from artifact_page import HEADERS as ARTIFACT_HEADERS
@@ -10413,11 +10418,17 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
 
                 return {"runs": run_schedules(playground.spaces, render=renderer, destinations=destinations, send=send, log=log)}
 
-            @router.post("/api/ask")
-            def ask(body: Question, account: tuple = Depends(signed_in)) -> dict:
+            @router.post("/api/ask", response_model=None)
+            def ask(body: Question, request: Request, account: tuple = Depends(signed_in)) -> Any:
                 """The loop of agent.py, for a signed-in user: the model calls the tools of the MCP server (query_data,
                 show_dashboard, save_artifact), whose refusals it reads and corrects, until it answers. Their quota of
-                questions and the spend of the day are checked first; the dashboards it saves go to their store."""
+                questions and the spend of the day are checked first; the dashboards it saves go to their store.
+
+                Asked with `Accept: text/event-stream` (the page does), the answer is streamed as it is written: the events
+                of run_turn_stream as Server-Sent Events (the thinking, the text, each call as it starts and ends), the last
+                one `done` with the JSON of the answer (and its title). The refusals (401, 404, 422, 429) come before, as
+                plain answers; an error once it has started is an event `error`. Nothing buffers it: GZipMiddleware leaves
+                text/event-stream alone, Cloud Run streams HTTP/1.1, the Worker passes the body on as it comes."""
                 user, space = account
                 if playground.agent.model is None:
                     raise HTTPException(status_code=404, detail="No model is connected to this playground")
@@ -10426,9 +10437,43 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
                 except QuotaError as error:
                     raise http_error(error) from None
                 counted, meter = playground.usage.metered(playground.agent.model)
+                options = {"engine_id": body.engine, "profile": body.profile, "model": counted, "artifacts": space.artifacts}
+
+                def log(ok: bool) -> None:
+                    if meter["calls"]:
+                        playground.usage.log_question(uid=user.uid, user=user.email or user.uid, calls=meter["calls"], cost=meter["cost"], ok=ok)
+
+                if "text/event-stream" in request.headers.get("accept", ""):
+                    try:
+                        events = playground.agent.stream(body.question, body.history, **options)
+                    except LookupError as error:
+                        raise HTTPException(status_code=404, detail=str(error)) from error
+                    except ValueError as error:
+                        raise HTTPException(status_code=422, detail=str(error)) from error
+
+                    def streamed():
+                        ok = False
+                        try:
+                            for event in events:
+                                if event["type"] == "done":
+                                    if body.title:
+                                        event = {**event, "title": playground.agent.title(body.question, event, model=counted)}
+                                    ok = True
+                                yield sse(event)
+                        except Exception as error:  # noqa: BLE001 - never the details of an error to the page...
+                            # ...but the words of a model that is off or busy (ModelUnavailable of gemini_vertex, a LookupError)
+                            said = isinstance(error, LookupError) and not isinstance(error, (KeyError, IndexError))
+                            if not said:
+                                logging.getLogger("uvicorn.error").exception("POST /api/ask failed while it streamed")
+                            yield sse({"type": "error", "message": str(error) if said else "The model could not answer. Try again in a moment."})
+                        finally:
+                            events.close()
+                            log(ok)
+                    return StreamingResponse(streamed(), media_type="text/event-stream", headers=STREAM_HEADERS)
+
                 ok = False
                 try:
-                    answer = playground.agent.ask(body.question, body.history, engine_id=body.engine, profile=body.profile, model=counted, artifacts=space.artifacts)
+                    answer = playground.agent.ask(body.question, body.history, **options)
                     if body.title:
                         answer["title"] = playground.agent.title(body.question, answer, model=counted)
                     ok = True
@@ -10438,8 +10483,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
                 except ValueError as error:
                     raise HTTPException(status_code=422, detail=str(error)) from error
                 finally:
-                    if meter["calls"]:
-                        playground.usage.log_question(uid=user.uid, user=user.email or user.uid, calls=meter["calls"], cost=meter["cost"], ok=ok)
+                    log(ok)
 
             app.include_router(router)
             # The library of the package and the modules of src/, under the page (playground.py names them relatively)
@@ -12073,7 +12117,7 @@ return turn.as_dict()            # {"parts", "history", "title"}
 
 | `run_turn(model, messages, tools, *, ...)` | |
 |---|---|
-| `model` | `ask(*, system, messages, tools)`, sync or async: returns a text, or `{"text", "tool_calls": [{"id", "name", "arguments"}]}` (`arguments` as a dict or as JSON text). |
+| `model` | `ask(*, system, messages, tools)`, sync or async: returns a text, or `{"text", "tool_calls": [{"id", "name", "arguments"}]}` (`arguments` as a dict or as JSON text). A model that streams also has `ask.stream`, the same call as an iterable, sync or async, of chunks: `{"thinking": delta}`, `{"text": delta}` (or a bare text), `{"tool_calls": [...]}`; other keys (`usage`) are ignored. |
 | `messages` | The history, then the question. Each is `{"role": "user", "content"}`, `{"role": "assistant", "content", "tool_calls"}` or `{"role": "tool", "tool_call_id", "name", "content", "is_error"}`. Not changed: the new ones are in `turn.history`. |
 | `tools` | The server (`create_mcp_server`, a `FastMCP`), or an open `fastmcp.Client`. The model gets each tool as `{"name", "description", "input_schema"}`, all but `hidden` (`run_queries`). |
 | `system` | What the model is told: the `instructions` of the server by default. `system_prompt(server, template="...{{instructions}}...")` of `bi_components.agent` puts them in a text of yours. (`html_system_prompt` of `bi_components.conversation` is the other model: one that writes HTML blocks in its text, without tools.) |
@@ -12081,11 +12125,33 @@ return turn.as_dict()            # {"parts", "history", "title"}
 
 It returns a `Turn`: `parts`, `history` and `title` (that of the first visual or artifact, or the question). `run_turn_sync` is the same outside an event loop. `checked_history(history)` checks a history a browser sent back (roles, keys, at most 200 messages and 2 MB): it raises `ValueError`. `recorded_model(steps)` is a model that answers recorded steps, `{"text", "calls": [{"name", "arguments"}]}`, where `"$q1"` is the first result of `query_data` and `"$a1"` the first saved artifact: a demo or a test with no key (`record.py` of the playground records its conversations with it).
 
+**Streaming.** `run_turn_stream(model, messages, tools, *, ...)`, with the same arguments, gives the turn as events, as they happen; `run_turn` is its last event. With `model.stream`, the thinking and the text come as the model writes them; without it, its text comes at once. What the model or a tool raises is raised; closing the iterator stops the turn.
+
+| `type` | Fields | When |
+|---|---|---|
+| `thinking`, `text` | `text`: a delta | As the model writes it. Consecutive deltas of one kind make one part. |
+| `tool_call` | `id`, `name`, `input` (shortened, without the HTML) | A call starts. |
+| `part` | `part`: a `tool` part, then its `visual` or `artifact` | The call ended. |
+| `done` | `parts`, `history`, `title` | Last: the turn, as `run_turn` returns it (the texts stripped). |
+
+`sse(event)` writes one event as Server-Sent Events (`data: <json>`). The endpoint of the kit streams them when asked with `Accept: text/event-stream`, with `Cache-Control: no-cache` and `X-Accel-Buffering: no`, and answers JSON otherwise; an error once the answer has started is an event `{"type": "error", "message"}`. Check the question and the quotas before the stream starts, so that a refusal stays a plain answer.
+
+```python
+from starlette.responses import StreamingResponse
+from bi_components.agent import run_turn_stream, sse
+
+async def events():
+    async for event in run_turn_stream(ask, messages, server):
+        yield sse(event)
+return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+```
+
 **The parts** are the contract between the loop and any interface: the [chat kit](../guides/chat-kit.md), the playground, or your own chat.
 
 | `type` | Fields | Shown with |
 |---|---|---|
-| `text` | `text` | Your text, as paragraphs. |
+| `text` | `text` | Your text: the kit reads a little Markdown (paragraphs, lists, headings, bold, italic, code). |
+| `thinking` | `text` | What the model said of its thinking (a summary, when the model gives one): a block folded under the answer. Never sent back to the model. |
 | `tool` | `name`, `input` and `output` (shortened to 600 characters, without the HTML), `error` | A line under the answer; `error` is a refusal the model read. |
 | `visual` | `title`, `html` (the figures written in it by `show_dashboard`), `version` (of the library that checked it) | [`mountVisual`](embed-dashboard.md#conversation-parts): a sealed frame that asks nothing. |
 | `artifact` | `id`, `version`, `title`, `html` (live: named measures, no figures), `url` | [`mountArtifactPanel`](embed-dashboard.md#conversation-parts): its queries go to your server, with the rights of who looks. |
