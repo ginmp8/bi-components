@@ -4120,7 +4120,14 @@
 <h2 id="what-teams-gets">What Teams gets<a class="headerlink" href="#what-teams-gets" title="Permanent link">¶</a></h2>
 <ul>
 <li>The title, the selection (period, filters, "Data at"), the key figures in columns, their change coloured by <code>good</code>.</li>
-<li>Native charts, with a text fallback each; a table (AC 1.5 <code>Table</code>) of 10 rows by default (<code>max-rows</code>), 6 columns at most.</li>
+<li>Native charts, with a text fallback each:<ul>
+<li><strong>Colours.</strong> The series take the colours of the theme, in order (teal, grey, amber...). A card takes no CSS colour, only the names Teams allows, so each is the closest name: <code>categoricalTeal</code>, <code>divergingGray</code>, <code>categoricalMarigold</code>, <code>divergingRed</code>, <code>categoricalPurple</code>, <code>categoricalGreen</code>, <code>categoricalBlue</code>, <code>categoricalRed</code>, <code>categoricalLime</code>, <code>divergingMaroon</code>. A <code>--bic-palette</code> of your own does not reach the card.</li>
+<li><strong>Bars of several series.</strong> They are vertical bars on one scale, stacked or side by side, even for a <code>horizontal</code> chart: the stacked horizontal bars of Teams are always shares of their row, so their lengths could not be compared. Only <code>stacked="percent"</code> keeps them.</li>
+<li><strong>Numbers.</strong> Teams writes them bare: values past 100 come without cents, and the title of the value axis gives the unit (<code>Revenue (€)</code>).</li>
+<li><strong>Long series.</strong> Under an axis of categories, Teams writes one label per point and hides them all when they do not fit. Past 12 points, a series by day gives its days as ISO dates (<code>2025-06-02</code>): Teams draws a time axis with a few dates of its own, and every point is kept.</li>
+</ul>
+</li>
+<li>A table (AC 1.5 <code>Table</code>) of 10 rows by default (<code>max-rows</code>), 6 columns at most.</li>
 <li>A card of 28 KB at most: the render refuses a larger one. Six components read well on a phone; the validator warns above.</li>
 <li>Texts of the data are escaped for the Markdown of Teams; a link is an <code>Action.OpenUrl</code> button when it is an <code>https</code> address.</li>
 </ul>
