@@ -3509,6 +3509,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#hello-world" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hello world
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#layers" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3623,6 +3634,17 @@
     <span class="md-ellipsis">
       
         Three examples, one engine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#js-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JavaScript and Python names
       
     </span>
   </a>
@@ -4009,6 +4031,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#hello-world" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hello world
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#layers" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4129,6 +4162,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#js-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JavaScript and Python names
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4154,7 +4198,28 @@
 <p>BI Components run in the browser. A Python application answers their queries, and the Python package does the part every application repeats: it checks each query, applies the rights of the user, compiles SQL expressions, renders the outputs of a dashboard, serves its tools to a model, and shows sandboxed dashboards in Streamlit.</p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>bi-components
 </code></pre></div>
-<p>It has no dependency, and needs Python 3.10 or later. Both server-side setups use it:</p>
+<p>It has no dependency, and needs Python 3.10 or later.</p>
+<h2 id="hello-world">Hello world<a class="headerlink" href="#hello-world" title="Permanent link">¶</a></h2>
+<p>A file of measures on DuckDB is an engine: it checks a dashboard, and answers its queries with the rights of the viewer.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">duckdb_engine</span>
+
+<span class="n">db</span> <span class="o">=</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+<span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"create table sales as select * from (values (date '2026-01-05', 'France', 120.0), (date '2026-01-06', 'Spain', 80.0)) t(date, country, revenue)"</span><span class="p">)</span>
+<span class="n">engine</span> <span class="o">=</span> <span class="n">duckdb_engine</span><span class="p">({</span><span class="s2">"version"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"table"</span><span class="p">:</span> <span class="s2">"sales"</span><span class="p">,</span> <span class="s2">"time_column"</span><span class="p">:</span> <span class="s2">"date"</span><span class="p">,</span>
+                        <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"country"</span><span class="p">}],</span>
+                        <span class="s2">"measures"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"revenue"</span><span class="p">,</span> <span class="s2">"sql"</span><span class="p">:</span> <span class="s2">"sum(revenue)"</span><span class="p">,</span> <span class="s2">"format"</span><span class="p">:</span> <span class="s2">"eur"</span><span class="p">}]},</span> <span class="n">db</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="s1">'&lt;bar-chart measure="revenue" by="country"&gt;&lt;/bar-chart&gt;'</span><span class="p">)</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">engine</span><span class="p">)[</span><span class="s2">"ok"</span><span class="p">])</span>  <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">({</span><span class="s2">"queries"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"q1"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"semantic"</span><span class="p">,</span> <span class="s2">"metrics"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span> <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"country"</span><span class="p">]}}},</span>
+                    <span class="n">rights</span><span class="o">=</span><span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"France"</span><span class="p">]}))</span>  <span class="c1"># France only: the rights of the viewer</span>
+</code></pre></div>
+<p>A page with <code>&lt;source-api url="/api/queries"&gt;</code> sends the queries of its components in one request. With FastAPI, the endpoint is four lines; <code>rights_of</code> is yours, the rights of the signed-in user (<code>None</code>: every row):</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/api/queries"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">queries</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights_of</span><span class="p">(</span><span class="n">current_user</span><span class="p">()))</span>
+</code></pre></div>
+<p>Both server-side setups use the package:</p>
 <table>
 <thead>
 <tr>
@@ -4178,7 +4243,7 @@
 </table>
 <h2 id="layers">The package, in layers<a class="headerlink" href="#layers" title="Permanent link">¶</a></h2>
 <figure class="dg-figure">
-<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="486" viewBox="0 0 340 486" role="img" aria-label="The Python package in layers. At the top, the integrations: Streamlit (dashboard, visual), the chat app (create_chat_app) and testing. Under them the conversation and the agent (run_turn_stream, Turn, HtmlPrompt), then the MCP server (create_mcp_server and its five tools). Then, side by side, the artifacts and their outputs (Artifact, Plan, RenderResult, the channels) and the storage (ArtifactStore, ConversationStore, ResultStore). Under them the engines (Engine, duckdb_engine, Limits), which stand on the checks (validate_spec, compile_sql, the views). Each layer calls the layers under it.">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="486" viewBox="0 0 340 486" role="img" aria-label="The Python package in layers. At the top, the integrations: Streamlit (dashboard, visual), the chat app (create_chat_app) and testing. Under them the conversation and the agent (Agent, Turn, HtmlPrompt), then the MCP server (create_mcp_server and its five tools). Then, side by side, the artifacts and their outputs (Artifact, Plan, RenderResult, the channels) and the storage (ArtifactStore, ConversationStore, ResultStore). Under them the engines (Engine, duckdb_engine, Limits), which stand on the checks (sanitize_spec, compile_sql, the views). Each layer calls the layers under it.">
 <style>
 /* The diagram kit (docs/assets/diagrams/kit.css), copied into each diagram by node scripts/diagrams.mjs. Light: boxes are outlines, one tint (cyan) carries the meaning, dashes mean written by a model or a user */
 .dg{--dg-ink:#1d2a33;--dg-muted:#4f5f68;--dg-line:#9aabb3;--dg-zone:#eef3f5;--dg-bg:#fff;--dg-cy:#0b7891;--dg-cybg:#e6f6fa;color:var(--dg-ink);font-family:Inter,Roboto,system-ui,sans-serif}
@@ -4212,7 +4277,7 @@
 <path class="dg-arrow" d="M170 56V72" marker-end="url(#py-layers-a)"/>
 <rect class="dg-box" x="1" y="76" width="338" height="52" rx="10"/>
 <text class="dg-title" x="16" y="98">Conversation and agent</text>
-<text class="dg-note dg-mono" x="16" y="118">run_turn_stream · Turn · HtmlPrompt</text>
+<text class="dg-note dg-mono" x="16" y="118">Agent · Turn · HtmlPrompt</text>
 <path class="dg-arrow" d="M170 128V144" marker-end="url(#py-layers-a)"/>
 <rect class="dg-box" x="1" y="148" width="338" height="52" rx="10"/>
 <text class="dg-title" x="16" y="170">MCP server</text>
@@ -4236,7 +4301,7 @@
 <path class="dg-arrow" d="M170 380V396" marker-end="url(#py-layers-a)"/>
 <rect class="dg-box" x="1" y="400" width="338" height="52" rx="10"/>
 <text class="dg-title" x="16" y="422">Checks</text>
-<text class="dg-note dg-mono" x="16" y="442">validate_spec · compile_sql · views</text>
+<text class="dg-note dg-mono" x="16" y="442">sanitize_spec · compile_sql · views</text>
 <text class="dg-note" x="1" y="476">Each layer calls the layers under it.</text>
 </svg>
 
@@ -4261,8 +4326,8 @@
 </tr>
 <tr>
 <td>Conversation and agent</td>
-<td><code>bi_components.agent</code>, <code>.conversation</code></td>
-<td><code>run_turn_stream</code> (the loop, as events), <code>run_turn</code>, <code>Turn</code>, <code>sse</code>; <code>HtmlPrompt</code>, for a model without tools</td>
+<td><code>bi_components.agent</code>, <code>.prompt</code></td>
+<td><code>Agent</code> (the loop: <code>turn</code>, <code>stream</code> as events, <code>turn_sync</code>), <code>Turn</code>, <code>sse</code>; <code>HtmlPrompt</code>, for a model without tools</td>
 <td><a href="../../guides/generative-ai/">Generative AI</a></td>
 </tr>
 <tr>
@@ -4274,33 +4339,94 @@
 <tr>
 <td>Artifacts and outputs</td>
 <td><code>bi_components</code> (<code>Artifact</code>), <code>.outputs</code>, <code>.channels</code></td>
-<td><code>Artifact.validate</code>, <code>.plan</code>, <code>.render</code>, <code>.send</code>; <code>Plan</code>, <code>RenderResult</code>; the channels, on the host's side</td>
+<td><code>Artifact.validate</code>, <code>.plan</code>, <code>.render</code>; <code>Plan</code>, <code>RenderResult</code> and its <code>send</code>; the channels, an optional brick</td>
 <td><a href="../../guides/outputs/">Outputs</a></td>
 </tr>
 <tr>
 <td>Storage</td>
 <td><code>bi_components.store</code></td>
-<td><code>ArtifactStore</code>, <code>ConversationStore</code>, <code>ResultStore</code> and their implementations</td>
+<td><code>ArtifactStore</code>, <code>ConversationStore</code>, <code>ResultStore</code> and their implementations, on files or in memory</td>
 <td><a href="../../guides/claude-chatgpt/">Claude and ChatGPT</a></td>
 </tr>
 <tr>
 <td>Engines</td>
 <td><code>bi_components</code>, <code>.measures</code>, <code>.cube</code>, <code>.metricflow</code>, <code>.dbt_semantic_layer</code>, <code>.engine_layer</code>, <code>.views</code></td>
-<td><code>Engine</code> and its makers (<code>duckdb_engine</code>, <code>cube_engine</code>...), <code>Limits</code>, <code>QueryError</code>, <code>EngineLayer</code>, <code>ViewRegistry</code></td>
+<td><code>Engine</code> and its makers (<code>duckdb_engine</code>, <code>cube_engine</code>...), <code>Measures</code>, <code>Limits</code>, <code>QueryError</code>, <code>EngineLayer</code>, <code>ViewRegistry</code></td>
 <td><a href="../../guides/your-server/">Your server</a>, <a href="../../guides/semantic-layers/">Semantic layers</a></td>
 </tr>
 <tr>
 <td>Checks</td>
-<td><code>bi_components.spec</code>, <code>.sql</code>, <code>.syntax_tree</code>, <code>.contract</code></td>
-<td><code>validate_spec</code>, <code>restrict_filters</code>, <code>compile_sql</code>, <code>capabilities</code>: stateless functions</td>
+<td><code>bi_components.spec</code>, <code>.sql</code>, <code>.contract</code></td>
+<td><code>sanitize_spec</code>, <code>restrict_filters</code>, <code>compile_sql</code>, <code>build_capabilities</code>: stateless functions</td>
 <td><a href="../../guides/measures-and-sql/">Measures and SQL</a></td>
 </tr>
 </tbody>
 </table>
 <h2 id="objects">The objects<a class="headerlink" href="#objects" title="Permanent link">¶</a></h2>
-<p>A method lives on the object it acts on: a dashboard is checked with <code>artifact.validate(engine)</code>, an engine answers with <code>engine.answer(batch)</code>. A function of a module either makes an object (<code>duckdb_engine</code>, <code>create_mcp_server</code>, <code>views_engine</code>) or is a stateless check (<code>validate_spec</code>, <code>compile_sql</code>). Everything else is private: its name starts with <code>_</code>, and it may change in any version.</p>
+<p>A method lives on the object it acts on: a dashboard is checked with <code>artifact.validate(engine)</code>, an engine answers with <code>engine.answer(batch)</code>, a registry of views makes its engine with <code>registry.engine(...)</code>. A function of a module either makes an object (<code>duckdb_engine</code>, <code>create_mcp_server</code>) or is a stateless check (<code>sanitize_spec</code>, <code>compile_sql</code>). Everything else is private: it is not in the <code>__all__</code> of its module, or its name starts with <code>_</code> (the modules <code>_state</code>, <code>_mcp_app</code> and <code>_syntax_tree</code> too), and it may change in any version. The docstring of each public class ends with its extension points: what to subclass or override.</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>What it is for</th>
+<th>The typical call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Engine</code></td>
+<td>Answers the queries of the components, with the rights of the viewer.</td>
+<td><code>engine.answer(body, rights=...)</code></td>
+</tr>
+<tr>
+<td><code>Measures</code></td>
+<td>A file of measures, read and checked.</td>
+<td><code>Measures.load("measures.yaml")</code></td>
+</tr>
+<tr>
+<td><code>Artifact</code></td>
+<td>A dashboard (HTML): check it, render it into an email, cards, Excel or PNG.</td>
+<td><code>Artifact(html=h).validate(engine)</code>, <code>.render(engine, rights=...)</code></td>
+</tr>
+<tr>
+<td><code>Plan</code>, <code>RenderResult</code></td>
+<td>The steps of a render, when you run the queries yourself.</td>
+<td><code>plan = artifact.plan(); plan.render(plan.answers(engine, rights=...))</code></td>
+</tr>
+<tr>
+<td><code>Channel</code>, <code>Delivery</code></td>
+<td>Optional: sends a <code>RenderResult</code> to Slack, Teams, Google Chat or email. Stateless, no scheduling.</td>
+<td><code>result.send([Delivery("slack", SlackWebhook(url))])</code></td>
+</tr>
+<tr>
+<td><code>ArtifactStore</code>, <code>ConversationStore</code>, <code>ResultStore</code></td>
+<td>Where the versions, the conversations and the results of <code>query_data</code> live.</td>
+<td><code>store.save(Artifact(html=h, title="Sales"))</code>, <code>store.get(id)</code></td>
+</tr>
+<tr>
+<td><code>create_mcp_server</code></td>
+<td>The engine as MCP tools, for a model.</td>
+<td><code>create_mcp_server(engine, rights=lambda: None)</code></td>
+</tr>
+<tr>
+<td><code>Agent</code></td>
+<td>The loop of a model that calls these tools.</td>
+<td><code>await Agent(ask, server).turn(messages)</code></td>
+</tr>
+<tr>
+<td><code>HtmlPrompt</code></td>
+<td>For a model without tools: the prompt, the HTML of its answer, the correction.</td>
+<td><code>HtmlPrompt.for_engine(engine).system()</code></td>
+</tr>
+<tr>
+<td><code>streamlit.dashboard</code>, <code>streamlit.visual</code></td>
+<td>A sandboxed dashboard, or a frozen visual, in Streamlit.</td>
+<td><code>dashboard(html, engine=engine, rights=rights)</code></td>
+</tr>
+</tbody>
+</table>
 <figure class="dg-figure">
-<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="607" viewBox="0 0 340 607" role="img" aria-label="The objects of a report. Engine: query(spec, user) returns rows, answer(batch, user, limits) returns a dict, reference() and prompt_text() return text, Engine.schema(name) a JSON Schema. Artifact, an HTML document written by anyone: validate(engine) returns ok and errors, plan(output) returns a Plan, render(engine, user) returns a RenderResult, send(engine, deliveries) returns the results; it calls the engine. Plan: answer(engine, user) returns the answers, calling the engine; render(answers) returns a RenderResult. RenderResult: ok, files, email, slack, teams, write(folder), send(deliveries), which calls a Channel. A Channel, such as SlackWebhook or SmtpEmail: send(output) returns a SendResult.">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="607" viewBox="0 0 340 607" role="img" aria-label="The objects of a report. Engine: query(spec, rights) returns rows, answer(batch, rights, limits) returns a dict, reference() and prompt_text() return text, Engine.schema(name) a JSON Schema. Artifact, an HTML document written by anyone: validate(engine) returns ok and errors, plan(only) returns a Plan, render(engine, rights) returns a RenderResult, outputs lists its output tags; it calls the engine. Plan: answers(engine, rights) returns the answers, calling the engine; render(answers) returns a RenderResult. RenderResult: ok, files, email, slack, teams, write(folder), send(deliveries), which calls a Channel. A Channel, such as SlackWebhook or SmtpEmail: send(output) returns a SendResult.">
 <style>
 /* The diagram kit (docs/assets/diagrams/kit.css), copied into each diagram by node scripts/diagrams.mjs. Light: boxes are outlines, one tint (cyan) carries the meaning, dashes mean written by a model or a user */
 .dg{--dg-ink:#1d2a33;--dg-muted:#4f5f68;--dg-line:#9aabb3;--dg-zone:#eef3f5;--dg-bg:#fff;--dg-cy:#0b7891;--dg-cybg:#e6f6fa;color:var(--dg-ink);font-family:Inter,Roboto,system-ui,sans-serif}
@@ -4331,8 +4457,8 @@
 <rect class="dg-yours" x="26" y="4" width="313" height="112" rx="10"/>
 <text class="dg-title" x="39" y="26">Engine</text>
 <text class="dg-note" x="326" y="26" text-anchor="end">you write query</text>
-<text class="dg-mono" x="39" y="47">query(spec, user) → rows</text>
-<text class="dg-mono" x="39" y="66">answer(batch, user=) → dict</text>
+<text class="dg-mono" x="39" y="47">query(spec, rights) → rows</text>
+<text class="dg-mono" x="39" y="66">answer(batch, rights=) → dict</text>
 <text class="dg-mono" x="39" y="85">reference() · prompt_text() → str</text>
 <text class="dg-mono" x="39" y="104">Engine.schema(name) → dict</text>
 <path class="dg-arrow" d="M120 146V120" marker-end="url(#py-objects-report-a)"/>
@@ -4340,15 +4466,15 @@
 <rect class="dg-untrusted" x="26" y="150" width="313" height="112" rx="10"/>
 <text class="dg-title" x="39" y="172">Artifact(html=…)</text>
 <text class="dg-mono" x="39" y="193">validate(engine) → {ok, errors}</text>
-<text class="dg-mono" x="39" y="212">plan(output) → Plan</text>
-<text class="dg-mono" x="39" y="231">render(engine, user=) → RenderResult</text>
-<text class="dg-mono" x="39" y="250">send(engine, deliveries) → results</text>
+<text class="dg-mono" x="39" y="212">plan(only) → Plan</text>
+<text class="dg-mono" x="39" y="231">render(engine, rights=) → RenderResult</text>
+<text class="dg-mono" x="39" y="250">outputs → the output tags</text>
 <path class="dg-arrow dg-back" d="M120 262V288" marker-end="url(#py-objects-report-b)"/>
 <text class="dg-label" x="130" y="280">plan() returns</text>
 <rect class="dg-box" x="26" y="292" width="313" height="74" rx="10"/>
 <text class="dg-title" x="39" y="314">Plan</text>
 <text class="dg-note" x="326" y="314" text-anchor="end">queries, frozen filters</text>
-<text class="dg-mono" x="39" y="335">answer(engine, user=) → answers</text>
+<text class="dg-mono" x="39" y="335">answers(engine, rights=) → answers</text>
 <text class="dg-mono" x="39" y="354">render(answers) → RenderResult</text>
 <path class="dg-arrow" d="M26 330H12V40H24" marker-end="url(#py-objects-report-a)"/>
 <path class="dg-arrow dg-back" d="M120 366V392" marker-end="url(#py-objects-report-b)"/>
@@ -4375,7 +4501,7 @@
 </figure>
 
 <figure class="dg-figure">
-<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="374" viewBox="0 0 340 374" role="img" aria-label="The objects of a conversation. run_turn_stream(model, messages, server) yields the events thinking, text, tool_call, part and done; run_turn returns a Turn, and Turn.validate_history checks a history sent back by a browser. It calls the tools of the server made by create_mcp_server(engine, ...), a FastMCP with five tools: bi_components_reference, query_data, show_dashboard, run_queries and save_artifact. The tools call the engine (answer), the ResultStore (the results of query_data) and the ArtifactStore (save returns an Artifact).">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="374" viewBox="0 0 340 374" role="img" aria-label="The objects of a conversation. Agent(model, server).stream(messages) yields the events thinking, text, tool_call, part and done; agent.turn returns a Turn, and Turn.validate_history checks a history sent back by a browser. It calls the tools of the server made by create_mcp_server(engine, ...), a FastMCP with five tools: bi_components_reference, query_data, show_dashboard, run_queries and save_artifact. The tools call the engine (answer), the ResultStore (the results of query_data) and the ArtifactStore (save returns an Artifact).">
 <style>
 /* The diagram kit (docs/assets/diagrams/kit.css), copied into each diagram by node scripts/diagrams.mjs. Light: boxes are outlines, one tint (cyan) carries the meaning, dashes mean written by a model or a user */
 .dg{--dg-ink:#1d2a33;--dg-muted:#4f5f68;--dg-line:#9aabb3;--dg-zone:#eef3f5;--dg-bg:#fff;--dg-cy:#0b7891;--dg-cybg:#e6f6fa;color:var(--dg-ink);font-family:Inter,Roboto,system-ui,sans-serif}
@@ -4404,9 +4530,9 @@
 </style>
 <defs><marker id="py-objects-chat-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0,0L10,5L0,10z"/></marker><marker id="py-objects-chat-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head dg-back" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="dg-box" x="1" y="4" width="338" height="104" rx="10"/>
-<text class="dg-title dg-mono" x="14" y="26">run_turn_stream(model, messages, server)</text>
+<text class="dg-title dg-mono" x="14" y="26">Agent(model, server).stream(messages)</text>
 <text class="dg-note" x="14" y="47">yields thinking, text, tool_call, part, done</text>
-<text class="dg-mono" x="14" y="70">run_turn(…) → Turn</text>
+<text class="dg-mono" x="14" y="70">agent.turn(messages) → Turn</text>
 <text class="dg-mono" x="14" y="92">Turn.validate_history(h) → list</text>
 <path class="dg-arrow" d="M60 108V136" marker-end="url(#py-objects-chat-a)"/>
 <text class="dg-note" x="70" y="127">calls its tools, in memory</text>
@@ -4445,7 +4571,7 @@
 
 <h2 id="answer">Answer the queries of a page<a class="headerlink" href="#answer" title="Permanent link">¶</a></h2>
 <figure class="dg-figure">
-<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="468" viewBox="0 0 340 468" role="img" aria-label="Answering the queries of a page. The browser: a page with source-api sends a batch of queries with POST. Your endpoint signs the viewer in and reads their rights, such as region West. It calls engine.answer(body, user=rights, limits=Limits()). For each query, at most 100: validate_spec checks its shape, restrict_filters adds the rights of the user, your query(spec, user) runs it, and Limits bounds its rows and bytes; a refused query is the error of that query alone. The answers, each with meta.computed_at, go back to the page.">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="468" viewBox="0 0 340 468" role="img" aria-label="Answering the queries of a page. The browser: a page with source-api sends a batch of queries with POST. Your endpoint signs the viewer in and reads their rights, such as region West. It calls engine.answer(body, rights=rights, limits=Limits()). For each query, at most 100: sanitize_spec checks its shape, restrict_filters adds the rights of the user, your query(spec, user) runs it, and Limits bounds its rows and bytes; a refused query is the error of that query alone. The answers, each with meta.computed_at, go back to the page.">
 <style>
 /* The diagram kit (docs/assets/diagrams/kit.css), copied into each diagram by node scripts/diagrams.mjs. Light: boxes are outlines, one tint (cyan) carries the meaning, dashes mean written by a model or a user */
 .dg{--dg-ink:#1d2a33;--dg-muted:#4f5f68;--dg-line:#9aabb3;--dg-zone:#eef3f5;--dg-bg:#fff;--dg-cy:#0b7891;--dg-cybg:#e6f6fa;color:var(--dg-ink);font-family:Inter,Roboto,system-ui,sans-serif}
@@ -4483,11 +4609,11 @@
 <text class="dg-note" x="326" y="114" text-anchor="end">signs the viewer in</text>
 <text class="dg-note dg-mono" x="14" y="135">rights = {&quot;region&quot;: [&quot;West&quot;]}</text>
 <path class="dg-arrow" d="M36 148V176" marker-end="url(#py-answer-a)"/>
-<text class="dg-mono" x="46" y="167">engine.answer(body, user=rights)</text>
+<text class="dg-mono" x="46" y="167">engine.answer(body, rights=rights)</text>
 <rect class="dg-yours" x="1" y="180" width="338" height="212" rx="12"/>
 <text class="dg-title" x="14" y="202">For each query (at most 100)</text>
 <rect class="dg-pill" x="14" y="214" width="170" height="24" rx="12"/>
-<text class="dg-label dg-mono" x="99.0" y="230.5" text-anchor="middle">validate_spec</text>
+<text class="dg-label dg-mono" x="99.0" y="230.5" text-anchor="middle">sanitize_spec</text>
 <text class="dg-note" x="196" y="230.5">its shape</text>
 <path class="dg-arrow" d="M99 238V250" marker-end="url(#py-answer-a)"/>
 <rect class="dg-pill" x="14" y="252" width="170" height="24" rx="12"/>
@@ -4512,29 +4638,32 @@
 <figcaption>Your endpoint knows the viewer; <code>engine.answer</code> checks each query, adds their rights and bounds the answer.</figcaption>
 </figure>
 
-<h3 id="fastapi-in-ten-lines">FastAPI in ten lines<a class="headerlink" href="#fastapi-in-ten-lines" title="Permanent link">¶</a></h3>
-<p>A page with <code>&lt;source-api url="/api/queries"&gt;</code> sends the queries of its components in one request. An engine answers them: <code>answer</code> calls its <code>query</code> for each of them, with the rights of the viewer.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Engine</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.contract</span><span class="w"> </span><span class="kn">import</span> <span class="n">capabilities</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">restrict_filters</span><span class="p">,</span> <span class="n">validate_spec</span>
+<h3 id="fastapi-in-ten-lines">Your own engine<a class="headerlink" href="#fastapi-in-ten-lines" title="Permanent link">¶</a></h3>
+<p>A page with <code>&lt;source-api url="/api/queries"&gt;</code> sends the queries of its components in one request. An engine answers them: <code>answer</code> calls its <code>query</code> for each of them, with the rights of the viewer. For data the engines of the package do not read, subclass <code>Engine</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Engine</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.contract</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_capabilities</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">restrict_filters</span><span class="p">,</span> <span class="n">sanitize_spec</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">compile_sql</span>
 
 <span class="n">TABLES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"sales"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"date"</span><span class="p">,</span> <span class="s2">"region"</span><span class="p">,</span> <span class="s2">"revenue"</span><span class="p">]}</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">Sales</span><span class="p">(</span><span class="n">Engine</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">capabilities</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">capabilities</span><span class="p">(</span><span class="n">modes</span><span class="o">=</span><span class="p">[</span><span class="s2">"table"</span><span class="p">],</span> <span class="n">tables</span><span class="o">=</span><span class="n">TABLES</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">build_capabilities</span><span class="p">(</span><span class="n">modes</span><span class="o">=</span><span class="p">[</span><span class="s2">"table"</span><span class="p">],</span> <span class="n">tables</span><span class="o">=</span><span class="n">TABLES</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-        <span class="n">spec</span> <span class="o">=</span> <span class="n">validate_spec</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">max_limit</span><span class="o">=</span><span class="mi">5000</span><span class="p">)</span>
-        <span class="n">spec</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">]</span> <span class="o">=</span> <span class="n">restrict_filters</span><span class="p">(</span><span class="n">spec</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">],</span> <span class="n">user</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="n">spec</span> <span class="o">=</span> <span class="n">sanitize_spec</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">max_limit</span><span class="o">=</span><span class="mi">5000</span><span class="p">)</span>
+        <span class="n">spec</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">]</span> <span class="o">=</span> <span class="n">restrict_filters</span><span class="p">(</span><span class="n">spec</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">],</span> <span class="n">rights</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">{</span><span class="s2">"rows"</span><span class="p">:</span> <span class="n">run</span><span class="p">(</span><span class="n">compile_sql</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">tables</span><span class="o">=</span><span class="n">TABLES</span><span class="p">,</span> <span class="n">date_columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"sales"</span><span class="p">:</span> <span class="s2">"date"</span><span class="p">})),</span> <span class="s2">"meta"</span><span class="p">:</span> <span class="p">{}}</span>
 
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+
 <span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/api/queries"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">queries</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">current_user</span><span class="p">)):</span>
-    <span class="k">return</span> <span class="n">Sales</span><span class="p">()</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="p">{</span><span class="s2">"region"</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">regions</span><span class="p">})</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">queries</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="n">Depends</span><span class="p">(</span><span class="n">current_user</span><span class="p">)):</span>
+    <span class="k">return</span> <span class="n">Sales</span><span class="p">()</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="p">{</span><span class="s2">"region"</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">regions</span><span class="p">})</span>
 </code></pre></div>
-<p><code>run</code> is yours: it sends the SQL to your database and returns a list of rows, each a <code>dict</code>. A complete server, with DuckDB, is in the <a href="https://github.com/unytics/bi-components/tree/main/python#fastapi">README of the package</a>.</p>
+<p><code>run</code> and <code>current_user</code> are yours: <code>run</code> sends the SQL to your database and returns a list of rows, each a <code>dict</code>; <code>current_user</code> is the dependency of your sign-in. A complete server, with DuckDB, is in the <a href="https://github.com/unytics/bi-components/tree/main/python#your-own-engine">README of the package</a>.</p>
 <p>This endpoint answers the components written with <code>table="sales"</code> (SQL expressions). For named measures (<code>measure="revenue"</code>), the engine of the package is written: <code>duckdb_engine("measures.yaml", connection)</code>, or <code>cube_engine</code>, <code>metricflow_engine</code>, <code>dbt_semantic_layer_engine</code> (<a href="../../guides/your-server/">Your server</a>).</p>
 <h3 id="root">The root of the package<a class="headerlink" href="#root" title="Permanent link">¶</a></h3>
 <p><code>from bi_components import ...</code> gives what a server uses; the rest is public in its module (below).</p>
@@ -4549,23 +4678,23 @@
 <tbody>
 <tr>
 <td><code>Engine</code></td>
-<td>The base of every engine. Write <code>query(spec, user=None, *, options=None)</code> and <code>capabilities()</code>; it gives <code>answer(batch, *, user, limits, options, on_event)</code> (a request of <code>&lt;source-api&gt;</code>, <code>{"answers": ...}</code>), <code>reference(*, setup=None, outputs=True)</code> and <code>prompt_text()</code> (the tags it accepts and its names, for a model), <code>dictionary</code>, and <code>Engine.schema(name)</code> (the JSON Schemas of the contract). <code>user</code> is always the rights of the viewer, <code>{dimension: [allowed values]}</code> (<code>None</code>: every row).</td>
+<td>The base of every engine. Write <code>query(spec, rights=None, *, options=None)</code> and <code>capabilities()</code>; it gives <code>answer(batch, *, rights=None, limits, options, on_event)</code> (a request of <code>&lt;source-api&gt;</code>, <code>{"answers": {id: answer}}</code>), <code>reference(*, setup=None, outputs=True)</code> and <code>prompt_text()</code> (the tags it accepts and its names, for a model), <code>dictionary</code>, and <code>Engine.schema(name)</code> (the JSON Schemas of the contract). Optional: <code>check_select(sql)</code> and <code>select(sql, rights)</code>, one <code>SELECT</code> for <code>query_data</code>. <code>rights</code> is always the rights of the viewer, <code>{dimension: [allowed values]}</code> (<code>None</code>: every row).</td>
 </tr>
 <tr>
 <td><code>duckdb_engine(measures, connection, *, max_limit=10000, named_queries=None)</code></td>
-<td>The engine of a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a> (a path, a dict or <code>load_measures(...)</code>) on DuckDB.</td>
+<td>The engine of a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a> (a path, a dict or a <code>Measures</code>) on DuckDB.</td>
 </tr>
 <tr>
 <td><code>cube_engine(url, *, api_secret, security_context, ...)</code></td>
 <td><a href="../semantic-layers/#cube">Cube</a>, through its REST API.</td>
 </tr>
 <tr>
-<td><code>metricflow_engine(dbt_project, connection)</code>, <code>dbt_semantic_layer_engine(*, environment_id, token, metrics)</code></td>
+<td><code>metricflow_engine(manifest, connection=None, **options)</code>, <code>dbt_semantic_layer_engine(environment_id=None, token=None, host=None, **options)</code></td>
 <td><a href="../semantic-layers/#metricflow">MetricFlow</a> and the <a href="../semantic-layers/#dbt-semantic-layer">dbt Semantic Layer</a>. Imported when first used: their extras are optional.</td>
 </tr>
 <tr>
-<td><code>load_measures(path)</code></td>
-<td>Reads and checks a file of measures: a <code>Model</code> (<code>dictionary</code>, <code>prompt_text()</code>).</td>
+<td><code>Measures.load(path_or_dict)</code></td>
+<td>Reads and checks a file of measures: a <code>Measures</code> (<code>dictionary</code>, <code>prompt_text()</code>).</td>
 </tr>
 <tr>
 <td><code>Limits</code></td>
@@ -4577,15 +4706,15 @@
 </tr>
 <tr>
 <td><code>Artifact</code></td>
-<td>A dashboard: <code>html</code>, <code>title</code>, <code>id</code>, <code>version</code>, <code>author</code>, <code>created_at</code>, <code>metadata</code>. <code>Artifact(html=...)</code> needs no store. <code>validate(engine=None, **options)</code>, <code>outputs</code>, <code>render(engine, output=None, *, user, **options)</code>.</td>
+<td>A dashboard: <code>html</code>, <code>title</code>, <code>id</code>, <code>version</code>, <code>author</code>, <code>created_at</code>, <code>metadata</code>. <code>Artifact(html=...)</code> needs no store. <code>validate(engine=None, **options)</code>, <code>outputs</code>, <code>render(engine, only=None, *, rights, **options)</code>.</td>
 </tr>
 <tr>
-<td><code>ArtifactStore</code>, <code>FileSystemArtifactStore</code>, <code>Conversation</code>, <code>ConversationStore</code>, <code>FileSystemConversationStore</code>, <code>ResultStore</code>, <code>MemoryResultStore</code></td>
+<td><code>ArtifactStore</code>, <code>FileSystemArtifactStore</code>, <code>MemoryArtifactStore</code>, <code>Conversation</code>, <code>ConversationStore</code>, <code>FileSystemConversationStore</code>, <code>MemoryConversationStore</code>, <code>ResultStore</code>, <code>MemoryResultStore</code></td>
 <td>Where artifacts, conversations and the results of <code>query_data</code> are kept: <a href="#store">Keep artifacts and conversations</a>.</td>
 </tr>
 <tr>
 <td><code>static_dir()</code></td>
-<td>The folder of the JavaScript library the package carries.</td>
+<td>The folder (a <code>Path</code>) of the JavaScript library the package carries.</td>
 </tr>
 </tbody>
 </table>
@@ -4618,7 +4747,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>validate_spec(raw, max_limit=10000)</code></td>
+<td><code>sanitize_spec(raw, max_limit=10000)</code></td>
 <td>The shape of the query: a known <code>mode</code>, lists of at most 50 names, filter values that are plain and short, dates as <code>YYYY-MM-DD</code>, a <code>limit</code> between 1 and <code>max_limit</code>, a sort on a column of the query, <code>bins</code> on one dimension of the query with a width above 0. Unknown fields are dropped. In table mode: a plain table name, and expressions with no statement, sub-query, comment or unsafe function.</td>
 <td>Which measures, dimensions, tables and named queries exist.</td>
 </tr>
@@ -4633,17 +4762,17 @@
 <td>Running the SQL. Without <code>tables</code> nothing is checked: only for queries your own code wrote.</td>
 </tr>
 <tr>
-<td><code>engine.answer(body, user=..., limits=Limits(), on_event=None)</code></td>
+<td><code>engine.answer(body, rights=..., limits=Limits(), on_event=None)</code></td>
 <td>The body is a batch, of at most <code>limits.max_queries</code> queries (100). A <code>QueryError</code> or a <code>ValueError</code> raised by <code>query</code> becomes the error of that query alone. Any other exception is logged (logger <code>bi_components</code>) and answered with "Query failed": its detail never reaches the browser. An answer of more than <code>max_rows</code> rows (2,000) or <code>max_bytes</code> (256 KB) is refused, and so is each answer past <code>max_batch_bytes</code> (1 MB) for the batch. Dates and <code>Decimal</code> values are made plain for JSON; each answer gets <code>meta.computed_at</code>. <code>on_event</code> is called after each query, answered or refused, with its names and duration, never its rows: see <a href="../evals/#observability">Observability</a>.</td>
 <td>The HTTP layer: <code>answer</code> takes a <code>dict</code> and returns one. Answer a <code>QueryError</code> it raises itself (not a batch) with a 400.</td>
 </tr>
 </tbody>
 </table>
-<p>Other arguments of <code>validate_spec</code>: <code>comparisons</code> (the values of <code>compare</code> you know), <code>time_column</code> (the name of the time column of a time series, <code>"date"</code>), <code>values_metric</code> (a metric to add when a filter asks for the values of a dimension), and <code>sanitize_params</code>, a function that gets the <a href="../query-contract/#your-own-parameters"><code>param-*</code> attributes</a> and returns those to keep. Without it they are dropped.</p>
-<p><code>answer</code> also answers <code>{"mode": "capabilities"}</code> with <code>capabilities()</code>, what your engine accepts, built by <code>bi_components.contract.capabilities(modes=[...], comparisons=[...], dictionary=...)</code>: see <a href="../query-contract/#capabilities">The contract</a>. The JSON Schemas of the contract are in the package: <code>Engine.schema("query-spec")</code>, <code>Engine.schema("answer")</code> and <code>Engine.schema("answers")</code>.</p>
-<p>For named measures, <code>duckdb_engine("measures.yaml", connection)</code> reads a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a> and is an engine that makes all these checks and looks the names up in the file; <code>combine_engines(a, b)</code> of <code>bi_components.measures</code> answers with several files. When the measures are dbt metrics, <code>metricflow_engine(dbt_project, connection)</code> makes the same checks and lets <a href="../semantic-layers/#metricflow">MetricFlow</a> compute them: <code>pip install "bi-components[metricflow]"</code>. When they are in Cube, <code>cube_engine(url, api_secret=...)</code> makes the same checks and sends each query to <a href="../semantic-layers/#cube">Cube</a>. When they are in dbt Cloud, <code>dbt_semantic_layer_engine(environment_id=..., token=...)</code> makes the same checks and sends each query to the <a href="../semantic-layers/#dbt-semantic-layer">dbt Semantic Layer</a>: <code>pip install "bi-components[dbt]"</code>. For another semantic layer, <a href="../write-a-connector/">write a connector</a>: it translates simple queries, and <code>EngineLayer</code> of <code>bi_components.engine_layer</code> answers the rest.</p>
-<p>The parts of these functions are public in their modules: <code>validate_spec</code> and <code>restrict_filters</code> in <code>bi_components.spec</code>; <code>compile_sql</code>, <code>validate_table_spec(spec, tables=None)</code>, <code>validate_expression(expression, columns=None)</code>, <code>validate_bins(bins, dimensions)</code> and <code>applicable_filters</code> in <code>bi_components.sql</code>; <code>validate_expression_tree</code> in <code>bi_components.syntax_tree</code>. Without <code>tables</code> or <code>columns</code>, the two <code>validate_*</code> check only the shape of the query or the words of the expression; with them, the names too.</p>
-<p><code>bi_components.views</code> checks and runs the <a href="../../guides/measures-and-sql/#views-written-by-the-model">views a model writes</a> (<code>&lt;source-view&gt;</code>, opt-in): <code>ViewRegistry(tables, secret=..., dialect=..., describe=...)</code> checks them on their syntax tree and signs them (<code>ViewRegistry.for_duckdb(connection, tables, secret=...)</code> on DuckDB: the columns of each view read by the database), <code>views_engine(engine, connection, registry)</code> answers <code>table="name"</code> with them and sends every other query to your engine, <code>extract_views(html)</code> takes them out of a dashboard, and <code>registry.check_sql(sql)</code> checks one SELECT as a view. A refused view raises <code>ViewError</code>, whose <code>code</code> is the one of the validator (<code>view-not-select</code>, <code>view-table</code>...). It needs sqlglot.</p>
+<p>Other arguments of <code>sanitize_spec</code>: <code>comparisons</code> (the values of <code>compare</code> you know), <code>time_column</code> (the name of the time column of a time series, <code>"date"</code>), <code>values_metric</code> (a metric to add when a filter asks for the values of a dimension), and <code>sanitize_params</code>, a function that gets the <a href="../query-contract/#your-own-parameters"><code>param-*</code> attributes</a> and returns those to keep. Without it they are dropped.</p>
+<p><code>answer</code> also answers <code>{"mode": "capabilities"}</code> with <code>capabilities()</code>, what your engine accepts, built by <code>bi_components.contract.build_capabilities(modes=[...], comparisons=[...], dictionary=...)</code>: see <a href="../query-contract/#capabilities">The contract</a>. The JSON Schemas of the contract are in the package: <code>Engine.schema("query-spec")</code>, <code>Engine.schema("answer")</code> and <code>Engine.schema("answers")</code>.</p>
+<p>For named measures, <code>duckdb_engine("measures.yaml", connection)</code> reads a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a> and is an engine that makes all these checks and looks the names up in the file; <code>DuckDBEngine.combine(a, b)</code> of <code>bi_components.measures</code> answers with several files (a <code>CombinedEngine</code>). When the measures are dbt metrics, <code>metricflow_engine(dbt_project, connection)</code> makes the same checks and lets <a href="../semantic-layers/#metricflow">MetricFlow</a> compute them: <code>pip install "bi-components[metricflow]"</code>. When they are in Cube, <code>cube_engine(url, api_secret=...)</code> makes the same checks and sends each query to <a href="../semantic-layers/#cube">Cube</a>. When they are in dbt Cloud, <code>dbt_semantic_layer_engine(environment_id=..., token=...)</code> makes the same checks and sends each query to the <a href="../semantic-layers/#dbt-semantic-layer">dbt Semantic Layer</a>: <code>pip install "bi-components[dbt]"</code>. For another semantic layer, <a href="../write-a-connector/">write a connector</a>: it translates simple queries, and <code>EngineLayer</code> of <code>bi_components.engine_layer</code> answers the rest.</p>
+<p>The parts of these functions are public in their modules: <code>sanitize_spec</code> and <code>restrict_filters</code> in <code>bi_components.spec</code>; <code>compile_sql</code>, <code>validate_table_spec(spec, tables=None)</code> and <code>validate_expression(expression, columns=None)</code> in <code>bi_components.sql</code>. Without <code>tables</code> or <code>columns</code>, the two <code>validate_*</code> check only the shape of the query or the words of the expression; with them, the names too.</p>
+<p><code>bi_components.views</code> checks and runs the <a href="../../guides/measures-and-sql/#views-written-by-the-model">views a model writes</a> (<code>&lt;source-view&gt;</code>, opt-in): <code>ViewRegistry(tables, secret=..., dialect=..., describe=...)</code> checks them on their syntax tree and signs them (<code>ViewRegistry.for_duckdb(connection, tables, secret=...)</code> on DuckDB: the columns of each view read by the database), <code>registry.engine(engine, connection)</code> (a <code>ViewsEngine</code>) answers <code>table="name"</code> with them, the token of the views given as <code>options={"views": token}</code>, and sends every other query to your engine, <code>extract_views(html)</code> takes them out of a dashboard, and <code>registry.check_sql(sql)</code> checks one SELECT as a view. A refused view raises <code>ViewError</code>, whose <code>code</code> is the one of the validator (<code>view-not-select</code>, <code>view-table</code>...). It needs sqlglot.</p>
 <p><code>check="ast"</code> and <code>dialect</code> need <a href="https://github.com/tobymao/sqlglot">sqlglot</a>: <code>pip install "bi-components[sqlglot]"</code>. Without it the word check works as before, and either option raises an <code>ImportError</code> that says what to install. Use <code>check="ast"</code> whenever your engine runs SQL expressions sent by a page.</p>
 <h3 id="another-database-than-duckdb">Another database than DuckDB<a class="headerlink" href="#another-database-than-duckdb" title="Permanent link">¶</a></h3>
 <p><code>compile_sql</code> writes DuckDB SQL. For another database, give its dialect, any dialect of <a href="https://github.com/tobymao/sqlglot">sqlglot</a>:</p>
@@ -4651,8 +4780,8 @@
 </code></pre></div>
 <p>The expressions are still read as DuckDB, the language of the library: the dashboards do not change with the database, and an engine that runs on several databases keeps one set. With <code>check="ast"</code>, the SQL is written from the syntax tree that was checked. <code>pip install "bi-components[sqlglot]"</code> first.</p>
 <h3 id="the-same-rules-as-the-javascript">The same rules as the JavaScript<a class="headerlink" href="#the-same-rules-as-the-javascript" title="Permanent link">¶</a></h3>
-<p><code>validate_spec</code>, <code>restrict_filters</code>, <code>compile_sql</code> and <code>Artifact.validate</code> (of <code>bi_components.spec</code>, <code>.sql</code> and <code>bi_components</code>) are ports of <code>sanitizeSpec</code>, <code>restrictFilters</code>, <code>compileSQL</code> and <code>validateDashboard</code>, which a JavaScript Host or a Node server uses. The test cases are data, in <a href="https://github.com/unytics/bi-components/tree/main/tests/fixtures"><code>tests/fixtures/</code></a>, read by both test suites: the same query gives the same SQL, or is refused with the same message, and the same dashboard gets the same errors.</p>
-<p>One difference matters. A named query (<code>dashboard.query('category_mix')</code>) arrives with the filters and the period of the page. In JavaScript the Host replaces them with the selection it holds; a server holds none, so <code>validate_spec</code> checks and keeps the ones it received. They only narrow a result: the rights of the user are yours to add, as for any query.</p>
+<p><code>sanitize_spec</code>, <code>restrict_filters</code>, <code>compile_sql</code> and <code>Artifact.validate</code> (of <code>bi_components.spec</code>, <code>.sql</code> and <code>bi_components</code>) are ports of <code>sanitizeSpec</code>, <code>restrictFilters</code>, <code>compileSQL</code> and <code>validateDashboard</code>, which a JavaScript Host or a Node server uses. The test cases are data, in <a href="https://github.com/unytics/bi-components/tree/main/tests/fixtures"><code>tests/fixtures/</code></a>, read by both test suites: the same query gives the same SQL, or is refused with the same message, and the same dashboard gets the same errors.</p>
+<p>One difference matters. A named query (<code>dashboard.query('category_mix')</code>) arrives with the filters and the period of the page. In JavaScript the Host replaces them with the selection it holds; a server holds none, so <code>sanitize_spec</code> checks and keeps the ones it received. They only narrow a result: the rights of the user are yours to add, as for any query.</p>
 <h2 id="check-a-dashboard-before-you-show-it">Check a dashboard before you show it<a class="headerlink" href="#check-a-dashboard-before-you-show-it" title="Permanent link">¶</a></h2>
 <p>A dashboard written by a model, or by a person in a form, is checked before it is shown:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">duckdb_engine</span>
@@ -4685,7 +4814,7 @@
 <tbody>
 <tr>
 <td>Every query</td>
-<td><code>validate_spec</code>: the <code>limit</code> (up to <code>max_limit</code>), a sort on a column of the query, <code>bins</code>, the comparisons the engine knows, its <code>param-*</code> values (from <code>capabilities</code> or the file of measures)</td>
+<td><code>sanitize_spec</code>: the <code>limit</code> (up to <code>max_limit</code>), a sort on a column of the query, <code>bins</code>, the comparisons the engine knows, its <code>param-*</code> values (from <code>capabilities</code> or the file of measures)</td>
 <td><code>refused-query</code></td>
 </tr>
 <tr>
@@ -4717,7 +4846,7 @@
 </tr>
 <tr>
 <td><code>measures</code></td>
-<td>A <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>: a <code>Model</code>, its JSON or its path. Gives the names, the capabilities and the checks of its engine.</td>
+<td>A <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>: a <code>Measures</code>, its JSON or its path. Gives the names, the capabilities and the checks of its engine.</td>
 </tr>
 <tr>
 <td><code>dictionary</code></td>
@@ -4737,7 +4866,7 @@
 </tr>
 <tr>
 <td><code>max_limit</code></td>
-<td>The biggest <code>limit</code> your engine accepts, as given to <code>validate_spec</code> (10000).</td>
+<td>The biggest <code>limit</code> your engine accepts, as given to <code>sanitize_spec</code> (10000).</td>
 </tr>
 <tr>
 <td><code>frozen_only</code>, <code>figures</code></td>
@@ -4748,9 +4877,9 @@
 </div>
 <p>The <a href="../generative-ai/#in-python">MCP tools</a> of the example server use it: <code>show_dashboard</code> and <code>save_artifact</code> refuse a dashboard with problems, and the model reads them and corrects it.</p>
 <h2 id="outputs">Send a dashboard: email, Teams, Slack, Google Chat, Excel, PNG<a class="headerlink" href="#outputs" title="Permanent link">¶</a></h2>
-<p><code>bi_components.outputs</code> renders the <a href="../../guides/outputs/">output tags</a> of a page on your server: the queries with the filters frozen at their defaults, the answers of your engine, then the files of each output. It renders and never sends: your scheduler posts the card, or hands the email to SMTP or Microsoft Graph.</p>
+<p><code>bi_components.outputs</code> renders the <a href="../../guides/outputs/">output tags</a> of a page on your server: the queries with the filters frozen at their defaults, the answers of your engine, then the files of each output. Rendering never touches the network. <code>bi_components.channels</code> is an optional brick that sends a render: stateless, no scheduling; your own scheduler decides when.</p>
 <figure class="dg-figure">
-<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="522" viewBox="0 0 340 522" role="img" aria-label="Producing and sending a report. The library renders: Artifact(html) plans its output tags with plan(today, timezone), a Plan of queries with the filters frozen at their defaults; plan.answer(engine, user=rights) asks your engine with the rights of whoever receives it; plan.render(answers) gives a RenderResult with an email, Teams, Slack and Google Chat cards, Excel and PNG. No network, no secret. Your server sends: result.send(deliveries) gives each output to its channel, a SlackWebhook or an SmtpEmail made with your keys from your environment, which posts it. Artifact.send(engine, deliveries) does both in one call.">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="522" viewBox="0 0 340 522" role="img" aria-label="Producing and sending a report. The library renders: Artifact(html) plans its output tags with plan(today, timezone), a Plan of queries with the filters frozen at their defaults; plan.answers(engine, rights=rights) asks your engine with the rights of whoever receives it; plan.render(answers) gives a RenderResult with an email, Teams, Slack and Google Chat cards, Excel and PNG. Rendering never touches the network. The optional channels send, stateless, no scheduling: result.send(deliveries) gives each output to its channel, a SlackWebhook or an SmtpEmail made with your keys from your environment, which posts it. artifact.render(engine, rights=rights).send(deliveries) does both.">
 <style>
 /* The diagram kit (docs/assets/diagrams/kit.css), copied into each diagram by node scripts/diagrams.mjs. Light: boxes are outlines, one tint (cyan) carries the meaning, dashes mean written by a model or a user */
 .dg{--dg-ink:#1d2a33;--dg-muted:#4f5f68;--dg-line:#9aabb3;--dg-zone:#eef3f5;--dg-bg:#fff;--dg-cy:#0b7891;--dg-cybg:#e6f6fa;color:var(--dg-ink);font-family:Inter,Roboto,system-ui,sans-serif}
@@ -4790,7 +4919,7 @@
 <text class="dg-title" x="24" y="139">Plan</text>
 <text class="dg-note" x="24" y="159">its queries, the filters frozen</text>
 <path class="dg-arrow" d="M40 170V194" marker-end="url(#py-send-a)"/>
-<text class="dg-mono" x="50" y="187">plan.answer(engine, user=rights)</text>
+<text class="dg-mono" x="50" y="187">plan.answers(engine, rights=rights)</text>
 <rect class="dg-box" x="12" y="198" width="316" height="52" rx="10"/>
 <text class="dg-title" x="24" y="219">Your engine</text>
 <text class="dg-note" x="24" y="239">the rights of whoever receives it</text>
@@ -4820,7 +4949,7 @@
 <text class="dg-label dg-mono" x="204.0" y="426.5" text-anchor="middle">SmtpEmail</text>
 <text class="dg-note" x="14" y="456">made with os.environ[…], on your server;</text>
 <text class="dg-note" x="14" y="476">each answers a SendResult</text>
-<text class="dg-note" x="1" y="512">Artifact.send(engine, deliveries): both, in one call.</text>
+<text class="dg-note" x="1" y="512">render(engine, rights=…).send(deliveries): both.</text>
 </svg>
 
 <figcaption>The library renders: no network, no secret. Your server sends, with the channels it made from its own keys.</figcaption>
@@ -4828,7 +4957,7 @@
 
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="p">{</span><span class="s2">"store"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"M001"</span><span class="p">]},</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="s2">"Europe/Paris"</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="p">{</span><span class="s2">"store"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"M001"</span><span class="p">]},</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="s2">"Europe/Paris"</span><span class="p">)</span>
 <span class="n">result</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"out/"</span><span class="p">)</span>                       <span class="c1"># email.eml, teams.json, slack.json, google_chat.json, *.xlsx, *.png</span>
 <span class="n">message</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">email</span><span class="o">.</span><span class="n">to_mime</span><span class="p">(</span><span class="n">sender</span><span class="o">=</span><span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"team@example.com"</span><span class="p">])</span>
 </code></pre></div>
@@ -4842,20 +4971,20 @@
 </thead>
 <tbody>
 <tr>
-<td><code>artifact.plan(output=None, *, today, timezone)</code></td>
-<td>A <code>Plan</code>: the queries of the outputs and the frozen selection.</td>
+<td><code>artifact.plan(only=None, *, today, timezone)</code></td>
+<td>A <code>Plan</code>: the queries of the outputs (all, or <code>only</code> those named) and the frozen selection.</td>
 </tr>
 <tr>
-<td><code>plan.answer(engine, *, user)</code></td>
-<td>The answers file; or <code>plan.answer(run)</code>, a function that runs a query, or <code>plan.answer(results, errors=...)</code>, your own results by key.</td>
+<td><code>plan.answers(engine, *, rights)</code></td>
+<td>The answers file; or <code>plan.answers(run)</code>, a function that runs a query, or <code>plan.answers(results, errors=...)</code>, your own results by key.</td>
 </tr>
 <tr>
-<td><code>plan.render(answers, ...)</code></td>
+<td><code>plan.render(answers, only=None, ...)</code></td>
 <td><code>RenderResult</code>: <code>ok</code>, <code>files</code>, <code>report</code>, <code>messages</code>, and <code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code> by name; <code>send(deliveries)</code>.</td>
 </tr>
 <tr>
-<td><code>artifact.render(engine, output=None, *, user, ...)</code></td>
-<td>Plan, answer with the engine and the rights of <code>user</code> (whoever the output is for), and render. <code>artifact.outputs</code> lists the outputs a dashboard declares.</td>
+<td><code>artifact.render(engine, only=None, *, rights, ...)</code></td>
+<td>Plan, answer with the engine and <code>rights</code> (those of whoever the output is for; <code>rights=None</code>: every row, written explicitly), and render. <code>artifact.outputs</code> lists the outputs a dashboard declares.</td>
 </tr>
 <tr>
 <td><code>result.email</code></td>
@@ -4870,7 +4999,7 @@
 </div>
 <p>The render runs a small renderer: a wheel of your platform (Linux x64 and arm64, macOS, Windows) carries it as one executable, so there is no Node to install; the pure wheel uses the system's <code>node</code> (18 or later), and <code>BIC_RENDER_BIN</code> names one of your own. Each call starts it and waits for it to exit. Every argument, every class: <a href="../outputs/#python">Outputs, Python</a>. An example host: <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py"><code>render.py</code></a>.</p>
 <h3 id="channels">Send them: channels<a class="headerlink" href="#channels" title="Permanent link">¶</a></h3>
-<p><code>bi_components.channels</code> is the host's side, on your server: a channel is a destination, made once with its address, its key or its recipients, and <code>send(output)</code> answers <code>SendResult(ok, message)</code>. The message is written for a person, in the channel's own words when it refuses, and never holds the address, the key or the recipients. Nothing is logged. No dependency: <code>urllib</code> and <code>smtplib</code>.</p>
+<p><code>bi_components.channels</code> is an optional brick, on your server: stateless, no scheduling. A channel is a destination, made once with its address, its key or its recipients, and <code>send(output)</code> answers <code>SendResult(ok, message)</code>. The message is written for a person, in the channel's own words when it refuses, and never holds the address, the key or the recipients. Nothing is logged. No dependency: <code>urllib</code> and <code>smtplib</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">Delivery</span><span class="p">,</span> <span class="n">SendGridEmail</span><span class="p">,</span> <span class="n">SlackWebhook</span>
 
@@ -4878,7 +5007,8 @@
     <span class="n">Delivery</span><span class="p">(</span><span class="s2">"slack"</span><span class="p">,</span> <span class="n">SlackWebhook</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"SLACK_WEBHOOK"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"sales-slack"</span><span class="p">)),</span>
     <span class="n">Delivery</span><span class="p">(</span><span class="s2">"email"</span><span class="p">,</span> <span class="n">SendGridEmail</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"SENDGRID_API_KEY"</span><span class="p">],</span> <span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"team@example.com"</span><span class="p">])),</span>
 <span class="p">]</span>
-<span class="k">for</span> <span class="n">done</span> <span class="ow">in</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">deliveries</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="n">rights</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">):</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">done</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">deliveries</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">done</span><span class="o">.</span><span class="n">output</span><span class="p">,</span> <span class="n">done</span><span class="o">.</span><span class="n">channel</span><span class="p">,</span> <span class="n">done</span><span class="o">.</span><span class="n">ok</span><span class="p">,</span> <span class="n">done</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
 </code></pre></div>
 <div class="py-sig">
@@ -4922,10 +5052,6 @@
 <td><code>result.send(deliveries)</code></td>
 <td>Sends the outputs of one render (a <code>RenderResult</code>), each to its channel: one <code>DeliveryResult</code> (<code>output</code>, <code>channel</code>, <code>kind</code>, <code>ok</code>, <code>message</code>) per delivery; an output that is missing or a channel that fails does not stop the others.</td>
 </tr>
-<tr>
-<td><code>artifact.send(engine, deliveries, **options)</code></td>
-<td>Renders the outputs named, once, with <code>artifact.render</code>, then <code>result.send</code>.</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -4960,7 +5086,7 @@
 <h2 id="agent">A conversation: the loop and its parts<a class="headerlink" href="#agent" title="Permanent link">¶</a></h2>
 <p><code>bi_components.agent</code> is the loop of a conversation whose model calls the tools of <code>create_mcp_server</code>: it asks the model, calls the tools it names through the in-memory client of FastMCP, gives it their results (a refusal too: the model corrects itself), and stops when it answers without a call. Behind the <code>mcp</code> extra; no provider SDK.</p>
 <figure class="dg-figure">
-<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="478" viewBox="0 0 340 478" role="img" aria-label="A conversation turn, streamed. Your endpoint, POST /api/ask, checks the question and the quotas, then iterates run_turn_stream(ask, messages, server). The model writes with ask.stream: thinking and text events come as it writes. When it calls a tool, a tool_call event; the tool of the MCP server answers in memory, and a part event carries the tool part, then its visual or artifact; its result goes back to the model, at most 12 times. When it answers without a call, the done event carries the Turn: parts, history, title. sse(event) writes each event as Server-Sent Events to the chat.">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="478" viewBox="0 0 340 478" role="img" aria-label="A conversation turn, streamed. Your endpoint, POST /api/ask, checks the question and the quotas, then iterates Agent(ask, server).stream(messages). The model writes with ask.stream: thinking and text events come as it writes. When it calls a tool, a tool_call event; the tool of the MCP server answers in memory, and a part event carries the tool part, then its visual or artifact; its result goes back to the model, at most 12 times. When it answers without a call, the done event carries the Turn: parts, history, title. sse(event) writes each event as Server-Sent Events to the chat.">
 <style>
 /* The diagram kit (docs/assets/diagrams/kit.css), copied into each diagram by node scripts/diagrams.mjs. Light: boxes are outlines, one tint (cyan) carries the meaning, dashes mean written by a model or a user */
 .dg{--dg-ink:#1d2a33;--dg-muted:#4f5f68;--dg-line:#9aabb3;--dg-zone:#eef3f5;--dg-bg:#fff;--dg-cy:#0b7891;--dg-cybg:#e6f6fa;color:var(--dg-ink);font-family:Inter,Roboto,system-ui,sans-serif}
@@ -4993,7 +5119,7 @@
 <text class="dg-note" x="326" y="26" text-anchor="end">question, quotas</text>
 <text class="dg-note dg-mono" x="14" y="47">POST /api/ask</text>
 <path class="dg-arrow" d="M20 60V86" marker-end="url(#py-turn-a)"/>
-<text class="dg-mono" x="30" y="78">run_turn_stream(ask, messages, server)</text>
+<text class="dg-mono" x="30" y="78">Agent(ask, server).stream(messages)</text>
 <rect class="dg-zone" x="1" y="90" width="338" height="300" rx="14"/>
 <rect class="dg-box" x="26" y="102" width="196" height="52" rx="10"/>
 <text class="dg-title" x="38" y="124">The model writes</text>
@@ -5033,13 +5159,14 @@
 <text class="dg-note" x="14" y="461">each event as it happens: data: {…}</text>
 </svg>
 
-<figcaption>One turn of <code>run_turn_stream</code>: each event leaves as soon as it happens; <code>done</code> carries the turn.</figcaption>
+<figcaption>One turn of <code>Agent.stream</code>: each event leaves as soon as it happens; <code>done</code> carries the turn.</figcaption>
 </figure>
 
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.agent</span><span class="w"> </span><span class="kn">import</span> <span class="n">Turn</span><span class="p">,</span> <span class="n">run_turn</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.agent</span><span class="w"> </span><span class="kn">import</span> <span class="n">Agent</span><span class="p">,</span> <span class="n">Turn</span>
 
-<span class="n">server</span> <span class="o">=</span> <span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">artifacts</span><span class="o">=</span><span class="n">store</span><span class="p">,</span> <span class="n">artifact_url</span><span class="o">=</span><span class="k">lambda</span> <span class="n">saved</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"/artifacts/</span><span class="si">{</span><span class="n">saved</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">turn</span> <span class="o">=</span> <span class="k">await</span> <span class="n">run_turn</span><span class="p">(</span><span class="n">ask</span><span class="p">,</span> <span class="p">[</span><span class="o">*</span><span class="n">Turn</span><span class="o">.</span><span class="n">validate_history</span><span class="p">(</span><span class="n">history</span><span class="p">),</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">question</span><span class="p">}],</span> <span class="n">server</span><span class="p">)</span>
+<span class="n">server</span> <span class="o">=</span> <span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="n">artifacts</span><span class="o">=</span><span class="n">store</span><span class="p">,</span> <span class="n">artifact_url</span><span class="o">=</span><span class="k">lambda</span> <span class="n">saved</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"/artifacts/</span><span class="si">{</span><span class="n">saved</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">agent</span> <span class="o">=</span> <span class="n">Agent</span><span class="p">(</span><span class="n">ask</span><span class="p">,</span> <span class="n">server</span><span class="p">)</span>
+<span class="n">turn</span> <span class="o">=</span> <span class="k">await</span> <span class="n">agent</span><span class="o">.</span><span class="n">turn</span><span class="p">([</span><span class="o">*</span><span class="n">Turn</span><span class="o">.</span><span class="n">validate_history</span><span class="p">(</span><span class="n">history</span><span class="p">),</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">question</span><span class="p">}])</span>
 <span class="k">return</span> <span class="n">turn</span><span class="o">.</span><span class="n">as_dict</span><span class="p">()</span>            <span class="c1"># {"parts", "history", "title"}</span>
 </code></pre></div>
 <div class="py-api">
@@ -5047,7 +5174,7 @@
 <thead>
 <tr>
 <th>Argument</th>
-<th><code>run_turn(model, messages, tools, *, ...)</code></th>
+<th><code>Agent(model, server, *, system=None, hidden=..., max_steps=12)</code>, then <code>agent.turn(messages)</code></th>
 </tr>
 </thead>
 <tbody>
@@ -5057,15 +5184,19 @@
 </tr>
 <tr>
 <td><code>messages</code></td>
-<td>The history, then the question. Each is <code>{"role": "user", "content"}</code>, <code>{"role": "assistant", "content", "tool_calls"}</code> or <code>{"role": "tool", "tool_call_id", "name", "content", "is_error"}</code>. Not changed: the new ones are in <code>turn.history</code>.</td>
+<td>Given to <code>turn</code>: the history, then the question. Each is <code>{"role": "user", "content"}</code>, <code>{"role": "assistant", "content", "tool_calls"}</code> or <code>{"role": "tool", "tool_call_id", "name", "content", "is_error"}</code>. Not changed: the new ones are in <code>turn.history</code>.</td>
 </tr>
 <tr>
-<td><code>tools</code></td>
-<td>The server (<code>create_mcp_server</code>, a <code>FastMCP</code>), or an open <code>fastmcp.Client</code>. The model gets each tool as <code>{"name", "description", "input_schema"}</code>, all but <code>hidden</code> (<code>run_queries</code>).</td>
+<td><code>server</code></td>
+<td>The server (<code>create_mcp_server</code>, a <code>FastMCP</code>), or an open <code>fastmcp.Client</code>. The model gets each tool as <code>{"name", "description", "input_schema"}</code>, all but <code>hidden</code> (<code>run_queries</code> by default).</td>
 </tr>
 <tr>
 <td><code>system</code></td>
-<td>What the model is told: the <code>instructions</code> of the server by default (<code>server.instructions</code>, to put in a text of yours). (<code>HtmlPrompt</code> of <code>bi_components.conversation</code> is for the other model: one that writes HTML blocks in its text, without tools.)</td>
+<td>What the model is told: the <code>instructions</code> of the server by default (<code>server.instructions</code>, to put in a text of yours). (<code>HtmlPrompt</code> of <code>bi_components.prompt</code> is for the other model: one that writes HTML blocks in its text, without tools.)</td>
+</tr>
+<tr>
+<td><code>hidden</code></td>
+<td>The tools the model never gets: <code>("run_queries",)</code>, for the dashboards themselves.</td>
 </tr>
 <tr>
 <td><code>max_steps</code></td>
@@ -5074,8 +5205,8 @@
 </tbody>
 </table>
 </div>
-<p>It returns a <code>Turn</code>: <code>parts</code>, <code>history</code> and <code>title</code> (that of the first visual or artifact, or the question). <code>run_turn_sync</code> is the same outside an event loop. <code>Turn.validate_history(history)</code> checks a history a browser sent back (roles, keys, at most 200 messages and 2 MB): it raises <code>ValueError</code>. <code>recorded_model(steps)</code> of <code>bi_components.testing</code> is a model that answers recorded steps, <code>{"text", "calls": [{"name", "arguments"}]}</code>, where <code>"$q1"</code> is the first result of <code>query_data</code> and <code>"$a1"</code> the first saved artifact: a demo or a test with no key (<code>record.py</code> of the playground records its conversations with it).</p>
-<p><strong>Streaming.</strong> <code>run_turn_stream(model, messages, tools, *, ...)</code>, with the same arguments, gives the turn as events, as they happen; <code>run_turn</code> is its last event. With <code>model.stream</code>, the thinking and the text come as the model writes them; without it, its text comes at once. What the model or a tool raises is raised; closing the iterator stops the turn.</p>
+<p><code>turn</code> returns a <code>Turn</code>: <code>parts</code>, <code>history</code> and <code>title</code> (that of the first visual or artifact, or the question). <code>agent.turn_sync(messages)</code> is the same outside an event loop. <code>Turn.validate_history(history)</code> checks a history a browser sent back (roles, keys, at most 200 messages and 2 MB): it raises <code>ValueError</code>. <code>recorded_model(steps)</code> of <code>bi_components.testing</code> is a model that answers recorded steps, <code>{"text", "calls": [{"name", "arguments"}]}</code>, where <code>"$q1"</code> is the first result of <code>query_data</code> and <code>"$a1"</code> the first saved artifact: a demo or a test with no key (<code>record.py</code> of the playground records its conversations with it).</p>
+<p><strong>Streaming.</strong> <code>agent.stream(messages)</code> gives the turn as events, as they happen; <code>turn</code> is its last event. With <code>model.stream</code>, the thinking and the text come as the model writes them; without it, its text comes at once. What the model or a tool raises is raised; closing the iterator stops the turn.</p>
 <div class="py-api">
 <table>
 <thead>
@@ -5104,19 +5235,21 @@
 <tr>
 <td><code>done</code></td>
 <td><code>parts</code>, <code>history</code>, <code>title</code></td>
-<td>Last: the turn, as <code>run_turn</code> returns it (the texts stripped).</td>
+<td>Last: the turn, as <code>turn</code> returns it (the texts stripped).</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><code>sse(event)</code> writes one event as Server-Sent Events (<code>data: &lt;json&gt;</code>). The endpoint of the kit streams them when asked with <code>Accept: text/event-stream</code>, with <code>Cache-Control: no-cache</code> and <code>X-Accel-Buffering: no</code>, and answers JSON otherwise; an error once the answer has started is an event <code>{"type": "error", "message"}</code>. Check the question and the quotas before the stream starts, so that a refusal stays a plain answer.</p>
+<p><code>sse(event)</code> writes one event as Server-Sent Events (<code>data: &lt;json&gt;</code>). The endpoint of the kit streams them when asked with <code>Accept: text/event-stream</code>, with <code>STREAM_HEADERS</code> (<code>Cache-Control: no-cache</code> and <code>X-Accel-Buffering: no</code>), and answers JSON otherwise; an error once the answer has started is an event <code>{"type": "error", "message"}</code>. Check the question and the quotas before the stream starts, so that a refusal stays a plain answer.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">starlette.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamingResponse</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.agent</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_turn_stream</span><span class="p">,</span> <span class="n">sse</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.agent</span><span class="w"> </span><span class="kn">import</span> <span class="n">STREAM_HEADERS</span><span class="p">,</span> <span class="n">Agent</span><span class="p">,</span> <span class="n">Turn</span><span class="p">,</span> <span class="n">sse</span>
+
+<span class="n">messages</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">Turn</span><span class="o">.</span><span class="n">validate_history</span><span class="p">(</span><span class="n">history</span><span class="p">),</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">question</span><span class="p">}]</span>   <span class="c1"># question: a text</span>
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">events</span><span class="p">():</span>
-    <span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">run_turn_stream</span><span class="p">(</span><span class="n">ask</span><span class="p">,</span> <span class="n">messages</span><span class="p">,</span> <span class="n">server</span><span class="p">):</span>
+    <span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">Agent</span><span class="p">(</span><span class="n">ask</span><span class="p">,</span> <span class="n">server</span><span class="p">)</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span><span class="n">messages</span><span class="p">):</span>
         <span class="k">yield</span> <span class="n">sse</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
-<span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span><span class="n">events</span><span class="p">(),</span> <span class="n">media_type</span><span class="o">=</span><span class="s2">"text/event-stream"</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cache-Control"</span><span class="p">:</span> <span class="s2">"no-cache"</span><span class="p">,</span> <span class="s2">"X-Accel-Buffering"</span><span class="p">:</span> <span class="s2">"no"</span><span class="p">})</span>
+<span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span><span class="n">events</span><span class="p">(),</span> <span class="n">media_type</span><span class="o">=</span><span class="s2">"text/event-stream"</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">STREAM_HEADERS</span><span class="p">)</span>
 </code></pre></div>
 <p><strong>The parts</strong> are the contract between the loop and any interface: the <a href="../../guides/chat-kit/">chat kit</a>, the playground, or your own chat.</p>
 <div class="py-api">
@@ -5187,9 +5320,9 @@
 </tbody>
 </table>
 </div>
-<p><code>create_chat_app(engine, model, *, artifacts=None, rights=None, context="", system=None, title=..., name=None)</code> is the ASGI app: <code>GET /</code>, the library under <code>static/</code> (<code>static_dir()</code>), <code>POST api/ask</code>, <code>POST api/queries</code> and <code>GET api/artifacts/{id}</code>.</p>
+<p><code>create_chat_app(engine, model, *, rights, artifacts=None, context="", system=None, title=..., name=None)</code> is the ASGI app (<code>rights()</code>: the rights of whoever asks, read at each request; <code>rights=lambda: None</code> reads every row): <code>GET /</code>, the library under <code>static/</code> (<code>static_dir()</code>), <code>POST api/ask</code>, <code>POST api/queries</code> and <code>GET api/artifacts/{id}</code>.</p>
 <h3 id="html-prompt">A model without tools<a class="headerlink" href="#html-prompt" title="Permanent link">¶</a></h3>
-<p>A model that answers with one block of HTML in its text, and calls no tool, gets its prompt from <code>HtmlPrompt</code> of <code>bi_components.conversation</code>: the instructions, the tags the engine accepts and its names. Its answer is read and corrected with the same object:</p>
+<p>A model that answers with one block of HTML in its text, and calls no tool, gets its prompt from <code>HtmlPrompt</code> of <code>bi_components.prompt</code>: the instructions, the tags the engine accepts and its names. Its answer is read and corrected with the same object:</p>
 <figure class="dg-figure">
 <svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="392" viewBox="0 0 340 392" role="img" aria-label="A model without tools. HtmlPrompt.for_engine(engine, setup=&#x27;sandbox&#x27;) gives the system prompt: the instructions, the tags the engine accepts and its names. The model answers with a block of HTML in its text. prompt.extract(reply) gives the HTML and the text a person reads. Artifact(html=html).validate(engine) checks it: with errors, prompt.correction(errors) goes back to the model; without, the dashboard is shown.">
 <style>
@@ -5248,7 +5381,7 @@
 </figure>
 
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.conversation</span><span class="w"> </span><span class="kn">import</span> <span class="n">HtmlPrompt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.prompt</span><span class="w"> </span><span class="kn">import</span> <span class="n">HtmlPrompt</span>
 
 <span class="n">prompt</span> <span class="o">=</span> <span class="n">HtmlPrompt</span><span class="o">.</span><span class="n">for_engine</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">setup</span><span class="o">=</span><span class="s2">"sandbox"</span><span class="p">)</span>      <span class="c1"># engine.reference(setup=...) and engine.prompt_text()</span>
 <span class="n">reply</span> <span class="o">=</span> <span class="n">ask</span><span class="p">(</span><span class="n">system</span><span class="o">=</span><span class="n">prompt</span><span class="o">.</span><span class="n">system</span><span class="p">(),</span> <span class="n">messages</span><span class="o">=</span><span class="n">messages</span><span class="p">)</span>
@@ -5261,7 +5394,7 @@
 <h2 id="mcp">An MCP server<a class="headerlink" href="#mcp" title="Permanent link">¶</a></h2>
 <p><code>bi_components.mcp</code> is an <a href="../mcp-server/">MCP server</a> whose answers are dashboards, with <a href="https://gofastmcp.com">FastMCP</a>: the five tools and the <code>ui://</code> resource of the example server, by the same names, with the same answers.</p>
 <figure class="dg-figure">
-<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="440" viewBox="0 0 340 440" role="img" aria-label="The MCP server of create_mcp_server(engine, rights, artifacts, results). A client, Claude, ChatGPT or run_turn, calls its tools; rights() is read at each call. bi_components_reference returns engine.reference() and its names. query_data runs a query with engine.answer and the rights, keeps the result in the ResultStore as q_ and 8 digits, and returns an extract. show_dashboard checks the HTML with Artifact.validate(frozen_only) and writes the figures in. run_queries answers the queries of a live artifact with engine.answer. save_artifact saves the HTML in the ArtifactStore and returns its address.">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="440" viewBox="0 0 340 440" role="img" aria-label="The MCP server of create_mcp_server(engine, rights, artifacts, results). A client, Claude, ChatGPT or an Agent, calls its tools; rights() is read at each call. bi_components_reference returns engine.reference() and its names. query_data runs a query with engine.answer and the rights, keeps the result in the ResultStore as q_ and 8 digits, and returns an extract. show_dashboard checks the HTML with Artifact.validate(frozen_only) and writes the figures in. run_queries answers the queries of a live artifact with engine.answer. save_artifact saves the HTML in the ArtifactStore and returns its address.">
 <style>
 /* The diagram kit (docs/assets/diagrams/kit.css), copied into each diagram by node scripts/diagrams.mjs. Light: boxes are outlines, one tint (cyan) carries the meaning, dashes mean written by a model or a user */
 .dg{--dg-ink:#1d2a33;--dg-muted:#4f5f68;--dg-line:#9aabb3;--dg-zone:#eef3f5;--dg-bg:#fff;--dg-cy:#0b7891;--dg-cybg:#e6f6fa;color:var(--dg-ink);font-family:Inter,Roboto,system-ui,sans-serif}
@@ -5291,7 +5424,7 @@
 <defs><marker id="py-mcp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0,0L10,5L0,10z"/></marker><marker id="py-mcp-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head dg-back" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="dg-box" x="1" y="4" width="338" height="56" rx="10"/>
 <text class="dg-title" x="14" y="26">An MCP client</text>
-<text class="dg-note" x="14" y="47">Claude, ChatGPT, or run_turn</text>
+<text class="dg-note" x="14" y="47">Claude, ChatGPT, or an Agent</text>
 <path class="dg-arrow" d="M40 60V86" marker-end="url(#py-mcp-a)"/>
 <text class="dg-note" x="50" y="78">calls a tool; rights() at each call</text>
 <rect class="dg-yours" x="1" y="90" width="338" height="296" rx="12"/>
@@ -5350,11 +5483,11 @@
 <tbody>
 <tr>
 <td><code>engine</code></td>
-<td>An <code>Engine</code>: one of the package, or yours. With <code>check_select(sql)</code> and <code>select(sql)</code>, <code>query_data</code> also takes one <code>SELECT</code>.</td>
+<td>An <code>Engine</code>: one of the package, or yours. With <code>check_select(sql)</code> and <code>select(sql, rights)</code> (optional methods of <code>Engine</code>; a <code>ViewsEngine</code> has them), <code>query_data</code> also takes one <code>SELECT</code>.</td>
 </tr>
 <tr>
 <td><code>rights()</code></td>
-<td>The rights of whoever calls a tool, read at each call (<code>{dimension: [values]}</code>; <code>None</code>: every row).</td>
+<td>Required: the rights of whoever calls a tool, read at each call (<code>{dimension: [values]}</code>; <code>None</code>: every row, so <code>rights=lambda: None</code> reads everything).</td>
 </tr>
 <tr>
 <td><code>author()</code></td>
@@ -5366,7 +5499,7 @@
 </tr>
 <tr>
 <td><code>artifacts</code>, <code>artifact_url</code></td>
-<td>Where <code>save_artifact</code> saves: an <code>ArtifactStore</code>, or a function <code>save(html, *, title, artifact_id, author)</code> that returns what it saved (<code>id</code>, <code>version</code>) and raises <code>ValueError</code> to refuse (a review, a pull request); <code>artifact_url(saved)</code>, the address the tool gives. Without <code>artifacts</code>, no <code>save_artifact</code>.</td>
+<td>Where <code>save_artifact</code> saves: an <code>ArtifactStore</code>, or a function <code>save(artifact)</code> (an <code>Artifact</code> with its <code>title</code>, <code>author</code>, and <code>id</code> for a new version) that returns what it saved (<code>id</code>, <code>version</code>) and raises <code>ValueError</code> to refuse (a review, a pull request); <code>artifact_url(saved)</code>, the address the tool gives. Without <code>artifacts</code>, no <code>save_artifact</code>.</td>
 </tr>
 <tr>
 <td><code>script</code></td>
@@ -5391,9 +5524,9 @@
 </tbody>
 </table>
 </div>
-<p>The server is a <code>FastMCP</code>: mount <code>http_app</code> in FastAPI, or open it with the in-memory <code>fastmcp.Client</code>, as the playground does. <code>MODEL_TOOLS</code> names the tools a model calls (<code>run_queries</code> is for the dashboards). The <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/tools.py">example server</a> wires it on its engine, stores and identity. <code>import bi_components</code> needs no FastMCP; <code>import bi_components.mcp</code> without it says what to install.</p>
+<p>The server is a <code>FastMCP</code>: mount <code>http_app</code> in FastAPI, or open it with the in-memory <code>fastmcp.Client</code>, as the playground does. The <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/tools.py">example server</a> wires it on its engine, stores and identity. <code>import bi_components</code> needs no FastMCP; <code>import bi_components.mcp</code> without it says what to install.</p>
 <h2 id="store">Keep artifacts and conversations<a class="headerlink" href="#store" title="Permanent link">¶</a></h2>
-<p>An application that saves the dashboards of a model, and the conversations that wrote them, keeps both with <code>bi_components.store</code>: a base class each, <code>ArtifactStore</code> and <code>ConversationStore</code>, and their implementation in a folder.</p>
+<p>An application that saves the dashboards of a model, and the conversations that wrote them, keeps both with <code>bi_components.store</code>: a base class each, <code>ArtifactStore</code> and <code>ConversationStore</code>, and their implementations in a folder and in memory (<code>MemoryArtifactStore</code>, <code>MemoryConversationStore</code>: tests, demos).</p>
 <figure class="dg-figure">
 <svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="380" viewBox="0 0 340 380" role="img" aria-label="Storage. An ArtifactStore, FileSystemArtifactStore or yours, keeps the versions of each artifact: save(html, title) gives version 1 and a new id, save with artifact_id gives version 2, then 3; a version never changes, but for its metadata, which records library_version. get(id, version), versions(id), and list(limit, cursor) returning a Page of summaries. A Conversation holds messages and cites artifacts by id and version; a ConversationStore saves it. A ResultStore keeps the results of query_data by name, MemoryResultStore by default.">
 <style>
@@ -5454,11 +5587,11 @@
 <figcaption>An artifact keeps every version; a conversation cites the versions it showed.</figcaption>
 </figure>
 
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Conversation</span><span class="p">,</span> <span class="n">FileSystemArtifactStore</span><span class="p">,</span> <span class="n">FileSystemConversationStore</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">Conversation</span><span class="p">,</span> <span class="n">FileSystemArtifactStore</span><span class="p">,</span> <span class="n">FileSystemConversationStore</span>
 
 <span class="n">artifacts</span> <span class="o">=</span> <span class="n">FileSystemArtifactStore</span><span class="p">(</span><span class="s2">"data/artifacts"</span><span class="p">)</span>
-<span class="n">saved</span> <span class="o">=</span> <span class="n">artifacts</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">)</span>            <span class="c1"># an Artifact: version 1, a new id</span>
-<span class="n">artifacts</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">html2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="n">artifact_id</span><span class="o">=</span><span class="n">saved</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>           <span class="c1"># version 2</span>
+<span class="n">saved</span> <span class="o">=</span> <span class="n">artifacts</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">))</span>                <span class="c1"># version 1, a new id</span>
+<span class="n">artifacts</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="n">saved</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>         <span class="c1"># version 2, by ana too</span>
 
 <span class="n">conversations</span> <span class="o">=</span> <span class="n">FileSystemConversationStore</span><span class="p">(</span><span class="s2">"data/conversations"</span><span class="p">)</span>
 <span class="n">conversation</span> <span class="o">=</span> <span class="n">Conversation</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">)</span>
@@ -5480,8 +5613,8 @@
 <td><code>id</code>, <code>version</code> (from 1), <code>title</code>, <code>html</code>, <code>author</code>, <code>created_at</code>, <code>metadata</code>: a version never changes, but for its <code>metadata</code>. The store gives it with its <code>id</code> and <code>version</code>; <code>Artifact(html=...)</code> is one not saved, to validate or render.</td>
 </tr>
 <tr>
-<td><code>save(html, *, title, artifact_id=None, author=None, metadata=None)</code></td>
-<td>A new version of <code>artifact_id</code> (its first if it has none), or a new artifact under a random id. Its <code>metadata</code> records <code>library_version</code>, the version of the library of the package, unless you give one.</td>
+<td><code>save(artifact)</code></td>
+<td>Saves an <code>Artifact</code> (its <code>html</code>, <code>title</code>, <code>author</code>, <code>metadata</code>) as a new version of <code>artifact.id</code> (its first if it has none), or as a new artifact under a random id when <code>id</code> is <code>None</code>; returns it saved, with its <code>id</code>, <code>version</code> and <code>created_at</code>. Its <code>metadata</code> records <code>library_version</code>, the version of the library of the package, unless you give one.</td>
 </tr>
 <tr>
 <td><code>get(id, version=None)</code>, <code>versions(id)</code>, <code>delete(id)</code></td>
@@ -5489,7 +5622,7 @@
 </tr>
 <tr>
 <td><code>list(*, limit=None, cursor=None, author=None)</code></td>
-<td>A summary of each artifact, the most recently saved first, without its HTML: an <code>ArtifactSummary</code> (<code>id</code>, <code>title</code>, <code>version</code>, <code>author</code>, <code>created_at</code> of its first version, <code>updated_at</code> of its latest, <code>metadata</code>). <code>get()</code> reads the HTML.</td>
+<td>A summary of each artifact (with <code>author</code>: those whose latest version is by them), the most recently saved first, without its HTML: an <code>ArtifactSummary</code> (<code>id</code>, <code>title</code>, <code>version</code>, <code>author</code>, <code>created_at</code> of its first version, <code>updated_at</code> of its latest, <code>metadata</code>). <code>get()</code> reads the HTML.</td>
 </tr>
 <tr>
 <td><code>update_metadata(id, version, changes)</code></td>
@@ -5507,22 +5640,25 @@
 </table>
 </div>
 <p><code>list()</code> answers a <code>Page</code>: a list, and <code>next_cursor</code>, which gives the next page (<code>None</code> on the last one).</p>
-<div class="highlight"><pre><span></span><code><span class="n">page</span> <span class="o">=</span> <span class="n">artifacts</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">page</span> <span class="o">=</span> <span class="n">artifacts</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">)</span>       <span class="c1"># the artifacts whose latest version is by ana</span>
 <span class="k">while</span> <span class="n">page</span><span class="p">:</span>
     <span class="k">for</span> <span class="n">summary</span> <span class="ow">in</span> <span class="n">page</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">title</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">version</span><span class="p">)</span>
     <span class="n">page</span> <span class="o">=</span> <span class="n">artifacts</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="n">page</span><span class="o">.</span><span class="n">next_cursor</span><span class="p">)</span> <span class="k">if</span> <span class="n">page</span><span class="o">.</span><span class="n">next_cursor</span> <span class="k">else</span> <span class="p">[]</span>
 </code></pre></div>
-<p>In the folder, an artifact is a folder of JSON files, one per version (<code>&lt;id&gt;/1.json</code>), and a conversation one JSON file (<code>&lt;id&gt;.json</code>); <code>.index.json</code> holds the summaries, so <code>list()</code> reads one file, not every one. It is replaced at once after each save, update and deletion, and rebuilt from the files when it is missing; after copying files into the folder yourself, call <code>rebuild_index()</code>. A version is written in a temporary file, then linked to its number only if no other writer took it: two processes that save at once get two versions, and no reader sees half a file. An id is 1 to 64 lowercase letters, digits, <code>-</code> and <code>_</code>, so never a path: anything else raises <code>ValueError</code>. <code>FileSystemArtifactStore(root, limit=500)</code> keeps the 500 artifacts saved last. The methods are synchronous: call them from a thread in an async server. Another storage, a database or object storage, is a subclass with the same methods, which gives each version its <code>created_at</code> (UTC, to the second) and <code>library_version</code> in its <code>metadata</code>: the <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/cloud_store.py">Datastore store</a> of the example server is one. <code>ResultStore</code> and <code>MemoryResultStore</code>, the results of <code>query_data</code>, are in <code>bi_components.store</code> too: see <a href="#mcp">An MCP server</a>. The example server keeps the artifacts of <code>save_artifact</code> and the conversations of the playground with them (<a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/stores.py"><code>stores.py</code></a>).</p>
+<p>In the folder, an artifact is a folder of JSON files, one per version (<code>&lt;id&gt;/1.json</code>), and a conversation one JSON file (<code>&lt;id&gt;.json</code>); <code>.index.json</code> holds the summaries, so <code>list()</code> reads one file, not every one. It is replaced at once after each save, update and deletion, and rebuilt from the files when it is missing; after copying files into the folder yourself, call <code>rebuild_index()</code>. A version is written in a temporary file, then linked to its number only if no other writer took it: two processes that save at once get two versions, and no reader sees half a file. An id is 1 to 64 lowercase letters, digits, <code>-</code> and <code>_</code>, so never a path: anything else raises <code>ValueError</code>. <code>FileSystemArtifactStore(root, limit=500)</code> keeps the 500 artifacts saved last. The methods are synchronous: call them from a thread in an async server. Another storage, a database or object storage, is a subclass that writes a few primitives, and the base class does the rest (new ids, version numbers, <code>created_at</code>, <code>library_version</code>, the order of <code>list</code>, pagination, <code>limit</code>): for artifacts <code>_read(id, version)</code>, <code>_numbers(id)</code>, <code>_write(artifact, *, replace=False)</code> (False when that version is taken), <code>_entries()</code>, <code>_index(id, summary)</code> and <code>_remove(id)</code>; for conversations <code>_read(id)</code>, <code>_write(conversation)</code>, <code>_entries()</code> and <code>_remove(id)</code>. The <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/cloud_store.py">Datastore store</a> of the example server is one, written with the public API only. <code>ResultStore</code> and <code>MemoryResultStore</code>, the results of <code>query_data</code>, are in <code>bi_components.store</code> too: see <a href="#mcp">An MCP server</a>. The example server keeps the artifacts of <code>save_artifact</code> and the conversations of the playground with them (<a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/stores.py"><code>stores.py</code></a>).</p>
 <h2 id="streamlit">Streamlit in five lines<a class="headerlink" href="#streamlit" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"bi-components[streamlit]"</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">streamlit</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">st</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">duckdb_engine</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.streamlit</span><span class="w"> </span><span class="kn">import</span> <span class="n">dashboard</span>
 
-<span class="n">dashboard</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">resolve_query</span><span class="o">=</span><span class="n">resolve</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s2">"sales"</span><span class="p">)</span>
+<span class="n">engine</span> <span class="o">=</span> <span class="n">duckdb_engine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"sales.duckdb"</span><span class="p">))</span>
+<span class="n">rights</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"France"</span><span class="p">]}</span>                                   <span class="c1"># who is looking</span>
+<span class="n">dashboard</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s2">"sales"</span><span class="p">)</span>
 </code></pre></div>
-<p><code>html</code> is a dashboard written by someone else: a user, a model. It runs in a sandboxed frame with no network, created by <code>embedDashboard</code>; all it can do is ask queries, which <code>resolve</code> answers, the same function as above. The JavaScript of the components is in the package and served by Streamlit: the browser downloads nothing from a CDN.</p>
+<p><code>html</code> is a dashboard written by someone else: a user, a model. It runs in a sandboxed frame with no network, created by <code>embedDashboard</code>; all it can do is ask queries, which <code>engine</code> answers with <code>rights</code>. The JavaScript of the components is in the package and served by Streamlit: the browser downloads nothing from a CDN.</p>
 <div class="py-api">
 <table>
 <thead>
@@ -5537,8 +5673,12 @@
 <td>The dashboard. A <code>&lt;style&gt;</code> block in it styles the frame.</td>
 </tr>
 <tr>
+<td><code>engine</code>, <code>rights</code></td>
+<td>The engine that answers, and the rights of the viewer (required with an engine; <code>rights=None</code> reads every row). The answers are kept per <code>rights</code>.</td>
+</tr>
+<tr>
 <td><code>resolve_query</code></td>
-<td>Your function: one query in, <code>{"rows": [...], "meta": {...}}</code> out.</td>
+<td>Advanced, instead of <code>engine</code>: your function, one query in, <code>{"rows": [...], "meta": {...}}</code> out. It checks the query (<code>sanitize_spec</code>) and applies the rights itself (<code>restrict_filters</code>).</td>
 </tr>
 <tr>
 <td><code>height</code></td>
@@ -5565,9 +5705,9 @@
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Say what the answers depend on</p>
-<p>Whatever changes the answers besides the query (who is looking, a widget of the page) goes in <code>state["variables"]</code>. The dashboard then asks again when it changes, and an answer computed before is never shown.</p>
+<p>Whatever changes the answers besides the query and <code>rights</code> (a widget of the page; who is looking, with <code>resolve_query</code>) goes in <code>state["variables"]</code>. The dashboard then asks again when it changes, and an answer computed before is never shown.</p>
 </div>
-<p>A switch inside the dashboard (<code>&lt;option-filter option="with_tax" type="toggle"&gt;</code>) is an option of the page, not a part of a query. <code>resolve_query</code> gets the options next to the query, under <code>"options"</code>; <code>validate_spec</code> drops that key, so read it first, and check it as any input.</p>
+<p>A switch inside the dashboard (<code>&lt;option-filter option="with_tax" type="toggle"&gt;</code>) is an option of the page, not a part of a query. The query gets the options next to it, under <code>"options"</code>; <code>sanitize_spec</code> drops that key, so read it first, and check it as any input.</p>
 <h3 id="visual">The visuals of a conversation<a class="headerlink" href="#visual" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.streamlit</span><span class="w"> </span><span class="kn">import</span> <span class="n">visual</span>
 
@@ -5616,16 +5756,18 @@
 <h3 id="engine">Engine<a class="headerlink" href="#engine" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Engine</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>    <span class="c1"># yours: {"rows", "meta"}</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>  <span class="c1"># yours: {"rows", "meta"}</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">capabilities</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>                               <span class="c1"># yours</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">answer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(),</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">on_event</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sql</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>                          <span class="c1"># optional: one SELECT for query_data</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sql</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>                   <span class="c1"># optional</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">answer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(),</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">on_event</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">reference</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">setup</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">prompt_text</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
     <span class="n">dictionary</span><span class="p">:</span> <span class="nb">dict</span>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">schema</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">answers</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="p">{</span><span class="s2">"region"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"West"</span><span class="p">]})</span>   <span class="c1"># {"answers": [...]}</span>
+<div class="highlight"><pre><span></span><code><span class="n">answers</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="p">{</span><span class="s2">"region"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"West"</span><span class="p">]})</span>   <span class="c1"># {"answers": {id: answer}}</span>
 <span class="n">system</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">reference</span><span class="p">(</span><span class="n">setup</span><span class="o">=</span><span class="s2">"sandbox"</span><span class="p">)</span> <span class="o">+</span> <span class="n">engine</span><span class="o">.</span><span class="n">prompt_text</span><span class="p">()</span>
 </code></pre></div>
 <p>Every engine of the package is a subclass: subclass one to change a step. Guide: <a href="../../guides/your-server/">Your server</a>; the contract: <a href="../query-contract/">Query contract</a>.</p>
@@ -5634,15 +5776,15 @@
 <span class="n">Limits</span><span class="p">(</span><span class="n">max_rows</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">max_bytes</span><span class="o">=</span><span class="mi">262144</span><span class="p">,</span> <span class="n">max_batch_bytes</span><span class="o">=</span><span class="mi">1048576</span><span class="p">,</span> <span class="n">max_queries</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">QueryError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="n">rights</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span><span class="n">max_rows</span><span class="o">=</span><span class="mi">10_000</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span><span class="n">max_rows</span><span class="o">=</span><span class="mi">10_000</span><span class="p">))</span>
 <span class="k">raise</span> <span class="n">QueryError</span><span class="p">(</span><span class="s2">"Unknown measure: profit"</span><span class="p">)</span>  <span class="c1"># shown where the chart would be</span>
 </code></pre></div>
 <p>See <a href="#what-each-function-checks">What each function checks</a>.</p>
-<h3 id="duckdb_engine-model-combine_engines">duckdb_engine, Model, combine_engines<a class="headerlink" href="#duckdb_engine-model-combine_engines" title="Permanent link">¶</a></h3>
+<h3 id="duckdb_engine-measures-duckdbenginecombine">duckdb_engine, Measures, DuckDBEngine.combine<a class="headerlink" href="#duckdb_engine-measures-duckdbenginecombine" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">duckdb_engine</span><span class="p">(</span><span class="n">measures</span><span class="p">,</span> <span class="n">connection</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_limit</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span> <span class="n">named_queries</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DuckDBEngine</span>
-<span class="n">load_measures</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Model</span>  <span class="c1"># dictionary, capabilities(), prompt_text()</span>
+<span class="n">Measures</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">path_or_dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Measures</span>  <span class="c1"># dictionary, capabilities(), prompt_text()</span>
 <span class="c1"># bi_components.measures</span>
-<span class="n">combine_engines</span><span class="p">(</span><span class="o">*</span><span class="n">engines</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Engine</span>
+<span class="n">DuckDBEngine</span><span class="o">.</span><span class="n">combine</span><span class="p">(</span><span class="o">*</span><span class="n">engines</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CombinedEngine</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">engine</span> <span class="o">=</span> <span class="n">duckdb_engine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"sales.duckdb"</span><span class="p">))</span>
 </code></pre></div>
@@ -5661,43 +5803,43 @@
 <h3 id="enginelayer">EngineLayer<a class="headerlink" href="#enginelayer" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components.engine_layer</span>
 <span class="n">EngineLayer</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">time_column</span><span class="p">,</span> <span class="n">measures</span><span class="p">,</span> <span class="n">dimensions</span><span class="o">=...</span><span class="p">,</span> <span class="n">row_limit</span><span class="o">=...</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">answer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">run</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>  <span class="c1"># plan, run the simple queries, compose</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">run</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>  <span class="c1"># plan, run the simple queries, compose</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">plan</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">compose</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">LAYER</span> <span class="o">=</span> <span class="n">EngineLayer</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"My engine"</span><span class="p">,</span> <span class="n">time_column</span><span class="o">=</span><span class="s2">"date"</span><span class="p">,</span>
                     <span class="n">measures</span><span class="o">=</span><span class="n">MEASURES</span><span class="p">,</span> <span class="n">dimensions</span><span class="o">=</span><span class="n">DIMENSIONS</span><span class="p">)</span>
-<span class="k">return</span> <span class="n">LAYER</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">run</span><span class="o">=</span><span class="n">my_api</span><span class="p">)</span>  <span class="c1"># my_api(simple_query) returns its rows</span>
+<span class="k">return</span> <span class="n">LAYER</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">run</span><span class="o">=</span><span class="n">my_api</span><span class="p">)</span>  <span class="c1"># my_api(simple_query) returns its rows</span>
 </code></pre></div>
 <p>Guide: <a href="../write-a-connector/">Write a connector</a>.</p>
-<h3 id="viewregistry-views_engine">ViewRegistry, views_engine<a class="headerlink" href="#viewregistry-views_engine" title="Permanent link">¶</a></h3>
+<h3 id="viewregistry-viewsengine">ViewRegistry, ViewsEngine<a class="headerlink" href="#viewregistry-viewsengine" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components.views</span>
 <span class="n">ViewRegistry</span><span class="p">(</span><span class="n">tables</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">secret</span><span class="p">,</span> <span class="n">dialect</span><span class="o">=</span><span class="s2">"duckdb"</span><span class="p">,</span> <span class="n">describe</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="n">ViewRegistry</span><span class="o">.</span><span class="n">for_duckdb</span><span class="p">(</span><span class="n">connection</span><span class="p">,</span> <span class="n">tables</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">secret</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ViewRegistry</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">check_sql</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sql</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>
-<span class="n">views_engine</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">connection</span><span class="p">,</span> <span class="n">registry</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Engine</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">engine</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="n">connection</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_limit</span><span class="o">=</span><span class="mi">10000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ViewsEngine</span>
 <span class="n">extract_views</span><span class="p">(</span><span class="n">html</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">tables</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"orders"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"date"</span><span class="p">,</span> <span class="s2">"country"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">]}</span>
 <span class="n">registry</span> <span class="o">=</span> <span class="n">ViewRegistry</span><span class="o">.</span><span class="n">for_duckdb</span><span class="p">(</span><span class="n">connection</span><span class="p">,</span> <span class="n">tables</span><span class="p">,</span> <span class="n">secret</span><span class="o">=</span><span class="n">SECRET</span><span class="p">)</span>
-<span class="n">engine</span> <span class="o">=</span> <span class="n">views_engine</span><span class="p">(</span><span class="n">duckdb_engine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">connection</span><span class="p">),</span> <span class="n">connection</span><span class="p">,</span> <span class="n">registry</span><span class="p">)</span>
+<span class="n">engine</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">engine</span><span class="p">(</span><span class="n">duckdb_engine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">connection</span><span class="p">),</span> <span class="n">connection</span><span class="p">)</span>
+<span class="n">answer</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"views"</span><span class="p">:</span> <span class="n">token</span><span class="p">})</span>  <span class="c1"># the token of the views of the page</span>
 </code></pre></div>
 <p>Guide: <a href="../../guides/measures-and-sql/#views-written-by-the-model">Views written by the model</a>.</p>
 <h3 id="artifact">Artifact<a class="headerlink" href="#artifact" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components</span>
-<span class="nd">@dataclass</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Artifact</span><span class="p">:</span>
     <span class="n">html</span><span class="p">:</span> <span class="nb">str</span><span class="p">;</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">;</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">;</span> <span class="n">version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">author</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">;</span> <span class="n">created_at</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">;</span> <span class="n">metadata</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>  <span class="c1"># {"ok", "errors", "warnings"}</span>
     <span class="n">outputs</span><span class="p">:</span> <span class="nb">list</span>  <span class="c1"># the output tags it declares</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">plan</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Plan</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RenderResult</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="n">deliveries</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">DeliveryResult</span><span class="p">]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plan</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">only</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Plan</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="n">only</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RenderResult</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">artifact</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span>
 <span class="k">if</span> <span class="n">artifact</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">setup</span><span class="o">=</span><span class="s2">"sandbox"</span><span class="p">)[</span><span class="s2">"ok"</span><span class="p">]:</span>
-    <span class="n">artifact</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="s2">"email"</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="n">rights</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"out/"</span><span class="p">)</span>
+    <span class="n">artifact</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="s2">"email"</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"out/"</span><span class="p">)</span>
 </code></pre></div>
 <p>See <a href="#check-a-dashboard-before-you-show-it">Check a dashboard</a> and <a href="#outputs">Send a dashboard</a>. Guide: <a href="../../guides/outputs/">Outputs</a>.</p>
 <h3 id="plan-renderresult">Plan, RenderResult<a class="headerlink" href="#plan-renderresult" title="Permanent link">¶</a></h3>
@@ -5705,8 +5847,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Plan</span><span class="p">:</span>
     <span class="n">queries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Query</span><span class="p">];</span> <span class="n">selection</span><span class="p">:</span> <span class="nb">list</span><span class="p">;</span> <span class="n">outputs</span><span class="p">:</span> <span class="nb">list</span>
     <span class="c1"># an engine, a function, or results</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">answer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">answers</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RenderResult</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">answers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">answers</span><span class="p">,</span> <span class="n">only</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RenderResult</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RenderResult</span><span class="p">:</span>
     <span class="n">ok</span><span class="p">:</span> <span class="nb">bool</span><span class="p">;</span> <span class="n">files</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">File</span><span class="p">];</span> <span class="n">report</span><span class="p">:</span> <span class="nb">dict</span>
     <span class="n">email</span><span class="p">,</span> <span class="n">teams</span><span class="p">,</span> <span class="n">slack</span><span class="p">,</span> <span class="n">google_chat</span><span class="p">,</span> <span class="n">messages</span>  <span class="c1"># by name</span>
@@ -5714,7 +5856,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">deliveries</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">DeliveryResult</span><span class="p">]</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">plan</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">plan</span><span class="p">(</span><span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="s2">"Europe/Paris"</span><span class="p">)</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">plan</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="n">rights</span><span class="p">))</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">plan</span><span class="o">.</span><span class="n">answers</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">))</span>
 </code></pre></div>
 <p>Reference: <a href="../outputs/#python">Outputs, Python</a>.</p>
 <h3 id="channel-delivery">Channel, Delivery<a class="headerlink" href="#channel-delivery" title="Permanent link">¶</a></h3>
@@ -5732,16 +5874,16 @@
 </code></pre></div>
 <p>See <a href="#channels">Send them: channels</a>. Guides: <a href="../../guides/outputs-email/">Email</a>, <a href="../../guides/outputs-slack/">Slack</a>, <a href="../../guides/outputs-teams/">Teams</a>, <a href="../../guides/outputs-google-chat/">Google Chat</a>.</p>
 <h3 id="artifactstore">ArtifactStore<a class="headerlink" href="#artifactstore" title="Permanent link">¶</a></h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># bi_components; FileSystemArtifactStore(root, limit=500)</span>
+<div class="highlight"><pre><span></span><code><span class="c1"># bi_components; FileSystemArtifactStore(root, limit=500), MemoryArtifactStore(*, limit=None)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ArtifactStore</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">html</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">artifact_id</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Artifact</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">artifact</span><span class="p">:</span> <span class="n">Artifact</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Artifact</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">artifact_id</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Artifact</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">versions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">artifact_id</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Artifact</span><span class="p">]</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">list</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Page</span><span class="p">[</span><span class="n">ArtifactSummary</span><span class="p">]</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">update_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">artifact_id</span><span class="p">,</span> <span class="n">version</span><span class="p">,</span> <span class="n">changes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Artifact</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">artifact_id</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">saved</span> <span class="o">=</span> <span class="n">FileSystemArtifactStore</span><span class="p">(</span><span class="s2">"data/artifacts"</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">saved</span> <span class="o">=</span> <span class="n">FileSystemArtifactStore</span><span class="p">(</span><span class="s2">"data/artifacts"</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">))</span>
 </code></pre></div>
 <p>See <a href="#store">Keep artifacts and conversations</a>.</p>
 <h3 id="conversation-conversationstore">Conversation, ConversationStore<a class="headerlink" href="#conversation-conversationstore" title="Permanent link">¶</a></h3>
@@ -5751,7 +5893,7 @@
     <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span><span class="p">;</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">;</span> <span class="n">messages</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">];</span> <span class="n">artifacts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">];</span> <span class="n">metadata</span><span class="p">:</span> <span class="nb">dict</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">add_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">add_artifact</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">artifact</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>           <span class="c1"># {"id", "version"}</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">ConversationStore</span><span class="p">:</span>  <span class="c1"># FileSystemConversationStore(root)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ConversationStore</span><span class="p">:</span>  <span class="c1"># FileSystemConversationStore(root), MemoryConversationStore()</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conversation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Conversation</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conversation_id</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Conversation</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">list</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Page</span><span class="p">[</span><span class="n">ConversationSummary</span><span class="p">]</span>
@@ -5769,27 +5911,31 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">spec</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">results</span><span class="o">=</span><span class="n">MyRedisResults</span><span class="p">())</span>  <span class="c1"># shared by the instances of a server</span>
+<div class="highlight"><pre><span></span><code><span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights_of_caller</span><span class="p">,</span> <span class="n">results</span><span class="o">=</span><span class="n">MyRedisResults</span><span class="p">())</span>  <span class="c1"># shared by the instances of a server</span>
 </code></pre></div>
 <p>See <a href="#mcp">An MCP server</a>.</p>
 <h3 id="create_mcp_server">create_mcp_server<a class="headerlink" href="#create_mcp_server" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components.mcp</span>
-<span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">author</span><span class="o">=...</span><span class="p">,</span> <span class="n">results</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="n">author</span><span class="o">=...</span><span class="p">,</span> <span class="n">results</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                   <span class="n">artifacts</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">artifact_url</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">script</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
                   <span class="n">limits</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="o">=...</span><span class="p">,</span> <span class="n">version</span><span class="o">=...</span><span class="p">,</span> <span class="n">instructions</span><span class="o">=...</span><span class="p">,</span>
                   <span class="o">**</span><span class="n">server_options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FastMCP</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">store</span> <span class="o">=</span> <span class="n">FileSystemArtifactStore</span><span class="p">(</span><span class="s2">"artifacts"</span><span class="p">)</span>
-<span class="n">mcp</span> <span class="o">=</span> <span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="n">artifacts</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
+<span class="n">mcp</span> <span class="o">=</span> <span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="n">artifacts</span><span class="o">=</span><span class="n">store</span><span class="p">,</span>
+                        <span class="n">artifact_url</span><span class="o">=</span><span class="k">lambda</span> <span class="n">saved</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"https://example.com/artifacts/</span><span class="si">{</span><span class="n">saved</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">app</span> <span class="o">=</span> <span class="n">mcp</span><span class="o">.</span><span class="n">http_app</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"/mcp"</span><span class="p">,</span> <span class="n">stateless_http</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">json_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 <p>See <a href="#mcp">An MCP server</a>. Guide: <a href="../../guides/claude-chatgpt/">Claude and ChatGPT</a>; reference: <a href="../mcp-server/">MCP server</a>.</p>
-<h3 id="run_turn_stream-run_turn-turn">run_turn_stream, run_turn, Turn<a class="headerlink" href="#run_turn_stream-run_turn-turn" title="Permanent link">¶</a></h3>
+<h3 id="agent-turn">Agent, Turn<a class="headerlink" href="#agent-turn" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components.agent</span>
-<span class="n">run_turn_stream</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">messages</span><span class="p">,</span> <span class="n">tools</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span>
-<span class="k">async</span> <span class="n">run_turn</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">messages</span><span class="p">,</span> <span class="n">tools</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Turn</span>
-<span class="n">run_turn_sync</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">messages</span><span class="p">,</span> <span class="n">tools</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Turn</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Agent</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">server</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hidden</span><span class="o">=</span><span class="p">(</span><span class="s2">"run_queries"</span><span class="p">,),</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">turn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">messages</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Turn</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stream</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">messages</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">turn_sync</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">messages</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Turn</span>
 <span class="n">sse</span><span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+<span class="n">STREAM_HEADERS</span><span class="p">:</span> <span class="nb">dict</span>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Turn</span><span class="p">:</span>
     <span class="n">parts</span><span class="p">:</span> <span class="nb">list</span><span class="p">;</span> <span class="n">history</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">];</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
@@ -5797,13 +5943,14 @@
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">validate_history</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_messages</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">max_bytes</span><span class="o">=</span><span class="mi">2_000_000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">run_turn_stream</span><span class="p">(</span><span class="n">ask</span><span class="p">,</span> <span class="p">[</span><span class="o">*</span><span class="n">Turn</span><span class="o">.</span><span class="n">validate_history</span><span class="p">(</span><span class="n">history</span><span class="p">),</span> <span class="n">question</span><span class="p">],</span> <span class="n">server</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="n">messages</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">Turn</span><span class="o">.</span><span class="n">validate_history</span><span class="p">(</span><span class="n">history</span><span class="p">),</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">question</span><span class="p">}]</span>
+<span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">Agent</span><span class="p">(</span><span class="n">ask</span><span class="p">,</span> <span class="n">server</span><span class="p">)</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span><span class="n">messages</span><span class="p">):</span>
     <span class="k">yield</span> <span class="n">sse</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
 </code></pre></div>
 <p>See <a href="#agent">A conversation</a>. Guide: <a href="../../guides/generative-ai/">Generative AI</a>.</p>
 <h3 id="htmlprompt">HtmlPrompt<a class="headerlink" href="#htmlprompt" title="Permanent link">¶</a></h3>
-<div class="highlight"><pre><span></span><code><span class="nd">@dataclass</span>
-<span class="c1"># bi_components.conversation</span>
+<div class="highlight"><pre><span></span><code><span class="c1"># bi_components.prompt</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">HtmlPrompt</span><span class="p">:</span>
     <span class="n">dictionary</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
     <span class="n">instructions</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DEFAULT_INSTRUCTIONS</span>
@@ -5820,19 +5967,20 @@
 <p>See <a href="#html-prompt">A model without tools</a>.</p>
 <h3 id="create_chat_app">create_chat_app<a class="headerlink" href="#create_chat_app" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components.chat</span>
-<span class="n">create_chat_app</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">artifacts</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="n">create_chat_app</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="n">artifacts</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                 <span class="n">title</span><span class="o">=</span><span class="s2">"BI Components chat"</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                 <span class="o">**</span><span class="n">server_options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Starlette</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">app</span> <span class="o">=</span> <span class="n">create_chat_app</span><span class="p">(</span><span class="n">duckdb_engine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">connection</span><span class="p">),</span> <span class="n">ask</span><span class="p">)</span>  <span class="c1"># uvicorn app:app</span>
+<div class="highlight"><pre><span></span><code><span class="n">app</span> <span class="o">=</span> <span class="n">create_chat_app</span><span class="p">(</span><span class="n">duckdb_engine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">connection</span><span class="p">),</span> <span class="n">ask</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># uvicorn app:app</span>
 </code></pre></div>
 <p>See <a href="#chat">The chat kit, served</a>. Guide: <a href="../../guides/chat-kit/">Chat kit</a>.</p>
 <h3 id="dashboard-visual">dashboard, visual<a class="headerlink" href="#dashboard-visual" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components.streamlit</span>
-<span class="n">dashboard</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resolve_query</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">theme</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">on_event</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">dashboard</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="n">resolve_query</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">theme</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+          <span class="n">key</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">on_event</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="n">visual</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">theme</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">dashboard</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">resolve_query</span><span class="o">=</span><span class="n">resolve</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s2">"sales"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">dashboard</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"France"</span><span class="p">]},</span> <span class="n">key</span><span class="o">=</span><span class="s2">"sales"</span><span class="p">)</span>
 </code></pre></div>
 <p>See <a href="#streamlit">Streamlit</a>.</p>
 <h3 id="recorded_model">recorded_model<a class="headerlink" href="#recorded_model" title="Permanent link">¶</a></h3>
@@ -5847,13 +5995,13 @@
 <p>A model with no key, for a demo or a test: see <a href="#agent">A conversation</a>.</p>
 <h3 id="static_dir">static_dir<a class="headerlink" href="#static_dir" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components</span>
-<span class="n">static_dir</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+<span class="n">static_dir</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">app</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="s2">"/bi"</span><span class="p">,</span> <span class="n">StaticFiles</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="n">static_dir</span><span class="p">()),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"bi"</span><span class="p">)</span>
 </code></pre></div>
 <p>See <a href="#static-dir">Serve the library from your server</a>.</p>
 <h2 id="three-examples-one-engine">Three examples, one engine<a class="headerlink" href="#three-examples-one-engine" title="Permanent link">¶</a></h2>
-<p>All three run on the same <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml"><code>measures.yaml</code></a>, and the engine of the package: <code>duckdb_engine(..., connection)</code> calls <code>validate_spec</code> and <code>restrict_filters</code>, then looks the names up in the file. <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py"><code>engines/duckdb.py</code></a> wraps it and declares a named query; <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py"><code>demo_data.py</code></a> loads the data. The playground can also answer with <a href="../semantic-layers/#metricflow">MetricFlow</a>, on a dbt project with the same names: a choice of its account menu, <strong>Metrics engine</strong>.</p>
+<p>All three run on the same <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml"><code>measures.yaml</code></a>, and the engine of the package: <code>duckdb_engine(..., connection)</code> calls <code>sanitize_spec</code> and <code>restrict_filters</code>, then looks the names up in the file. <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py"><code>engines/duckdb.py</code></a> wraps it and declares a named query; <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py"><code>demo_data.py</code></a> loads the data. The playground can also answer with <a href="../semantic-layers/#metricflow">MetricFlow</a>, on a dbt project with the same names: a choice of its account menu, <strong>Metrics engine</strong>.</p>
 <table>
 <thead>
 <tr>
@@ -5882,6 +6030,46 @@
 </table>
 <p>The first two share one server: the endpoint that answers the frames of the playground also answers the page without a frame.</p>
 <p>Each example has a README with its commands: the <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/server">example server</a> (the playground and the MCP server: how to plug your engine, store and sign-in, Docker, deployment on Cloud Run) and <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit"><code>streamlit</code></a>.</p>
+<h2 id="js-python">JavaScript and Python names<a class="headerlink" href="#js-python" title="Permanent link">¶</a></h2>
+<p>The Host in JavaScript and the package in Python make the same checks; the Python API is written with objects.</p>
+<table>
+<thead>
+<tr>
+<th>JavaScript (<code>bi-components-host.js</code>, outputs)</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>validateDashboard(html, options)</code></td>
+<td><code>Artifact(html=html).validate(engine, **options)</code></td>
+</tr>
+<tr>
+<td><code>createDuckDBEngine(settings)</code></td>
+<td><code>duckdb_engine(measures, connection)</code></td>
+</tr>
+<tr>
+<td><code>sanitizeSpec</code>, <code>restrictFilters</code>, <code>compileSQL</code></td>
+<td><code>sanitize_spec</code>, <code>restrict_filters</code>, <code>compile_sql</code></td>
+</tr>
+<tr>
+<td><code>systemPrompt</code>, <code>extractHtml</code>, <code>correctionMessage</code></td>
+<td><code>HtmlPrompt.system</code>, <code>.extract</code>, <code>.correction</code></td>
+</tr>
+<tr>
+<td><code>createConversation</code> (a loop without tools)</td>
+<td><code>HtmlPrompt</code>; <code>Conversation</code> is a stored record, not a loop</td>
+</tr>
+<tr>
+<td><code>planOutputs</code>, <code>renderOutputs</code></td>
+<td><code>Artifact.plan</code>, <code>Artifact.render</code></td>
+</tr>
+<tr>
+<td><code>mountVisual</code>, <code>embedDashboard</code></td>
+<td><code>streamlit.visual</code>, <code>streamlit.dashboard</code></td>
+</tr>
+</tbody>
+</table>
 
 
 

@@ -4046,7 +4046,8 @@
 <p><strong>Streamlit.</strong> One element of the page, in Python; the queries are answered in Python too. Closest example: <a href="https://unytics.io/bi-components/examples/streamlit/">in a Streamlit app</a>.</p>
 <div class="highlight"><span class="filename">streamlit/app.py</span><pre><span></span><code><span class="n">dashboard</span><span class="p">(</span>
     <span class="n">dashboard_html</span><span class="p">(),</span>
-    <span class="n">resolve_query</span><span class="o">=</span><span class="n">resolve_query</span><span class="p">,</span>
+    <span class="n">engine</span><span class="o">=</span><span class="n">engine</span><span class="p">,</span>
+    <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">,</span>   <span class="c1"># the engine validates each query, applies these rights and runs it</span>
     <span class="n">height</span><span class="o">=</span><span class="mi">720</span><span class="p">,</span>
     <span class="n">theme</span><span class="o">=</span><span class="n">theme</span><span class="p">,</span>
     <span class="n">state</span><span class="o">=</span><span class="p">{</span>

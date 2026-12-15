@@ -4052,7 +4052,7 @@
 </div>
 <h2 id="one-document-every-output">One document, every output<a class="headerlink" href="#one-document-every-output" title="Permanent link">¶</a></h2>
 <p><span class="home-badge">New in 1.15</span></p>
-<p>Write the dashboard once, then one output tag per channel. Your server renders them, in Node or in Python, and sends them with its own scheduler and secrets: BI Components never sends.</p>
+<p>Write the dashboard once, then one output tag per channel. Your server renders them, in Node or in Python, and sends them with its own scheduler and secrets: rendering never touches the network.</p>
 <div class="outputs-demo">
 <div>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">period-filter</span> <span class="na">default</span><span class="o">=</span><span class="s">"last_month"</span><span class="p">&gt;&lt;/</span><span class="nt">period-filter</span><span class="p">&gt;</span>
@@ -4174,7 +4174,7 @@
 <li><strong>What a model writes runs sealed</strong>, in a frame or the sandbox of Claude: no network, no cookies, no tokens. It can only ask for figures.</li>
 <li><strong>No generated SQL runs unless you opt in</strong>: your server receives names and values and writes the query.</li>
 <li><strong>Your engine is the boundary</strong>, with the rights of the person looking.</li>
-<li><strong>Outputs carry no secret</strong>: BI Components never sends; your server holds the webhook, the token and the recipients. Texts are escaped; Excel files hold values, never formulas.</li>
+<li><strong>Outputs carry no secret</strong>: rendering is offline; your server holds the webhook, the token and the recipients. Texts are escaped; Excel files hold values, never formulas.</li>
 </ul>
 <p><a class="md-button" href="guides/security/">Security model</a></p>
 <h2 id="pick-your-path">Pick your path<a class="headerlink" href="#pick-your-path" title="Permanent link">¶</a></h2>
