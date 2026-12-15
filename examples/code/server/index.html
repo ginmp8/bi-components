@@ -4045,13 +4045,14 @@
 <p>One FastAPI app, one container, one Cloud Run service. It serves the <strong>playground</strong>, a conversation as in Claude whose model calls the tools of an MCP server, and that <strong>MCP server</strong> itself (<code>https://unytics.io/bi-components/examples/mcp-app/mcp</code>, streamable HTTP, read-only, no authentication), whose answers are dashboards drawn in the conversation by the clients of MCP Apps.</p>
 <p><a href="https://unytics.io/bi-components/examples/playground/">Open the playground</a>. <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/server">Source</a> · <a href="https://unytics.io/bi-components/examples/">All examples</a></p>
 <h2 id="what-it-is-for">What it is for<a class="headerlink" href="#what-it-is-for" title="Permanent link">¶</a></h2>
-<p>A model that answers with figures and dashboards, with every query checked by your server and the rights of whoever looks. How to connect Claude or ChatGPT: <a href="https://unytics.io/bi-components/guides/claude-chatgpt/">Claude and ChatGPT</a>. How the MCP App works and its security model: <a href="https://unytics.io/bi-components/reference/mcp-server/">MCP server</a>. The live dashboards Claude writes: <a href="https://unytics.io/bi-components/reference/claude-artifacts/">Claude artifacts</a>.</p>
+<p>A model that answers with figures and dashboards, every query checked by your server with the rights of whoever looks. See <a href="https://unytics.io/bi-components/guides/claude-chatgpt/">Claude and ChatGPT</a>, <a href="https://unytics.io/bi-components/reference/mcp-server/">MCP server</a> and <a href="https://unytics.io/bi-components/reference/claude-artifacts/">Claude artifacts</a>.</p>
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">¶</a></h2>
 <p><img alt="The playground: a model calls the tools of an MCP server; frozen figures in the thread, live dashboards in a panel, every query answered by the server with the rights of the viewer" src="https://unytics.io/bi-components/assets/diagrams/playground.svg" /></p>
 <ol>
 <li>The model of the playground calls the <strong>same tools as a model in Claude</strong>: <code>bi_components_reference</code>, <code>query_data</code>, <code>show_dashboard</code>, <code>save_artifact</code>. <code>agent.py</code> calls the MCP server of <code>tools.py</code> through the in-memory client of FastMCP. No model runs online: the server reads recorded conversations.</li>
 <li>A <strong>visual</strong> of the thread holds frozen figures (<code>table="q_..."</code>), in a sandboxed frame that asks nothing. A <strong>live dashboard</strong> is an artifact, opened in the panel: <code>embedDashboard</code> checks each query and sends it alone to <code>POST api/queries</code>, with the profile and the engine.</li>
-<li>The MCP tools and the API are two doors to one function, <code>answer_queries</code> of the package: the same caps (2,000 rows and 256 KB per answer, 100 queries per batch), the same errors. Every query is rebuilt from known names and read with the rights of the viewer; an empty list of allowed values means "access denied".</li>
+<li>The MCP tools and the API are two doors to one function, <code>answer_queries</code> of the package: the same caps, the same errors. Every query is rebuilt from known names and read with the rights of the viewer.</li>
+<li>The demo is open. Asking the model, <strong>Send now</strong> and <strong>Schedule</strong> need an account (Firebase Auth: an email link, Google, Microsoft): the server checks the ID token, and a user sends only to themselves, their address or their own webhooks, within the quotas of <code>settings.yaml</code>.</li>
 </ol>
 <h2 id="run-it-locally">Run it locally<a class="headerlink" href="#run-it-locally" title="Permanent link">¶</a></h2>
 <p>From the root of the repository:</p>
@@ -4059,21 +4060,24 @@
 pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>docs/examples/server/requirements.txt
 uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span class="w"> </span>docs/examples/server<span class="w"> </span>--port<span class="w"> </span><span class="m">8080</span>
 </code></pre></div>
-<p>The playground is at <a href="http://localhost:8080/">http://localhost:8080/</a>, the MCP endpoint at <code>http://localhost:8080/mcp</code> (try it with <code>npx @modelcontextprotocol/inspector</code>). Every page loads the library from this server: the copy the Python package carries, at its version (<code>static_dir()</code>). The server also answers the sandbox apps of React, Vue and Svelte, and the FastAPI example, at <code>api/queries</code> (<code>CORS_ORIGINS</code> for another origin).</p>
+<p>The playground is at <a href="http://localhost:8080/">http://localhost:8080/</a>, the MCP endpoint at <code>http://localhost:8080/mcp</code> (try it with <code>npx @modelcontextprotocol/inspector</code>). Every page loads the library from this server: the copy the Python package carries (<code>static_dir()</code>). The sandbox apps call its <code>api/queries</code>.</p>
 <details><summary>Environment variables</summary>
 
 | Variable | |
 |---|---|
-| `PUBLIC_URL` | The public address of the MCP endpoint, `http://localhost:8080/mcp` by default. The endpoint is served at its path; the interface loads `PUBLIC_URL/static/bi-components-host.js`, and the policy of the resource allows that origin only. |
+| `PUBLIC_URL` | The public address of the MCP endpoint, `http://localhost:8080/mcp` by default; the policy of the resource allows its origin only. |
 | `PLAYGROUND_PATH` | The path of the playground page, empty (the root) by default; `bi-components/examples/playground` online. |
 | `BIC_MODEL` | The model of the playground, as `module:function`. None by default: the reply box says that no model is connected. |
-| `CONTACT_URL`, `CONTACT_LABEL` | The contact button of that dialog (the issues of the repository by default). |
+| `CONTACT_URL`, `CONTACT_LABEL` | The contact button of that dialog. |
 | `DBT_SL_TOKEN`, `DBT_SL_ENVIRONMENT_ID`, `DBT_SL_HOST` | The dbt Semantic Layer of the playground (`DBT_SL_HOST` outside the US); shown disabled without them. |
 | `CUBE_URL` | Another Cube for the playground page, e.g. `http://localhost:4000/cubejs-api/v1`. |
 | `CORS_ORIGINS` | Other origins allowed to call the API, e.g. `http://localhost:8000`. |
-| `DATA_DIR` | The example data (`docs/examples/data`). |
+| `DATA_DIR` | The example data. |
 | `STORE_DIR` | The folder of the stores, where the recordings are copied at start. |
-| `BIC_DESTINATIONS`, `SCHEDULE_TOKEN` | Named destinations (JSON); the token of `api/run-schedules` (`sending.py`). |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN` | Sign-in (`auth.py`); off when unset. The auth domain is the host of the page, its `/__/auth/` proxied to Firebase. |
+| `SENDGRID_API_KEY`, `SENDGRID_FROM` | The email of « My email ». |
+| `BIC_DESTINATIONS_KEY` | The Fernet key of the users' webhooks. |
+| `SCHEDULE_TOKEN` | The token of `api/run-schedules`. |
 
 </details>
 
@@ -4103,8 +4107,12 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 <td>Dashboards, conversations</td>
 </tr>
 <tr>
-<td><code>identity.py</code></td>
-<td>The viewer profiles, the rights of an MCP session</td>
+<td><code>identity.py</code>, <code>settings.yaml</code></td>
+<td>The viewer profiles, the admins, the quotas</td>
+</tr>
+<tr>
+<td><code>auth.py</code>, <code>accounts.py</code>, <code>account_api.py</code>, <code>usage.py</code></td>
+<td>Sign-in, each user's folder, <code>api/me</code>, the quotas and logs</td>
 </tr>
 <tr>
 <td><code>agent.py</code>, <code>system_prompt.md</code></td>
@@ -4124,7 +4132,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 </tr>
 <tr>
 <td><code>sending.py</code></td>
-<td><strong>Schedule</strong> and <strong>Send now</strong>: server-side</td>
+<td><strong>Schedule</strong> and <strong>Send now</strong>, with <code>bi_components.channels</code></td>
 </tr>
 <tr>
 <td><code>demo_data.py</code></td>
@@ -4176,7 +4184,7 @@ uvicorn<span class="w"> </span>server:app<span class="w"> </span>--app-dir<span 
 </tr>
 </tbody>
 </table>
-<p>The stores are in the instance, so the online service runs <strong>one instance at most</strong>. With stores that last (object storage, a database), it can run as many as you like.</p>
+<p>The stores are in the instance, so the online service runs <strong>one instance at most</strong>. With lasting stores (object storage, a database), it can run more.</p>
 
 
 
