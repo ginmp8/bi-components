@@ -4177,20 +4177,82 @@
 </tbody>
 </table>
 <h2 id="fastapi-in-ten-lines">FastAPI in ten lines<a class="headerlink" href="#fastapi-in-ten-lines" title="Permanent link">¶</a></h2>
-<p>A page with <code>&lt;source-api url="/api/queries"&gt;</code> sends the queries of its components in one request. <code>answer_batch</code> calls your function for each of them:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">answer_batch</span><span class="p">,</span> <span class="n">validate_spec</span><span class="p">,</span> <span class="n">restrict_filters</span><span class="p">,</span> <span class="n">compile_sql</span>
+<p>A page with <code>&lt;source-api url="/api/queries"&gt;</code> sends the queries of its components in one request. An engine answers them: <code>answer</code> calls its <code>query</code> for each of them, with the rights of the viewer.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Engine</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.contract</span><span class="w"> </span><span class="kn">import</span> <span class="n">capabilities</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">restrict_filters</span><span class="p">,</span> <span class="n">validate_spec</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">compile_sql</span>
+
+<span class="n">TABLES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"sales"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"date"</span><span class="p">,</span> <span class="s2">"region"</span><span class="p">,</span> <span class="s2">"revenue"</span><span class="p">]}</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Sales</span><span class="p">(</span><span class="n">Engine</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">capabilities</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">capabilities</span><span class="p">(</span><span class="n">modes</span><span class="o">=</span><span class="p">[</span><span class="s2">"table"</span><span class="p">],</span> <span class="n">tables</span><span class="o">=</span><span class="n">TABLES</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="n">spec</span> <span class="o">=</span> <span class="n">validate_spec</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">max_limit</span><span class="o">=</span><span class="mi">5000</span><span class="p">)</span>
+        <span class="n">spec</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">]</span> <span class="o">=</span> <span class="n">restrict_filters</span><span class="p">(</span><span class="n">spec</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">],</span> <span class="n">user</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"rows"</span><span class="p">:</span> <span class="n">run</span><span class="p">(</span><span class="n">compile_sql</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">tables</span><span class="o">=</span><span class="n">TABLES</span><span class="p">,</span> <span class="n">date_columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"sales"</span><span class="p">:</span> <span class="s2">"date"</span><span class="p">})),</span> <span class="s2">"meta"</span><span class="p">:</span> <span class="p">{}}</span>
 
 <span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/api/queries"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">queries</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">current_user</span><span class="p">)):</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="n">spec</span><span class="p">):</span>
-        <span class="n">spec</span> <span class="o">=</span> <span class="n">validate_spec</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">max_limit</span><span class="o">=</span><span class="mi">5000</span><span class="p">)</span>
-        <span class="n">spec</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">]</span> <span class="o">=</span> <span class="n">restrict_filters</span><span class="p">(</span><span class="n">spec</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"region"</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">regions</span><span class="p">})</span>
-        <span class="n">sql</span> <span class="o">=</span> <span class="n">compile_sql</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">tables</span><span class="o">=</span><span class="p">{</span><span class="s2">"sales"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"date"</span><span class="p">,</span> <span class="s2">"region"</span><span class="p">,</span> <span class="s2">"revenue"</span><span class="p">]},</span> <span class="n">date_columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"sales"</span><span class="p">:</span> <span class="s2">"date"</span><span class="p">})</span>
-        <span class="k">return</span> <span class="p">{</span><span class="s2">"rows"</span><span class="p">:</span> <span class="n">run</span><span class="p">(</span><span class="n">sql</span><span class="p">),</span> <span class="s2">"meta"</span><span class="p">:</span> <span class="p">{}}</span>
-    <span class="k">return</span> <span class="n">answer_batch</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">resolve</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Sales</span><span class="p">()</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="p">{</span><span class="s2">"region"</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">regions</span><span class="p">})</span>
 </code></pre></div>
 <p><code>run</code> is yours: it sends the SQL to your database and returns a list of rows, each a <code>dict</code>. A complete server, with DuckDB, is in the <a href="https://github.com/unytics/bi-components/tree/main/python#fastapi">README of the package</a>.</p>
-<p>This endpoint answers the components written with <code>table="sales"</code> (SQL expressions). For named measures (<code>measure="revenue"</code>), <code>resolve</code> looks the names up in your own dictionary instead of calling <code>compile_sql</code>: see <a href="../../guides/your-server/">Your server</a>.</p>
+<p>This endpoint answers the components written with <code>table="sales"</code> (SQL expressions). For named measures (<code>measure="revenue"</code>), the engine of the package is written: <code>duckdb_engine("measures.yaml", connection)</code>, or <code>cube_engine</code>, <code>metricflow_engine</code>, <code>dbt_semantic_layer_engine</code> (<a href="../../guides/your-server/">Your server</a>).</p>
+<h3 id="root">The root of the package<a class="headerlink" href="#root" title="Permanent link">¶</a></h3>
+<p><code>from bi_components import ...</code> gives what a server uses; the rest is public in its module (below).</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Engine</code></td>
+<td>The base of every engine. Write <code>query(spec, user=None, *, options=None)</code> and <code>capabilities()</code>; it gives <code>answer(batch, *, user, limits, options, on_event)</code> (a request of <code>&lt;source-api&gt;</code>, <code>{"answers": ...}</code>), <code>validate_dashboard(html, **options)</code>, <code>render_outputs(html, output=None, *, user, **options)</code> and <code>dictionary</code>. <code>user</code> is always the rights of the viewer, <code>{dimension: [allowed values]}</code> (<code>None</code>: every row).</td>
+</tr>
+<tr>
+<td><code>duckdb_engine(measures, connection, *, max_limit=10000, named_queries=None)</code></td>
+<td>The engine of a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a> (a path, a dict or <code>load_measures(...)</code>) on DuckDB.</td>
+</tr>
+<tr>
+<td><code>cube_engine(url, *, api_secret, security_context, ...)</code></td>
+<td><a href="../semantic-layers/#cube">Cube</a>, through its REST API.</td>
+</tr>
+<tr>
+<td><code>metricflow_engine(dbt_project, connection)</code>, <code>dbt_semantic_layer_engine(*, environment_id, token, metrics)</code></td>
+<td><a href="../semantic-layers/#metricflow">MetricFlow</a> and the <a href="../semantic-layers/#dbt-semantic-layer">dbt Semantic Layer</a>. Imported when first used: their extras are optional.</td>
+</tr>
+<tr>
+<td><code>load_measures(path)</code></td>
+<td>Reads and checks a file of measures: a <code>Model</code> (<code>dictionary</code>, <code>prompt_text()</code>).</td>
+</tr>
+<tr>
+<td><code>Limits</code></td>
+<td>What one answer and a batch may hold: <code>max_rows</code> (2,000), <code>max_bytes</code> (256 KB), <code>max_batch_bytes</code> (1 MB), <code>max_queries</code> (100); <code>None</code>: no limit.</td>
+</tr>
+<tr>
+<td><code>QueryError</code></td>
+<td>A refused query: a <code>ValueError</code> whose message is shown where the chart would be.</td>
+</tr>
+<tr>
+<td><code>Artifact</code></td>
+<td>A dashboard: <code>html</code>, <code>title</code>, <code>id</code>, <code>version</code>, <code>author</code>, <code>created_at</code>, <code>metadata</code>. <code>Artifact(html=...)</code> needs no store. <code>validate(engine=None, **options)</code>, <code>outputs</code>, <code>render(engine, output=None, *, user, **options)</code>.</td>
+</tr>
+<tr>
+<td><code>ArtifactStore</code>, <code>FileSystemArtifactStore</code>, <code>Conversation</code>, <code>ConversationStore</code>, <code>FileSystemConversationStore</code>, <code>ResultStore</code>, <code>MemoryResultStore</code></td>
+<td>Where artifacts, conversations and the results of <code>query_data</code> are kept: <a href="#store">Keep artifacts and conversations</a>.</td>
+</tr>
+<tr>
+<td><code>static_dir()</code></td>
+<td>The folder of the JavaScript library the package carries.</td>
+</tr>
+</tbody>
+</table>
+<p>Every engine of the package is a subclass of <code>Engine</code> (<code>DuckDBEngine</code> in <code>bi_components.measures</code>, <code>CubeEngine</code>, <code>MetricFlowEngine</code>, <code>DbtSemanticLayerEngine</code>), made by its function: subclass one to change a step.</p>
 <h3 id="static-dir">Serve the library from your server<a class="headerlink" href="#static-dir" title="Permanent link">¶</a></h3>
 <p>The package carries the JavaScript library at exactly its own version. <code>static_dir()</code> is its folder: mount it, and your pages load the library from your own origin, at the version that checks their queries.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.staticfiles</span><span class="w"> </span><span class="kn">import</span> <span class="n">StaticFiles</span>
@@ -4326,28 +4388,24 @@
 <td>Running the SQL. Without <code>tables</code> nothing is checked: only for queries your own code wrote.</td>
 </tr>
 <tr>
-<td><code>answer_batch(body, resolve, max_queries=100, on_event=None)</code></td>
-<td>The body is a batch, of at most <code>max_queries</code> queries. A <code>QueryError</code> or a <code>ValueError</code> raised by <code>resolve</code> becomes the error of that query alone. Any other exception is logged (logger <code>bi_components</code>) and answered with "Query failed": its detail never reaches the browser. Dates and <code>Decimal</code> values are made plain for JSON. <code>on_event</code> is called after each query, answered or refused, with its names and duration, never its rows: see <a href="../evals/#observability">Observability</a>.</td>
-<td>The HTTP layer: <code>answer_batch</code> takes a <code>dict</code> and returns one. Answer a <code>QueryError</code> it raises itself with a 400.</td>
-</tr>
-<tr>
-<td><code>answer_queries(queries, resolve, limits=Limits())</code></td>
-<td><code>answer_batch</code>, then the limits of a page: an answer of more than <code>max_rows</code> rows (2,000) or <code>max_bytes</code> (256 KB) is refused, and so is each answer past <code>max_batch_bytes</code> (1 MB) for the batch. Each answer gets <code>meta.computed_at</code>.</td>
-<td>The same as <code>answer_batch</code>; it raises a <code>ValueError</code> for a batch that is not one, or of more than <code>max_queries</code>.</td>
+<td><code>engine.answer(body, user=..., limits=Limits(), on_event=None)</code></td>
+<td>The body is a batch, of at most <code>limits.max_queries</code> queries (100). A <code>QueryError</code> or a <code>ValueError</code> raised by <code>query</code> becomes the error of that query alone. Any other exception is logged (logger <code>bi_components</code>) and answered with "Query failed": its detail never reaches the browser. An answer of more than <code>max_rows</code> rows (2,000) or <code>max_bytes</code> (256 KB) is refused, and so is each answer past <code>max_batch_bytes</code> (1 MB) for the batch. Dates and <code>Decimal</code> values are made plain for JSON; each answer gets <code>meta.computed_at</code>. <code>on_event</code> is called after each query, answered or refused, with its names and duration, never its rows: see <a href="../evals/#observability">Observability</a>.</td>
+<td>The HTTP layer: <code>answer</code> takes a <code>dict</code> and returns one. Answer a <code>QueryError</code> it raises itself (not a batch) with a 400.</td>
 </tr>
 </tbody>
 </table>
 <p>Other arguments of <code>validate_spec</code>: <code>comparisons</code> (the values of <code>compare</code> you know), <code>time_column</code> (the name of the time column of a time series, <code>"date"</code>), <code>values_metric</code> (a metric to add when a filter asks for the values of a dimension), and <code>sanitize_params</code>, a function that gets the <a href="../query-contract/#your-own-parameters"><code>param-*</code> attributes</a> and returns those to keep. Without it they are dropped.</p>
-<p><code>answer_batch(body, resolve, capabilities=...)</code> also answers <code>{"mode": "capabilities"}</code> with what your engine accepts, built by <code>bi_components.capabilities(modes=[...], comparisons=[...], dictionary=...)</code>: see <a href="../query-contract/#capabilities">The contract</a>. The two JSON Schemas of the contract are in the package: <code>bi_components.contract.schema("query-spec")</code> and <code>schema("answer")</code>.</p>
-<p>For named measures, <code>load_measures("measures.yaml")</code> reads a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, and its <code>.duckdb(connection)</code> is an engine that makes all these checks and looks the names up in the file. When the measures are dbt metrics, <code>bi_components.metricflow.metricflow_engine(dbt_project, connection)</code> makes the same checks and lets <a href="../semantic-layers/#metricflow">MetricFlow</a> compute them: <code>pip install "bi-components[metricflow]"</code>. When they are in Cube, <code>bi_components.cube.cube_engine(url, api_secret=...)</code> makes the same checks and sends each query to <a href="../semantic-layers/#cube">Cube</a>. When they are in dbt Cloud, <code>bi_components.dbt_semantic_layer.dbt_semantic_layer_engine(environment_id=..., token=...)</code> makes the same checks and sends each query to the <a href="../semantic-layers/#dbt-semantic-layer">dbt Semantic Layer</a>: <code>pip install "bi-components[dbt]"</code>. For another semantic layer, <a href="../write-a-connector/">write a connector</a>: it translates simple queries, and <code>bi_components.engine_layer</code> answers the rest.</p>
-<p>The package also exports <code>check_table_spec</code>, <code>validate_table_spec</code>, <code>validate_expression</code>, <code>check_expression</code>, <code>validate_expression_tree</code> and <code>applicable_filters</code>, the parts of the two functions above.</p>
+<p><code>answer</code> also answers <code>{"mode": "capabilities"}</code> with <code>capabilities()</code>, what your engine accepts, built by <code>bi_components.contract.capabilities(modes=[...], comparisons=[...], dictionary=...)</code>: see <a href="../query-contract/#capabilities">The contract</a>. The two JSON Schemas of the contract are in the package: <code>bi_components.contract.schema("query-spec")</code> and <code>schema("answer")</code>.</p>
+<p>For named measures, <code>duckdb_engine("measures.yaml", connection)</code> reads a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a> and is an engine that makes all these checks and looks the names up in the file; <code>combine_engines(a, b)</code> of <code>bi_components.measures</code> answers with several files. When the measures are dbt metrics, <code>metricflow_engine(dbt_project, connection)</code> makes the same checks and lets <a href="../semantic-layers/#metricflow">MetricFlow</a> compute them: <code>pip install "bi-components[metricflow]"</code>. When they are in Cube, <code>cube_engine(url, api_secret=...)</code> makes the same checks and sends each query to <a href="../semantic-layers/#cube">Cube</a>. When they are in dbt Cloud, <code>dbt_semantic_layer_engine(environment_id=..., token=...)</code> makes the same checks and sends each query to the <a href="../semantic-layers/#dbt-semantic-layer">dbt Semantic Layer</a>: <code>pip install "bi-components[dbt]"</code>. For another semantic layer, <a href="../write-a-connector/">write a connector</a>: it translates simple queries, and <code>bi_components.engine_layer</code> answers the rest.</p>
+<p>The parts of these functions are public in their modules: <code>validate_spec</code> and <code>restrict_filters</code> in <code>bi_components.spec</code>; <code>compile_sql</code>, <code>validate_table_spec(spec, tables=None)</code>, <code>validate_expression(expression, columns=None)</code> and <code>applicable_filters</code> in <code>bi_components.sql</code>; <code>validate_expression_tree</code> in <code>bi_components.syntax_tree</code>. Without <code>tables</code> or <code>columns</code>, the two <code>validate_*</code> check only the shape of the query or the words of the expression; with them, the names too.</p>
 <p><code>bi_components.views</code> checks and runs the <a href="../../guides/measures-and-sql/#views-written-by-the-model">views a model writes</a> (<code>&lt;source-view&gt;</code>, opt-in): <code>ViewRegistry(tables, secret=..., dialect="duckdb", describe=duckdb_describe(connection))</code> checks them on their syntax tree and signs them, <code>views_engine(engine, connection, registry)</code> answers <code>table="name"</code> with them and sends every other query to your engine, <code>extract_views(html)</code> takes them out of a dashboard, and <code>check_view(sql, tables=...)</code> checks one. A refused view raises <code>ViewError</code>, whose <code>code</code> is the one of the validator (<code>view-not-select</code>, <code>view-table</code>...). It needs sqlglot.</p>
 <p><code>check="ast"</code> and <code>dialect</code> need <a href="https://github.com/tobymao/sqlglot">sqlglot</a>: <code>pip install "bi-components[sqlglot]"</code>. Without it the word check works as before, and either option raises an <code>ImportError</code> that says what to install. Use <code>check="ast"</code> whenever your engine runs SQL expressions sent by a page.</p>
 <h2 id="check-a-dashboard-before-you-show-it">Check a dashboard before you show it<a class="headerlink" href="#check-a-dashboard-before-you-show-it" title="Permanent link">¶</a></h2>
 <p>A dashboard written by a model, or by a person in a form, is checked before it is shown:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_measures</span><span class="p">,</span> <span class="n">validate_dashboard</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span><span class="p">,</span> <span class="n">duckdb_engine</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">validate_dashboard</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">setup</span><span class="o">=</span><span class="s2">"sandbox"</span><span class="p">,</span> <span class="n">measures</span><span class="o">=</span><span class="n">load_measures</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">))</span>
+<span class="n">engine</span> <span class="o">=</span> <span class="n">duckdb_engine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">connection</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">setup</span><span class="o">=</span><span class="s2">"sandbox"</span><span class="p">)</span>     <span class="c1"># or engine.validate_dashboard(html, setup="sandbox")</span>
 <span class="k">if</span> <span class="ow">not</span> <span class="n">result</span><span class="p">[</span><span class="s2">"ok"</span><span class="p">]:</span>
     <span class="k">for</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="s2">"errors"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">[</span><span class="s2">"line"</span><span class="p">],</span> <span class="n">error</span><span class="p">[</span><span class="s2">"code"</span><span class="p">],</span> <span class="n">error</span><span class="p">[</span><span class="s2">"message"</span><span class="p">])</span>
@@ -4390,6 +4448,7 @@
 </tbody>
 </table>
 <p>Without sqlglot, the SQL expressions are checked word by word, as in the browser: <code>pip install "bi-components[sqlglot]"</code> adds the syntax tree. A query that depends on the viewer (an <code>*-option</code> attribute, a filter value) is not guessed. <code>checks="browser"</code> gives exactly what the JavaScript validator gives, without these checks.</p>
+<p><code>engine.validate_dashboard(html, **options)</code> gives the engine's capabilities (and, for a file of measures, its checks); <code>validate_dashboard(html, **options)</code> of <code>bi_components.validate</code> takes them as arguments:</p>
 <table>
 <thead>
 <tr>
@@ -4435,13 +4494,14 @@
 </code></pre></div>
 <p>The expressions are still read as DuckDB, the language of the library: the dashboards do not change with the database, and an engine that runs on several databases keeps one set. With <code>check="ast"</code>, the SQL is written from the syntax tree that was checked. <code>pip install "bi-components[sqlglot]"</code> first.</p>
 <h2 id="the-same-rules-as-the-javascript">The same rules as the JavaScript<a class="headerlink" href="#the-same-rules-as-the-javascript" title="Permanent link">¶</a></h2>
-<p><code>validate_spec</code>, <code>restrict_filters</code>, <code>compile_sql</code> and <code>validate_dashboard</code> are ports of <code>sanitizeSpec</code>, <code>restrictFilters</code>, <code>compileSQL</code> and <code>validateDashboard</code>, which a JavaScript Host or a Node server uses. The test cases are data, in <a href="https://github.com/unytics/bi-components/tree/main/tests/fixtures"><code>tests/fixtures/</code></a>, read by both test suites: the same query gives the same SQL, or is refused with the same message, and the same dashboard gets the same errors.</p>
+<p><code>validate_spec</code>, <code>restrict_filters</code>, <code>compile_sql</code> and <code>validate_dashboard</code> (of <code>bi_components.spec</code>, <code>.sql</code> and <code>.validate</code>) are ports of <code>sanitizeSpec</code>, <code>restrictFilters</code>, <code>compileSQL</code> and <code>validateDashboard</code>, which a JavaScript Host or a Node server uses. The test cases are data, in <a href="https://github.com/unytics/bi-components/tree/main/tests/fixtures"><code>tests/fixtures/</code></a>, read by both test suites: the same query gives the same SQL, or is refused with the same message, and the same dashboard gets the same errors.</p>
 <p>One difference matters. A named query (<code>dashboard.query('category_mix')</code>) arrives with the filters and the period of the page. In JavaScript the Host replaces them with the selection it holds; a server holds none, so <code>validate_spec</code> checks and keeps the ones it received. They only narrow a result: the rights of the user are yours to add, as for any query.</p>
 <h2 id="outputs">Send a dashboard: email, Teams, Slack, Google Chat, Excel, PNG<a class="headerlink" href="#outputs" title="Permanent link">¶</a></h2>
 <p><code>bi_components.outputs</code> renders the <a href="../../guides/outputs/">output tags</a> of a page on your server: the queries with the filters frozen at their defaults, the answers of your engine, then the files of each output. It renders and never sends: your scheduler posts the card, or hands the email to SMTP or Microsoft Graph.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">render_with_engine</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">render_with_engine</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="p">{</span><span class="s2">"store"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"M001"</span><span class="p">]},</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="s2">"Europe/Paris"</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="p">{</span><span class="s2">"store"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"M001"</span><span class="p">]},</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="s2">"Europe/Paris"</span><span class="p">)</span>
+<span class="c1"># the same: engine.render_outputs(html, user={"store": ["M001"]}, today=..., timezone=...)</span>
 <span class="n">result</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"out/"</span><span class="p">)</span>                       <span class="c1"># email.eml, teams.json, slack.json, google_chat.json, *.xlsx, *.png</span>
 <span class="n">message</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">email</span><span class="o">.</span><span class="n">to_mime</span><span class="p">(</span><span class="n">sender</span><span class="o">=</span><span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"team@example.com"</span><span class="p">])</span>
 </code></pre></div>
@@ -4466,8 +4526,8 @@
 <td><code>RenderResult</code>: <code>ok</code>, <code>files</code>, <code>report</code>, <code>messages</code>, and <code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code> by name.</td>
 </tr>
 <tr>
-<td><code>render_with_engine(html, engine, ...)</code></td>
-<td>Plan, answer through <code>validate_spec</code> and <code>restrict_filters</code> with <code>rights</code>, and render.</td>
+<td><code>engine.render_outputs(html, output=None, *, user, ...)</code>, <code>artifact.render(engine, ...)</code></td>
+<td>Plan, answer with the engine and the rights of <code>user</code> (whoever the output is for), and render. <code>artifact.outputs</code> lists the outputs a dashboard declares.</td>
 </tr>
 <tr>
 <td><code>result.email</code></td>
@@ -4488,7 +4548,7 @@
     <span class="n">Delivery</span><span class="p">(</span><span class="s2">"slack"</span><span class="p">,</span> <span class="n">SlackWebhook</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"SLACK_WEBHOOK"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"sales-slack"</span><span class="p">)),</span>
     <span class="n">Delivery</span><span class="p">(</span><span class="s2">"email"</span><span class="p">,</span> <span class="n">SendGridEmail</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"SENDGRID_API_KEY"</span><span class="p">],</span> <span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"team@example.com"</span><span class="p">])),</span>
 <span class="p">]</span>
-<span class="k">for</span> <span class="n">done</span> <span class="ow">in</span> <span class="n">render_and_send</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="n">deliveries</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">done</span> <span class="ow">in</span> <span class="n">render_and_send</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="n">deliveries</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="n">rights</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">done</span><span class="o">.</span><span class="n">output</span><span class="p">,</span> <span class="n">done</span><span class="o">.</span><span class="n">channel</span><span class="p">,</span> <span class="n">done</span><span class="o">.</span><span class="n">ok</span><span class="p">,</span> <span class="n">done</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
 </code></pre></div>
 <table>
@@ -4512,7 +4572,7 @@
 <td>The Adaptive Card as a proactive message of a bot of Teams (Bot Framework), with a token of <code>login.microsoftonline.com</code>; <code>teams_conversation(activity)</code> reads where to post from what Teams sends the bot.</td>
 </tr>
 <tr>
-<td><code>GoogleChatApp(service_account_info, space)</code></td>
+<td><code>GoogleChatBot(service_account_info, space)</code></td>
 <td>The card with the Chat API (<code>spaces.messages.create</code>), as a Chat app, its token signed with the key of its service account (<code>pip install "bi-components[google]"</code>). Subclass <code>ChatChannel</code> (<code>post_card</code>, <code>post_files</code>) for another transport.</td>
 </tr>
 <tr>
@@ -4533,7 +4593,7 @@
 </tr>
 <tr>
 <td><code>render_and_send(html, engine, deliveries, **options)</code></td>
-<td>Renders the outputs named, once, with <code>render_with_engine</code>, then <code>send_outputs</code>.</td>
+<td>Renders the outputs named, once, with <code>engine.render_outputs</code>, then <code>send_outputs</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -4570,10 +4630,10 @@
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"bi-components[mcp,yaml]"</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileSystemArtifactStore</span><span class="p">,</span> <span class="n">load_measures</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileSystemArtifactStore</span><span class="p">,</span> <span class="n">duckdb_engine</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_mcp_server</span>
 
-<span class="n">engine</span> <span class="o">=</span> <span class="n">load_measures</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">)</span><span class="o">.</span><span class="n">duckdb</span><span class="p">(</span><span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"sales.duckdb"</span><span class="p">))</span>
+<span class="n">engine</span> <span class="o">=</span> <span class="n">duckdb_engine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"sales.duckdb"</span><span class="p">))</span>
 <span class="n">mcp</span> <span class="o">=</span> <span class="n">create_mcp_server</span><span class="p">(</span>
     <span class="n">engine</span><span class="p">,</span>
     <span class="n">rights</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>                                   <span class="c1"># every row; read the token of the session instead</span>
@@ -4598,7 +4658,7 @@
 <tbody>
 <tr>
 <td><code>engine</code></td>
-<td><code>query(spec, rights)</code> and <code>capabilities</code>: an engine of the package, or yours. With <code>check_select(sql)</code> and <code>select(sql)</code>, <code>query_data</code> also takes one <code>SELECT</code>.</td>
+<td>An <code>Engine</code>: one of the package, or yours. With <code>check_select(sql)</code> and <code>select(sql)</code>, <code>query_data</code> also takes one <code>SELECT</code>.</td>
 </tr>
 <tr>
 <td><code>rights()</code></td>
@@ -4626,7 +4686,7 @@
 </tr>
 <tr>
 <td><code>limits</code></td>
-<td><code>ToolLimits</code>: the <code>Limits</code> of <code>answer_queries</code> (<code>max_rows</code> also bounds a result of <code>query_data</code>), <code>max_html</code> (200,000), <code>max_shown</code> (120,000), <code>max_state_bytes</code> (100,000), <code>extract_rows</code> (20).</td>
+<td><code>ToolLimits</code>: the <code>Limits</code> of <code>engine.answer</code> (<code>max_rows</code> also bounds a result of <code>query_data</code>), <code>max_html</code> (200,000), <code>max_shown</code> (120,000), <code>max_state_bytes</code> (100,000), <code>extract_rows</code> (20).</td>
 </tr>
 <tr>
 <td><code>tools</code></td>
@@ -4669,7 +4729,7 @@
 </tr>
 <tr>
 <td><code>system</code></td>
-<td>What the model is told: the <code>instructions</code> of the server by default. <code>system_prompt(server, template="...{{instructions}}...")</code> puts them in a text of yours.</td>
+<td>What the model is told: the <code>instructions</code> of the server by default. <code>system_prompt(server, template="...{{instructions}}...")</code> of <code>bi_components.agent</code> puts them in a text of yours. (<code>html_system_prompt</code> of <code>bi_components.conversation</code> is the other model: one that writes HTML blocks in its text, without tools.)</td>
 </tr>
 <tr>
 <td><code>max_steps</code></td>
@@ -4744,7 +4804,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Conversation</span><span class="p">,</span> <span class="n">FileSystemArtifactStore</span><span class="p">,</span> <span class="n">FileSystemConversationStore</span>
 
 <span class="n">artifacts</span> <span class="o">=</span> <span class="n">FileSystemArtifactStore</span><span class="p">(</span><span class="s2">"data/artifacts"</span><span class="p">)</span>
-<span class="n">saved</span> <span class="o">=</span> <span class="n">artifacts</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">)</span>            <span class="c1"># a new artifact: version 1, a new id</span>
+<span class="n">saved</span> <span class="o">=</span> <span class="n">artifacts</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">)</span>            <span class="c1"># an Artifact: version 1, a new id</span>
 <span class="n">artifacts</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">html2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="n">artifact_id</span><span class="o">=</span><span class="n">saved</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>           <span class="c1"># version 2</span>
 
 <span class="n">conversations</span> <span class="o">=</span> <span class="n">FileSystemConversationStore</span><span class="p">(</span><span class="s2">"data/conversations"</span><span class="p">)</span>
@@ -4762,8 +4822,8 @@
 </thead>
 <tbody>
 <tr>
-<td><code>ArtifactVersion</code></td>
-<td><code>id</code>, <code>version</code> (from 1), <code>title</code>, <code>html</code>, <code>author</code>, <code>created_at</code>, <code>metadata</code>: a version never changes, but for its <code>metadata</code>.</td>
+<td><code>Artifact</code></td>
+<td><code>id</code>, <code>version</code> (from 1), <code>title</code>, <code>html</code>, <code>author</code>, <code>created_at</code>, <code>metadata</code>: a version never changes, but for its <code>metadata</code>. The store gives it with its <code>id</code> and <code>version</code>; <code>Artifact(html=...)</code> is one not saved, to validate or render.</td>
 </tr>
 <tr>
 <td><code>save(html, *, title, artifact_id=None, author=None, metadata=None)</code></td>
@@ -4798,9 +4858,9 @@
         <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">title</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">version</span><span class="p">)</span>
     <span class="n">page</span> <span class="o">=</span> <span class="n">artifacts</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="n">page</span><span class="o">.</span><span class="n">next_cursor</span><span class="p">)</span> <span class="k">if</span> <span class="n">page</span><span class="o">.</span><span class="n">next_cursor</span> <span class="k">else</span> <span class="p">[]</span>
 </code></pre></div>
-<p>In the folder, an artifact is a folder of JSON files, one per version (<code>&lt;id&gt;/1.json</code>), and a conversation one JSON file (<code>&lt;id&gt;.json</code>); <code>.index.json</code> holds the summaries, so <code>list()</code> reads one file, not every one. It is replaced at once after each save, update and deletion, and rebuilt from the files when it is missing; after copying files into the folder yourself, call <code>rebuild_index()</code>. A version is written in a temporary file, then linked to its number only if no other writer took it: two processes that save at once get two versions, and no reader sees half a file. An id is 1 to 64 lowercase letters, digits, <code>-</code> and <code>_</code>, so never a path: anything else raises <code>ValueError</code>. <code>FileSystemArtifactStore(root, limit=500)</code> keeps the 500 artifacts saved last. The methods are synchronous: call them from a thread in an async server. Another storage, a database or object storage, is a subclass with the same methods. <code>ResultStore</code> and <code>MemoryResultStore</code>, the results of <code>query_data</code>, are in <code>bi_components.store</code> too: see <a href="#mcp">An MCP server</a>. The example server keeps the artifacts of <code>save_artifact</code> and the conversations of the playground with them (<a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/stores.py"><code>stores.py</code></a>).</p>
+<p>In the folder, an artifact is a folder of JSON files, one per version (<code>&lt;id&gt;/1.json</code>), and a conversation one JSON file (<code>&lt;id&gt;.json</code>); <code>.index.json</code> holds the summaries, so <code>list()</code> reads one file, not every one. It is replaced at once after each save, update and deletion, and rebuilt from the files when it is missing; after copying files into the folder yourself, call <code>rebuild_index()</code>. A version is written in a temporary file, then linked to its number only if no other writer took it: two processes that save at once get two versions, and no reader sees half a file. An id is 1 to 64 lowercase letters, digits, <code>-</code> and <code>_</code>, so never a path: anything else raises <code>ValueError</code>. <code>FileSystemArtifactStore(root, limit=500)</code> keeps the 500 artifacts saved last. The methods are synchronous: call them from a thread in an async server. Another storage, a database or object storage, is a subclass with the same methods: <code>now()</code> and <code>with_library_version(metadata)</code> of <code>bi_components.store</code> give the <code>created_at</code> and the <code>metadata</code> a version gets. <code>ResultStore</code> and <code>MemoryResultStore</code>, the results of <code>query_data</code>, are in <code>bi_components.store</code> too: see <a href="#mcp">An MCP server</a>. The example server keeps the artifacts of <code>save_artifact</code> and the conversations of the playground with them (<a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/stores.py"><code>stores.py</code></a>).</p>
 <h2 id="three-examples-one-engine">Three examples, one engine<a class="headerlink" href="#three-examples-one-engine" title="Permanent link">¶</a></h2>
-<p>All three run on the same <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml"><code>measures.yaml</code></a>, and the engine of the package: <code>load_measures(...).duckdb(connection)</code> calls <code>validate_spec</code> and <code>restrict_filters</code>, then looks the names up in the file. <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py"><code>engines/duckdb.py</code></a> wraps it and declares a named query; <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py"><code>demo_data.py</code></a> loads the data. The playground can also answer with <a href="../semantic-layers/#metricflow">MetricFlow</a>, on a dbt project with the same names: a choice of its account menu, <strong>Metrics engine</strong>.</p>
+<p>All three run on the same <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml"><code>measures.yaml</code></a>, and the engine of the package: <code>duckdb_engine(..., connection)</code> calls <code>validate_spec</code> and <code>restrict_filters</code>, then looks the names up in the file. <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py"><code>engines/duckdb.py</code></a> wraps it and declares a named query; <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py"><code>demo_data.py</code></a> loads the data. The playground can also answer with <a href="../semantic-layers/#metricflow">MetricFlow</a>, on a dbt project with the same names: a choice of its account menu, <strong>Metrics engine</strong>.</p>
 <table>
 <thead>
 <tr>
