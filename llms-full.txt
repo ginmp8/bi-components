@@ -118,7 +118,7 @@ The dashboard holds names, never SQL or data: `revenue`, `country`, `compare="ye
     ``` json
     {
       "mode": "semantic",
-      "metrics": ["revenue"],
+      "measures": ["revenue"],
       "dimensions": ["country"],
       "filters": { "channel": "Web" },
       "date_range": ["2026-01-01", "2026-11-30"],
@@ -181,7 +181,7 @@ Click a bar: the rest of the page is filtered.
 
 -   **Data teams**
 
-    *Your metrics, everywhere people read them*: email, Teams, Slack, Excel.
+    *Your measures, everywhere people read them*: email, Teams, Slack, Excel.
 
     [Every output](guides/outputs.md) · [Your server](guides/your-server.md) · [Cube, dbt, MetricFlow](guides/semantic-layers.md)
 
@@ -245,13 +245,13 @@ One HTML file on a CSV file: score cards, charts, a table, filters, light and da
 </div>
 
 <div class="ex-card" markdown>
-[![Metrics explorer](../assets/examples/metrics-explorer.jpg#only-light){ loading=lazy }![Metrics explorer](../assets/examples/metrics-explorer-dark.jpg#only-dark){ loading=lazy }](https://unytics.io/bi-components/examples/metrics-explorer/)
+[![Measures explorer](../assets/examples/measures-explorer.jpg#only-light){ loading=lazy }![Measures explorer](../assets/examples/measures-explorer-dark.jpg#only-dark){ loading=lazy }](https://unytics.io/bi-components/examples/measures-explorer/)
 <div class="ex-card__body" markdown>
-**Metrics explorer** <span class="ex-card__tag">1 · A</span>
+**Measures explorer** <span class="ex-card__tag">1 · A</span>
 
 One tag that explores every measure of a file of measures, by every dimension.
 
-[Open live](https://unytics.io/bi-components/examples/metrics-explorer/){ .md-button .md-button--primary } [How it is built](../examples/code/metrics-explorer.md){ .md-button }
+[Open live](https://unytics.io/bi-components/examples/measures-explorer/){ .md-button .md-button--primary } [How it is built](../examples/code/measures-explorer.md){ .md-button }
 </div>
 </div>
 
@@ -532,7 +532,7 @@ The same dashboard in SvelteKit: the tags as they are, no wrapper.
 <div class="ex-card__body" markdown>
 **Docusaurus** <span class="ex-card__tag">1 · A</span>
 
-Metrics documentation: each page says what a measure means, and shows it.
+Measures documentation: each page says what a measure means, and shows it.
 
 [Open live](https://unytics.io/bi-components/examples/docusaurus/){ .md-button .md-button--primary } [How it is built](../examples/code/docusaurus.md){ .md-button }
 </div>
@@ -640,10 +640,10 @@ onMount(() => {
     <ScoreCard title="Average order" measure="avg_order_value" compare="year" />
     ```
 
-**Docusaurus.** The React components, written in the MDX pages. Closest example: [metrics documentation in Docusaurus](code/docusaurus.md).
+**Docusaurus.** The React components, written in the MDX pages. Closest example: [measures documentation in Docusaurus](code/docusaurus.md).
 
 ``` jsx title="docusaurus/docs/revenue.mdx"
-<div className="metrics__kpis">
+<div className="measures__kpis">
   <ScoreCard measure="revenue" compare="year" sparkline="week" />
   <ScoreCard measure="orders" compare="year" />
   <ScoreCard measure="avg_order_value" compare="year" />
@@ -904,6 +904,7 @@ The playground is at <http://localhost:8080/>, the MCP endpoint at `http://local
 | `auth.py`, `accounts.py`, `account_api.py`, `usage.py` | Sign-in, each user's folder, `api/me`, the quotas and logs |
 | `agent.py`, `system_prompt.md` | The model and its prompt; the loop is `Agent` of `bi_components.agent` |
 | `record.py`, `data/` | The recordings, and the files it writes |
+| `migrate_measures.py` | Stored files to `measures` |
 | `playground.py`, `static/playground_ui.*` | The page of the playground: the chat kit, with its sidebar and menu |
 | `artifact_page.py`, `static/artifact.js` | The page of a dashboard saved by `save_artifact` |
 | `sending.py` | **Schedule** and **Send now**, with `bi_components.channels` |
@@ -970,7 +971,7 @@ npm ci && npm run build && npm run serve      # http://localhost:8000/docs/examp
 
 ## Swap a piece
 
-- **Named measures** instead of SQL: [Metrics explorer](https://unytics.io/bi-components/examples/code/metrics-explorer/), on `measures.json`.
+- **Named measures** instead of SQL: [Measures explorer](https://unytics.io/bi-components/examples/code/measures-explorer/), on `measures.json`.
 - **Sandbox**: [`sales-dashboard-sandbox`](https://unytics.io/bi-components/examples/code/sales-dashboard-sandbox/) shows the same dashboard in a frame with no network.
 
 ---
@@ -1013,14 +1014,14 @@ npm ci && npm run build && npm run serve      # http://localhost:8000/docs/examp
 
 ---
 
-Page: Metrics explorer · 1 · A
-Address: https://unytics.io/bi-components/examples/code/metrics-explorer/
+Page: Measures explorer · 1 · A
+Address: https://unytics.io/bi-components/examples/code/measures-explorer/
 
-# Metrics explorer · 1 · A
+# Measures explorer · 1 · A
 
-One tag, `<metrics-explorer>`, explores every measure of a file of measures by every dimension: leaderboards, a detail over time, a period. DuckDB-WASM answers in the browser. No server, no build.
+One tag, `<measures-explorer>`, explores every measure of a file of measures by every dimension: leaderboards, a detail over time, a period. DuckDB-WASM answers in the browser. No server, no build.
 
-[Open live](https://unytics.io/bi-components/examples/metrics-explorer/). [Source](https://github.com/unytics/bi-components/tree/main/docs/examples/metrics-explorer) · [All examples](https://unytics.io/bi-components/examples/)
+[Open live](https://unytics.io/bi-components/examples/measures-explorer/). [Source](https://github.com/unytics/bi-components/tree/main/docs/examples/measures-explorer) · [All examples](https://unytics.io/bi-components/examples/)
 
 ## What it is for
 
@@ -1031,7 +1032,7 @@ Name your measures once, in a file, and get an explorer for free. The same file 
 ![The static setup: the page holds the components, DuckDB-WASM answers in the browser](https://unytics.io/bi-components/assets/diagrams/static.svg)
 
 1. `<source-table>` loads `../data/orders.csv` and `../data/measures.json` into DuckDB-WASM.
-2. `<metrics-explorer>` reads the measures and the dimensions, and asks for each by name.
+2. `<measures-explorer>` reads the measures and the dimensions, and asks for each by name.
 3. The view lives in the address: share it.
 
 ## Run it locally
@@ -1039,14 +1040,14 @@ Name your measures once, in a file, and get an explorer for free. The same file 
 From the root of the repository:
 
 ```bash
-npm ci && npm run build && npm run serve      # http://localhost:8000/docs/examples/metrics-explorer/
+npm ci && npm run build && npm run serve      # http://localhost:8000/docs/examples/measures-explorer/
 ```
 
 ## Key files
 
 | File | Role |
 |---|---|
-| `index.html` | The page: `<source-table>` and `<metrics-explorer>` |
+| `index.html` | The page: `<source-table>` and `<measures-explorer>` |
 | `../data/measures.json` | The measures: their names, their SQL, their format |
 
 ## Swap a piece
@@ -2070,7 +2071,7 @@ The site runs this page. The sandbox source (`cube-sandbox`) shows the dashboard
 
 <data-table by="category" measure="revenue, net_revenue, orders, units, avg_order_value, discount_rate" sort-by="revenue desc"></data-table>
 
-The [playground](https://unytics.io/bi-components/examples/playground/?c=cube-weekdays) uses this Cube too: choose Cube in its account menu, **Metrics engine**: the page asks Cube for the dashboards a model writes, with the same tokens; their sandboxed frame has no network ([how](../reference/semantic-layers.md#in-a-sandboxed-frame)).
+The [playground](https://unytics.io/bi-components/examples/playground/?c=cube-weekdays) uses this Cube too: choose Cube in its account menu, **Measures engine**: the page asks Cube for the dashboards a model writes, with the same tokens; their sandboxed frame has no network ([how](../reference/semantic-layers.md#in-a-sandboxed-frame)).
 
 The "Western Europe" token carries `"countries": ["France", "Germany", "Spain"]`: Cube adds them as a filter to every query (`queryRewrite` in [`cube.js`](https://github.com/unytics/bi-components/blob/main/docs/examples/cube/cube.js)). The country filter of the page cannot show another country: the page would need another token.
 
@@ -2590,7 +2591,7 @@ Address: https://unytics.io/bi-components/examples/code/docusaurus/
 
 # Docusaurus · 1 · A
 
-A Docusaurus 3 site that documents the metrics of a shop. Each page is MDX: what a metric means, then its figures, live, drawn by the React components of the library (`bi-components/react`) on DuckDB-WASM in the browser. No server.
+A Docusaurus 3 site that documents the measures of a shop. Each page is MDX: what a measure means, then its figures, live, drawn by the React components of the library (`bi-components/react`) on DuckDB-WASM in the browser. No server.
 
 [Open live](https://unytics.io/bi-components/examples/docusaurus/). [Source](https://github.com/unytics/bi-components/tree/main/docs/examples/docusaurus) · [All examples](https://unytics.io/bi-components/examples/)
 
@@ -2602,8 +2603,8 @@ Charts in your documentation, from the same file of measures as the definitions 
 
 ![The static setup: the page holds the components, DuckDB-WASM answers in the browser](https://unytics.io/bi-components/assets/diagrams/static.svg)
 
-1. Docusaurus renders each page in Node. `<Metrics>` keeps the components in `<BrowserOnly>`: the text and the definitions are in the HTML, the figures come in the browser. Never `import 'bi-components/components'` at the top of a file rendered in Node.
-2. `<Metrics>` declares the data once per page, clears the filters when the reader leaves, and calls `dashboard.sync({ theme: { mode } })` when the switch changes.
+1. Docusaurus renders each page in Node. `<Measures>` keeps the components in `<BrowserOnly>`: the text and the definitions are in the HTML, the figures come in the browser. Never `import 'bi-components/components'` at the top of a file rendered in Node.
+2. `<Measures>` declares the data once per page, clears the filters when the reader leaves, and calls `dashboard.sync({ theme: { mode } })` when the switch changes.
 3. `<Definition>` reads `measures.json` when the site is built.
 
 ## Run it locally
@@ -2621,7 +2622,7 @@ npm start                                        # http://localhost:3000/bi-comp
 | File | Role |
 |---|---|
 | `docs/` | The three pages, in MDX |
-| `src/components/Metrics.jsx` | The data of a page, in the browser only, and the light or dark mode |
+| `src/components/Measures.jsx` | The data of a page, in the browser only, and the light or dark mode |
 | `src/components/Definition.jsx` | The definition of a measure, from `measures.json` |
 | `src/theme/MDXComponents.js` | The components the pages use without importing them |
 | `src/css/custom.css` | The `--bic-*` variables, from the colours of Docusaurus |
@@ -2631,7 +2632,7 @@ npm start                                        # http://localhost:3000/bi-comp
 
 ## Swap a piece
 
-- **Your server**: put `<SourceApi url="/api/queries" />` in `<Metrics>`; the pages do not change.
+- **Your server**: put `<SourceApi url="/api/queries" />` in `<Measures>`; the pages do not change.
 - **Without React**: the tags work as they are in MDX (`<score-card measure="revenue" compare="year"></score-card>`), with the script in `scripts` of `docusaurus.config.js`, with a version.
 
 ---
@@ -3034,7 +3035,7 @@ A chat whose answers are dashboards, through the tools of an MCP server, with th
 `resolveQuery` receives a description of a chart, never SQL. Return `{ rows, meta }`, most often from [your server](your-server.md#2-answer-the-queries), which says which names exist, or from a [file](on-a-file.md#3-in-a-sealed-frame). Throw an `Error` to refuse: its message shows in the chart, and goes back to the model. With a server like FastAPI, [`httpResolver`](../reference/embed-dashboard.md#httpresolver) sends one request per query, not a batch: each chart draws as soon as its own answer arrives, and a fast score card never waits for a slow table.
 
 ``` json
-{ "mode": "semantic", "metrics": ["revenue"], "dimensions": ["country"], "filters": { "channel": "Web" } }
+{ "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"], "filters": { "channel": "Web" } }
 ```
 
 ## 3. Apply the viewer's rights
@@ -3263,13 +3264,13 @@ The data is a file. The browser downloads it once and queries it with DuckDB-WAS
 **Choose it when** what a viewer may see fits in a file: a report, documentation, public data, the dashboard of each customer from a file written for them. Data too large to download, or not the same for everyone: [B · Your server](your-server.md). Not in Claude: `<source-table>` does not load in an artifact, and your MCP server answers ([Claude and ChatGPT](claude-chatgpt.md)).
 
 <div class="ex-card" markdown>
-[![Metrics explorer](../assets/examples/metrics-explorer.jpg#only-light){ loading=lazy }![Metrics explorer](../assets/examples/metrics-explorer-dark.jpg#only-dark){ loading=lazy }](https://unytics.io/bi-components/examples/metrics-explorer/)
+[![Measures explorer](../assets/examples/measures-explorer.jpg#only-light){ loading=lazy }![Measures explorer](../assets/examples/measures-explorer-dark.jpg#only-dark){ loading=lazy }](https://unytics.io/bi-components/examples/measures-explorer/)
 <div class="ex-card__body" markdown>
-**Metrics explorer** <span class="ex-card__tag">1 · A</span>
+**Measures explorer** <span class="ex-card__tag">1 · A</span>
 
 One tag that explores every measure of a file of measures, by every dimension.
 
-[Open live](https://unytics.io/bi-components/examples/metrics-explorer/){ .md-button .md-button--primary } [How it is built](../examples/code/metrics-explorer.md){ .md-button }
+[Open live](https://unytics.io/bi-components/examples/measures-explorer/){ .md-button .md-button--primary } [How it is built](../examples/code/measures-explorer.md){ .md-button }
 </div>
 </div>
 
@@ -3387,8 +3388,8 @@ The page has one `<source-api url="/api/queries">`. The components of a render s
 ``` text
 POST /api/queries
 { "queries": {
-    "q1": { "mode": "semantic", "metrics": ["revenue"], "date_range": ["2026-09-01", "2026-11-29"] },
-    "q2": { "mode": "semantic", "metrics": ["revenue"], "dimensions": ["country"] } } }
+    "q1": { "mode": "semantic", "measures": ["revenue"], "date_range": ["2026-09-01", "2026-11-29"] },
+    "q2": { "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"] } } }
 
 200
 { "answers": {
@@ -3525,7 +3526,7 @@ Your measures are already defined in a semantic layer or a database. The tags as
 
 **Choose it when** your definitions live in Cube, a dbt project or Postgres. With only a CSV file or a warehouse table, a [file of measures](measures-and-sql.md#a-file-of-measures) is simpler; with an engine of your own, see [B · Your server](your-server.md). Cube and Supabase can answer the browser directly; MetricFlow and the dbt Semantic Layer always go through [your server](your-server.md).
 
-| | Where the metrics are defined | Who applies the rights | From the browser |
+| | Where the measures are defined | Who applies the rights | From the browser |
 |---|---|---|---|
 | [MetricFlow](#metricflow-and-the-dbt-semantic-layer), in your server | Your dbt project | Your server | No |
 | [dbt Semantic Layer](#metricflow-and-the-dbt-semantic-layer) | Your dbt project, run by dbt | Your server | No |
@@ -3640,7 +3641,7 @@ When you have no engine yet, a file of measures says what each name means, in on
 - the **validator** of dashboards, which knows the names and their synonyms;
 - a **model** writing dashboards, which reads what each measure means.
 
-It is a starter engine, not a replacement for yours. If your company already has a metrics engine or a semantic layer, keep it: the components only need [one endpoint](your-server.md) in front of it. For [MetricFlow, the dbt Semantic Layer and Cube](semantic-layers.md), the package has that endpoint, with the same answers as the engine of this file.
+It is a starter engine, not a replacement for yours. If your company already has a measures engine or a semantic layer, keep it: the components only need [one endpoint](your-server.md) in front of it. For [MetricFlow, the dbt Semantic Layer and Cube](semantic-layers.md), the package has that endpoint, with the same answers as the engine of this file.
 
 ### The file
 
@@ -3757,7 +3758,7 @@ def queries(body: dict):
     return engine.answer(body, rights=rights, options=body.get("options"))
 ```
 
-`engine.query(spec, *, rights, options=None)` answers every semantic query of [Your server](your-server.md): a key figure, rows by dimensions, `breakdown-by`, attributes, a time series, a comparison (`yoy`, `mom`, `prev_period`, with `<metric>_prev` and `<metric>_variation`), sort and limit, the values of a dimension, the total row of a table. It checks the query with `sanitize_spec`, looks each name up in the file (`Unknown metrics: salary`), applies the rights of the viewer (`rights`) with `restrict_filters`, failing closed, and writes DuckDB SQL where every value is a query parameter.
+`engine.query(spec, *, rights, options=None)` answers every semantic query of [Your server](your-server.md): a key figure, rows by dimensions, `breakdown-by`, attributes, a time series, a comparison (`yoy`, `mom`, `prev_period`, with `<measure>_prev` and `<measure>_variation`), sort and limit, the values of a dimension, the total row of a table. It checks the query with `sanitize_spec`, looks each name up in the file (`Unknown measures: salary`), applies the rights of the viewer (`rights`) with `restrict_filters`, failing closed, and writes DuckDB SQL where every value is a query parameter.
 
 `meta.formats` and `meta.labels` come from the file, for dimensions too. `options` are the options of the page: those named in `params` are applied, the others are ignored. In Streamlit, `bi_components.streamlit.dashboard` puts them in the query. `DuckDBEngine(measures, connection, named_queries={"category_mix": {...}})` also answers named queries, whose definition stays on the server.
 
@@ -3767,7 +3768,7 @@ For another database than DuckDB, write your engine (a subclass of `Engine`) wit
 
 ### The validator
 
-`measures.dictionary` is `{ metrics, dimensions, attributes, synonyms }`, what `validateDashboard` takes. A name of the file under another word gets its name suggested:
+`measures.dictionary` is `{ measures, dimensions, attributes, synonyms }`, what `validateDashboard` takes. A name of the file under another word gets its name suggested:
 
 ```
 "turnover" is not a measure the server knows. Did you mean "revenue"? The measures are: revenue, web_revenue, orders, avg_order_value.
@@ -3829,7 +3830,7 @@ On a static page, the expressions run on DuckDB-WASM, on the file of the `<sourc
 The tag sends the expressions, and your engine checks them:
 
 ``` json
-{ "mode": "table", "table": "orders", "metrics": ["sum(revenue)"], "dimensions": ["country"], "filters": { "channel": "Web" } }
+{ "mode": "table", "table": "orders", "measures": ["sum(revenue)"], "dimensions": ["country"], "filters": { "channel": "Web" } }
 ```
 
 1. **Choose who gets it.** Accept `mode: "table"` on the tables you expose, for the users you choose: a profile that explores gets the expressions, another gets the measures only. An engine says it accepts them in its [capabilities](../reference/query-contract.md#capabilities), with the tables and their columns.
@@ -3879,7 +3880,7 @@ The messages are written for the author of the dashboard: a model that gets one 
 
 ``` python
 compile_sql(
-    {"mode": "table", "table": "orders", "metrics": ["sum(revenue)"], "dimensions": ["strftime(date, '%Y')"]},
+    {"mode": "table", "table": "orders", "measures": ["sum(revenue)"], "dimensions": ["strftime(date, '%Y')"]},
     tables=TABLES, check="ast", dialect="bigquery",
 )
 # SELECT FORMAT_DATE('%Y', date) AS `strftime(date, '%Y')`, SUM(revenue) AS `sum(revenue)` FROM orders GROUP BY 1
@@ -4805,7 +4806,7 @@ When no component fits, write the chart yourself. A script gets the same two thi
   const chart = echarts.init(document.getElementById('my-chart'), 'app');
 
   async function render() {
-    const { rows } = await window.dashboard.query({ table: 'orders', metrics: ['sum(revenue)'], dimensions: ['country'] });
+    const { rows } = await window.dashboard.query({ table: 'orders', measures: ['sum(revenue)'], dimensions: ['country'] });
     chart.setOption({
       xAxis: { type: 'category', data: rows.map((row) => row.country) },
       yAxis: {},
@@ -4845,10 +4846,10 @@ With the modules of `src/` (no build), ECharts comes with the modules: `window.e
 
 ``` js
 // SQL expressions on a table: a static page, or a server that accepts them
-await dashboard.query({ table: 'orders', metrics: ['sum(revenue)', 'count(*)'], dimensions: ['country'], limit: 10 });
+await dashboard.query({ table: 'orders', measures: ['sum(revenue)', 'count(*)'], dimensions: ['country'], limit: 10 });
 
 // Named measures: names your server knows (your backend, a sandbox)
-await dashboard.query({ metrics: ['revenue', 'orders'], dimensions: ['country'], date_granularity: 'month' });
+await dashboard.query({ measures: ['revenue', 'orders'], dimensions: ['country'], date_granularity: 'month' });
 
 // A query by its name: a <source-view> of a static page, or a query your server defines
 await dashboard.query('top_days');
@@ -5575,7 +5576,7 @@ When several teams want dashboards in their apps, a store app, a back office, an
 Every app sends its queries to the same address, with the user's session or token:
 
 ``` html
-<source-api url="https://metrics.example.com/api/queries" credentials="include"></source-api>
+<source-api url="https://measures.example.com/api/queries" credentials="include"></source-api>
 ```
 
 One endpoint means one place for the rules. The engine reads who is looking from the session, never from the page; it applies row-level rules from the user, and an app can narrow them, never widen them. Named measures only is the safest mode for apps written by other teams: no SQL leaves the browser. An app that shows dashboards written by a model calls the same endpoint from its `resolveQuery`, so its model knows the same names. Apps on another domain need their origin in the CORS list: [One endpoint for every app](../reference/platform.md#one-endpoint-for-every-app).
@@ -5603,7 +5604,7 @@ A page loads it with a `<link>`, a sandboxed dashboard with the `resources` opti
 Each app pins its version of BI Components; the engine follows the version of the contract, so apps on different versions talk to the same engine and move when they are ready. For each new version, your team reads the changelog, runs the validator on the dashboards apps saved, and runs the conformance suite against the engine:
 
 ``` bash
-npx bi-components test-engine https://metrics.example.com/api/queries
+npx bi-components test-engine https://measures.example.com/api/queries
 ```
 
 Each app runs the validator in its CI, against the capabilities of the engine, and sends its events to one place of yours: the queries the engine refused, by app, are where to start each week. [Upgrading](../reference/platform.md#upgrading), [Checks](../reference/platform.md#checks).
@@ -5634,7 +5635,7 @@ Every tag, with its attributes. The tags are the same in the three [setups](guid
 | [Text](#text) | `<bi-markdown>` |
 | [Layout](#layout) | `<tab-group>` |
 | [Data sources](#data-sources) | `<source-table>` `<source-view>` `<source-api>` `<source-cube>` `<source-supabase>` |
-| [Explore a table](#explore-a-table) | `<metrics-explorer>` `<bar-chart-grid>` `<tables-list>` `<table-columns>` |
+| [Explore a table](#explore-a-table) | `<measures-explorer>` `<bar-chart-grid>` `<tables-list>` `<table-columns>` |
 | [Outputs](#outputs) | `<output-email>` `<output-teams>` `<output-slack>` `<output-google-chat>` `<output-xlsx>` `<output-png>` |
 
 The examples of this page are live. They form one dashboard, a page on a [CSV file](guides/on-a-file.md) of orders: click a bar, a slice or a row and everything else on the page is filtered. Each example has its HTML in the next tab, and the reference of each tag is in the boxes that open on a click.
@@ -6874,7 +6875,7 @@ Sends the queries of the page to a [Supabase](guides/semantic-layers.md) project
 
 Four components to look at a dataset, before or instead of building its dashboard.
 
-### Metrics explorer
+### Measures explorer
 
 Every measure by every dimension, in one tag. On the left, a key figure per measure, with its change and a small line. In the middle, the selected measure over time. Below, a leaderboard per dimension: the value, its share of the total, its change (Δ) and its change in percent (Δ%).
 
@@ -6883,32 +6884,32 @@ A click on a value filters the whole page; a second click removes it. Ctrl + cli
 === "Result"
     <period-filter presets="all,90d,365d,ytd" max="2026-11-30" default="90d"></period-filter>
 
-    <metrics-explorer
+    <measures-explorer
       table="orders"
       measure="sum(revenue) as Revenue, count(*) as Orders, avg(revenue) as Basket"
       by="country, channel, category, customer_type"
       format="Revenue:eur, Basket:eur"
       compare="previous">
-    </metrics-explorer>
+    </measures-explorer>
 
 === "HTML"
     ``` html
     <period-filter presets="all,90d,365d,ytd" max="2026-11-30" default="90d"></period-filter>
 
-    <metrics-explorer
+    <measures-explorer
       table="orders"
       measure="sum(revenue) as Revenue, count(*) as Orders, avg(revenue) as Basket"
       by="country, channel, category, customer_type"
       format="Revenue:eur, Basket:eur"
       compare="previous">
-    </metrics-explorer>
+    </measures-explorer>
     ```
 
 With named measures, the tag is shorter. Without `measure` and `by`, it shows every measure and dimension your engine declares:
 
 ``` html
-<metrics-explorer measure="revenue, orders, avg_order_value" by="country, channel, category" compare="previous"></metrics-explorer>
-<metrics-explorer></metrics-explorer>
+<measures-explorer measure="revenue, orders, avg_order_value" by="country, channel, category" compare="previous"></measures-explorer>
+<measures-explorer></measures-explorer>
 ```
 
 Three views:
@@ -6925,7 +6926,7 @@ With a [`<url-state>`](#selection-in-the-address) on the page, the view, the mea
 
 Below 600 pixels wide, the key figures go two by two, the leaderboards one per row, and the Δ column is hidden (its value is in the tooltip of Δ%).
 
-??? info "Attributes of a metrics explorer"
+??? info "Attributes of a measures explorer"
     | Attribute | |
     |---|---|
     | `measure` | Several measures. Without it, every measure the engine declares; `count(*)` with `table`. |
@@ -7235,7 +7236,7 @@ What a component sends, and what `query()` takes. The presence of the `table` at
 <bar-chart measure="revenue" by="region" compare="year">
 ```
 
-sends `{ "mode": "semantic", "metrics": ["revenue"], "dimensions": ["region"], "period_comparison_method": "yoy", ... }`, with the filters and the period of the page. Each field, the attribute it comes from, and what your code answers: [Your metrics engine: from a tag to a query](../reference/query-contract.md#from-a-tag-to-a-query).
+sends `{ "mode": "semantic", "measures": ["revenue"], "dimensions": ["region"], "period_comparison_method": "yoy", ... }`, with the filters and the period of the page. Each field, the attribute it comes from, and what your code answers: [Your measures engine: from a tag to a query](../reference/query-contract.md#from-a-tag-to-a-query).
 
 ### SQL expressions: `table="..."`
 
@@ -7247,7 +7248,7 @@ sends `{ "mode": "semantic", "metrics": ["revenue"], "dimensions": ["region"], "
 {
   "mode": "table",
   "table": "stocks",
-  "metrics": ["avg(stock_value)"],
+  "measures": ["avg(stock_value)"],
   "dimensions": ["company"],
   "breakdown": "sector",
   "breakdown_limit": 6,
@@ -7273,7 +7274,7 @@ Optional fields: `where` (a condition, refused from a sandboxed frame), `date_co
 ```
 
 ``` json
-{ "mode": "semantic", "metrics": ["revenue"], "params": { "scope": "like_for_like", "with_tax": true } }
+{ "mode": "semantic", "measures": ["revenue"], "params": { "scope": "like_for_like", "with_tax": true } }
 ```
 
 The library carries `params` without interpreting them (they also keep two score cards apart when batching). A Host **drops them unless it validates them**, with `sanitizeParams`.
@@ -7288,7 +7289,7 @@ Sends the queries of a page to your server: [Your server](your-server.md).
 
 ``` text
 POST <url>   { ...body, "queries": { "q1": query, "q2": query } }
-         ->  { "answers": { "q1": { "rows": [...], "meta": {...} }, "q2": { "error": "Unknown metrics: margin" } } }
+         ->  { "answers": { "q1": { "rows": [...], "meta": {...} }, "q2": { "error": "Unknown measures: margin" } } }
 ```
 
 | | |
@@ -7371,7 +7372,7 @@ import { validateDashboard } from 'bi-components/validate';  // also exported by
 
 const { ok, errors, warnings } = validateDashboard(html, {
   setup: 'sandbox',
-  dictionary: { metrics: ['revenue'], dimensions: ['region'], attributes: ['city'] },
+  dictionary: { measures: ['revenue'], dimensions: ['region'], attributes: ['city'] },
   tables: { sales: ['date', 'region', 'revenue'] },
 });
 ```
@@ -7379,7 +7380,7 @@ const { ok, errors, warnings } = validateDashboard(html, {
 | Option | |
 |---|---|
 | `setup` | `'page'`, `'backend'` or `'sandbox'`. With `'sandbox'`, what a sandboxed frame refuses is reported. |
-| `dictionary` | `{ metrics, dimensions, attributes }`, each a list of names. The names used by the components without `table` are checked against it. `synonyms`, `{ turnover: "revenue" }`, is optional: a word of it gets its name suggested (`Did you mean "revenue"?`) before the closest spelling. `measuresDictionary(model)` of `src/measures.js` builds the whole dictionary from a [file of measures](measures-and-sql.md#a-file-of-measures). |
+| `dictionary` | `{ measures, dimensions, attributes }`, each a list of names. The names used by the components without `table` are checked against it. `synonyms`, `{ turnover: "revenue" }`, is optional: a word of it gets its name suggested (`Did you mean "revenue"?`) before the closest spelling. `measuresDictionary(model)` of `src/measures.js` builds the whole dictionary from a [file of measures](measures-and-sql.md#a-file-of-measures). |
 | `tables` | `{ table: [columns] }`. The expressions of the components with `table` are checked against it, as [`validateTableSpec`](../reference/embed-dashboard.md#validatetablespecquery-tables) does. So is a date column that comes from a `<source-table>` or from `dateColumns`. |
 | `dateColumns` | `{ table: column }`, as `compileSQL` takes it: the date column of the tables the page does not declare (a Host, a backend). |
 | `capabilities` | What the engine answered to `{ mode: 'capabilities' }`, from [`fetchCapabilities`](../reference/query-contract.md#reading-it): the modes, comparisons and params it accepts are checked, and its dictionary and tables are used when `dictionary` and `tables` are not given. `null` (an engine that does not answer): nothing more is checked. |
@@ -7394,7 +7395,7 @@ Every option is optional: the checks that need one are skipped without it. A `di
   "line": 12,
   "tag": "bar-chart",
   "attribute": "measure",
-  "message": "<bar-chart> needs a \"measure\" attribute. \"metric\" is not \"measure\". As in <bar-chart measure=\"revenue, margin_rate\" by=\"region\" format=\"revenue:eur, margin_rate:pct:line:right\" sort-by=\"revenue desc\" limit=\"10\"></bar-chart>"
+  "message": "<bar-chart> needs a \"measure\" attribute. \"measure\" is not \"measure\". As in <bar-chart measure=\"revenue, margin_rate\" by=\"region\" format=\"revenue:eur, margin_rate:pct:line:right\" sort-by=\"revenue desc\" limit=\"10\"></bar-chart>"
 }
 ```
 
@@ -7460,7 +7461,7 @@ A sandboxed frame has no network. `iframe-bridge.js` implements `window.dashboar
 | `PRINT_RES` | frame → Host | `{ reqId, html }`: the copy, as HTML. Ignored unless it answers a pending `PRINT_REQ`; the Host [cleans it](../reference/security-controls.md#print) before printing. |
 | `SIZE` | frame → Host | `{ height }`: the height of the content, in pixels, when it changes. Ignored unless the Host passed `autoHeight`. |
 
-- **Batching**: queries for named measures without dimensions (score cards) that are identical apart from their metrics, issued within 4 ms, travel as one `QUERY_REQ` with all their metrics. Each caller gets back its own metric.
+- **Batching**: queries for named measures without dimensions (score cards) that are identical apart from their measures, issued within 4 ms, travel as one `QUERY_REQ` with all their measures. Each caller gets back its own measure.
 - **Timeouts and replacement**: a request times out after 30 s by default; a new query of a component replaces its previous one, whose late answer is ignored.
 - **No flicker**: theme or filter changes are pushed with `STATE_SYNC`; the frame is never reloaded.
 
@@ -7503,7 +7504,7 @@ const dashboard = embedDashboard(container, options);
 | `lang` | The language of the document (`'en'`): the texts of the components, numbers and dates. See [language](../guides/customization.md#language). |
 | `title` | The title of the iframe, read by screen readers (`'Dashboard'`, `'Tableau de bord'` with `lang: 'fr'`). |
 | `sanitizeParams(params)` | Returns the `params` you accept, or throws. Without it, `params` are dropped. |
-| `valuesMetric` | The metric to add to a query that asks for the values of a dimension (from `<value-filter>`), for engines that need one. |
+| `valuesMeasure` | The measure to add to a query that asks for the values of a dimension (from `<value-filter>`), for engines that need one. |
 | `timeColumn` | The name of the time column of your time series (`'date'`), which a query may sort on. |
 | `comparisons` | The comparison methods you accept (`['yoy', 'mom', 'prev_period']`). |
 | `maxLimit` | The highest `limit` a query may ask (10000). |
@@ -7838,7 +7839,7 @@ In `subject`, `preheader`, `title`, `text` and `file-name`, `{period}` (November
 | `<bi-markdown>` | yes | yes | yes | yes | simplified | no |
 | `<data-table>` | yes | yes | yes | simplified | yes | no |
 | `<bar-chart-grid>` | yes | no | no | no | yes | yes |
-| `<metrics-explorer>` | no | no | no | no | no | no |
+| `<measures-explorer>` | no | no | no | no | no | no |
 | `<tables-list>` | no | no | no | no | no | no |
 | `<table-columns>` | no | no | no | no | no | no |
 | `<tab-group>` | simplified | yes | simplified | yes | yes | yes |
@@ -7949,7 +7950,7 @@ The frozen block of a dashboard: the answer of each query by its key. JSON Schem
   "errors":  { "8b21d0e44f0c9a12": { "message": "Access denied on store" } } }
 ```
 
-- **Key**: the SHA-256 of the canonical JSON of the query (keys sorted, the values of each filter sorted, `metrics` and `dimensions` in their order), 16 hexadecimal characters. `queryKey` in JavaScript, `query_key` in Python: the same, on the same cases.
+- **Key**: the SHA-256 of the canonical JSON of the query (keys sorted, the values of each filter sorted, `measures` and `dimensions` in their order), 16 hexadecimal characters. `queryKey` in JavaScript, `query_key` in Python: the same, on the same cases.
 - `computed_at` is the "Data at" line of every output. `meta.sql` is dropped.
 - `errors`: a query refused or failed. Its component shows "Not available", and the render fails unless `--allow-errors`.
 
@@ -8139,7 +8140,7 @@ class Routed(Engine):
         return warehouse.capabilities()   # and the names of stores_db: DuckDBEngine.combine does both
 
     def query(self, spec, *, rights, options=None):
-        engines = {ENGINES[name] for name in spec.get("metrics", []) if name in ENGINES} or {warehouse}
+        engines = {ENGINES[name] for name in spec.get("measures", []) if name in ENGINES} or {warehouse}
         if len(engines) > 1:
             raise QueryError("These measures come from two sources: ask for them in two components")
         return engines.pop().query(spec, rights=rights, options=options)
@@ -8156,7 +8157,7 @@ Each engine can be one of the Python package (`DuckDBEngine(measures, connection
 ``` json
 {
   "mode": "semantic",
-  "metrics": ["revenue"],
+  "measures": ["revenue"],
   "dimensions": ["country"],
   "attributes": null,
   "date_granularity": null,
@@ -8172,7 +8173,7 @@ Each engine can be one of the Python package (`DuckDBEngine(measures, connection
 | Field | Comes from | |
 |---|---|---|
 | `mode` | The absence of `table` | `"semantic"`: names of measures. See [three kinds of queries](#three-kinds-of-queries). |
-| `metrics` | `measure` | Names of measures. Empty when a filter asks for the [values of a dimension](#the-values-of-a-dimension). |
+| `measures` | `measure` | Names of measures. Empty when a filter asks for the [values of a dimension](#the-values-of-a-dimension). |
 | `dimensions` | `by`, then `breakdown-by` or `repeat-by` | Names to group by, or `null`. |
 | `attributes` | `attributes` | Columns that describe a dimension (the city of a store), or `null`. |
 | `date_granularity` | `time` | `day`, `week`, `month`, `quarter` or `year`: a [time series](#a-time-series) is asked. |
@@ -8209,17 +8210,17 @@ The filter on a component's own dimension is left out of its query: a bar chart 
 | `formats` | `{ column: "eur" \| "pct" \| "int" \| "dec" }` | Axes, tooltips, score cards, tables. A `format` attribute on the tag wins. |
 | `labels` | `{ column: "Displayed name" }` | Titles of score cards, legends, column headers. |
 | `time_col` | The name of the time column of a time series | Charts with `time` and no `by`. |
-| `comparisons` | `{ metric: column holding its comparison value }` | The badge of a score card, the dashed series of a chart, the "Δ" column of a table. |
+| `comparisons` | `{ measure: column holding its comparison value }` | The badge of a score card, the dashed series of a chart, the "Δ" column of a table. |
 
 Giving formats and labels from the server keeps them out of every dashboard, which matters most when a model writes them.
 
-To refuse a query, answer `{ "error": "Unknown metrics: margin" }` to `<source-api>`, or throw an `Error` in `resolveQuery`. The message is shown in the component that asked.
+To refuse a query, answer `{ "error": "Unknown measures: margin" }` to `<source-api>`, or throw an `Error` in `resolveQuery`. The message is shown in the component that asked.
 
 ## What each component expects
 
 ### A key figure
 
-`<score-card measure="revenue">` sends `metrics: ["revenue"]` with no dimension, and reads the first row: `[{ "revenue": 592881.64 }]`. Several score cards of a page may arrive as one query with all their metrics (the sandbox groups them): answer one row holding every metric.
+`<score-card measure="revenue">` sends `measures: ["revenue"]` with no dimension, and reads the first row: `[{ "revenue": 592881.64 }]`. Several score cards of a page may arrive as one query with all their measures (the sandbox groups them): answer one row holding every measure.
 
 ### A chart or a table by dimension
 
@@ -8227,7 +8228,7 @@ One row per value of the dimensions, in the order to display: `[{ "country": "Fr
 
 With `breakdown-by`, `dimensions` holds two names and the rows are long: one row per pair, `{ "country": "France", "channel": "Web", "revenue": 120443.1 }`. The chart makes one series per value of the second dimension. `repeat-by` (small multiples) asks the same way, and the chart draws one small chart per value of the second dimension, 12 at most.
 
-A `<data-table measure="revenue, orders" attributes="city">` asks for several metrics and attributes at once, and shows its columns in the order it declared them.
+A `<data-table measure="revenue, orders" attributes="city">` asks for several measures and attributes at once, and shows its columns in the order it declared them.
 
 ### The total row of a table
 
@@ -8266,13 +8267,13 @@ Every number of the table comes from an answer: the browser never adds, averages
 { "rows": [{ "revenue": 592881.64, "revenue_prev": 548112.3 }], "meta": { "comparisons": { "revenue": "revenue_prev" } } }
 ```
 
-A score card shows the variation as a colored badge; a line or bar chart draws the comparison period as a second series; a table adds a column named "Δ" next to each measure named in `meta.comparisons`. A column named `<metric>_variation`, holding a ratio (`0.082`), is used as the variation when present.
+A score card shows the variation as a colored badge; a line or bar chart draws the comparison period as a second series; a table adds a column named "Δ" next to each measure named in `meta.comparisons`. A column named `<measure>_variation`, holding a ratio (`0.082`), is used as the variation when present.
 
 With `table="..."`, a query has no `period_comparison_method`, and your server has nothing to add. A `<score-card table="orders" measure="sum(revenue)" compare="year">` sends a second query: the same one, with the period of comparison as `date_range`. The card computes the variation from the two answers.
 
 ``` json
-{ "mode": "table", "table": "orders", "metrics": ["sum(revenue)"], "date_range": ["2026-06-01", "2026-11-29"], "limit": 1 }
-{ "mode": "table", "table": "orders", "metrics": ["sum(revenue)"], "date_range": ["2025-06-01", "2025-11-29"], "limit": 1 }
+{ "mode": "table", "table": "orders", "measures": ["sum(revenue)"], "date_range": ["2026-06-01", "2026-11-29"], "limit": 1 }
+{ "mode": "table", "table": "orders", "measures": ["sum(revenue)"], "date_range": ["2025-06-01", "2025-11-29"], "limit": 1 }
 ```
 
 It only does so when a period is selected: without one there is nothing to compare with, and the card shows no badge. Your server must apply `date_range` to a date column, the one of `date_column` or the one it knows for the table: otherwise both answers are the same and the variation is always 0.
@@ -8296,11 +8297,11 @@ So a card sends up to three queries: its value, the comparison and the sparkline
 
 `bins` names one dimension of the query and a number above 0; refuse anything else. A server that ignores the field answers one row per value: without `meta.bins`, the chart says the server does not compute bins instead of drawing them. If your engine cannot cut a dimension into bins, refuse the query with a message. With `table`, `compileSQL` and `compile_sql` write the expression, and `sanitizeSpec` and `sanitize_spec` check the field. A tiny width makes many groups: keep a cap on `limit`.
 
-With `table` and `bins="20"` instead of a width, the chart first sends `metrics: ["min(amount) as min", "max(amount) as max"]` with no dimension and the filters of the chart, then picks a round width.
+With `table` and `bins="20"` instead of a width, the chart first sends `measures: ["min(amount) as min", "max(amount) as max"]` with no dimension and the filters of the chart, then picks a round width.
 
 ### The values of a dimension
 
-`<value-filter dimension="channel">` without `choices` asks which values exist: `metrics: []`, `dimensions: ["channel"]`, no filter and no period (with `depends-on`, the filters it depends on). Answer one row per value, `[{ "channel": "Web" }, { "channel": "Store" }]`, limited to what the viewer may see.
+`<value-filter dimension="channel">` without `choices` asks which values exist: `measures: []`, `dimensions: ["channel"]`, no filter and no period (with `depends-on`, the filters it depends on). Answer one row per value, `[{ "channel": "Web" }, { "channel": "Store" }]`, limited to what the viewer may see.
 
 ## Three kinds of queries
 
@@ -8311,7 +8312,7 @@ With `table` and `bins="20"` instead of a width, the chart first sends `metrics:
 ``` json
 {
   "mode": "table", "table": "orders",
-  "metrics": ["sum(revenue)"], "dimensions": ["country"], "breakdown": null, "attributes": [],
+  "measures": ["sum(revenue)"], "dimensions": ["country"], "breakdown": null, "attributes": [],
   "filters": {}, "date_range": null, "sort_by": "sum(revenue)", "sort_ascending": false, "limit": 20
 }
 ```
@@ -8329,7 +8330,7 @@ Anything the standard fields do not cover travels in `params`, from `param-*` at
 ```
 
 ``` json
-{ "mode": "semantic", "metrics": ["revenue"], "params": { "scope": "like_for_like", "with_tax": true } }
+{ "mode": "semantic", "measures": ["revenue"], "params": { "scope": "like_for_like", "with_tax": true } }
 ```
 
 The library carries them without reading them. In the sandbox they are **dropped unless you accept them**: give `embedDashboard` a `sanitizeParams: (params) => cleanParams` function, which returns what it allows or throws.
@@ -8369,8 +8370,8 @@ The components of a render send their queries together, as one request. Each que
 POST /api/queries
 {
   "queries": {
-    "q1": { "mode": "semantic", "metrics": ["revenue"], "dimensions": null, "date_range": ["2026-09-01", "2026-11-29"], "filters": null, ... },
-    "q2": { "mode": "semantic", "metrics": ["revenue"], "dimensions": ["country"], ... }
+    "q1": { "mode": "semantic", "measures": ["revenue"], "dimensions": null, "date_range": ["2026-09-01", "2026-11-29"], "filters": null, ... },
+    "q2": { "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"], ... }
   }
 }
 
@@ -8406,15 +8407,15 @@ app = FastAPI()
 
 
 def answer(spec: dict, countries: list[str]) -> dict:
-    metrics, dimensions = spec.get("metrics") or [], spec.get("dimensions") or []
+    measures, dimensions = spec.get("measures") or [], spec.get("dimensions") or []
     filters, granularity = spec.get("filters") or {}, spec.get("date_granularity")
-    unknown = [m for m in metrics if m not in MEASURES] + [d for d in [*dimensions, *filters] if d not in DIMENSIONS]
+    unknown = [m for m in measures if m not in MEASURES] + [d for d in [*dimensions, *filters] if d not in DIMENSIONS]
     if spec.get("mode") != "semantic" or unknown or granularity not in [None, *GRANULARITIES]:
         raise ValueError(f"Unknown names: {', '.join(unknown)}" if unknown else "Unsupported query")
 
     columns = [*(["date"] if granularity else []), *dimensions]
     select = [f"strftime(date_trunc('{granularity}', date), '%Y-%m-%d') as date"] if granularity else []
-    select += dimensions + [f"{MEASURES[m][0]} as {m}" for m in metrics]
+    select += dimensions + [f"{MEASURES[m][0]} as {m}" for m in measures]
     where, values = ["country in (select unnest(?))"], [countries]  # the viewer's rights, on every query
     for dimension, value in filters.items():
         if isinstance(value, dict) and list(value) == ["between"]:  # {"between": [10, 100]}: an end may be None
@@ -8434,7 +8435,7 @@ def answer(spec: dict, countries: list[str]) -> dict:
 
     sql = f"select {', '.join(select)} from orders where {' and '.join(where)}"
     if columns:
-        sort_by = spec.get("sort_by") if spec.get("sort_by") in [*columns, *metrics] else columns[0]
+        sort_by = spec.get("sort_by") if spec.get("sort_by") in [*columns, *measures] else columns[0]
         sql += f" group by all order by {sort_by} {'desc' if spec.get('sort_ascending') is False else 'asc'}"
     if isinstance(spec.get("limit"), int):
         sql += f" limit {min(spec['limit'], 1000)}"
@@ -8442,7 +8443,7 @@ def answer(spec: dict, countries: list[str]) -> dict:
     names = [column[0] for column in cursor.description]
     return {
         "rows": [dict(zip(names, row)) for row in cursor.fetchall()],
-        "meta": {"formats": {m: MEASURES[m][2] for m in metrics}, "labels": {m: MEASURES[m][1] for m in metrics}, "time_col": "date"},
+        "meta": {"formats": {m: MEASURES[m][2] for m in measures}, "labels": {m: MEASURES[m][1] for m in measures}, "time_col": "date"},
     }
 
 
@@ -8552,7 +8553,7 @@ The page, and the Host of a sandbox, run in the viewer's browser. Whatever they 
 - **Refuse a filter you do not handle.** A filter is a value, a list, or a condition (`between`, `contains`). A server that does not handle a condition refuses the query: ignoring it would return rows the viewer did not ask for. `restrictFilters` and `restrict_filters` turn a condition on a dimension the viewer is limited on into the list of allowed values that pass it.
 - **Bound everything**: the number of rows, of names, of filter values, the length of a text.
 - **Apply the rights of the session to every query.** Intersect what was asked with what the viewer may see, so a click still narrows the result. Fail closed: a viewer allowed nothing is refused, an empty list never means "no restriction".
-- **Say why you refuse, in words safe to display.** `Unknown metrics: margin` helps the author, and a model; a stack trace does not.
+- **Say why you refuse, in words safe to display.** `Unknown measures: margin` helps the author, and a model; a stack trace does not.
 
 In Python, the package (`pip install bi-components`) makes the checks that do not depend on your data: `sanitize_spec` for the shape and the bounds of a query, `restrict_filters` for the rights, `compile_sql` for SQL expressions. See [Python, FastAPI, Streamlit](python.md#what-each-function-checks). Its engines make them all: the engine of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures), which the playground runs on, and those of [MetricFlow, the dbt Semantic Layer and Cube](../guides/semantic-layers.md). When you have an engine of your own, keep it: the [backend guide](#a-complete-server) has a short endpoint to start from, in any language.
 
@@ -8575,7 +8576,7 @@ They are published with the packages too: `bi-components/schema/query-spec.schem
     import jsonschema
     from bi_components import Engine
 
-    answer = engine.query({"mode": "semantic", "metrics": ["revenue"], "dimensions": ["country"]})
+    answer = engine.query({"mode": "semantic", "measures": ["revenue"], "dimensions": ["country"]})
     jsonschema.validate(answer, Engine.schema("answer"))
     ```
 
@@ -8586,7 +8587,7 @@ They are published with the packages too: `bi-components/schema/query-spec.schem
     import querySchema from 'bi-components/schema/query-spec.schema.json' with { type: 'json' };
 
     const validQuery = new Ajv2020().compile(querySchema);
-    validQuery({ mode: 'semantic', metrics: ['revenue'], limit: 0 });  // false: a limit is 1 or more
+    validQuery({ mode: 'semantic', measures: ['revenue'], limit: 0 });  // false: a limit is 1 or more
     ```
 
 The schemas say what is accepted **as written**. The checks of the library (`sanitizeSpec`, `sanitize_spec`) are more lenient: they repair what they can, such as a limit written as text, and drop unknown fields. A query that follows the schema is one they keep as it is. What a schema cannot say stays on this page: which names exist, what a comparison means, the rights of the viewer.
@@ -8717,7 +8718,7 @@ from bi_components.comparisons import comparison_range
 comparison_range("yoy_364", ("2026-03-02", "2026-03-08"))   # ("2025-03-03", "2025-03-09"): Monday to Sunday again
 ```
 
-A method of your own (`comparable_445`) is a name the components send as it is: your engine computes the period and answers `<metric>_prev` (and `<metric>_variation` if you compute it), named in `meta.comparisons`, as for the others.
+A method of your own (`comparable_445`) is a name the components send as it is: your engine computes the period and answers `<measure>_prev` (and `<measure>_variation` if you compute it), named in `meta.comparisons`, as for the others.
 
 ## Test your engine
 
@@ -8737,7 +8738,7 @@ FAIL  sort-and-limit          sorted descending, limit 3: 5 rows, more than the 
 pass  dimension-values        5 values of country
 pass  totals                  revenue = 1121103.01, orders = 3836
 pass  filter                  country = "Belgium": revenue = 93248.52
-pass  unknown-name            "Unknown metrics: bic_conformance_unknown"
+pass  unknown-name            "Unknown measures: bic_conformance_unknown"
 pass  failing-query-in-batch  one answer with rows, one { "error" }
 http://localhost:8000/api/queries: 10 passed, 1 failed, 0 skipped
 ```
@@ -8768,15 +8769,15 @@ The command sends the queries the components send, to the address of your `<sour
 | Case | Query | Checks |
 |---|---|---|
 | `capabilities` | `{ "mode": "capabilities" }` | `{ "capabilities": { "contract": "1", "modes": [...] } }` of the right shape. Skipped when the engine answers `{ "error" }`: the query is optional. |
-| `key-figure` | `metrics: [m]` | One row, with `m`. |
-| `rows-by-dimension` | `metrics: [m], dimensions: [d]` | At least one row; each with `d` and `m`; one row per value of `d`. |
-| `time-series` | `metrics: [m], date_granularity: "month"` | `meta.time_col` names the column of the periods; each holds the first day of a month (`"2026-03-01"`), once, in ascending order: a sparkline draws the rows in the order of the answer. |
-| `comparison` | `metrics: [m], dimensions: [d], date_range, period_comparison_method` | `meta.comparisons[m]` names a column every row has (usually `m_prev`). `m` is the same as without the comparison. When `m_variation` is there, it is `(m - m_prev) / abs(m_prev)` (or divided by `m_prev`), and `null` when `m_prev` is `null` or 0. The period is the month before the last one of the time series. |
+| `key-figure` | `measures: [m]` | One row, with `m`. |
+| `rows-by-dimension` | `measures: [m], dimensions: [d]` | At least one row; each with `d` and `m`; one row per value of `d`. |
+| `time-series` | `measures: [m], date_granularity: "month"` | `meta.time_col` names the column of the periods; each holds the first day of a month (`"2026-03-01"`), once, in ascending order: a sparkline draws the rows in the order of the answer. |
+| `comparison` | `measures: [m], dimensions: [d], date_range, period_comparison_method` | `meta.comparisons[m]` names a column every row has (usually `m_prev`). `m` is the same as without the comparison. When `m_variation` is there, it is `(m - m_prev) / abs(m_prev)` (or divided by `m_prev`), and `null` when `m_prev` is `null` or 0. The period is the month before the last one of the time series. |
 | `sort-and-limit` | `sort_by: m`, descending then ascending, a `limit` smaller than the number of values | At most `limit` rows, as many as the rows by dimension allow; sorted, nulls last; the largest (then the smallest) values of the rows by dimension. |
-| `dimension-values` | `metrics: [], dimensions: [d]`, as `<value-filter>` asks | One row per value; every value of the rows by dimension is there. |
-| `totals` | `metrics: [m, m2]`, no dimension: the total row of `<data-table totals>` | One row, with every measure. |
-| `filter` | `metrics: [m], filters: { d: v }`, `v` a value of the rows by dimension | One row, and `m` is the one of the row `v` in the rows by dimension. |
-| `unknown-name` | `metrics: ["bic_conformance_unknown"]` | `{ "error": "..." }`: a message that names it, under 500 characters, not a stack trace. It is shown where the chart would be. |
+| `dimension-values` | `measures: [], dimensions: [d]`, as `<value-filter>` asks | One row per value; every value of the rows by dimension is there. |
+| `totals` | `measures: [m, m2]`, no dimension: the total row of `<data-table totals>` | One row, with every measure. |
+| `filter` | `measures: [m], filters: { d: v }`, `v` a value of the rows by dimension | One row, and `m` is the one of the row `v` in the rows by dimension. |
+| `unknown-name` | `measures: ["bic_conformance_unknown"]` | `{ "error": "..." }`: a message that names it, under 500 characters, not a stack trace. It is shown where the chart would be. |
 | `failing-query-in-batch` | A key figure and a query on an unknown dimension, in one request | The first has its rows, the second its `{ "error" }`. One query that fails must not fail the request. |
 
 Numbers that two queries compute are compared with a tolerance of one in a million: a sum computed in another order may change its last digits.
@@ -8808,7 +8809,7 @@ Address: https://unytics.io/bi-components/reference/semantic-layers/
 
 The guide: [Semantic layers and hosted engines](../guides/semantic-layers.md). This page holds the detail of each engine.
 
-Your metrics are defined in a semantic layer. The components ask for them by name, and the Python package answers from it, on your server:
+Your measures are defined in a semantic layer. The components ask for them by name, and the Python package answers from it, on your server:
 
 ``` python
 import duckdb, os
@@ -8831,7 +8832,7 @@ All three are an `Engine`: `engine.answer(body, rights=...)` answers a request o
 
 | | [MetricFlow](#metricflow) in your server | The [dbt Semantic Layer](#dbt-semantic-layer) | [Cube](#cube) |
 |---|---|---|---|
-| Where the metrics are defined | Your dbt project | Your dbt project | Cube's data model |
+| Where the measures are defined | Your dbt project | Your dbt project | Cube's data model |
 | Who computes them | Your server: MetricFlow writes the SQL, your connection runs it | dbt's servers, on your warehouse | Your Cube server |
 | What you run | `dbt parse` once, then the package and a database connection | Nothing more: a dbt account with the Semantic Layer | A Cube server, version 1 or later |
 | Install | `pip install "bi-components[metricflow]"` | `pip install "bi-components[dbt]"` | Nothing: the standard library |
@@ -8908,7 +8909,7 @@ connection = duckdb.connect()   # the database dbt calls "memory" (profiles.yml)
 connection.execute("create table orders as " + Path("models/orders.sql").read_text())
 engine = MetricFlowEngine(".", connection)
 
-engine.query({"mode": "semantic", "metrics": ["revenue", "avg_order_value"], "dimensions": ["country"], "sort_by": "revenue", "limit": 3}, rights=None)
+engine.query({"mode": "semantic", "measures": ["revenue", "avg_order_value"], "dimensions": ["country"], "sort_by": "revenue", "limit": 3}, rights=None)
 # {"rows": [{"country": "France", "revenue": 417942.98, "avg_order_value": 286.85}, ...],
 #  "meta": {"formats": {"revenue": "eur", "avg_order_value": "eur"}, "labels": {...}}}
 ```
@@ -8947,7 +8948,7 @@ The metadata is read at the first query; `engine.refresh()` reads it again after
 
 ### The allowlist of metrics
 
-dbt bills the metrics queried. A dashboard asks one query per component, and a comparison asks a second one. Give `measures=` the metrics your dashboards need: a page that asks for another one is refused before any query (`Unknown metrics: margin`).
+dbt bills the metrics queried. A dashboard asks one query per component, and a comparison asks a second one. Give `measures=` the metrics your dashboards need: a page that asks for another one is refused before any query (`Unknown measures: margin`).
 
 The metadata of dbt says the type of a metric and the aggregations of its measures. It does not say formats, synonyms, or which measure of a ratio is the numerator. Add them in `measures=`:
 
@@ -8965,7 +8966,7 @@ In the playground, the dbt Semantic Layer choice works when the server has `DBT_
 
 ## Cube
 
-Your metrics are defined in [Cube](https://cube.dev). The components ask for them through your backend with the Python package, [straight from the browser](#from-the-browser) with `<source-cube>`, or from the Host of a [sandbox](#in-a-sandboxed-frame).
+Your measures are defined in [Cube](https://cube.dev). The components ask for them through your backend with the Python package, [straight from the browser](#from-the-browser) with `<source-cube>`, or from the Host of a [sandbox](#in-a-sandboxed-frame).
 
 ``` python
 engine = CubeEngine("http://localhost:4000", api_secret=os.environ["CUBEJS_API_SECRET"])
@@ -9116,7 +9117,7 @@ another viewer: another token on your page, then dashboard.setState(...): the fr
 - **CORS**: the requests come from your page, so Cube allows its origin, as for `<source-cube>`. Never `'null'`: that is the origin of any sandboxed frame or local file.
 - **The model** is told what Cube declares: `{ mode: 'capabilities' }` gives its measures, its dimensions and its comparisons (`yoy`, `mom`, `prev_period`, `yoy_364`). Give them to the reference and the validator (`engine.reference()`, `Artifact(html=html).validate(engine)`): the prompt lists them, and the validator refuses a comparison Cube does not declare. The tools of the example server do this with Cube (`CubeForTheTools`).
 
-The [playground](https://unytics.io/bi-components/examples/playground/?c=cube-weekdays) does this: choose Cube in the account menu (**Metrics engine**), then change the viewer in the account menu. Cube also has its own embedded analytics and AI features: see [the comparison](../compare/embedded-analytics.md#cube-cloud).
+The [playground](https://unytics.io/bi-components/examples/playground/?c=cube-weekdays) does this: choose Cube in the account menu (**Measures engine**), then change the viewer in the account menu. Cube also has its own embedded analytics and AI features: see [the comparison](../compare/embedded-analytics.md#cube-cloud).
 
 ## Names
 
@@ -9148,11 +9149,11 @@ With MetricFlow and dbt, a dimension takes its own name when no other dimension 
 
 A comparison is a second query on the period before, joined in Python on the columns of the query by [the layer of the engines](write-a-connector.md), as the measures engine joins it in SQL. `revenue_prev` and `revenue_variation` are added to each row. dbt has no offset at query time: the second query has a shifted filter on `metric_time`. Cube has `compareDateRange`, but it does not move one period onto the other, and it applies the granularity, the order and the limit to both: the engine sends two plain queries and joins them itself.
 
-When the periods of the period before are periods of the current one (a month a year before is a month), both queries are grouped the same way, and any metric works. When they are not (a week a year before does not start on a Monday; a month before a quarter is not a quarter), the period before is asked by day, and the engine adds the days up again into the periods of the query. A histogram is added up the same way, from the values of its dimension.
+When the periods of the period before are periods of the current one (a month a year before is a month), both queries are grouped the same way, and any measure works. When they are not (a week a year before does not start on a Monday; a month before a quarter is not a quarter), the period before is asked by day, and the engine adds the days up again into the periods of the query. A histogram is added up the same way, from the values of its dimension.
 
 Adding up again works for sums, counts, minimums, maximums, and the ratios of two of them. Each engine learns it its own way: MetricFlow from the type of the metric; Cube from the type of the measure (`sum`, `count`, `min`, `max`), and for a `number` measure from `meta.ratio: [revenue, orders]`; the dbt Semantic Layer from `parts` in [`measures=`](#the-allowlist-of-metrics). A distinct count, an average, a percentile, a derived, cumulative or rolling metric cannot be added up: such a query is refused (with the dbt Semantic Layer, before any query is sent).
 
-| Query | Any metric | Sums, counts, minimums, maximums and their ratios only |
+| Query | Any measure | Sums, counts, minimums, maximums and their ratios only |
 |---|---|---|
 | `compare="year"` | by day, month, quarter, year, or no time | by week |
 | `compare="yoy_364"` | by day, week, or no time | by month, quarter, year |
@@ -9254,7 +9255,7 @@ supabase-js session
   |-- POST /rest/v1/rpc/bi_query ----->|                                   |
   |   apikey: <publishable key>        | checks the JWT, then              |
   |   Authorization: Bearer <user JWT> | set role authenticated;           |
-  |   {"spec": {"metrics": [...]}}     | request.jwt.claims = its claims   |
+  |   {"spec": {"measures": [...]}}     | request.jwt.claims = its claims   |
   |                                    |-- bi.bi_query(spec) ------------->|
   |                                    |   security invoker: as the user   |
   |                                    |   names -> bi.measures (yours)    |
@@ -9357,7 +9358,7 @@ On the orders of the examples, the answers are those of Cube and of the measures
 The function takes one simple query (the [definition](write-a-connector.md#a-simple-query)) and returns one `jsonb` value:
 
 ``` sql
-select bi.bi_query('{"metrics": ["revenue"], "dimensions": ["country"], "date_granularity": "month",
+select bi.bi_query('{"measures": ["revenue"], "dimensions": ["country"], "date_granularity": "month",
                      "date_range": ["2026-01-01", "2026-03-31"], "order": [["date", "asc"]], "limit": 100}');
 -- {"rows": [{"date": "2026-01-01", "country": "Belgium", "revenue": 3755.71}, ...], "row_count": 15, "truncated": false}
 ```
@@ -9437,7 +9438,7 @@ Address: https://unytics.io/bi-components/reference/write-a-connector/
 
 # Write a connector for your engine
 
-Your metrics are in a semantic layer that BI Components does not know yet. A connector translates *simple* queries to it, and its answers to rows. The layer of the engines does the rest: comparisons, weeks a year before, histograms, the order, the limit, `meta`. The Cube connector, the [Supabase connector](supabase.md), the MetricFlow engine and the [dbt Semantic Layer engine](semantic-layers.md#dbt-semantic-layer) are written this way.
+Your measures are in a semantic layer that BI Components does not know yet. A connector translates *simple* queries to it, and its answers to rows. The layer of the engines does the rest: comparisons, weeks a year before, histograms, the order, the limit, `meta`. The Cube connector, the [Supabase connector](supabase.md), the MetricFlow engine and the [dbt Semantic Layer engine](semantic-layers.md#dbt-semantic-layer) are written this way.
 
 In Python:
 
@@ -9462,7 +9463,7 @@ LAYER = EngineLayer(
 def run(simple: dict) -> list[dict]:
     """One simple query -> its rows, by the names of the components."""
     answer = my_client.query(
-        metrics=simple["metrics"], group_by=simple["dimensions"], grain=simple["date_granularity"],
+        measures=simple["measures"], group_by=simple["dimensions"], grain=simple["date_granularity"],
         start_end=simple["date_range"], where=my_filters(simple["filters"], simple["params"]),
         order_by=simple["order"], limit=simple["limit"],
     )
@@ -9496,7 +9497,7 @@ What `run` gets. A subset of the [QuerySpec](query-contract.md#the-contract), wi
 ``` json
 {
   "role": "rows",
-  "metrics": ["revenue", "orders"],
+  "measures": ["revenue", "orders"],
   "dimensions": ["channel"],
   "date_granularity": "day",
   "date_range": ["2025-06-08", "2025-08-30"],
@@ -9510,7 +9511,7 @@ What `run` gets. A subset of the [QuerySpec](query-contract.md#the-contract), wi
 | Field | |
 |---|---|
 | `role` | Why the layer asks it: `rows` (the period of the page), `compared` (the period compared with), `first_day` or `last_day`. |
-| `metrics` | Measures, by their names. When the layer adds up again, the parts of a ratio (`revenue`, `orders` for `avg_order_value`). Empty for the values of a dimension. |
+| `measures` | Measures, by their names. When the layer adds up again, the parts of a ratio (`revenue`, `orders` for `avg_order_value`). Empty for the values of a dimension. |
 | `dimensions` | Dimensions to group by. |
 | `date_granularity` | `null`, or one grain: `day`, `week`, `month`, `quarter`, `year`. |
 | `date_range` | `null`, or two days, both included. |
@@ -9736,7 +9737,7 @@ const fixed = await conversation.ask(correctionMessage(shown));
 | `model` | Your function `({ system, messages }) => text`. Required. |
 | `measures` | The JSON of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures): names, labels, descriptions and synonyms for the prompt and the validator. |
 | `capabilities` | Or what your engine answers to `{ "mode": "capabilities" }` ([the contract](../reference/query-contract.md#capabilities)). The reference in the prompt then leaves out what the engine refuses. |
-| `dictionary` | Or the names alone: `{ metrics, dimensions, attributes, synonyms }`. |
+| `dictionary` | Or the names alone: `{ measures, dimensions, attributes, synonyms }`. |
 | `instructions` | Replace the instructions of the prompt, to describe your own look: a CSS framework the frame loads, your classes. The reference of the tags and the dictionary are kept. |
 | `system` | Replace the whole system prompt. |
 | `maxCorrections` | 2. |
@@ -9814,7 +9815,7 @@ Some mistakes of a model show nothing at all: a tag that does not exist (`<scatt
 ``` js
 import { validateDashboard } from 'https://unytics.io/bi-components/dist/bi-components-host.js';
 
-const dictionary = { metrics: ['revenue', 'orders'], dimensions: ['country', 'channel'], attributes: [] };
+const dictionary = { measures: ['revenue', 'orders'], dimensions: ['country', 'channel'], attributes: [] };
 const { errors, warnings } = validateDashboard(html, { setup: 'sandbox', dictionary });
 // The model has no elements or attributes of its own: for it, these are mistakes
 const problems = [...errors, ...warnings.filter((warning) => ['unknown-tag', 'unknown-attribute'].includes(warning.code))];
@@ -10782,7 +10783,7 @@ const catalog = a2uiCatalog({ catalogId: 'https://example.com/catalogs/sales.jso
 
 `catalog` is an A2UI catalog document: `catalogId`, `instructions`, and one JSON Schema per component. Give it to your agent as any catalog: `Catalog.fromJson(catalog)` with `@a2ui/agent`, or the `instructions` in your own prompt.
 
-- **`measures`** is the JSON of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures). `capabilities` (what your engine answers to `{ mode: 'capabilities' }`) or `dictionary` (`{ metrics, dimensions }`) work too. With them, the instructions end with your data dictionary, and the `measure` and `by` props take your names only (`$defs.Measure`, `$defs.Dimension`).
+- **`measures`** is the JSON of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures). `capabilities` (what your engine answers to `{ mode: 'capabilities' }`) or `dictionary` (`{ measures, dimensions }`) work too. With them, the instructions end with your data dictionary, and the `measure` and `by` props take your names only (`$defs.Measure`, `$defs.Dimension`).
 - **`catalogId`**: give your own with your measures. The catalog is a contract, and yours is no longer the generic one.
 - Without options, it is the generic catalog: `bi-components/a2ui/catalog.json` in the package, and [online](https://unytics.io/bi-components/dist/bi-components.catalog.json) at its `catalogId`. Its instructions end with `{{DATA_DICTIONARY}}`, for you to replace.
 
@@ -11331,7 +11332,7 @@ The questions of your users say more than any public set. A case is a question a
 {
   "id": "case-001",
   "question": "Revenue of <name> by month compared with last year",
-  "dictionary": {"metrics": ["revenue", "orders"], "dimensions": ["store", "region"]},
+  "dictionary": {"measures": ["revenue", "orders"], "dimensions": ["store", "region"]},
   "expect": {"queries": [
     {"measures": ["revenue"], "dimensions": [], "time": "month", "comparison": "yoy", "filtered": ["store"]}
   ]}
@@ -11381,7 +11382,7 @@ The code on this page was run with Vite, in React 18 and 19, Vue 3 and Svelte 5 
 
 **Complete apps**, in [React](../examples/code/react-static.md), in [Vue](../examples/code/vue-static.md) and in [SvelteKit](../examples/code/svelte-static.md), two for each, with Vite: the components on a static source, and a sandboxed dashboard answered by a FastAPI server with the rights of the viewer. [Open the React sandbox app](https://unytics.io/bi-components/examples/react-sandbox/) · [Open the Vue static app](https://unytics.io/bi-components/examples/vue-static/) · [Open the SvelteKit static app](https://unytics.io/bi-components/examples/svelte-static/)
 
-In a documentation site built with React, the same components go in the pages: [Docusaurus](#docusaurus), with a [site of metrics documentation](../examples/code/docusaurus.md) as an example.
+In a documentation site built with React, the same components go in the pages: [Docusaurus](#docusaurus), with a [site of measures documentation](../examples/code/docusaurus.md) as an example.
 
 ## React and Vue components
 
@@ -11764,14 +11765,14 @@ Hugo and Jekyll take the same tags in the Markdown or the template of the page, 
 A page of [Docusaurus](https://docusaurus.io) is MDX: use the React components of `bi-components/react`, inside a component of your site that declares the data of the page in `<BrowserOnly>`:
 
 ``` mdx title="docs/revenue.mdx"
-<Metrics>
+<Measures>
   <ValueFilter dimension="channel" type="segmented" />
   <ScoreCard measure="revenue" compare="year" sparkline="week" />
   <LineChart measure="revenue" time="week" compare="year" />
-</Metrics>
+</Measures>
 ```
 
-`docusaurus build` renders each page in Node, where the components cannot run: never `import 'bi-components/components'` at the top of a file, and keep the figures out of the prerendered HTML. The [example](../examples/code/docusaurus.md), a site of metrics documentation ([live](https://unytics.io/bi-components/examples/docusaurus/)), shows the whole site: `<Metrics>`, the light and dark switch, the filters of each page, the definitions read from the file of measures, and where ECharts is served from. Without React, the tags also work as they are in MDX, with the script in `scripts` of `docusaurus.config.js`.
+`docusaurus build` renders each page in Node, where the components cannot run: never `import 'bi-components/components'` at the top of a file, and keep the figures out of the prerendered HTML. The [example](../examples/code/docusaurus.md), a site of measures documentation ([live](https://unytics.io/bi-components/examples/docusaurus/)), shows the whole site: `<Measures>`, the light and dark switch, the filters of each page, the definitions read from the file of measures, and where ECharts is served from. Without React, the tags also work as they are in MDX, with the script in `scripts` of `docusaurus.config.js`.
 
 ### Markdoc
 
@@ -11816,7 +11817,7 @@ engine = DuckDBEngine({"version": 1, "table": "sales", "time_column": "date",
                         "measures": [{"name": "revenue", "sql": "sum(revenue)", "format": "eur"}]}, db)
 
 print(Artifact(html='<bar-chart measure="revenue" by="country"></bar-chart>').validate(engine)["ok"])  # True
-print(engine.answer({"queries": {"q1": {"mode": "semantic", "metrics": ["revenue"], "dimensions": ["country"]}}},
+print(engine.answer({"queries": {"q1": {"mode": "semantic", "measures": ["revenue"], "dimensions": ["country"]}}},
                     rights={"country": ["France"]}))  # France only: the rights of the viewer
 ```
 
@@ -12311,7 +12312,7 @@ Without sqlglot, the SQL expressions are checked word by word, as in the browser
 |---|---|
 | `setup` | `"page"`, `"backend"` or `"sandbox"`. With `"sandbox"`, what a sandboxed frame refuses is reported. |
 | `measures` | A [file of measures](../guides/measures-and-sql.md#a-file-of-measures): a `Measures`, its JSON or its path. Gives the names, the capabilities and the checks of its engine. |
-| `dictionary` | Or the names alone: `{"metrics", "dimensions", "attributes", "synonyms"}`. |
+| `dictionary` | Or the names alone: `{"measures", "dimensions", "attributes", "synonyms"}`. |
 | `capabilities` | Or what your engine answers to `{"mode": "capabilities"}`: its modes, comparisons, params, names and tables. |
 | `tables`, `date_columns` | `{table: [columns]}` for the SQL expressions, `{table: column}` for their date column. |
 | `checks` | `"engine"` (the default) or `"browser"`. |
@@ -13375,7 +13376,7 @@ See [Serve the library from your server](#static-dir).
 
 ## Three examples, one engine
 
-All three run on the same [file of measures](../guides/measures-and-sql.md#a-file-of-measures), [`measures.yaml`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml), and the engine of the package: `DuckDBEngine(..., connection)` calls `sanitize_spec` and `restrict_filters`, then looks the names up in the file. [`engines/duckdb.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py) wraps it and declares a named query; [`demo_data.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py) loads the data. The playground can also answer with [MetricFlow](../reference/semantic-layers.md#metricflow), on a dbt project with the same names: a choice of its account menu, **Metrics engine**.
+All three run on the same [file of measures](../guides/measures-and-sql.md#a-file-of-measures), [`measures.yaml`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml), and the engine of the package: `DuckDBEngine(..., connection)` calls `sanitize_spec` and `restrict_filters`, then looks the names up in the file. [`engines/duckdb.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py) wraps it and declares a named query; [`demo_data.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py) loads the data. The playground can also answer with [MetricFlow](../reference/semantic-layers.md#metricflow), on a dbt project with the same names: a choice of its account menu, **Measures engine**.
 
 | | What it is | Source |
 |---|---|---|
@@ -13730,7 +13731,7 @@ Address: https://unytics.io/bi-components/reference/platform/
 
 The guide: [Many apps, one engine](../guides/platform.md). This page holds the detail.
 
-This page is for the team that runs the metrics engine, and wants other teams to put dashboards in their apps without its help: a store app, a back office, an assistant. Each app team writes tags. Your team keeps five things in one place: the engine, the measures, the theme, the version and the checks.
+This page is for the team that runs the measures engine, and wants other teams to put dashboards in their apps without its help: a store app, a back office, an assistant. Each app team writes tags. Your team keeps five things in one place: the engine, the measures, the theme, the version and the checks.
 
 ``` text
                     ┌──────────────┐
@@ -13773,7 +13774,7 @@ The steps an app team follows, from nothing to a dashboard on the shared engine:
     export function StorePerformance({ getToken }) {
       return (
         <Dashboard onEvent={(event) => navigator.sendBeacon('/api/events', JSON.stringify({ ...event, app: 'store-app' }))}>
-          <SourceApi url="https://metrics.example.com/api/queries" credentials="include"
+          <SourceApi url="https://measures.example.com/api/queries" credentials="include"
                      headers={() => ({ authorization: `Bearer ${getToken()}` })} />
           <PeriodFilter presets="30d,90d,ytd" default="30d" />
           <ScoreCard title="Revenue" measure="revenue" compare="year" />
@@ -13786,7 +13787,7 @@ The steps an app team follows, from nothing to a dashboard on the shared engine:
 4. **Check it in CI**, against the names the engine knows:
 
     ``` bash
-    curl -s -X POST https://metrics.example.com/api/queries -H 'content-type: application/json' \
+    curl -s -X POST https://measures.example.com/api/queries -H 'content-type: application/json' \
       -d '{"queries": {"c": {"mode": "capabilities"}}}' | jq '.answers.c' > capabilities.json
     npx bi-components validate src/pages/store-performance.html --setup backend --capabilities capabilities.json
     ```
@@ -13799,7 +13800,7 @@ Nothing else is needed from your team. The rest of this page is what your team s
 
 ## One endpoint for every app
 
-Every app sends its queries to the same address: `<source-api url="https://metrics.example.com/api/queries">`. One endpoint means one place for the rules:
+Every app sends its queries to the same address: `<source-api url="https://measures.example.com/api/queries">`. One endpoint means one place for the rules:
 
 - **Who is looking.** The engine reads the user from the session or the token, never from the page: see [Who is looking](../guides/your-server.md#3-who-is-looking). Apps on another domain use `credentials="include"` (cookies) or `headers` (a token), and the endpoint allows their origins with CORS.
 - **What they may see.** Row-level rules, in the engine, from the user. An app can narrow with `body` (a workspace, a store), never widen.
@@ -13809,7 +13810,7 @@ An app that shows dashboards written by a model (a [sandbox](../guides/model-in-
 
 ``` js
 const resolveQuery = async (spec) => {
-  const response = await fetch('https://metrics.example.com/api/queries', {
+  const response = await fetch('https://measures.example.com/api/queries', {
     method: 'POST', credentials: 'include',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ queries: { q: spec } }),
@@ -13882,7 +13883,7 @@ For your team, once per version of BI Components:
     done
     ```
 
-3. Run the [conformance suite](../reference/query-contract.md#test-your-engine) against the engine: `npx bi-components@1.17.0 test-engine https://metrics.example.com/api/queries`. It sends the queries the components send and checks each answer against the [contract](../reference/query-contract.md#the-contract).
+3. Run the [conformance suite](../reference/query-contract.md#test-your-engine) against the engine: `npx bi-components@1.17.0 test-engine https://measures.example.com/api/queries`. It sends the queries the components send and checks each answer against the [contract](../reference/query-contract.md#the-contract).
 4. Publish the new version in the README of the engine, with what apps must change.
 
 For each app team, when they are ready: bump the pinned version, run the validator in CI, look at the pages. Nothing forces two apps to move together.
@@ -14145,7 +14146,7 @@ Many products below are better choices when what you need is a whole product. So
 | [Evidence](reports-as-code.md#evidence) | A reporting site for your team, reports in Git | Dashboards in your product, or written by a model at run time |
 | [dbt Charts](reports-as-code.md#dbt-charts) | Boards next to your dbt models, checked in CI, rendered as PDF or PNG | Each reader sees their own rows; a dashboard holds no SQL |
 | [Mosaic](reports-as-code.md#mosaic) | Exploring millions of rows, fluid brushing, scientific charts | Business dashboards for readers who must not see the whole database |
-| [Luzmo](embedded-analytics.md#luzmo) | Your customers build their own dashboards in an editor | Your metrics already have a home, and the price must not grow with usage |
+| [Luzmo](embedded-analytics.md#luzmo) | Your customers build their own dashboards in an editor | Your measures already have a home, and the price must not grow with usage |
 | [Embeddable](embedded-analytics.md#embeddable) | Your own React components, assembled in a no-code builder | Your engine is not Cube, or a model writes the dashboard |
 | [Metabase](embedded-analytics.md#metabase) | One BI tool for analysts, and a few charts in the product | The dashboard is part of your interface |
 | [Cube Cloud](embedded-analytics.md#cube-cloud) | Dashboards and a chat built in Cube, embedded | Your measures are in Cube: BI Components [sits on it](../reference/semantic-layers.md#cube) |
@@ -14167,7 +14168,7 @@ Take the two questions of [Get started](../guides/index.md), and add a third.
 
 **Who answers the queries?**
 
-- **Your own engine**: your definitions, your comparable periods, your backends, the rights of the person looking. Nothing to migrate, no metric defined twice.
+- **Your own engine**: your definitions, your comparable periods, your backends, the rights of the person looking. Nothing to migrate, no measure defined twice.
 - Or, with no server, **a file**, read in the browser by DuckDB-WASM.
 
 **Where does the dashboard live?**
@@ -14234,7 +14235,7 @@ The first week goes well: a `BarChart` takes rows and draws them, an endpoint ru
 - **One chart, in one app, and no model writes it.** Use ECharts, or your design system's chart. BI Components would add a grammar you do not need.
 - **The visual is very specific**: a floor plan of a store, a gauge your designers drew. Write it. In a BI Components dashboard it can also be a [custom chart](../guides/custom-charts.md).
 - **Your dashboards are a product feature, designed screen by screen**, and nothing is generated. Components written for your design system may fit better.
-- **You have no metrics engine, and do not want one.** BI Components asks questions; something must answer. On a file, [DuckDB-WASM in the browser](../guides/page-or-app.md) does; on your data, [one endpoint](../guides/your-server.md) or the [Python package](../guides/in-your-app.md).
+- **You have no measures engine, and do not want one.** BI Components asks questions; something must answer. On a file, [DuckDB-WASM in the browser](../guides/page-or-app.md) does; on your data, [one endpoint](../guides/your-server.md) or the [Python package](../guides/in-your-app.md).
 
 ### When not to
 
@@ -14360,7 +14361,7 @@ Written on 11 December 2026, from the documentation of each product, linked belo
 
 **Where they win.** Your people already have accounts. The question is new: a general assistant writes any query, joins any tables and explains what it found, where BI Components asks for measures by dimensions your server knows. A data team maintains certified dashboards in Claude Data. Nothing in BI Components makes a model better at analysis.
 
-**Where BI Components wins.** The dashboard leaves the assistant: saved on your server, it opens in your app for people with no Claude or ChatGPT account, and asks your engine again, as them. The figures come from your metrics engine (your retail calendar, your comparable stores), not from SQL the assistant writes on tables. And the assistants and your app ask the same engine, so the definitions and the rights live in one place.
+**Where BI Components wins.** The dashboard leaves the assistant: saved on your server, it opens in your app for people with no Claude or ChatGPT account, and asks your engine again, as them. The figures come from your measures engine (your retail calendar, your comparable stores), not from SQL the assistant writes on tables. And the assistants and your app ask the same engine, so the definitions and the rights live in one place.
 
 ## An artifact on a raw connector { #an-artifact-on-a-raw-connector }
 
@@ -14498,7 +14499,7 @@ The catalogs draw the components in your page, next to the other components of t
 
 - **Your agent shows forms, confirmations, lists, cards.** Use A2UI, json-render, CopilotKit or the AI SDK. BI Components has no such components.
 - **Your agent shows figures from your data.** Use the BI Components catalog inside the framework you chose for the rest, so the figures come from your engine.
-- **Your agent shows a few numbers it already has**, with no filter and no engine behind. A chart or a metric of the framework is simpler.
+- **Your agent shows a few numbers it already has**, with no filter and no engine behind. A chart or a measure of the framework is simpler.
 - **You need native mobile interfaces from an agent.** Use A2UI.
 - **Your site, or your model, already writes Markdoc.** Add `bi-components/markdoc` to its config.
 - **You have not chosen an agent framework.** BI Components does not need one: a model call, `validateDashboard` and `embedDashboard` are enough. See [Generative AI](../guides/generative-ai.md).
@@ -14530,7 +14531,7 @@ Written in December 2026, from the source of Lightdash 3.550.1 (7 December 2026)
 | | Choose Lightdash | Choose BI Components |
 |---|---|---|
 | You want | A BI tool for your company, on your dbt project | Dashboards inside your own product or site |
-| Where metrics are defined | In dbt YAML, read by Lightdash | In your server: any semantic layer, SQL views, or code |
+| Where measures are defined | In dbt YAML, read by Lightdash | In your server: any semantic layer, SQL views, or code |
 | Who builds dashboards | Analysts in the web app, developers in YAML, an AI agent | Your developers, your users, or a model answering a user |
 | Who reads them | People with a Lightdash account, or viewers of an embed | The users of your application, already signed in to it |
 | Who runs the queries | Lightdash, on your warehouse | Your backend, or the browser (DuckDB-WASM) |
@@ -14539,7 +14540,7 @@ Written in December 2026, from the source of Lightdash 3.550.1 (7 December 2026)
 
 </div>
 
-**Where Lightdash wins.** People who do not write SQL explore: an Explore page, a metrics catalog, drill-down. Saved charts, spaces, five project roles, row and column rules from user attributes. Scheduled deliveries to e-mail, Slack, Teams, Google Chat and Google Sheets, and alerts on a threshold. Treemaps, gauges, sankeys, maps, Vega-Lite; conditional formats, frozen columns, calculations on the result; a filter on any field with any operator, and parameters. An agent that answers from your metrics, in Slack and through MCP: its [MCP server](https://docs.lightdash.com/references/integrations/lightdash-mcp) works in Claude and ChatGPT, and draws charts in clients of MCP Apps such as Claude (on Lightdash Cloud; with an Enterprise license when self-hosted).
+**Where Lightdash wins.** People who do not write SQL explore: an Explore page, a metrics catalog, drill-down. Saved charts, spaces, five project roles, row and column rules from user attributes. Scheduled deliveries to e-mail, Slack, Teams, Google Chat and Google Sheets, and alerts on a threshold. Treemaps, gauges, sankeys, maps, Vega-Lite; conditional formats, frozen columns, calculations on the result; a filter on any field with any operator, and parameters. An agent that answers from your measures, in Slack and through MCP: its [MCP server](https://docs.lightdash.com/references/integrations/lightdash-mcp) works in Claude and ChatGPT, and draws charts in clients of MCP Apps such as Claude (on Lightdash Cloud; with an Enterprise license when self-hosted).
 
 **Where BI Components wins.** It lives in your page: no iframe, no SDK, styled by your CSS. The viewer is your user: no accounts to create, no JWT to sign, no rules written a second time as Lightdash user attributes. No server of its own, and a page on a [file](../guides/on-a-file.md) with no server at all. A dashboard is a few lines a model writes in one answer, shown at once in a sandbox: nothing to save, build or upload. Every chart and table filters the page on a click, with no menu.
 
@@ -14696,16 +14697,16 @@ A commercial embedded analytics platform. You connect your data, build dashboard
 | | Choose Luzmo | Choose BI Components |
 |---|---|---|
 | You want | Customer-facing analytics as a product, with an editor for your customers | Dashboards inside your product, on the engine you have |
-| Where metrics are defined | In Luzmo: datasets, formulas, its query layer | In your server: any semantic layer, SQL views, or code |
+| Where measures are defined | In Luzmo: datasets, formulas, its query layer | In your server: any semantic layer, SQL views, or code |
 | The viewer | A user named in the [embed token](https://developer.luzmo.com/guide/dashboard-embedding--generating-an-authorization-token.md): suborganization, role, access, expiry | The user of your application |
 | Who runs the queries | Luzmo, on your databases or on data it syncs | Your backend, or the browser (DuckDB-WASM) |
 | Price | Proprietary. From €1,995 a month, billed yearly, plus usage (AI conversations, synced rows or active users). See [pricing](https://www.luzmo.com/pricing) | MIT. Free |
 
 </div>
 
-**Where Luzmo wins.** Your customers build their own dashboards: the editor is made for people who do not code, embedded with the `designer` role. You have no metrics engine and no team to run one: datasets, formulas, caching and multi-tenant administration come with it. Support and an SLA.
+**Where Luzmo wins.** Your customers build their own dashboards: the editor is made for people who do not code, embedded with the `designer` role. You have no measures engine and no team to run one: datasets, formulas, caching and multi-tenant administration come with it. Support and an SLA.
 
-**Where BI Components wins.** Your metrics already have a home, and are not written again in Luzmo. No token to ask for, no second list of users. A dashboard written by a model runs in a sandbox. The price does not grow with usage.
+**Where BI Components wins.** Your measures already have a home, and are not written again in Luzmo. No token to ask for, no second list of users. A dashboard written by a model runs in a sandbox. The price does not grow with usage.
 
 ## Embeddable { #embeddable }
 
@@ -14716,7 +14717,7 @@ The closest of these tools to BI Components: code first, a custom element in you
 | | Choose Embeddable | Choose BI Components |
 |---|---|---|
 | You want | Your own chart components, with a builder for the people who make dashboards | Ready components, written by your developers or a model |
-| Where metrics are defined | `*.cube.yml` models in your repository, run by Embeddable | In your server: any semantic layer, SQL views, or code |
+| Where measures are defined | `*.cube.yml` models in your repository, run by Embeddable | In your server: any semantic layer, SQL views, or code |
 | The viewer | A token from the [Tokens API](https://docs.embeddable.com/deployment/tokens-api), with a security context read by the models' access policies | The user of your application |
 | Who runs the queries | Embeddable, connected to your database | Your backend, or the browser (DuckDB-WASM) |
 | Price | Proprietary. A flat monthly subscription, quoted per project; no price per viewer | MIT. Free |
@@ -14736,7 +14737,7 @@ A BI tool, open source under the AGPL: a query builder, SQL, saved questions and
 | | Choose Metabase | Choose BI Components |
 |---|---|---|
 | You want | A BI tool for your company, that also shows its dashboards in your product | Dashboards inside your own product or site |
-| Where metrics are defined | In Metabase: models, metrics, segments, SQL | In your server |
+| Where measures are defined | In Metabase: models, metrics, segments, SQL | In your server |
 | The viewer | Anonymous with a signed token, or a Metabase account | The user of your application |
 | Who runs the queries | Metabase, on your warehouse | Your backend, or the browser (DuckDB-WASM) |
 | Price | AGPL, free. Starter from $100, Pro from $575 a month (10 users, then per user), Enterprise from $20,000 a year. See [pricing](https://www.metabase.com/pricing/) | MIT. Free |
@@ -14770,9 +14771,9 @@ A BI tool, open source under the AGPL: a query builder, SQL, saved questions and
 ## When to use which
 
 - **Your customers must build their own dashboards.** Use Luzmo, or Embeddable for a builder on your own components. BI Components has no editor.
-- **You have no metrics engine and no team to run one.** An embedded product gives you one. With BI Components you need an engine behind your endpoint, even a small one: see [Your server](../guides/your-server.md).
+- **You have no measures engine and no team to run one.** An embedded product gives you one. With BI Components you need an engine behind your endpoint, even a small one: see [Your server](../guides/your-server.md).
 - **Your company needs a BI tool, and the product needs a few charts too.** Use Metabase.
-- **Your metrics already have a home**: a semantic layer, Cube, SQL views, an API. Use BI Components; nothing is defined twice, and no viewer is copied anywhere.
+- **Your measures already have a home**: a semantic layer, Cube, SQL views, an API. Use BI Components; nothing is defined twice, and no viewer is copied anywhere.
 - **The dashboard must look and behave like the rest of your product.** Use BI Components.
 - **A model writes the dashboard, in your conversation.** Use BI Components if the model and the conversation are yours: the answer is HTML shown in a sandbox, and each query is checked by your server.
 - **Your price must not grow with usage.** BI Components is free.

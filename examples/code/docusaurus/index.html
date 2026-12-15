@@ -641,14 +641,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../metrics-explorer/" class="md-nav__link">
+      <a href="../measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4019,16 +4019,16 @@
   
 
 
-<h1 id="docusaurus-1-a">Docusaurus<a class="headerlink" href="#docusaurus-1-a" title="Permanent link">¶</a></h1><div class="ex-head"><p class="ex-head__setup"><span class="ex-setup"><span class="ex-setup__code">1 · A</span><a class="ex-setup__guide" href="../../../guides/page-or-app/">1 · Your page or app</a><a class="ex-setup__guide" href="../../../guides/on-a-file/">A · On a file</a></span></p><a class="ex-head__shot" href="https://unytics.io/bi-components/examples/docusaurus/"><img src="../../../assets/examples/docusaurus.jpg" alt="A page of metrics documentation in Docusaurus. Open live" width="1200" height="750"><span class="ex-head__open" aria-hidden="true">Open live</span></a></div>
-<p>A Docusaurus 3 site that documents the metrics of a shop. Each page is MDX: what a metric means, then its figures, live, drawn by the React components of the library (<code>bi-components/react</code>) on DuckDB-WASM in the browser. No server.</p>
+<h1 id="docusaurus-1-a">Docusaurus<a class="headerlink" href="#docusaurus-1-a" title="Permanent link">¶</a></h1><div class="ex-head"><p class="ex-head__setup"><span class="ex-setup"><span class="ex-setup__code">1 · A</span><a class="ex-setup__guide" href="../../../guides/page-or-app/">1 · Your page or app</a><a class="ex-setup__guide" href="../../../guides/on-a-file/">A · On a file</a></span></p><a class="ex-head__shot" href="https://unytics.io/bi-components/examples/docusaurus/"><img src="../../../assets/examples/docusaurus.jpg" alt="A page of measures documentation in Docusaurus. Open live" width="1200" height="750"><span class="ex-head__open" aria-hidden="true">Open live</span></a></div>
+<p>A Docusaurus 3 site that documents the measures of a shop. Each page is MDX: what a measure means, then its figures, live, drawn by the React components of the library (<code>bi-components/react</code>) on DuckDB-WASM in the browser. No server.</p>
 <p><a href="https://unytics.io/bi-components/examples/docusaurus/">Open live</a>. <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/docusaurus">Source</a> · <a href="https://unytics.io/bi-components/examples/">All examples</a></p>
 <h2 id="what-it-is-for">What it is for<a class="headerlink" href="#what-it-is-for" title="Permanent link">¶</a></h2>
 <p>Charts in your documentation, from the same file of measures as the definitions printed next to them: a page cannot say one thing and show another. The navbar switch turns the figures dark too. The guide: <a href="https://unytics.io/bi-components/reference/frameworks/#charts-in-your-docs">Charts in your docs</a>.</p>
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">¶</a></h2>
 <p><img alt="The static setup: the page holds the components, DuckDB-WASM answers in the browser" src="https://unytics.io/bi-components/assets/diagrams/static.svg" /></p>
 <ol>
-<li>Docusaurus renders each page in Node. <code>&lt;Metrics&gt;</code> keeps the components in <code>&lt;BrowserOnly&gt;</code>: the text and the definitions are in the HTML, the figures come in the browser. Never <code>import 'bi-components/components'</code> at the top of a file rendered in Node.</li>
-<li><code>&lt;Metrics&gt;</code> declares the data once per page, clears the filters when the reader leaves, and calls <code>dashboard.sync({ theme: { mode } })</code> when the switch changes.</li>
+<li>Docusaurus renders each page in Node. <code>&lt;Measures&gt;</code> keeps the components in <code>&lt;BrowserOnly&gt;</code>: the text and the definitions are in the HTML, the figures come in the browser. Never <code>import 'bi-components/components'</code> at the top of a file rendered in Node.</li>
+<li><code>&lt;Measures&gt;</code> declares the data once per page, clears the filters when the reader leaves, and calls <code>dashboard.sync({ theme: { mode } })</code> when the switch changes.</li>
 <li><code>&lt;Definition&gt;</code> reads <code>measures.json</code> when the site is built.</li>
 </ol>
 <h2 id="run-it-locally">Run it locally<a class="headerlink" href="#run-it-locally" title="Permanent link">¶</a></h2>
@@ -4051,7 +4051,7 @@ npm<span class="w"> </span>start<span class="w">                                
 <td>The three pages, in MDX</td>
 </tr>
 <tr>
-<td><code>src/components/Metrics.jsx</code></td>
+<td><code>src/components/Measures.jsx</code></td>
 <td>The data of a page, in the browser only, and the light or dark mode</td>
 </tr>
 <tr>
@@ -4075,7 +4075,7 @@ npm<span class="w"> </span>start<span class="w">                                
 <p><code>tests/docusaurus.e2e.mjs</code> builds the site and checks each page, a filter, a page reached by a link, and the dark mode.</p>
 <h2 id="swap-a-piece">Swap a piece<a class="headerlink" href="#swap-a-piece" title="Permanent link">¶</a></h2>
 <ul>
-<li><strong>Your server</strong>: put <code>&lt;SourceApi url="/api/queries" /&gt;</code> in <code>&lt;Metrics&gt;</code>; the pages do not change.</li>
+<li><strong>Your server</strong>: put <code>&lt;SourceApi url="/api/queries" /&gt;</code> in <code>&lt;Measures&gt;</code>; the pages do not change.</li>
 <li><strong>Without React</strong>: the tags work as they are in MDX (<code>&lt;score-card measure="revenue" compare="year"&gt;&lt;/score-card&gt;</code>), with the script in <code>scripts</code> of <code>docusaurus.config.js</code>, with a version.</li>
 </ul>
 

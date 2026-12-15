@@ -636,14 +636,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4107,7 +4107,7 @@
 
 <h1 id="cube-metricflow-dbt-semantic-layer">Cube, MetricFlow, dbt Semantic Layer<a class="headerlink" href="#cube-metricflow-dbt-semantic-layer" title="Permanent link">¶</a></h1>
 <p>The guide: <a href="../../guides/semantic-layers/">Semantic layers and hosted engines</a>. This page holds the detail of each engine.</p>
-<p>Your metrics are defined in a semantic layer. The components ask for them by name, and the Python package answers from it, on your server:</p>
+<p>Your measures are defined in a semantic layer. The components ask for them by name, and the Python package answers from it, on your server:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricFlowEngine</span>     <span class="c1"># or one of the two others: DbtSemanticLayerEngine, CubeEngine</span>
 
@@ -4132,7 +4132,7 @@
 </thead>
 <tbody>
 <tr>
-<td>Where the metrics are defined</td>
+<td>Where the measures are defined</td>
 <td>Your dbt project</td>
 <td>Your dbt project</td>
 <td>Cube's data model</td>
@@ -4263,7 +4263,7 @@ dbt<span class="w"> </span>parse<span class="w">      </span><span class="c1"># 
 <span class="n">connection</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"create table orders as "</span> <span class="o">+</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"models/orders.sql"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
 <span class="n">engine</span> <span class="o">=</span> <span class="n">MetricFlowEngine</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="n">connection</span><span class="p">)</span>
 
-<span class="n">engine</span><span class="o">.</span><span class="n">query</span><span class="p">({</span><span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"semantic"</span><span class="p">,</span> <span class="s2">"metrics"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"revenue"</span><span class="p">,</span> <span class="s2">"avg_order_value"</span><span class="p">],</span> <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"country"</span><span class="p">],</span> <span class="s2">"sort_by"</span><span class="p">:</span> <span class="s2">"revenue"</span><span class="p">,</span> <span class="s2">"limit"</span><span class="p">:</span> <span class="mi">3</span><span class="p">},</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">engine</span><span class="o">.</span><span class="n">query</span><span class="p">({</span><span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"semantic"</span><span class="p">,</span> <span class="s2">"measures"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"revenue"</span><span class="p">,</span> <span class="s2">"avg_order_value"</span><span class="p">],</span> <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"country"</span><span class="p">],</span> <span class="s2">"sort_by"</span><span class="p">:</span> <span class="s2">"revenue"</span><span class="p">,</span> <span class="s2">"limit"</span><span class="p">:</span> <span class="mi">3</span><span class="p">},</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="c1"># {"rows": [{"country": "France", "revenue": 417942.98, "avg_order_value": 286.85}, ...],</span>
 <span class="c1">#  "meta": {"formats": {"revenue": "eur", "avg_order_value": "eur"}, "labels": {...}}}</span>
 </code></pre></div>
@@ -4333,7 +4333,7 @@ dbt<span class="w"> </span>parse<span class="w">      </span><span class="c1"># 
 </table>
 <p>The metadata is read at the first query; <code>engine.refresh()</code> reads it again after a change of the project. A query is <code>createQuery</code>, then <code>query</code> until dbt says <code>SUCCESSFUL</code> (or <code>FAILED</code>: its error is the message of the refusal), then each page of 1,024 rows.</p>
 <h3 id="the-allowlist-of-metrics">The allowlist of metrics<a class="headerlink" href="#the-allowlist-of-metrics" title="Permanent link">¶</a></h3>
-<p>dbt bills the metrics queried. A dashboard asks one query per component, and a comparison asks a second one. Give <code>measures=</code> the metrics your dashboards need: a page that asks for another one is refused before any query (<code>Unknown metrics: margin</code>).</p>
+<p>dbt bills the metrics queried. A dashboard asks one query per component, and a comparison asks a second one. Give <code>measures=</code> the metrics your dashboards need: a page that asks for another one is refused before any query (<code>Unknown measures: margin</code>).</p>
 <p>The metadata of dbt says the type of a metric and the aggregations of its measures. It does not say formats, synonyms, or which measure of a ratio is the numerator. Add them in <code>measures=</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">measures</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"revenue"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"format"</span><span class="p">:</span> <span class="s2">"eur"</span><span class="p">,</span> <span class="s2">"synonyms"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"sales"</span><span class="p">]},</span>
@@ -4344,7 +4344,7 @@ dbt<span class="w"> </span>parse<span class="w">      </span><span class="c1"># 
 <p><code>parts</code> says how a metric is added up again from days, for the <a href="#comparisons-and-histograms">comparisons and histograms</a>. A simple metric of a sum, count, minimum or maximum has it already. A ratio has it when you declare its two parts, which must be metrics of <code>measures=</code> that add up. If a simple metric has a non-additive dimension (a balance at the end of the month), write <code>"parts": None</code>: dbt's metadata does not show it.</p>
 <p>In the playground, the dbt Semantic Layer choice works when the server has <code>DBT_SL_TOKEN</code> and <code>DBT_SL_ENVIRONMENT_ID</code> (and <code>DBT_SL_HOST</code>) in its environment, on a dbt project with the names of <code>docs/examples/metricflow</code>. Without them, the choice is shown, disabled, with the reason.</p>
 <h2 id="cube">Cube<a class="headerlink" href="#cube" title="Permanent link">¶</a></h2>
-<p>Your metrics are defined in <a href="https://cube.dev">Cube</a>. The components ask for them through your backend with the Python package, <a href="#from-the-browser">straight from the browser</a> with <code>&lt;source-cube&gt;</code>, or from the Host of a <a href="#in-a-sandboxed-frame">sandbox</a>.</p>
+<p>Your measures are defined in <a href="https://cube.dev">Cube</a>. The components ask for them through your backend with the Python package, <a href="#from-the-browser">straight from the browser</a> with <code>&lt;source-cube&gt;</code>, or from the Host of a <a href="#in-a-sandboxed-frame">sandbox</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="n">engine</span> <span class="o">=</span> <span class="n">CubeEngine</span><span class="p">(</span><span class="s2">"http://localhost:4000"</span><span class="p">,</span> <span class="n">api_secret</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"CUBEJS_API_SECRET"</span><span class="p">])</span>
 </code></pre></div>
 <p>Nothing to install: the module calls Cube's REST API with the standard library of Python (<code>urllib</code>). <code>CubeEngine(url, **options)</code> reads Cube's <code>/meta</code> at the first query, then sends each query to <code>/load</code>.</p>
@@ -4512,7 +4512,7 @@ another viewer: another token on your page, then dashboard.setState(...): the fr
 <li><strong>CORS</strong>: the requests come from your page, so Cube allows its origin, as for <code>&lt;source-cube&gt;</code>. Never <code>'null'</code>: that is the origin of any sandboxed frame or local file.</li>
 <li><strong>The model</strong> is told what Cube declares: <code>{ mode: 'capabilities' }</code> gives its measures, its dimensions and its comparisons (<code>yoy</code>, <code>mom</code>, <code>prev_period</code>, <code>yoy_364</code>). Give them to the reference and the validator (<code>engine.reference()</code>, <code>Artifact(html=html).validate(engine)</code>): the prompt lists them, and the validator refuses a comparison Cube does not declare. The tools of the example server do this with Cube (<code>CubeForTheTools</code>).</li>
 </ul>
-<p>The <a href="https://unytics.io/bi-components/examples/playground/?c=cube-weekdays">playground</a> does this: choose Cube in the account menu (<strong>Metrics engine</strong>), then change the viewer in the account menu. Cube also has its own embedded analytics and AI features: see <a href="../../compare/embedded-analytics/#cube-cloud">the comparison</a>.</p>
+<p>The <a href="https://unytics.io/bi-components/examples/playground/?c=cube-weekdays">playground</a> does this: choose Cube in the account menu (<strong>Measures engine</strong>), then change the viewer in the account menu. Cube also has its own embedded analytics and AI features: see <a href="../../compare/embedded-analytics/#cube-cloud">the comparison</a>.</p>
 <h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -4578,13 +4578,13 @@ another viewer: another token on your page, then dashboard.setState(...): the fr
 </ul>
 <h3 id="comparisons-and-histograms">Comparisons and histograms<a class="headerlink" href="#comparisons-and-histograms" title="Permanent link">¶</a></h3>
 <p>A comparison is a second query on the period before, joined in Python on the columns of the query by <a href="../write-a-connector/">the layer of the engines</a>, as the measures engine joins it in SQL. <code>revenue_prev</code> and <code>revenue_variation</code> are added to each row. dbt has no offset at query time: the second query has a shifted filter on <code>metric_time</code>. Cube has <code>compareDateRange</code>, but it does not move one period onto the other, and it applies the granularity, the order and the limit to both: the engine sends two plain queries and joins them itself.</p>
-<p>When the periods of the period before are periods of the current one (a month a year before is a month), both queries are grouped the same way, and any metric works. When they are not (a week a year before does not start on a Monday; a month before a quarter is not a quarter), the period before is asked by day, and the engine adds the days up again into the periods of the query. A histogram is added up the same way, from the values of its dimension.</p>
+<p>When the periods of the period before are periods of the current one (a month a year before is a month), both queries are grouped the same way, and any measure works. When they are not (a week a year before does not start on a Monday; a month before a quarter is not a quarter), the period before is asked by day, and the engine adds the days up again into the periods of the query. A histogram is added up the same way, from the values of its dimension.</p>
 <p>Adding up again works for sums, counts, minimums, maximums, and the ratios of two of them. Each engine learns it its own way: MetricFlow from the type of the metric; Cube from the type of the measure (<code>sum</code>, <code>count</code>, <code>min</code>, <code>max</code>), and for a <code>number</code> measure from <code>meta.ratio: [revenue, orders]</code>; the dbt Semantic Layer from <code>parts</code> in <a href="#the-allowlist-of-metrics"><code>measures=</code></a>. A distinct count, an average, a percentile, a derived, cumulative or rolling metric cannot be added up: such a query is refused (with the dbt Semantic Layer, before any query is sent).</p>
 <table>
 <thead>
 <tr>
 <th>Query</th>
-<th>Any metric</th>
+<th>Any measure</th>
 <th>Sums, counts, minimums, maximums and their ratios only</th>
 </tr>
 </thead>

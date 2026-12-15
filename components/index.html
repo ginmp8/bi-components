@@ -86,7 +86,7 @@
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   
 
-    <meta name="bi-components-libraries" content="../assets/bi-components/e8f48d95762e/">
+    <meta name="bi-components-libraries" content="../assets/bi-components/ad3cbccc4629/">
 </head>
   
   
@@ -637,14 +637,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4236,7 +4236,7 @@
 </tr>
 <tr>
 <td><a href="#explore-a-table">Explore a table</a></td>
-<td><code>&lt;metrics-explorer&gt;</code> <code>&lt;bar-chart-grid&gt;</code> <code>&lt;tables-list&gt;</code> <code>&lt;table-columns&gt;</code></td>
+<td><code>&lt;measures-explorer&gt;</code> <code>&lt;bar-chart-grid&gt;</code> <code>&lt;tables-list&gt;</code> <code>&lt;table-columns&gt;</code></td>
 </tr>
 <tr>
 <td><a href="#outputs">Outputs</a></td>
@@ -5864,38 +5864,38 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 </details>
 <h2 id="explore-a-table">Explore a table<a class="headerlink" href="#explore-a-table" title="Permanent link">¶</a></h2>
 <p>Four components to look at a dataset, before or instead of building its dashboard.</p>
-<h3 id="metrics-explorer">Metrics explorer<a class="headerlink" href="#metrics-explorer" title="Permanent link">¶</a></h3>
+<h3 id="measures-explorer">Measures explorer<a class="headerlink" href="#measures-explorer" title="Permanent link">¶</a></h3>
 <p>Every measure by every dimension, in one tag. On the left, a key figure per measure, with its change and a small line. In the middle, the selected measure over time. Below, a leaderboard per dimension: the value, its share of the total, its change (Δ) and its change in percent (Δ%).</p>
 <p>A click on a value filters the whole page; a second click removes it. Ctrl + click (Cmd + click on a Mac) keeps only this value. A leaderboard ignores the filter on its own dimension, so its other values stay visible, greyed.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="33:2"><input checked="checked" id="__tabbed_33_1" name="__tabbed_33" type="radio" /><input id="__tabbed_33_2" name="__tabbed_33" type="radio" /><div class="tabbed-labels"><label for="__tabbed_33_1">Result</label><label for="__tabbed_33_2">HTML</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p><period-filter presets="all,90d,365d,ytd" max="2026-11-30" default="90d"></period-filter></p>
-<p><metrics-explorer
+<p><measures-explorer
   table="orders"
   measure="sum(revenue) as Revenue, count(*) as Orders, avg(revenue) as Basket"
   by="country, channel, category, customer_type"
   format="Revenue:eur, Basket:eur"
   compare="previous">
-</metrics-explorer></p>
+</measures-explorer></p>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">period-filter</span> <span class="na">presets</span><span class="o">=</span><span class="s">"all,90d,365d,ytd"</span> <span class="na">max</span><span class="o">=</span><span class="s">"2026-11-30"</span> <span class="na">default</span><span class="o">=</span><span class="s">"90d"</span><span class="p">&gt;&lt;/</span><span class="nt">period-filter</span><span class="p">&gt;</span>
 
-<span class="p">&lt;</span><span class="nt">metrics-explorer</span>
+<span class="p">&lt;</span><span class="nt">measures-explorer</span>
   <span class="na">table</span><span class="o">=</span><span class="s">"orders"</span>
   <span class="na">measure</span><span class="o">=</span><span class="s">"sum(revenue) as Revenue, count(*) as Orders, avg(revenue) as Basket"</span>
   <span class="na">by</span><span class="o">=</span><span class="s">"country, channel, category, customer_type"</span>
   <span class="na">format</span><span class="o">=</span><span class="s">"Revenue:eur, Basket:eur"</span>
   <span class="na">compare</span><span class="o">=</span><span class="s">"previous"</span><span class="p">&gt;</span>
-<span class="p">&lt;/</span><span class="nt">metrics-explorer</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">measures-explorer</span><span class="p">&gt;</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 <p>With named measures, the tag is shorter. Without <code>measure</code> and <code>by</code>, it shows every measure and dimension your engine declares:</p>
-<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">metrics-explorer</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue, orders, avg_order_value"</span> <span class="na">by</span><span class="o">=</span><span class="s">"country, channel, category"</span> <span class="na">compare</span><span class="o">=</span><span class="s">"previous"</span><span class="p">&gt;&lt;/</span><span class="nt">metrics-explorer</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">metrics-explorer</span><span class="p">&gt;&lt;/</span><span class="nt">metrics-explorer</span><span class="p">&gt;</span>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">measures-explorer</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue, orders, avg_order_value"</span> <span class="na">by</span><span class="o">=</span><span class="s">"country, channel, category"</span> <span class="na">compare</span><span class="o">=</span><span class="s">"previous"</span><span class="p">&gt;&lt;/</span><span class="nt">measures-explorer</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">measures-explorer</span><span class="p">&gt;&lt;/</span><span class="nt">measures-explorer</span><span class="p">&gt;</span>
 </code></pre></div>
 <p>Three views:</p>
 <ul>
@@ -5908,7 +5908,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 <p>With a <a href="#selection-in-the-address"><code>&lt;url-state&gt;</code></a> on the page, the view, the measure, the dimension, the sort, the comparison and the exclusions go in the address (<code>x.view=dimension&amp;x.dimension=country</code>), next to the filters.</p>
 <p>Below 600 pixels wide, the key figures go two by two, the leaderboards one per row, and the Δ column is hidden (its value is in the tooltip of Δ%).</p>
 <details class="info">
-<summary>Attributes of a metrics explorer</summary>
+<summary>Attributes of a measures explorer</summary>
 <table>
 <thead>
 <tr>
@@ -6299,7 +6299,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 <li><strong>It is read by screen readers</strong>: a chart is an image whose text says what it shows (its measures, its extremes, its total); the headers of a table are buttons that sort from the keyboard. See <a href="../guides/customization/#accessibility">Accessibility</a>.</li>
 </ul>
 <p>When no component fits, write the chart yourself: <a href="../guides/custom-charts/">Custom charts and scripts</a>.</p>
-<script type="module" src="../assets/bi-components/e8f48d95762e/bi-components.js"></script>
+<script type="module" src="../assets/bi-components/ad3cbccc4629/bi-components.js"></script>
 
 
 

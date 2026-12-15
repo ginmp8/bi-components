@@ -636,14 +636,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4040,7 +4040,7 @@
 
 
 <h1 id="write-a-connector-for-your-engine">Write a connector for your engine<a class="headerlink" href="#write-a-connector-for-your-engine" title="Permanent link">¶</a></h1>
-<p>Your metrics are in a semantic layer that BI Components does not know yet. A connector translates <em>simple</em> queries to it, and its answers to rows. The layer of the engines does the rest: comparisons, weeks a year before, histograms, the order, the limit, <code>meta</code>. The Cube connector, the <a href="../supabase/">Supabase connector</a>, the MetricFlow engine and the <a href="../semantic-layers/#dbt-semantic-layer">dbt Semantic Layer engine</a> are written this way.</p>
+<p>Your measures are in a semantic layer that BI Components does not know yet. A connector translates <em>simple</em> queries to it, and its answers to rows. The layer of the engines does the rest: comparisons, weeks a year before, histograms, the order, the limit, <code>meta</code>. The Cube connector, the <a href="../supabase/">Supabase connector</a>, the MetricFlow engine and the <a href="../semantic-layers/#dbt-semantic-layer">dbt Semantic Layer engine</a> are written this way.</p>
 <p>In Python:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Engine</span><span class="p">,</span> <span class="n">Rights</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.contract</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_capabilities</span>
@@ -4062,7 +4062,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">simple</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""One simple query -&gt; its rows, by the names of the components."""</span>
     <span class="n">answer</span> <span class="o">=</span> <span class="n">my_client</span><span class="o">.</span><span class="n">query</span><span class="p">(</span>
-        <span class="n">metrics</span><span class="o">=</span><span class="n">simple</span><span class="p">[</span><span class="s2">"metrics"</span><span class="p">],</span> <span class="n">group_by</span><span class="o">=</span><span class="n">simple</span><span class="p">[</span><span class="s2">"dimensions"</span><span class="p">],</span> <span class="n">grain</span><span class="o">=</span><span class="n">simple</span><span class="p">[</span><span class="s2">"date_granularity"</span><span class="p">],</span>
+        <span class="n">measures</span><span class="o">=</span><span class="n">simple</span><span class="p">[</span><span class="s2">"measures"</span><span class="p">],</span> <span class="n">group_by</span><span class="o">=</span><span class="n">simple</span><span class="p">[</span><span class="s2">"dimensions"</span><span class="p">],</span> <span class="n">grain</span><span class="o">=</span><span class="n">simple</span><span class="p">[</span><span class="s2">"date_granularity"</span><span class="p">],</span>
         <span class="n">start_end</span><span class="o">=</span><span class="n">simple</span><span class="p">[</span><span class="s2">"date_range"</span><span class="p">],</span> <span class="n">where</span><span class="o">=</span><span class="n">my_filters</span><span class="p">(</span><span class="n">simple</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">],</span> <span class="n">simple</span><span class="p">[</span><span class="s2">"params"</span><span class="p">]),</span>
         <span class="n">order_by</span><span class="o">=</span><span class="n">simple</span><span class="p">[</span><span class="s2">"order"</span><span class="p">],</span> <span class="n">limit</span><span class="o">=</span><span class="n">simple</span><span class="p">[</span><span class="s2">"limit"</span><span class="p">],</span>
     <span class="p">)</span>
@@ -4088,7 +4088,7 @@
 <p>What <code>run</code> gets. A subset of the <a href="../query-contract/#the-contract">QuerySpec</a>, with the sort written out:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rows"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"metrics"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"revenue"</span><span class="p">,</span><span class="w"> </span><span class="s2">"orders"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"revenue"</span><span class="p">,</span><span class="w"> </span><span class="s2">"orders"</span><span class="p">],</span>
 <span class="w">  </span><span class="nt">"dimensions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"channel"</span><span class="p">],</span>
 <span class="w">  </span><span class="nt">"date_granularity"</span><span class="p">:</span><span class="w"> </span><span class="s2">"day"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"date_range"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2025-06-08"</span><span class="p">,</span><span class="w"> </span><span class="s2">"2025-08-30"</span><span class="p">],</span>
@@ -4111,7 +4111,7 @@
 <td>Why the layer asks it: <code>rows</code> (the period of the page), <code>compared</code> (the period compared with), <code>first_day</code> or <code>last_day</code>.</td>
 </tr>
 <tr>
-<td><code>metrics</code></td>
+<td><code>measures</code></td>
 <td>Measures, by their names. When the layer adds up again, the parts of a ratio (<code>revenue</code>, <code>orders</code> for <code>avg_order_value</code>). Empty for the values of a dimension.</td>
 </tr>
 <tr>

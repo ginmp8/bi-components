@@ -634,14 +634,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4040,7 +4040,7 @@
 <td>Dashboards inside your product, on the engine you have</td>
 </tr>
 <tr>
-<td>Where metrics are defined</td>
+<td>Where measures are defined</td>
 <td>In Luzmo: datasets, formulas, its query layer</td>
 <td>In your server: any semantic layer, SQL views, or code</td>
 </tr>
@@ -4062,8 +4062,8 @@
 </tbody>
 </table>
 </div>
-<p><strong>Where Luzmo wins.</strong> Your customers build their own dashboards: the editor is made for people who do not code, embedded with the <code>designer</code> role. You have no metrics engine and no team to run one: datasets, formulas, caching and multi-tenant administration come with it. Support and an SLA.</p>
-<p><strong>Where BI Components wins.</strong> Your metrics already have a home, and are not written again in Luzmo. No token to ask for, no second list of users. A dashboard written by a model runs in a sandbox. The price does not grow with usage.</p>
+<p><strong>Where Luzmo wins.</strong> Your customers build their own dashboards: the editor is made for people who do not code, embedded with the <code>designer</code> role. You have no measures engine and no team to run one: datasets, formulas, caching and multi-tenant administration come with it. Support and an SLA.</p>
+<p><strong>Where BI Components wins.</strong> Your measures already have a home, and are not written again in Luzmo. No token to ask for, no second list of users. A dashboard written by a model runs in a sandbox. The price does not grow with usage.</p>
 <h2 id="embeddable">Embeddable<a class="headerlink" href="#embeddable" title="Permanent link">¶</a></h2>
 <p>The closest of these tools to BI Components: code first, a custom element in your page (<code>&lt;em-beddable token="..."&gt;</code>), and data models in the language of Cube. Your developers write React components and models in their repository and push them to Embeddable; dashboards are assembled in a no-code builder, or <a href="https://docs.embeddable.com/dashboards/dashboards-as-code">in code</a>.</p>
 <div class="compare">
@@ -4082,7 +4082,7 @@
 <td>Ready components, written by your developers or a model</td>
 </tr>
 <tr>
-<td>Where metrics are defined</td>
+<td>Where measures are defined</td>
 <td><code>*.cube.yml</code> models in your repository, run by Embeddable</td>
 <td>In your server: any semantic layer, SQL views, or code</td>
 </tr>
@@ -4124,7 +4124,7 @@
 <td>Dashboards inside your own product or site</td>
 </tr>
 <tr>
-<td>Where metrics are defined</td>
+<td>Where measures are defined</td>
 <td>In Metabase: models, metrics, segments, SQL</td>
 <td>In your server</td>
 </tr>
@@ -4193,9 +4193,9 @@
 <h2 id="when-to-use-which">When to use which<a class="headerlink" href="#when-to-use-which" title="Permanent link">¶</a></h2>
 <ul>
 <li><strong>Your customers must build their own dashboards.</strong> Use Luzmo, or Embeddable for a builder on your own components. BI Components has no editor.</li>
-<li><strong>You have no metrics engine and no team to run one.</strong> An embedded product gives you one. With BI Components you need an engine behind your endpoint, even a small one: see <a href="../../guides/your-server/">Your server</a>.</li>
+<li><strong>You have no measures engine and no team to run one.</strong> An embedded product gives you one. With BI Components you need an engine behind your endpoint, even a small one: see <a href="../../guides/your-server/">Your server</a>.</li>
 <li><strong>Your company needs a BI tool, and the product needs a few charts too.</strong> Use Metabase.</li>
-<li><strong>Your metrics already have a home</strong>: a semantic layer, Cube, SQL views, an API. Use BI Components; nothing is defined twice, and no viewer is copied anywhere.</li>
+<li><strong>Your measures already have a home</strong>: a semantic layer, Cube, SQL views, an API. Use BI Components; nothing is defined twice, and no viewer is copied anywhere.</li>
 <li><strong>The dashboard must look and behave like the rest of your product.</strong> Use BI Components.</li>
 <li><strong>A model writes the dashboard, in your conversation.</strong> Use BI Components if the model and the conversation are yours: the answer is HTML shown in a sandbox, and each query is checked by your server.</li>
 <li><strong>Your price must not grow with usage.</strong> BI Components is free.</li>

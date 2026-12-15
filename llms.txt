@@ -16,7 +16,7 @@
 - [Playground · 2 · B](https://unytics.io/bi-components/examples/code/server/)
 - [Sales dashboard · 1 · A](https://unytics.io/bi-components/examples/code/sales-dashboard/)
 - [Sales dashboard · 2 · A](https://unytics.io/bi-components/examples/code/sales-dashboard-sandbox/)
-- [Metrics explorer · 1 · A](https://unytics.io/bi-components/examples/code/metrics-explorer/)
+- [Measures explorer · 1 · A](https://unytics.io/bi-components/examples/code/measures-explorer/)
 
 ## Examples · In a conversation · Your own chat
 

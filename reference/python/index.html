@@ -636,14 +636,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4211,7 +4211,7 @@
                         <span class="s2">"measures"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"revenue"</span><span class="p">,</span> <span class="s2">"sql"</span><span class="p">:</span> <span class="s2">"sum(revenue)"</span><span class="p">,</span> <span class="s2">"format"</span><span class="p">:</span> <span class="s2">"eur"</span><span class="p">}]},</span> <span class="n">db</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="s1">'&lt;bar-chart measure="revenue" by="country"&gt;&lt;/bar-chart&gt;'</span><span class="p">)</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">engine</span><span class="p">)[</span><span class="s2">"ok"</span><span class="p">])</span>  <span class="c1"># True</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">({</span><span class="s2">"queries"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"q1"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"semantic"</span><span class="p">,</span> <span class="s2">"metrics"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span> <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"country"</span><span class="p">]}}},</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">({</span><span class="s2">"queries"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"q1"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"semantic"</span><span class="p">,</span> <span class="s2">"measures"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span> <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"country"</span><span class="p">]}}},</span>
                     <span class="n">rights</span><span class="o">=</span><span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"France"</span><span class="p">]}))</span>  <span class="c1"># France only: the rights of the viewer</span>
 </code></pre></div>
 <p>A page with <code>&lt;source-api url="/api/queries"&gt;</code> sends the queries of its components in one request. With FastAPI, the endpoint is four lines; <code>rights_of</code> is yours, the rights of the signed-in user:</p>
@@ -4857,7 +4857,7 @@
 </tr>
 <tr>
 <td><code>dictionary</code></td>
-<td>Or the names alone: <code>{"metrics", "dimensions", "attributes", "synonyms"}</code>.</td>
+<td>Or the names alone: <code>{"measures", "dimensions", "attributes", "synonyms"}</code>.</td>
 </tr>
 <tr>
 <td><code>capabilities</code></td>
@@ -6057,7 +6057,7 @@
 </code></pre></div>
 <p>See <a href="#static-dir">Serve the library from your server</a>.</p>
 <h2 id="three-examples-one-engine">Three examples, one engine<a class="headerlink" href="#three-examples-one-engine" title="Permanent link">¶</a></h2>
-<p>All three run on the same <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml"><code>measures.yaml</code></a>, and the engine of the package: <code>DuckDBEngine(..., connection)</code> calls <code>sanitize_spec</code> and <code>restrict_filters</code>, then looks the names up in the file. <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py"><code>engines/duckdb.py</code></a> wraps it and declares a named query; <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py"><code>demo_data.py</code></a> loads the data. The playground can also answer with <a href="../semantic-layers/#metricflow">MetricFlow</a>, on a dbt project with the same names: a choice of its account menu, <strong>Metrics engine</strong>.</p>
+<p>All three run on the same <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml"><code>measures.yaml</code></a>, and the engine of the package: <code>DuckDBEngine(..., connection)</code> calls <code>sanitize_spec</code> and <code>restrict_filters</code>, then looks the names up in the file. <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py"><code>engines/duckdb.py</code></a> wraps it and declares a named query; <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py"><code>demo_data.py</code></a> loads the data. The playground can also answer with <a href="../semantic-layers/#metricflow">MetricFlow</a>, on a dbt project with the same names: a choice of its account menu, <strong>Measures engine</strong>.</p>
 <table>
 <thead>
 <tr>

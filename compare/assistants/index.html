@@ -636,14 +636,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4165,7 +4165,7 @@
 <p><strong>Claude Data</strong> became <a href="https://claude.com/changelog/claude-data-generally-available">generally available on 10 November 2026</a>, on all paid plans, with a data connector: dashboards whose charts each carry their query, a refresh cadence, certified queries with a badge, and live sharing, the last two in beta. With live sharing, colleagues see the results of the queries the author approved, without access to the connectors behind them: the author's connection answers. Without it, each person connects their own apps. Anthropic's <a href="https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans">admin guide</a> says the parts of an artifact that use connectors do not work for people who open it from outside your organization.</p>
 <p><strong>ChatGPT</strong> <a href="https://developers.openai.com/apps-sdk/mcp-apps-in-chatgpt">implements MCP Apps</a>, the open standard for an interface returned by an MCP server. It blocks nested frames by default (<code>frameDomains</code> allows origins), and needs <code>_meta.ui.domain</code> to publish an app.</p>
 <p><strong>Where they win.</strong> Your people already have accounts. The question is new: a general assistant writes any query, joins any tables and explains what it found, where BI Components asks for measures by dimensions your server knows. A data team maintains certified dashboards in Claude Data. Nothing in BI Components makes a model better at analysis.</p>
-<p><strong>Where BI Components wins.</strong> The dashboard leaves the assistant: saved on your server, it opens in your app for people with no Claude or ChatGPT account, and asks your engine again, as them. The figures come from your metrics engine (your retail calendar, your comparable stores), not from SQL the assistant writes on tables. And the assistants and your app ask the same engine, so the definitions and the rights live in one place.</p>
+<p><strong>Where BI Components wins.</strong> The dashboard leaves the assistant: saved on your server, it opens in your app for people with no Claude or ChatGPT account, and asks your engine again, as them. The figures come from your measures engine (your retail calendar, your comparable stores), not from SQL the assistant writes on tables. And the assistants and your app ask the same engine, so the definitions and the rights live in one place.</p>
 <h2 id="an-artifact-on-a-raw-connector">An artifact on a raw connector<a class="headerlink" href="#an-artifact-on-a-raw-connector" title="Permanent link">¶</a></h2>
 <p>The most direct substitute needs no library: the model writes an artifact with its own chart code, which calls the <code>query</code> tool of a connector. <a href="https://motherduck.com/docs/key-tasks/ai-and-motherduck/claude-artifacts/">MotherDuck documents it</a>: each viewer approves the tools and uses their own MotherDuck connection; such artifacts can only be shared within the Claude organization, and Pro and Max plans have no organization sharing.</p>
 <p>The differences are those of <a href="../build-it-yourself/#an-artifact-on-a-connector">an artifact on a connector</a>, on the page about building it yourself: free code with SQL in it, filters and comparisons to wire again in each artifact, and a page that runs in Claude only. A BI Components artifact holds names of measures, checked by your server, and the same HTML is a page of your app.</p>

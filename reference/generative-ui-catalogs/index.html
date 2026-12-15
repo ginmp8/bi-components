@@ -636,14 +636,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4084,7 +4084,7 @@
 </code></pre></div>
 <p><code>catalog</code> is an A2UI catalog document: <code>catalogId</code>, <code>instructions</code>, and one JSON Schema per component. Give it to your agent as any catalog: <code>Catalog.fromJson(catalog)</code> with <code>@a2ui/agent</code>, or the <code>instructions</code> in your own prompt.</p>
 <ul>
-<li><strong><code>measures</code></strong> is the JSON of a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>. <code>capabilities</code> (what your engine answers to <code>{ mode: 'capabilities' }</code>) or <code>dictionary</code> (<code>{ metrics, dimensions }</code>) work too. With them, the instructions end with your data dictionary, and the <code>measure</code> and <code>by</code> props take your names only (<code>$defs.Measure</code>, <code>$defs.Dimension</code>).</li>
+<li><strong><code>measures</code></strong> is the JSON of a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>. <code>capabilities</code> (what your engine answers to <code>{ mode: 'capabilities' }</code>) or <code>dictionary</code> (<code>{ measures, dimensions }</code>) work too. With them, the instructions end with your data dictionary, and the <code>measure</code> and <code>by</code> props take your names only (<code>$defs.Measure</code>, <code>$defs.Dimension</code>).</li>
 <li><strong><code>catalogId</code></strong>: give your own with your measures. The catalog is a contract, and yours is no longer the generic one.</li>
 <li>Without options, it is the generic catalog: <code>bi-components/a2ui/catalog.json</code> in the package, and <a href="https://unytics.io/bi-components/dist/bi-components.catalog.json">online</a> at its <code>catalogId</code>. Its instructions end with <code>{{DATA_DICTIONARY}}</code>, for you to replace.</li>
 </ul>

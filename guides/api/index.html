@@ -636,14 +636,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4299,14 +4299,14 @@
 <h3 id="named-measures-no-table">Named measures: no <code>table</code><a class="headerlink" href="#named-measures-no-table" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">bar-chart</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">by</span><span class="o">=</span><span class="s">"region"</span> <span class="na">compare</span><span class="o">=</span><span class="s">"year"</span><span class="p">&gt;</span>
 </code></pre></div>
-<p>sends <code>{ "mode": "semantic", "metrics": ["revenue"], "dimensions": ["region"], "period_comparison_method": "yoy", ... }</code>, with the filters and the period of the page. Each field, the attribute it comes from, and what your code answers: <a href="../../reference/query-contract/#from-a-tag-to-a-query">Your metrics engine: from a tag to a query</a>.</p>
+<p>sends <code>{ "mode": "semantic", "measures": ["revenue"], "dimensions": ["region"], "period_comparison_method": "yoy", ... }</code>, with the filters and the period of the page. Each field, the attribute it comes from, and what your code answers: <a href="../../reference/query-contract/#from-a-tag-to-a-query">Your measures engine: from a tag to a query</a>.</p>
 <h3 id="sql-expressions-table">SQL expressions: <code>table="..."</code><a class="headerlink" href="#sql-expressions-table" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">bar-chart</span> <span class="na">table</span><span class="o">=</span><span class="s">"stocks"</span> <span class="na">measure</span><span class="o">=</span><span class="s">"avg(stock_value)"</span> <span class="na">by</span><span class="o">=</span><span class="s">"company"</span> <span class="na">breakdown-by</span><span class="o">=</span><span class="s">"sector"</span> <span class="na">sort-by</span><span class="o">=</span><span class="s">"avg(stock_value) desc"</span> <span class="na">limit</span><span class="o">=</span><span class="s">"20"</span><span class="p">&gt;</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"table"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stocks"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"metrics"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"avg(stock_value)"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"avg(stock_value)"</span><span class="p">],</span>
 <span class="w">  </span><span class="nt">"dimensions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"company"</span><span class="p">],</span>
 <span class="w">  </span><span class="nt">"breakdown"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sector"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"breakdown_limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span>
@@ -4324,7 +4324,7 @@
 <p><code>param-*</code> attributes travel as they are, in both modes:</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">score-card</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">param-scope</span><span class="o">=</span><span class="s">"like_for_like"</span> <span class="na">param-with-tax</span><span class="p">&gt;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"semantic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"metrics"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"like_for_like"</span><span class="p">,</span><span class="w"> </span><span class="nt">"with_tax"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"semantic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"like_for_like"</span><span class="p">,</span><span class="w"> </span><span class="nt">"with_tax"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>The library carries <code>params</code> without interpreting them (they also keep two score cards apart when batching). A Host <strong>drops them unless it validates them</strong>, with <code>sanitizeParams</code>.</p>
 <h3 id="meta"><code>meta</code><a class="headerlink" href="#meta" title="Permanent link">¶</a></h3>
@@ -4332,7 +4332,7 @@
 <h2 id="source-api"><code>&lt;source-api&gt;</code><a class="headerlink" href="#source-api" title="Permanent link">¶</a></h2>
 <p>Sends the queries of a page to your server: <a href="../your-server/">Your server</a>.</p>
 <div class="highlight"><pre><span></span><code>POST &lt;url&gt;   { ...body, "queries": { "q1": query, "q2": query } }
-         -&gt;  { "answers": { "q1": { "rows": [...], "meta": {...} }, "q2": { "error": "Unknown metrics: margin" } } }
+         -&gt;  { "answers": { "q1": { "rows": [...], "meta": {...} }, "q2": { "error": "Unknown measures: margin" } } }
 </code></pre></div>
 <table>
 <thead>
@@ -4439,7 +4439,7 @@
 
 <span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ok</span><span class="p">,</span><span class="w"> </span><span class="nx">errors</span><span class="p">,</span><span class="w"> </span><span class="nx">warnings</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">validateDashboard</span><span class="p">(</span><span class="nx">html</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nx">setup</span><span class="o">:</span><span class="w"> </span><span class="s1">'sandbox'</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">dictionary</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">metrics</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'revenue'</span><span class="p">],</span><span class="w"> </span><span class="nx">dimensions</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'region'</span><span class="p">],</span><span class="w"> </span><span class="nx">attributes</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'city'</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">dictionary</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">measures</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'revenue'</span><span class="p">],</span><span class="w"> </span><span class="nx">dimensions</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'region'</span><span class="p">],</span><span class="w"> </span><span class="nx">attributes</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'city'</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
 <span class="w">  </span><span class="nx">tables</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">sales</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'date'</span><span class="p">,</span><span class="w"> </span><span class="s1">'region'</span><span class="p">,</span><span class="w"> </span><span class="s1">'revenue'</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
 <span class="p">});</span>
 </code></pre></div>
@@ -4457,7 +4457,7 @@
 </tr>
 <tr>
 <td><code>dictionary</code></td>
-<td><code>{ metrics, dimensions, attributes }</code>, each a list of names. The names used by the components without <code>table</code> are checked against it. <code>synonyms</code>, <code>{ turnover: "revenue" }</code>, is optional: a word of it gets its name suggested (<code>Did you mean "revenue"?</code>) before the closest spelling. <code>measuresDictionary(model)</code> of <code>src/measures.js</code> builds the whole dictionary from a <a href="../measures-and-sql/#a-file-of-measures">file of measures</a>.</td>
+<td><code>{ measures, dimensions, attributes }</code>, each a list of names. The names used by the components without <code>table</code> are checked against it. <code>synonyms</code>, <code>{ turnover: "revenue" }</code>, is optional: a word of it gets its name suggested (<code>Did you mean "revenue"?</code>) before the closest spelling. <code>measuresDictionary(model)</code> of <code>src/measures.js</code> builds the whole dictionary from a <a href="../measures-and-sql/#a-file-of-measures">file of measures</a>.</td>
 </tr>
 <tr>
 <td><code>tables</code></td>
@@ -4487,7 +4487,7 @@
 <span class="w">  </span><span class="nt">"line"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"tag"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bar-chart"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"attribute"</span><span class="p">:</span><span class="w"> </span><span class="s2">"measure"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;bar-chart&gt; needs a \"measure\" attribute. \"metric\" is not \"measure\". As in &lt;bar-chart measure=\"revenue, margin_rate\" by=\"region\" format=\"revenue:eur, margin_rate:pct:line:right\" sort-by=\"revenue desc\" limit=\"10\"&gt;&lt;/bar-chart&gt;"</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;bar-chart&gt; needs a \"measure\" attribute. \"measure\" is not \"measure\". As in &lt;bar-chart measure=\"revenue, margin_rate\" by=\"region\" format=\"revenue:eur, margin_rate:pct:line:right\" sort-by=\"revenue desc\" limit=\"10\"&gt;&lt;/bar-chart&gt;"</span>
 <span class="p">}</span>
 </code></pre></div>
 <table>
@@ -4696,7 +4696,7 @@
 </tbody>
 </table>
 <ul>
-<li><strong>Batching</strong>: queries for named measures without dimensions (score cards) that are identical apart from their metrics, issued within 4 ms, travel as one <code>QUERY_REQ</code> with all their metrics. Each caller gets back its own metric.</li>
+<li><strong>Batching</strong>: queries for named measures without dimensions (score cards) that are identical apart from their measures, issued within 4 ms, travel as one <code>QUERY_REQ</code> with all their measures. Each caller gets back its own measure.</li>
 <li><strong>Timeouts and replacement</strong>: a request times out after 30 s by default; a new query of a component replaces its previous one, whose late answer is ignored.</li>
 <li><strong>No flicker</strong>: theme or filter changes are pushed with <code>STATE_SYNC</code>; the frame is never reloaded.</li>
 </ul>

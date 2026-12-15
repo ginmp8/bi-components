@@ -636,14 +636,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4050,7 +4050,7 @@
 <p>React and Vue also have components of their own, <code>bi-components/react</code> and <code>bi-components/vue</code>: typed props and callbacks, nothing else. They are thin: each one writes its tag.</p>
 <p>The code on this page was run with Vite, in React 18 and 19, Vue 3 and Svelte 5 (SvelteKit 3).</p>
 <p><strong>Complete apps</strong>, in <a href="../../examples/code/react-static/">React</a>, in <a href="../../examples/code/vue-static/">Vue</a> and in <a href="../../examples/code/svelte-static/">SvelteKit</a>, two for each, with Vite: the components on a static source, and a sandboxed dashboard answered by a FastAPI server with the rights of the viewer. <a href="https://unytics.io/bi-components/examples/react-sandbox/">Open the React sandbox app</a> · <a href="https://unytics.io/bi-components/examples/vue-static/">Open the Vue static app</a> · <a href="https://unytics.io/bi-components/examples/svelte-static/">Open the SvelteKit static app</a></p>
-<p>In a documentation site built with React, the same components go in the pages: <a href="#docusaurus">Docusaurus</a>, with a <a href="../../examples/code/docusaurus/">site of metrics documentation</a> as an example.</p>
+<p>In a documentation site built with React, the same components go in the pages: <a href="#docusaurus">Docusaurus</a>, with a <a href="../../examples/code/docusaurus/">site of measures documentation</a> as an example.</p>
 <h2 id="react-and-vue-components">React and Vue components<a class="headerlink" href="#react-and-vue-components" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>bi-components
 </code></pre></div>
@@ -4385,13 +4385,13 @@ The figures below are read from <span class="sb">`orders.parquet`</span>, publis
 <p>Hugo and Jekyll take the same tags in the Markdown or the template of the page, and the script once in the layout, with a version.</p>
 <h3 id="docusaurus">Docusaurus<a class="headerlink" href="#docusaurus" title="Permanent link">¶</a></h3>
 <p>A page of <a href="https://docusaurus.io">Docusaurus</a> is MDX: use the React components of <code>bi-components/react</code>, inside a component of your site that declares the data of the page in <code>&lt;BrowserOnly&gt;</code>:</p>
-<div class="highlight"><span class="filename">docs/revenue.mdx</span><pre><span></span><code>&lt;Metrics&gt;
+<div class="highlight"><span class="filename">docs/revenue.mdx</span><pre><span></span><code>&lt;Measures&gt;
   &lt;ValueFilter dimension="channel" type="segmented" /&gt;
   &lt;ScoreCard measure="revenue" compare="year" sparkline="week" /&gt;
   &lt;LineChart measure="revenue" time="week" compare="year" /&gt;
-&lt;/Metrics&gt;
+&lt;/Measures&gt;
 </code></pre></div>
-<p><code>docusaurus build</code> renders each page in Node, where the components cannot run: never <code>import 'bi-components/components'</code> at the top of a file, and keep the figures out of the prerendered HTML. The <a href="../../examples/code/docusaurus/">example</a>, a site of metrics documentation (<a href="https://unytics.io/bi-components/examples/docusaurus/">live</a>), shows the whole site: <code>&lt;Metrics&gt;</code>, the light and dark switch, the filters of each page, the definitions read from the file of measures, and where ECharts is served from. Without React, the tags also work as they are in MDX, with the script in <code>scripts</code> of <code>docusaurus.config.js</code>.</p>
+<p><code>docusaurus build</code> renders each page in Node, where the components cannot run: never <code>import 'bi-components/components'</code> at the top of a file, and keep the figures out of the prerendered HTML. The <a href="../../examples/code/docusaurus/">example</a>, a site of measures documentation (<a href="https://unytics.io/bi-components/examples/docusaurus/">live</a>), shows the whole site: <code>&lt;Measures&gt;</code>, the light and dark switch, the filters of each page, the definitions read from the file of measures, and where ECharts is served from. Without React, the tags also work as they are in MDX, with the script in <code>scripts</code> of <code>docusaurus.config.js</code>.</p>
 <h3 id="markdoc">Markdoc<a class="headerlink" href="#markdoc" title="Permanent link">¶</a></h3>
 <p><a href="https://markdoc.dev">Markdoc</a> does not let HTML through: a <code>&lt;bar-chart&gt;</code> in a Markdoc page is shown as text. Write the tags as Markdoc tags instead, with the config of <code>bi-components/markdoc</code>:</p>
 <div class="highlight"><pre><span></span><code>{% score-card measure="revenue" compare=true /%}

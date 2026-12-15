@@ -636,14 +636,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4265,7 +4265,7 @@
 </tr>
 <tr>
 <td><code>dictionary</code></td>
-<td>Or the names alone: <code>{ metrics, dimensions, attributes, synonyms }</code>.</td>
+<td>Or the names alone: <code>{ measures, dimensions, attributes, synonyms }</code>.</td>
 </tr>
 <tr>
 <td><code>instructions</code></td>
@@ -4371,7 +4371,7 @@
 <p>Some mistakes of a model show nothing at all: a tag that does not exist (<code>&lt;scatter-plot&gt;</code>, for <code>&lt;scatter-chart&gt;</code>), a self-closed tag (<code>&lt;bar-chart ... /&gt;</code>, which swallows the rest of the page), an attribute that does not exist (<code>group-by</code>). <code>validateDashboard</code> reads the HTML and finds them before anyone sees the dashboard. Each problem says where, what and how to fix it.</p>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">validateDashboard</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'https://unytics.io/bi-components/dist/bi-components-host.js'</span><span class="p">;</span>
 
-<span class="kd">const</span><span class="w"> </span><span class="nx">dictionary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">metrics</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'revenue'</span><span class="p">,</span><span class="w"> </span><span class="s1">'orders'</span><span class="p">],</span><span class="w"> </span><span class="nx">dimensions</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'country'</span><span class="p">,</span><span class="w"> </span><span class="s1">'channel'</span><span class="p">],</span><span class="w"> </span><span class="nx">attributes</span><span class="o">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">};</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">dictionary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">measures</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'revenue'</span><span class="p">,</span><span class="w"> </span><span class="s1">'orders'</span><span class="p">],</span><span class="w"> </span><span class="nx">dimensions</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'country'</span><span class="p">,</span><span class="w"> </span><span class="s1">'channel'</span><span class="p">],</span><span class="w"> </span><span class="nx">attributes</span><span class="o">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">};</span>
 <span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">errors</span><span class="p">,</span><span class="w"> </span><span class="nx">warnings</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">validateDashboard</span><span class="p">(</span><span class="nx">html</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">setup</span><span class="o">:</span><span class="w"> </span><span class="s1">'sandbox'</span><span class="p">,</span><span class="w"> </span><span class="nx">dictionary</span><span class="w"> </span><span class="p">});</span>
 <span class="c1">// The model has no elements or attributes of its own: for it, these are mistakes</span>
 <span class="kd">const</span><span class="w"> </span><span class="nx">problems</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="nx">errors</span><span class="p">,</span><span class="w"> </span><span class="p">...</span><span class="nx">warnings</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">warning</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">[</span><span class="s1">'unknown-tag'</span><span class="p">,</span><span class="w"> </span><span class="s1">'unknown-attribute'</span><span class="p">].</span><span class="nx">includes</span><span class="p">(</span><span class="nx">warning</span><span class="p">.</span><span class="nx">code</span><span class="p">))];</span>

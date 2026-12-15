@@ -636,14 +636,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4085,7 +4085,7 @@
 
 <h1 id="many-apps-one-engine-the-detail">Many apps, one engine: the detail<a class="headerlink" href="#many-apps-one-engine-the-detail" title="Permanent link">¶</a></h1>
 <p>The guide: <a href="../../guides/platform/">Many apps, one engine</a>. This page holds the detail.</p>
-<p>This page is for the team that runs the metrics engine, and wants other teams to put dashboards in their apps without its help: a store app, a back office, an assistant. Each app team writes tags. Your team keeps five things in one place: the engine, the measures, the theme, the version and the checks.</p>
+<p>This page is for the team that runs the measures engine, and wants other teams to put dashboards in their apps without its help: a store app, a back office, an assistant. Each app team writes tags. Your team keeps five things in one place: the engine, the measures, the theme, the version and the checks.</p>
 <div class="highlight"><pre><span></span><code>                    ┌──────────────┐
   Store app    ───► │              │
   Back office  ───► │  /api/queries │ ───► your engine ───► warehouse
@@ -4143,7 +4143,7 @@
 <span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">StorePerformance</span><span class="p">({</span><span class="w"> </span><span class="nx">getToken</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
 <span class="w">    </span><span class="p">&lt;</span><span class="nt">Dashboard</span><span class="w"> </span><span class="na">onEvent</span><span class="o">=</span><span class="p">{(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">navigator</span><span class="p">.</span><span class="nx">sendBeacon</span><span class="p">(</span><span class="s1">'/api/events'</span><span class="p">,</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="p">...</span><span class="nx">event</span><span class="p">,</span><span class="w"> </span><span class="nx">app</span><span class="o">:</span><span class="w"> </span><span class="s1">'store-app'</span><span class="w"> </span><span class="p">}))}&gt;</span>
-<span class="w">      </span><span class="p">&lt;</span><span class="nt">SourceApi</span><span class="w"> </span><span class="na">url</span><span class="o">=</span><span class="s">"https://metrics.example.com/api/queries"</span><span class="w"> </span><span class="na">credentials</span><span class="o">=</span><span class="s">"include"</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">SourceApi</span><span class="w"> </span><span class="na">url</span><span class="o">=</span><span class="s">"https://measures.example.com/api/queries"</span><span class="w"> </span><span class="na">credentials</span><span class="o">=</span><span class="s">"include"</span>
 <span class="w">                 </span><span class="na">headers</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">authorization</span><span class="o">:</span><span class="w"> </span><span class="sb">`Bearer </span><span class="si">${</span><span class="nx">getToken</span><span class="p">()</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">})}</span><span class="w"> </span><span class="p">/&gt;</span>
 <span class="w">      </span><span class="p">&lt;</span><span class="nt">PeriodFilter</span><span class="w"> </span><span class="na">presets</span><span class="o">=</span><span class="s">"30d,90d,ytd"</span><span class="w"> </span><span class="na">default</span><span class="o">=</span><span class="s">"30d"</span><span class="w"> </span><span class="p">/&gt;</span>
 <span class="w">      </span><span class="p">&lt;</span><span class="nt">ScoreCard</span><span class="w"> </span><span class="na">title</span><span class="o">=</span><span class="s">"Revenue"</span><span class="w"> </span><span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span><span class="w"> </span><span class="na">compare</span><span class="o">=</span><span class="s">"year"</span><span class="w"> </span><span class="p">/&gt;</span>
@@ -4155,7 +4155,7 @@
 </li>
 <li>
 <p><strong>Check it in CI</strong>, against the names the engine knows:</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://metrics.example.com/api/queries<span class="w"> </span>-H<span class="w"> </span><span class="s1">'content-type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://measures.example.com/api/queries<span class="w"> </span>-H<span class="w"> </span><span class="s1">'content-type: application/json'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"queries": {"c": {"mode": "capabilities"}}}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.answers.c'</span><span class="w"> </span>&gt;<span class="w"> </span>capabilities.json
 npx<span class="w"> </span>bi-components<span class="w"> </span>validate<span class="w"> </span>src/pages/store-performance.html<span class="w"> </span>--setup<span class="w"> </span>backend<span class="w"> </span>--capabilities<span class="w"> </span>capabilities.json
 </code></pre></div>
@@ -4167,7 +4167,7 @@ npx<span class="w"> </span>bi-components<span class="w"> </span>validate<span cl
 </ol>
 <p>Nothing else is needed from your team. The rest of this page is what your team sets up once, so that these steps work.</p>
 <h2 id="one-endpoint-for-every-app">One endpoint for every app<a class="headerlink" href="#one-endpoint-for-every-app" title="Permanent link">¶</a></h2>
-<p>Every app sends its queries to the same address: <code>&lt;source-api url="https://metrics.example.com/api/queries"&gt;</code>. One endpoint means one place for the rules:</p>
+<p>Every app sends its queries to the same address: <code>&lt;source-api url="https://measures.example.com/api/queries"&gt;</code>. One endpoint means one place for the rules:</p>
 <ul>
 <li><strong>Who is looking.</strong> The engine reads the user from the session or the token, never from the page: see <a href="../../guides/your-server/#3-who-is-looking">Who is looking</a>. Apps on another domain use <code>credentials="include"</code> (cookies) or <code>headers</code> (a token), and the endpoint allows their origins with CORS.</li>
 <li><strong>What they may see.</strong> Row-level rules, in the engine, from the user. An app can narrow with <code>body</code> (a workspace, a store), never widen.</li>
@@ -4175,7 +4175,7 @@ npx<span class="w"> </span>bi-components<span class="w"> </span>validate<span cl
 </ul>
 <p>An app that shows dashboards written by a model (a <a href="../../guides/model-in-your-app/">sandbox</a>) calls the same endpoint from its <code>resolveQuery</code>. The <a href="../generative-ai/#the-conversation-loop">conversation loop</a> writes, checks and corrects those dashboards: give it the same measures, so every app's model knows the same names.</p>
 <div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">resolveQuery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">spec</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s1">'https://metrics.example.com/api/queries'</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s1">'https://measures.example.com/api/queries'</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s1">'POST'</span><span class="p">,</span><span class="w"> </span><span class="nx">credentials</span><span class="o">:</span><span class="w"> </span><span class="s1">'include'</span><span class="p">,</span>
 <span class="w">    </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'content-type'</span><span class="o">:</span><span class="w"> </span><span class="s1">'application/json'</span><span class="w"> </span><span class="p">},</span>
 <span class="w">    </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">queries</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">q</span><span class="o">:</span><span class="w"> </span><span class="nx">spec</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}),</span>
@@ -4274,7 +4274,7 @@ npx<span class="w"> </span>bi-components<span class="w"> </span>validate<span cl
 </code></pre></div>
 </li>
 <li>
-<p>Run the <a href="../query-contract/#test-your-engine">conformance suite</a> against the engine: <code>npx bi-components@1.17.0 test-engine https://metrics.example.com/api/queries</code>. It sends the queries the components send and checks each answer against the <a href="../query-contract/#the-contract">contract</a>.</p>
+<p>Run the <a href="../query-contract/#test-your-engine">conformance suite</a> against the engine: <code>npx bi-components@1.17.0 test-engine https://measures.example.com/api/queries</code>. It sends the queries the components send and checks each answer against the <a href="../query-contract/#the-contract">contract</a>.</p>
 </li>
 <li>Publish the new version in the README of the engine, with what apps must change.</li>
 </ol>

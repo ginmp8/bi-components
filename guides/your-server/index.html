@@ -636,14 +636,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4076,8 +4076,8 @@
 <p>The page has one <code>&lt;source-api url="/api/queries"&gt;</code>. The components of a render send their queries together; your server gives one answer per id, or an error shown in the component that asked.</p>
 <div class="highlight"><pre><span></span><code>POST /api/queries
 { "queries": {
-    "q1": { "mode": "semantic", "metrics": ["revenue"], "date_range": ["2026-09-01", "2026-11-29"] },
-    "q2": { "mode": "semantic", "metrics": ["revenue"], "dimensions": ["country"] } } }
+    "q1": { "mode": "semantic", "measures": ["revenue"], "date_range": ["2026-09-01", "2026-11-29"] },
+    "q2": { "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"] } } }
 
 200
 { "answers": {

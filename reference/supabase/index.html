@@ -636,14 +636,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/metrics-explorer/" class="md-nav__link">
+      <a href="../../examples/code/measures-explorer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metrics explorer · 1 · A
+    Measures explorer · 1 · A
   
 
     
@@ -4175,7 +4175,7 @@ supabase-js session
   |-- POST /rest/v1/rpc/bi_query -----&gt;|                                   |
   |   apikey: &lt;publishable key&gt;        | checks the JWT, then              |
   |   Authorization: Bearer &lt;user JWT&gt; | set role authenticated;           |
-  |   {"spec": {"metrics": [...]}}     | request.jwt.claims = its claims   |
+  |   {"spec": {"measures": [...]}}     | request.jwt.claims = its claims   |
   |                                    |-- bi.bi_query(spec) -------------&gt;|
   |                                    |   security invoker: as the user   |
   |                                    |   names -&gt; bi.measures (yours)    |
@@ -4302,7 +4302,7 @@ supabase-js session
 <p>On the orders of the examples, the answers are those of Cube and of the measures engine on the same queries: <a href="https://github.com/unytics/bi-components/blob/main/tests/supabase.test.mjs"><code>tests/supabase.test.mjs</code></a> runs the cases of <a href="https://github.com/unytics/bi-components/blob/main/tests/fixtures/cube_cases.json"><code>cube_cases.json</code></a> on Postgres in WebAssembly (PGlite), and CI runs them again through a real PostgREST 13 and Postgres 17. The conformance suite passes.</p>
 <h2 id="bibi_query-directly"><code>bi.bi_query</code>, directly<a class="headerlink" href="#bibi_query-directly" title="Permanent link">¶</a></h2>
 <p>The function takes one simple query (the <a href="../write-a-connector/#a-simple-query">definition</a>) and returns one <code>jsonb</code> value:</p>
-<div class="highlight"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="n">bi</span><span class="p">.</span><span class="n">bi_query</span><span class="p">(</span><span class="s1">'{"metrics": ["revenue"], "dimensions": ["country"], "date_granularity": "month",</span>
+<div class="highlight"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="n">bi</span><span class="p">.</span><span class="n">bi_query</span><span class="p">(</span><span class="s1">'{"measures": ["revenue"], "dimensions": ["country"], "date_granularity": "month",</span>
 <span class="s1">                     "date_range": ["2026-01-01", "2026-03-31"], "order": [["date", "asc"]], "limit": 100}'</span><span class="p">);</span>
 <span class="c1">-- {"rows": [{"date": "2026-01-01", "country": "Belgium", "revenue": 3755.71}, ...], "row_count": 15, "truncated": false}</span>
 </code></pre></div>

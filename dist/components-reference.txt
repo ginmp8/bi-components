@@ -219,8 +219,8 @@ Shared attributes: table, measure, sort-by, limit, format, title, where, date-co
 - time (day | week | month | quarter | year): One line chart per grain: time="month", or time="week, month". With table, on the date column.
 - horizontal: as <bar-chart>.
 
-<metrics-explorer measure="revenue, orders, avg_order_value" by="country, channel, category" compare="previous"></metrics-explorer>
-<metrics-explorer>: Explores every measure by every dimension: key figures and their trend, a leaderboard per dimension with changes and shares, the table of a dimension, a measure over time. A click filters the page.
+<measures-explorer measure="revenue, orders, avg_order_value" by="country, channel, category" compare="previous"></measures-explorer>
+<measures-explorer>: Explores every measure by every dimension: key figures and their trend, a leaderboard per dimension with changes and shares, the table of a dimension, a measure over time. A click filters the page.
 Shared attributes: table, format, title, where, date-column.
 - measure: Several measures; without it, every one the engine declares (count(*) with table).
 - by: A leaderboard per dimension; without it, every one the engine declares (the text columns with table).
