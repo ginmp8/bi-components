@@ -4737,7 +4737,7 @@ bi-components<span class="w"> </span>render<span class="w"> </span>page.html<spa
 </code></pre></div>
 <p>The steps one by one, for a host that runs the queries itself:</p>
 <div class="highlight"><pre><span></span><code><span class="n">plan</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">plan</span><span class="p">(</span><span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="s2">"Europe/Paris"</span><span class="p">)</span>
-<span class="n">answers</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">answers</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">)</span>        <span class="c1"># or plan.answers(run), or plan.answers({key: result}, errors={key: message})</span>
+<span class="n">answers</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">answers</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">)</span>        <span class="c1"># or plan.answers_from(run), or plan.answers_from_results({key: result}, errors={key: message})</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">answers</span><span class="p">,</span> <span class="n">link</span><span class="o">=</span><span class="s2">"https://example.com/dashboards/sales"</span><span class="p">)</span>
 </code></pre></div>
 <table>
@@ -4749,20 +4749,28 @@ bi-components<span class="w"> </span>render<span class="w"> </span>page.html<spa
 </thead>
 <tbody>
 <tr>
-<td><code>artifact.plan(only=None, *, today, timezone)</code></td>
-<td>The <code>Plan</code> (the outputs named in <code>only</code>, or all): <code>as_of</code>, <code>state</code>, <code>queries</code> (<code>Query(key, spec, components)</code>), <code>outputs</code>.</td>
+<td><code>artifact.plan(*, outputs=None, today=None, timezone=None)</code></td>
+<td>The <code>Plan</code> (the outputs named in <code>outputs</code>, or all): <code>as_of</code>, <code>state</code>, <code>queries</code> (<code>Query(key, spec, components)</code>), <code>outputs</code>.</td>
 </tr>
 <tr>
-<td><code>plan.answers(source, *, rights=None, errors, frozen_by, computed_at)</code></td>
-<td>The answers file. <code>source</code>: an <code>Engine</code> (each query answered by <code>engine.query(spec, rights)</code>), a function <code>run(spec)</code>, or your own results by key; a query that raises is written in <code>errors</code>.</td>
+<td><code>plan.answers(engine, *, rights, frozen_by=None, computed_at=None)</code></td>
+<td>The answers file, each query answered by <code>engine.query(spec, rights=rights)</code>. A query that raises is written in <code>errors</code> as "Query failed", what a reader of the output may see; the exception goes to the log (logger <code>bi_components</code>).</td>
 </tr>
 <tr>
-<td><code>plan.render(answers, only=None, *, link, link_hosts, allow_errors, today, timezone, lang, now)</code></td>
+<td><code>plan.answers_from(run, *, frozen_by=None, computed_at=None)</code></td>
+<td>The same from your function <code>run(spec) -&gt; {"rows", "meta"}</code>, which applies the rights itself.</td>
+</tr>
+<tr>
+<td><code>plan.answers_from_results(results, *, errors=None, frozen_by=None, computed_at=None)</code></td>
+<td>The same from your own results by key, and your own <code>errors</code> by key: write messages a reader may see.</td>
+</tr>
+<tr>
+<td><code>plan.render(answers, *, outputs=None, link, link_hosts, allow_errors, today, timezone, lang, now)</code></td>
 <td>The <code>RenderResult</code>: <code>ok</code>, <code>files</code>, <code>report</code>, <code>messages</code>, <code>outputs</code>, and <code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code>. <code>write(folder)</code> writes every file; <code>send(deliveries)</code> sends them (<a href="../python/#channels">channels</a>).</td>
 </tr>
 <tr>
-<td><code>Artifact(html=html).render(engine, only=None, *, rights, ...)</code></td>
-<td>Plan, answer with the engine and render. <code>rights</code> is required (<code>rights=None</code>: every row). Each query takes the path of a query of a page: <code>engine.query(spec, rights)</code>, which checks it (<code>sanitize_spec</code>) and applies <code>rights</code> (<code>restrict_filters</code>). <code>artifact.outputs</code> lists the outputs it declares.</td>
+<td><code>Artifact(html=html).render(engine, *, rights, outputs=None, ...)</code></td>
+<td>Plan, answer with the engine and render. <code>rights</code> is required (<a href="../python/#rights">Rights</a>: <code>rights=None</code> reads every row). Each query takes the path of a query of a page: <code>engine.query(spec, rights=rights)</code>, which checks it (<code>sanitize_spec</code>) and applies <code>rights</code> (<code>restrict_filters</code>). The outputs say "Query failed" for a query that failed; <code>result.query_errors</code> gives the host the exception of each, by query key. <code>artifact.outputs</code> lists the outputs it declares.</td>
 </tr>
 </tbody>
 </table>
