@@ -81,6 +81,7 @@ export async function launch() {
   // BROWSER=chromium (default) | firefox | webkit
   const browser = await playwright[process.env.BROWSER || 'chromium'].launch();
   const context = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
+  await context.addInitScript(COUNT_RENDERS);
   const resolveVendor = await vendorFiles();
   if (resolveVendor) {
     await context.route('https://cdn.jsdelivr.net/**', (route) => {
@@ -99,15 +100,28 @@ export async function launch() {
 }
 
 // The third parties a page of the built site loads (docs/site_theme_overrides/main.html, the theme): the audience
-// measurement (Plausible) and the fonts (Google Fonts). Out of the test: answered here, empty, so that the answer of a
+// measurement (Plausible), the fonts (Google Fonts) and the API of GitHub: the facts of the repository in the header
+// (its stars, its latest release) and the example of the stars of a repository (conference-proposals), which the API
+// refuses the runners of CI once their quota is spent. Out of the test: answered here, empty, so that the answer of a
 // host outside (a 403 from a runner it refuses) is never a console error of the page.
-export const SITE_THIRD_PARTIES = /^https:\/\/(plausible\.io|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+export const SITE_THIRD_PARTIES = /^https:\/\/(plausible\.io|fonts\.googleapis\.com|fonts\.gstatic\.com|api\.github\.com)\//;
 
 export async function stubSiteThirdParties(context) {
   await context.route(SITE_THIRD_PARTIES, (route) => {
     const { hostname, pathname } = new URL(route.request().url());
     if (hostname === 'fonts.googleapis.com') {
       return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
+    }
+    if (hostname === 'api.github.com') {
+      // A repository, its latest release, its stars by week; anything else an empty object, said in the log
+      const answer = /^\/repos\/[^/]+\/[^/]+$/.test(pathname) ? { stargazers_count: 0, forks_count: 0 }
+        : /^\/repos\/[^/]+\/[^/]+\/releases\/latest$/.test(pathname) ? { tag_name: 'v0.0.0', name: 'v0.0.0' }
+        : /^\/repos\/[^/]+\/[^/]+\/stargazers(\/history)?$/.test(pathname) ? []
+        : null;
+      if (answer === null) {
+        console.log(`  api.github.com stubbed with {}: ${pathname}`);
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(answer ?? {}) });
     }
     if (hostname === 'plausible.io' && pathname.endsWith('.js')) {
       return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
@@ -125,6 +139,43 @@ export function logFailedResponses(context) {
     }
   });
 }
+
+// In every page and frame, before its scripts: the renders of the components still running (window.bicRendering),
+// for `settle`. A component is any custom element with a `render` method; its render may be async (a query, the
+// drawing of a chart, a library loaded on demand).
+const COUNT_RENDERS = () => {
+  if (!window.customElements || window.bicRendering !== undefined) {
+    return;
+  }
+  window.bicRendering = 0;
+  const define = customElements.define.bind(customElements);
+  const wrapped = new WeakSet();
+  customElements.define = (name, element, options) => {
+    for (let proto = element?.prototype; proto && proto !== HTMLElement.prototype; proto = Object.getPrototypeOf(proto)) {
+      const own = Object.getOwnPropertyDescriptor(proto, 'render');
+      if (own && typeof own.value === 'function' && !wrapped.has(own.value)) {
+        const render = own.value;
+        const counted = function (...args) {
+          window.bicRendering += 1;
+          let result;
+          try {
+            result = render.apply(this, args);
+          }
+          catch (error) {
+            window.bicRendering -= 1;
+            throw error;
+          }
+          const over = () => { window.bicRendering -= 1; };
+          Promise.resolve(result).then(over, over);
+          return result;
+        };
+        wrapped.add(counted);
+        Object.defineProperty(proto, 'render', { ...own, value: counted });
+      }
+    }
+    return define(name, element, options);
+  };
+};
 
 // Opens a page and records everything that goes wrong in it (console errors, exceptions, failed requests).
 export async function open(context, url) {
@@ -174,10 +225,26 @@ export const HELPERS = () => {
   };
 };
 
+// Every component is in a final state and its render over (its chart drawn), and still so 150 ms later: a change may
+// reach the frame a moment after the action that made it (a message of the Host). The animations of the charts are
+// not waited for (clickChart waits for them before it takes a point). In a frame the init script of the context did
+// not reach (window.bicRendering undefined), a fixed wait instead.
 export async function settle(frame, timeout = 60000) {
   await frame.evaluate(HELPERS);
   await frame.waitForFunction(() => window.bic.settled(), null, { timeout });
-  await frame.waitForTimeout(350);  // chart animations
+  if (await frame.evaluate(() => window.bicRendering === undefined)) {
+    await frame.waitForTimeout(350);
+    return;
+  }
+  await frame.evaluate(() => { window.bicQuietSince = null; });
+  await frame.waitForFunction(() => {
+    if (!window.bic.settled() || window.bicRendering !== 0) {
+      window.bicQuietSince = null;
+      return false;
+    }
+    window.bicQuietSince ??= performance.now();
+    return performance.now() - window.bicQuietSince >= 150;
+  }, null, { timeout, polling: 20 });
 }
 
 // The frame holding the dashboard: it is nested in the frame given by the Host (see embedDashboard).
