@@ -1176,7 +1176,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../examples/code/outputs-chat/" class="md-nav__link">
+      <a href="../../examples/code/outputs-google-chat/" class="md-nav__link">
         
   
   
@@ -4442,7 +4442,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">render_with_engine</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">render_with_engine</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="p">{</span><span class="s2">"store"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"M001"</span><span class="p">]},</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="s2">"Europe/Paris"</span><span class="p">)</span>
-<span class="n">result</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"out/"</span><span class="p">)</span>                       <span class="c1"># email.eml, teams.json, slack.json, chat.json, *.xlsx, *.png</span>
+<span class="n">result</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"out/"</span><span class="p">)</span>                       <span class="c1"># email.eml, teams.json, slack.json, google_chat.json, *.xlsx, *.png</span>
 <span class="n">message</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">email</span><span class="o">.</span><span class="n">to_mime</span><span class="p">(</span><span class="n">sender</span><span class="o">=</span><span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"team@example.com"</span><span class="p">])</span>
 </code></pre></div>
 <table>
@@ -4463,7 +4463,7 @@
 </tr>
 <tr>
 <td><code>render(html, answers, ...)</code></td>
-<td><code>RenderResult</code>: <code>ok</code>, <code>files</code>, <code>report</code>, <code>messages</code>, and <code>email</code>, <code>teams</code>, <code>slack</code>, <code>chat</code> by name.</td>
+<td><code>RenderResult</code>: <code>ok</code>, <code>files</code>, <code>report</code>, <code>messages</code>, and <code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code> by name.</td>
 </tr>
 <tr>
 <td><code>render_with_engine(html, engine, ...)</code></td>
@@ -4501,7 +4501,7 @@
 <tbody>
 <tr>
 <td><code>SlackWebhook(url)</code>, <code>TeamsWebhook(url)</code>, <code>GoogleChatWebhook(url)</code></td>
-<td>Post a card (<code>result.slack</code>, <code>teams</code>, <code>chat</code>) to a webhook: <code>hooks.slack.com</code>; the workflows of Teams on <code>*.environment.api.powerplatform.com</code> (Power Automate) or <code>*.logic.azure.com</code> (Logic Apps); <code>chat.googleapis.com</code>. https only, the address checked when the channel is made, 10 s, no redirect, 100 KB at most. <code>webhook(kind, url)</code> picks the class.</td>
+<td>Post a card (<code>result.slack</code>, <code>teams</code>, <code>google_chat</code>) to a webhook: <code>hooks.slack.com</code>; the workflows of Teams on <code>*.environment.api.powerplatform.com</code> (Power Automate) or <code>*.logic.azure.com</code> (Logic Apps); <code>chat.googleapis.com</code>. https only, the address checked when the channel is made, 10 s, no redirect, 100 KB at most. <code>webhook(kind, url)</code> picks the class.</td>
 </tr>
 <tr>
 <td><code>SlackBot(token, channel, thread_ts=None)</code></td>

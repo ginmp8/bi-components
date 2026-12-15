@@ -44,7 +44,7 @@ Write the dashboard once, then one output tag per channel. Your server renders t
 <output-email subject="Monthly sales · {period}" include="#revenue, #countries" attach="#data"></output-email>
 <output-teams include="#revenue, #countries"></output-teams>
 <output-slack include="#revenue, #countries"></output-slack>
-<output-chat include="#revenue, #countries"></output-chat>
+<output-google-chat include="#revenue, #countries"></output-google-chat>
 ```
 
 - **Native in each channel**: charts in Teams and Slack, images in the email, every row in Excel.
@@ -57,7 +57,7 @@ Write the dashboard once, then one output tag per channel. Your server renders t
 <a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-email" title="Open the Email tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-email.jpg#only-light" alt="The email: key figures and a chart image" loading="lazy"><img src="assets/examples/outputs-email-dark.jpg#only-dark" alt="The email: key figures and a chart image" loading="lazy"></span><span>Email</span></a>
 <a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-teams" title="Open the Teams tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-teams.jpg#only-light" alt="The Teams card: three key figures and revenue by country" loading="lazy"><img src="assets/examples/outputs-teams-dark.jpg#only-dark" alt="The Teams card: three key figures and revenue by country" loading="lazy"></span><span>Teams</span></a>
 <a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-slack" title="Open the Slack tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-slack.jpg#only-light" alt="The Slack message: key figures and a chart" loading="lazy"><img src="assets/examples/outputs-slack-dark.jpg#only-dark" alt="The Slack message: key figures and a chart" loading="lazy"></span><span>Slack</span></a>
-<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-chat" title="Open the Google Chat tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-chat.jpg#only-light" alt="The Google Chat card: key figures and text bars" loading="lazy"><img src="assets/examples/outputs-chat-dark.jpg#only-dark" alt="The Google Chat card: key figures and text bars" loading="lazy"></span><span>Google Chat</span></a>
+<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-google-chat" title="Open the Google Chat tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-google-chat.jpg#only-light" alt="The Google Chat card: key figures and text bars" loading="lazy"><img src="assets/examples/outputs-google-chat-dark.jpg#only-dark" alt="The Google Chat card: key figures and text bars" loading="lazy"></span><span>Google Chat</span></a>
 <a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-xlsx" title="Open the Excel tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-xlsx.jpg#only-light" alt="The Excel file, drawn as a spreadsheet" loading="lazy"><img src="assets/examples/outputs-xlsx-dark.jpg#only-dark" alt="The Excel file, drawn as a spreadsheet" loading="lazy"></span><span>Excel</span></a>
 </div>
 </div>
@@ -367,13 +367,13 @@ Block Kit blocks for a Slack app (a bot): the key figures as fields, two native 
 </div>
 
 <div class="ex-card" markdown>
-[![Monthly sales in Google Chat](../assets/examples/outputs-chat.jpg#only-light){ loading=lazy }![Monthly sales in Google Chat](../assets/examples/outputs-chat-dark.jpg#only-dark){ loading=lazy }](https://unytics.io/bi-components/examples/playground/?c=outputs-chat)
+[![Monthly sales in Google Chat](../assets/examples/outputs-google-chat.jpg#only-light){ loading=lazy }![Monthly sales in Google Chat](../assets/examples/outputs-google-chat-dark.jpg#only-dark){ loading=lazy }](https://unytics.io/bi-components/examples/playground/?c=outputs-google-chat)
 <div class="ex-card__body" markdown>
 **Monthly sales in Google Chat** <span class="ex-card__tag">2 · B</span>
 
 A Google Chat card (cardsV2), text only: the key figures, the charts as text bars, a tab group as collapsible sections.
 
-[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-chat){ .md-button .md-button--primary } [How it is built](../examples/code/outputs-chat.md){ .md-button }
+[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-google-chat){ .md-button .md-button--primary } [How it is built](../examples/code/outputs-google-chat.md){ .md-button }
 </div>
 </div>
 
@@ -1261,7 +1261,7 @@ One HTML document holds a dashboard and, after it, one output tag per channel: a
 | [Email](https://unytics.io/bi-components/examples/playground/?c=outputs-email) | Tables, two charts as images, the Excel file and a chart attached | [Code](../code/outputs-email.md) |
 | [Teams](https://unytics.io/bi-components/examples/playground/?c=outputs-teams) | An Adaptive Card with native charts, a tab group as buttons | [Code](../code/outputs-teams.md) |
 | [Slack](https://unytics.io/bi-components/examples/playground/?c=outputs-slack) | Key figures, two native charts, a table | [Code](../code/outputs-slack.md) |
-| [Google Chat](https://unytics.io/bi-components/examples/playground/?c=outputs-chat) | Key figures, text bars, collapsible sections | [Code](../code/outputs-chat.md) |
+| [Google Chat](https://unytics.io/bi-components/examples/playground/?c=outputs-google-chat) | Key figures, text bars, collapsible sections | [Code](../code/outputs-google-chat.md) |
 | [Excel](https://unytics.io/bi-components/examples/playground/?c=outputs-xlsx) | A sheet per component, a detail for the file only | [Code](../code/outputs-xlsx.md) |
 | [PNG](https://unytics.io/bi-components/examples/playground/?c=outputs-png) | One chart as an image | [Code](../code/outputs-png.md) |
 | [Commentary](https://unytics.io/bi-components/examples/playground/?c=outputs-commentary) | A `<bi-markdown>` text with its `<bi-value>` figures, in the email, Teams, Slack and Google Chat | [Text](../../components.md#text) |
@@ -1459,19 +1459,19 @@ npx bi-components render page.html --answers answers.json --out out/
 ---
 
 Page: Google Chat · 2 · B
-Address: https://unytics.io/bi-components/examples/code/outputs-chat/
+Address: https://unytics.io/bi-components/examples/code/outputs-google-chat/
 
 # Monthly sales in Google Chat
 
 A Google Chat card (cardsV2), text only: the key figures, the charts as text bars, a tab group as collapsible sections.
 
-[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-chat) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
+[Open live](https://unytics.io/bi-components/examples/playground/?c=outputs-google-chat) · [Server side: render.py](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) · [The dashboard](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) · [Every output](https://unytics.io/bi-components/examples/outputs/) · [Guide](https://unytics.io/bi-components/guides/outputs/)
 
 ## How it works
 
-`<output-chat>` writes `chat.json`, the body a webhook of a space takes. Google Chat draws no chart and takes no image here: a bar chart becomes ten text bars at most. [Google Chat](https://unytics.io/bi-components/guides/outputs-google-chat/) says how to post it.
+`<output-google-chat>` writes `google_chat.json`, the body a webhook of a space takes. Google Chat draws no chart and takes no image here: a bar chart becomes ten text bars at most. [Google Chat](https://unytics.io/bi-components/guides/outputs-google-chat/) says how to post it.
 
-The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-chat`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_CHAT` in `record.py`, recorded in `data/`). Nothing is sent.
+The dashboard is a recorded conversation of the [playground](https://unytics.io/bi-components/examples/code/server/), `outputs-google-chat`: the example server answers its queries on the sample orders, and the panel shows a tab per output, rendered from those answers with the code of `bi-components render`. Its **Code** tab shows the tags (`OUTPUTS_GOOGLE_CHAT` in `record.py`, recorded in `data/`). Nothing is sent.
 
 ## Render it on a server
 
@@ -1479,7 +1479,7 @@ From the root of the repository, in Python, with no Node: `render.py` plans the 
 
 ```bash
 pip install bi-components duckdb
-python docs/examples/outputs/render.py chat --today 2026-12-01   # out/chat/
+python docs/examples/outputs/render.py google-chat --today 2026-12-01   # out/google-chat/
 ```
 
 In Node, with the dashboard saved as `page.html` (the **Code** tab of the playground):
@@ -1495,7 +1495,7 @@ npx bi-components render page.html --answers answers.json --out out/
 | File | Role |
 |---|---|
 | [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py) | The server side, in Python: plan, answer with DuckDB, render, write |
-| [`record.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) | The dashboard, `OUTPUTS_CHAT`, as the playground saves it |
+| [`record.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py) | The dashboard, `OUTPUTS_GOOGLE_CHAT`, as the playground saves it |
 | [`server/`](https://unytics.io/bi-components/examples/code/server/) | The example server of the playground: its Host shows the tabs of the outputs |
 
 ---
@@ -5212,7 +5212,7 @@ Address: https://unytics.io/bi-components/guides/outputs-google-chat/
 
 # Google Chat: post an output in a space
 
-`<output-chat>` writes `chat.json`: `{ text, cardsV2 }`, the body a webhook of a Google Chat space takes. Google Chat draws no chart, and a card from a webhook shows no image of yours: the key figures are `decoratedText`, a bar chart becomes text bars (`▇▇▇▇▇▇ €19,114`, ten at most), a line a short text of its trend, a table a grid of 10 rows and 3 columns, a tab group collapsible sections.
+`<output-google-chat>` writes `google_chat.json`: `{ text, cardsV2 }`, the body a webhook of a Google Chat space takes. Google Chat draws no chart, and a card from a webhook shows no image of yours: the key figures are `decoratedText`, a bar chart becomes text bars (`▇▇▇▇▇▇ €19,114`, ten at most), a line a short text of its trend, a table a grid of 10 rows and 3 columns, a tab group collapsible sections.
 
 ## Two ways to deliver it
 
@@ -5236,8 +5236,8 @@ import os
 from bi_components.channels import GoogleChatWebhook
 from bi_components.outputs import render_with_engine
 
-result = render_with_engine(html, engine, "chat", rights=rights_of_the_space)
-print(GoogleChatWebhook(os.environ["CHAT_WEBHOOK_URL"]).send(result.chat))   # SendResult(ok=True, message='Sent to Google Chat')
+result = render_with_engine(html, engine, "google_chat", rights=rights_of_the_space)
+print(GoogleChatWebhook(os.environ["CHAT_WEBHOOK_URL"]).send(result.google_chat))   # SendResult(ok=True, message='Sent to Google Chat')
 ```
 
 ## A Chat app
@@ -5257,7 +5257,7 @@ import json, os
 from bi_components.channels import GoogleChatApp
 
 app = GoogleChatApp(json.loads(os.environ["CHAT_SERVICE_ACCOUNT"]), "spaces/AAAA…", thread_key="weekly-sales", name="sales")
-print(app.send(result.chat))   # a token for the scope chat.bot, then spaces.messages.create
+print(app.send(result.google_chat))   # a token for the scope chat.bot, then spaces.messages.create
 ```
 
 `thread_key` posts each week in the same thread. With google-auth or workload identity, give `token=` a function that returns an access token instead of the key.
@@ -5278,11 +5278,11 @@ Send once by hand from your server, then schedule it. The message of `SendResult
 - 32,000 bytes and 100 widgets at most: the render refuses a larger card.
 - Texts of the data are escaped for the HTML subset of Google Chat; a link is a button when it is an `https` address.
 
-Check a card in the [Card Builder](https://addons.gsuite.google.com/uikit/builder): the Chat tab of a page draws an approximate preview of the message; its **Code** view copies the `card` of `cardsV2`, what the Builder takes (or, under **Message**, `chat.json`). Paste the card there for the exact rendering. The [reference](../reference/outputs.md#limits) lists every limit.
+Check a card in the [Card Builder](https://addons.gsuite.google.com/uikit/builder): the Google Chat tab of a page draws an approximate preview of the message; its **Code** view copies the `card` of `cardsV2`, what the Builder takes (or, under **Message**, `google_chat.json`). Paste the card there for the exact rendering. The [reference](../reference/outputs.md#limits) lists every limit.
 
 ## Send it from your server
 
-BI Components renders and never sends: your server renders with [`render_with_engine`](../reference/python.md) and posts the `payload` of the card, on a schedule or on demand. In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-chat), **Schedule** in the header of the panel does it on its server; **Send now** runs the same render and send at once, to a destination of the server or the webhook of a space you paste (step 1), used for that send only.
+BI Components renders and never sends: your server renders with [`render_with_engine`](../reference/python.md) and posts the `payload` of the card, on a schedule or on demand. In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-google-chat), **Schedule** in the header of the panel does it on its server; **Send now** runs the same render and send at once, to a destination of the server or the webhook of a space you paste (step 1), used for that send only.
 
 ---
 
@@ -5619,7 +5619,7 @@ Every tag, with its attributes. The tags are the same in the three [setups](guid
 | [Layout](#layout) | `<tab-group>` |
 | [Data sources](#data-sources) | `<source-table>` `<source-view>` `<source-api>` `<source-cube>` `<source-supabase>` |
 | [Explore a table](#explore-a-table) | `<metrics-explorer>` `<bar-chart-grid>` `<tables-list>` `<table-columns>` |
-| [Outputs](#outputs) | `<output-email>` `<output-teams>` `<output-slack>` `<output-chat>` `<output-xlsx>` `<output-png>` |
+| [Outputs](#outputs) | `<output-email>` `<output-teams>` `<output-slack>` `<output-google-chat>` `<output-xlsx>` `<output-png>` |
 
 The examples of this page are live. They form one dashboard, a page on a [CSV file](guides/on-a-file.md) of orders: click a bar, a slice or a row and everything else on the page is filtered. Each example has its HTML in the next tab, and the reference of each tag is in the boxes that open on a click.
 
@@ -6985,7 +6985,7 @@ The same page can also be sent: as an email, a Microsoft Teams card, a Slack mes
 <output-email include="#kpis, #countries" subject="Weekly sales · {period}" preheader="Revenue by country" attach="#data, #chart" link="https://example.com/sales" max-rows="25" lang="en" timezone="Europe/Paris"></output-email>
 <output-teams include="#kpis, #countries" title="Weekly sales"></output-teams>
 <output-slack include="#kpis, #countries" text="Weekly sales · {period}"></output-slack>
-<output-chat include="#kpis, #countries"></output-chat>
+<output-google-chat include="#kpis, #countries"></output-google-chat>
 ```
 
 ??? info "Attributes of the output tags"
@@ -6994,14 +6994,14 @@ The same page can also be sent: as an email, a Microsoft Teams card, a Slack mes
     | `include` | all | What the output takes: selectors separated by commas (a tag, `#id`, `.class`, `[attr]`, and descendants), in the order of the page. Without it, the whole page. |
     | `title` | all | The heading of the card or mail, the name of a file: the first `<h1>` by default. |
     | `link` | all | The https address of "Open the dashboard". |
-    | `max-rows` | all | Rows of each `<data-table>`: email 25, Teams 10, Slack 20, Chat 10 by default. |
+    | `max-rows` | all | Rows of each `<data-table>`: email 25, Teams 10, Slack 20, Google Chat 10 by default. |
     | `lang`, `timezone` | all | The language of the texts, and the IANA zone of "today", of the period and of "Data at". |
     | `subject`, `preheader`, `attach` | `<output-email>` | The subject, the text shown after it, and the `#id`s of `<output-xlsx>` and `<output-png>` to attach. |
     | `text` | `<output-slack>` | The notification text. |
     | `file-name` | `<output-xlsx>`, `<output-png>` | The name of the file, without extension. |
     | `width` | `<output-png>` | The width of each image, 300 to 2000 pixels (1200). |
 
-    In `subject`, `title`, `text`, `file-name` and `preheader`, `{period}`, `{as_of}` and `{title}` are replaced when the output is rendered. `for="xlsx"` (or `dashboard`, `email`, `teams`, `slack`, `chat`, `png`, the `#id` of an output) on any element keeps it to those outputs. Filters are frozen at their default. Every attribute, the validator's messages and the limits of each channel: [Outputs reference](reference/outputs.md).
+    In `subject`, `title`, `text`, `file-name` and `preheader`, `{period}`, `{as_of}` and `{title}` are replaced when the output is rendered. `for="xlsx"` (or `dashboard`, `email`, `teams`, `slack`, `google_chat`, `png`, the `#id` of an output) on any element keeps it to those outputs. Filters are frozen at their default. Every attribute, the validator's messages and the limits of each channel: [Outputs reference](reference/outputs.md).
 
 ## Attributes of every component
 
@@ -7762,14 +7762,14 @@ The guide: [One dashboard, every output](../guides/outputs.md). This page holds 
 
 ## The tags
 
-An output tag is a direct child of the page (or of `<bi-dashboard>`), after the content. It draws nothing in the dashboard and has no content. One `<output-email>`, `<output-teams>`, `<output-slack>` and `<output-chat>` per page; as many `<output-xlsx>` and `<output-png>` as you like, each with its `id`.
+An output tag is a direct child of the page (or of `<bi-dashboard>`), after the content. It draws nothing in the dashboard and has no content. One `<output-email>`, `<output-teams>`, `<output-slack>` and `<output-google-chat>` per page; as many `<output-xlsx>` and `<output-png>` as you like, each with its `id`.
 
 | Tag | Gives | Files of a render |
 |---|---|---|
 | `<output-email>` | An email: key figures and tables as text, charts as PNG images by `cid:`, files of other outputs attached. | `email.eml`, `email.html`, `email/chart-N.png` |
 | `<output-teams>` | A Microsoft Teams card: Adaptive Card 1.5, with the charts Teams draws (`Chart.*`). | `teams.json` (the card), `teams.message.json` (for a Workflows webhook) |
 | `<output-slack>` | A Slack message for a bot: Block Kit, with the charts (`data_visualization`) and tables (`table`) Slack draws. No image. | `slack.json` (`{ text, blocks }`) |
-| `<output-chat>` | A Google Chat card (`cardsV2`): key figures, charts as text bars, tables as grids. No image. | `chat.json` (`{ text, cardsV2 }`) |
+| `<output-google-chat>` | A Google Chat card (`cardsV2`): key figures, charts as text bars, tables as grids. No image. | `google_chat.json` (`{ text, cardsV2 }`) |
 | `<output-xlsx>` | An Excel file: a sheet per chart or table, with every row, the key figures, an About sheet. | `<file-name>.xlsx` |
 | `<output-png>` | A PNG image per chart. | `<name>.png` and `<name>.alt.txt` |
 
@@ -7780,7 +7780,7 @@ An output tag is a direct child of the page (or of `<bi-dashboard>`), after the 
 | `include` | What the output takes: selectors separated by commas, in the order of the page. A tag (`bar-chart`), `#id`, `.class`, `[attr]`, `[attr="value"]`, compounds (`section.kpi`), and descendants (`#detail bar-chart`). No `>`, `+`, `~`, `*` nor pseudo-classes. Without it, the whole page. A selector that matches nothing is an error. |
 | `title` | The heading of the card or mail, the name of the file: the first `<h1>` by default. |
 | `link` | The https address of "Open the dashboard". No button without it; `--link` of the render wins over it. |
-| `max-rows` | The rows of each `<data-table>`: email 25, Teams 10, Slack 20, Chat 10 by default, at most 500, 50, 100 and 50. The Excel file takes every row. |
+| `max-rows` | The rows of each `<data-table>`: email 25, Teams 10, Slack 20, Google Chat 10 by default, at most 500, 50, 100 and 50. The Excel file takes every row. |
 | `lang` | The language of its texts and formats (`en`, `fr`): the `lang` of the page by default. |
 | `timezone` | The IANA time zone of today, of the period and of "Data at" (`UTC` by default). |
 | `id` | Names the output in `attach`, `for` and `--output`; required when a page has two outputs of one kind. |
@@ -7800,13 +7800,13 @@ In `subject`, `preheader`, `title`, `text` and `file-name`, `{period}` (November
 
 ### `for`
 
-`for="xlsx"` on any element keeps it, and what it holds, to those outputs: the kinds (`email`, `teams`, `slack`, `chat`, `xlsx`, `png`), `dashboard` (the live page), or the `#id` of an output. An element with `for` and without `dashboard` is hidden in the dashboard. `<label for>` and `<output for>` keep their HTML meaning.
+`for="xlsx"` on any element keeps it, and what it holds, to those outputs: the kinds (`email`, `teams`, `slack`, `google_chat`, `xlsx`, `png`), `dashboard` (the live page), or the `#id` of an output. An element with `for` and without `dashboard` is hidden in the dashboard. `<label for>` and `<output for>` keep their HTML meaning.
 
 ## What each channel does with each component
 
 `yes`: drawn as in the dashboard. `simplified`: drawn another way, with a warning that says how. `no`: refused, an error: take it out of `include`.
 
-| Component | Email | Teams | Slack | Chat | Excel | PNG |
+| Component | Email | Teams | Slack | Google Chat | Excel | PNG |
 |---|---|---|---|---|---|---|
 | `<bar-chart>` | yes | yes | yes | simplified | yes | yes |
 | `<line-chart>` | yes | yes | yes | simplified | yes | yes |
@@ -7849,7 +7849,7 @@ A `<histogram-chart table="...">` needs `bin-width`, and a `<bar-chart-grid>` ne
 | Code | Level | When |
 |---|---|---|
 | `output-placement` | error | An output tag inside a section, or with content. |
-| `output-duplicate` | error | Two `<output-email>` (or Teams, Slack, Chat). |
+| `output-duplicate` | error | Two `<output-email>` (or Teams, Slack, Google Chat). |
 | `output-id` | error | Two `<output-xlsx>` (or PNG) without an id, or one id for two outputs. |
 | `output-selector` | error | A selector of `include` that is not supported. |
 | `output-selector-empty` | error | A selector that matches nothing (with the closest id: did you mean `#kpis`?). |
@@ -7885,9 +7885,9 @@ A `<histogram-chart table="...">` needs `bin-width`, and a `<bar-chart-grid>` ne
 ## In the browser
 
 - **0 or 1 output**: the page is the dashboard, unchanged; the output tags draw nothing.
-- **2 outputs or more**: a tab bar at the top, **Dashboard · Email · Teams · Slack · Chat · Excel · PNG**, only those declared. Each tab renders from the answers of the page, through the same code as `render`: first the preview (the email in a 600 px frame, an approximate mock-up of each card, the Excel file as a spreadsheet with its sheet tabs, the images); under it a line with the period of the default selection; one row of actions (the official tool, the files); a status line (the checks, the size against the limit), the errors in view, the warnings and each check in **Details**, open when something is refused. Its code, `bi-components-outputs.js`, loads only then.
+- **2 outputs or more**: a tab bar at the top, **Dashboard · Email · Teams · Slack · Google Chat · Excel · PNG**, only those declared. Each tab renders from the answers of the page, through the same code as `render`: first the preview (the email in a 600 px frame, an approximate mock-up of each card, the Excel file as a spreadsheet with its sheet tabs, the images); under it a line with the period of the default selection; one row of actions (the official tool, the files); a status line (the checks, the size against the limit), the errors in view, the warnings and each check in **Details**, open when something is refused. Its code, `bi-components-outputs.js`, loads only then.
 - `<meta name="bi-components-outputs" content="always">` shows the tab bar for one output too, `content="off"` never. `content="preview"`, for a page that previews its outputs (the playground): the tab bar for one output too, the messages (email, Teams, Slack, Chat) first in the order of the page, then Dashboard, then the files (Excel, PNG), and the first tab opens. Otherwise Dashboard comes first and opens.
-- A Teams, Slack or Chat tab: **Preview | Code** at its top, Preview first. **Code** shows the JSON, pretty-printed, with **Copy** in its corner, in two forms: **Card** (the Adaptive Card alone, for the Designer; the `blocks` for the Block Kit Builder; the `card` of `cardsV2` for the Card Builder) and **Message** (what a webhook or an API takes: `teams.message.json`, `slack.json`, `chat.json`). These tabs offer no download: copy from Code, and paste in the official tool for the exact rendering. In a sandboxed frame the Host copies for the click (`clipboard`, on by default), else the JSON is selected for Ctrl+C.
+- A Teams, Slack or Google Chat tab: **Preview | Code** at its top, Preview first. **Code** shows the JSON, pretty-printed, with **Copy** in its corner, in two forms: **Card** (the Adaptive Card alone, for the Designer; the `blocks` for the Block Kit Builder; the `card` of `cardsV2` for the Card Builder) and **Message** (what a webhook or an API takes: `teams.message.json`, `slack.json`, `google_chat.json`). These tabs offer no download: copy from Code, and paste in the official tool for the exact rendering. In a sandboxed frame the Host copies for the click (`clipboard`, on by default), else the JSON is selected for Ctrl+C.
 - The files keep their buttons: the `.eml`, the `.xlsx`, the `.png`. In a sandboxed frame, the `outputs` option of [`embedDashboard`](embed-dashboard.md) writes that line, and the Host [checks and saves](security-controls.md#downloads) the files with `downloads`.
 - No tab sends: the library renders, your server sends ([Sending](security-controls.md#sending)). The playground's **Schedule** and its **Send now** render on its server with `render_with_engine` and post each output.
 - An element whose `for` does not name `dashboard` is hidden in the dashboard.
@@ -7970,7 +7970,7 @@ requests.post(teams_workflow_url, json=result.teams.payload)
 | `plan(html, output=None, *, today, timezone)` | The `Plan`: `as_of`, `state`, `queries` (`Query(key, spec, components)`), `outputs`. |
 | `answers_from(plan, run, *, frozen_by, computed_at)` | The answers file: `run(spec)` answers each query; an exception is written in `errors`. |
 | `answers(plan, results, *, computed_at, errors)` | The answers file from your own runs, by key. |
-| `render(html, answers, output=None, *, link, link_hosts, allow_errors, today, timezone, lang, now)` | The `RenderResult`: `ok`, `files`, `report`, `messages`, `outputs`, and `email`, `teams`, `slack`, `chat`. `write(folder)` writes every file. |
+| `render(html, answers, output=None, *, link, link_hosts, allow_errors, today, timezone, lang, now)` | The `RenderResult`: `ok`, `files`, `report`, `messages`, `outputs`, and `email`, `teams`, `slack`, `google_chat`. `write(folder)` writes every file. |
 | `render_with_engine(html, engine, output=None, *, rights, ...)` | Plan, answer and render. Each query takes the path of a query of a page: `validate_spec`, `restrict_filters` with `rights`, then the engine. |
 
 `EmailOutput`: `subject`, `html`, `text`, `images` (with their `content_id`), `attachments`, `eml`; `to_mime(sender=, to=, cc=, reply_to=)` (an `email.message.EmailMessage` for `smtplib`), `to_eml(...)`, `to_graph_message(to=, cc=)` (the JSON of Microsoft Graph `sendMail`). `CardOutput`: `card`, `payload` (what to post), `size`. `XlsxOutput`: `filename`, `data`, `sheets`. `PngOutput`: `images`.
@@ -10123,7 +10123,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
 
 
     class Delivery(BaseModel):
-        """One output of a dashboard (email, teams, slack, chat, xlsx, png) and where it goes: the id of a destination of
+        """One output of a dashboard (email, teams, slack, google_chat, xlsx, png) and where it goes: the id of a destination of
         the signed-in user (« email »: their own address)."""
         output: str
         destination: str | None = None
@@ -11891,7 +11891,7 @@ One difference matters. A named query (`dashboard.query('category_mix')`) arrive
 from bi_components.outputs import render_with_engine
 
 result = render_with_engine(html, engine, rights={"store": ["M001"]}, today="2026-12-14", timezone="Europe/Paris")
-result.write("out/")                       # email.eml, teams.json, slack.json, chat.json, *.xlsx, *.png
+result.write("out/")                       # email.eml, teams.json, slack.json, google_chat.json, *.xlsx, *.png
 message = result.email.to_mime(sender="reports@example.com", to=["team@example.com"])
 ```
 
@@ -11899,7 +11899,7 @@ message = result.email.to_mime(sender="reports@example.com", to=["team@example.c
 |---|---|
 | `plan(html, ...)` | The queries of the outputs and the frozen selection. |
 | `answers_from(plan, run, ...)` / `answers(plan, results, ...)` | The answers file, from a function that runs a query or from your own results. |
-| `render(html, answers, ...)` | `RenderResult`: `ok`, `files`, `report`, `messages`, and `email`, `teams`, `slack`, `chat` by name. |
+| `render(html, answers, ...)` | `RenderResult`: `ok`, `files`, `report`, `messages`, and `email`, `teams`, `slack`, `google_chat` by name. |
 | `render_with_engine(html, engine, ...)` | Plan, answer through `validate_spec` and `restrict_filters` with `rights`, and render. |
 | `result.email` | `to_mime(...)` (an `EmailMessage` for `smtplib`), `to_eml(...)`, `to_graph_message(...)` (Microsoft Graph `sendMail`). |
 | `python -m bi_components render` | The command line of `bi-components render`, with the same arguments. |
@@ -11923,7 +11923,7 @@ for done in render_and_send(html, engine, deliveries, rights=rights, today="2026
 
 | | |
 |---|---|
-| `SlackWebhook(url)`, `TeamsWebhook(url)`, `GoogleChatWebhook(url)` | Post a card (`result.slack`, `teams`, `chat`) to a webhook: `hooks.slack.com`; the workflows of Teams on `*.environment.api.powerplatform.com` (Power Automate) or `*.logic.azure.com` (Logic Apps); `chat.googleapis.com`. https only, the address checked when the channel is made, 10 s, no redirect, 100 KB at most. `webhook(kind, url)` picks the class. |
+| `SlackWebhook(url)`, `TeamsWebhook(url)`, `GoogleChatWebhook(url)` | Post a card (`result.slack`, `teams`, `google_chat`) to a webhook: `hooks.slack.com`; the workflows of Teams on `*.environment.api.powerplatform.com` (Power Automate) or `*.logic.azure.com` (Logic Apps); `chat.googleapis.com`. https only, the address checked when the channel is made, 10 s, no redirect, 100 KB at most. `webhook(kind, url)` picks the class. |
 | `SlackBot(token, channel, thread_ts=None)` | The same card with the Web API of Slack (`chat.postMessage`), to any channel the bot is in; PNG images and Excel files are uploaded (`files.getUploadURLExternal`, `files.completeUploadExternal`), not linked. |
 | `TeamsBot(app_id, app_secret, tenant_id, conversation_id, service_url=)` | The Adaptive Card as a proactive message of a bot of Teams (Bot Framework), with a token of `login.microsoftonline.com`; `teams_conversation(activity)` reads where to post from what Teams sends the bot. |
 | `GoogleChatApp(service_account_info, space)` | The card with the Chat API (`spaces.messages.create`), as a Chat app, its token signed with the key of its service account (`pip install "bi-components[google]"`). Subclass `ChatChannel` (`post_card`, `post_files`) for another transport. |
@@ -12251,7 +12251,7 @@ What remains yours:
 
 ## Outputs
 
-The outputs (`<output-email>`, `<output-teams>`, `<output-slack>`, `<output-chat>`, `<output-xlsx>`, `<output-png>`: [reference](outputs.md)) turn the answers of an engine into messages and files. BI Components renders them and never sends them.
+The outputs (`<output-email>`, `<output-teams>`, `<output-slack>`, `<output-google-chat>`, `<output-xlsx>`, `<output-png>`: [reference](outputs.md)) turn the answers of an engine into messages and files. BI Components renders them and never sends them.
 
 | Risk | What the render does |
 |---|---|
@@ -12862,7 +12862,7 @@ If you need only one client, or no dashboard of yours outlives the conversation,
 
 ## One dashboard, every output { #outputs }
 
-What BI tools call subscriptions or scheduled deliveries, BI Components writes as tags of the same page: `<output-email>`, `<output-teams>`, `<output-slack>`, `<output-chat>`, `<output-xlsx>`, `<output-png>`. A render on your server, in Node or Python, gives the email, the cards, the Excel file and the images, with the charts each channel draws itself, from the queries your engine answers with the rights of the recipient. It never sends: your scheduler, your bot and your mail server do, so the secrets and the list of recipients stay yours. There is no scheduler, no alert on a threshold and no PDF. See [One dashboard, every output](../guides/outputs.md), and each output in the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-complete).
+What BI tools call subscriptions or scheduled deliveries, BI Components writes as tags of the same page: `<output-email>`, `<output-teams>`, `<output-slack>`, `<output-google-chat>`, `<output-xlsx>`, `<output-png>`. A render on your server, in Node or Python, gives the email, the cards, the Excel file and the images, with the charts each channel draws itself, from the queries your engine answers with the rights of the recipient. It never sends: your scheduler, your bot and your mail server do, so the secrets and the list of recipients stay yours. There is no scheduler, no alert on a threshold and no PDF. See [One dashboard, every output](../guides/outputs.md), and each output in the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-complete).
 
 ## What BI Components does not have
 

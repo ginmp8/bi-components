@@ -86,7 +86,7 @@
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   
 
-    <meta name="bi-components-libraries" content="../assets/bi-components/cd598069e433/">
+    <meta name="bi-components-libraries" content="../assets/bi-components/ad97e162ad9c/">
 </head>
   
   
@@ -1177,7 +1177,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../examples/code/outputs-chat/" class="md-nav__link">
+      <a href="../examples/code/outputs-google-chat/" class="md-nav__link">
         
   
   
@@ -4240,7 +4240,7 @@
 </tr>
 <tr>
 <td><a href="#outputs">Outputs</a></td>
-<td><code>&lt;output-email&gt;</code> <code>&lt;output-teams&gt;</code> <code>&lt;output-slack&gt;</code> <code>&lt;output-chat&gt;</code> <code>&lt;output-xlsx&gt;</code> <code>&lt;output-png&gt;</code></td>
+<td><code>&lt;output-email&gt;</code> <code>&lt;output-teams&gt;</code> <code>&lt;output-slack&gt;</code> <code>&lt;output-google-chat&gt;</code> <code>&lt;output-xlsx&gt;</code> <code>&lt;output-png&gt;</code></td>
 </tr>
 </tbody>
 </table>
@@ -6008,7 +6008,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 <span class="p">&lt;</span><span class="nt">output-email</span> <span class="na">include</span><span class="o">=</span><span class="s">"#kpis, #countries"</span> <span class="na">subject</span><span class="o">=</span><span class="s">"Weekly sales · {period}"</span> <span class="na">preheader</span><span class="o">=</span><span class="s">"Revenue by country"</span> <span class="na">attach</span><span class="o">=</span><span class="s">"#data, #chart"</span> <span class="na">link</span><span class="o">=</span><span class="s">"https://example.com/sales"</span> <span class="na">max-rows</span><span class="o">=</span><span class="s">"25"</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span> <span class="na">timezone</span><span class="o">=</span><span class="s">"Europe/Paris"</span><span class="p">&gt;&lt;/</span><span class="nt">output-email</span><span class="p">&gt;</span>
 <span class="p">&lt;</span><span class="nt">output-teams</span> <span class="na">include</span><span class="o">=</span><span class="s">"#kpis, #countries"</span> <span class="na">title</span><span class="o">=</span><span class="s">"Weekly sales"</span><span class="p">&gt;&lt;/</span><span class="nt">output-teams</span><span class="p">&gt;</span>
 <span class="p">&lt;</span><span class="nt">output-slack</span> <span class="na">include</span><span class="o">=</span><span class="s">"#kpis, #countries"</span> <span class="na">text</span><span class="o">=</span><span class="s">"Weekly sales · {period}"</span><span class="p">&gt;&lt;/</span><span class="nt">output-slack</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">output-chat</span> <span class="na">include</span><span class="o">=</span><span class="s">"#kpis, #countries"</span><span class="p">&gt;&lt;/</span><span class="nt">output-chat</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">output-google-chat</span> <span class="na">include</span><span class="o">=</span><span class="s">"#kpis, #countries"</span><span class="p">&gt;&lt;/</span><span class="nt">output-google-chat</span><span class="p">&gt;</span>
 </code></pre></div>
 <details class="info">
 <summary>Attributes of the output tags</summary>
@@ -6039,7 +6039,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 <tr>
 <td><code>max-rows</code></td>
 <td>all</td>
-<td>Rows of each <code>&lt;data-table&gt;</code>: email 25, Teams 10, Slack 20, Chat 10 by default.</td>
+<td>Rows of each <code>&lt;data-table&gt;</code>: email 25, Teams 10, Slack 20, Google Chat 10 by default.</td>
 </tr>
 <tr>
 <td><code>lang</code>, <code>timezone</code></td>
@@ -6068,7 +6068,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 </tr>
 </tbody>
 </table>
-<p>In <code>subject</code>, <code>title</code>, <code>text</code>, <code>file-name</code> and <code>preheader</code>, <code>{period}</code>, <code>{as_of}</code> and <code>{title}</code> are replaced when the output is rendered. <code>for="xlsx"</code> (or <code>dashboard</code>, <code>email</code>, <code>teams</code>, <code>slack</code>, <code>chat</code>, <code>png</code>, the <code>#id</code> of an output) on any element keeps it to those outputs. Filters are frozen at their default. Every attribute, the validator's messages and the limits of each channel: <a href="../reference/outputs/">Outputs reference</a>.</p>
+<p>In <code>subject</code>, <code>title</code>, <code>text</code>, <code>file-name</code> and <code>preheader</code>, <code>{period}</code>, <code>{as_of}</code> and <code>{title}</code> are replaced when the output is rendered. <code>for="xlsx"</code> (or <code>dashboard</code>, <code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code>, <code>png</code>, the <code>#id</code> of an output) on any element keeps it to those outputs. Filters are frozen at their default. Every attribute, the validator's messages and the limits of each channel: <a href="../reference/outputs/">Outputs reference</a>.</p>
 </details>
 <h2 id="attributes-of-every-component">Attributes of every component<a class="headerlink" href="#attributes-of-every-component" title="Permanent link">¶</a></h2>
 <p>Shared by charts, key figures and tables. An alias gives the displayed name of an expression: <code>measure="sum(revenue) as Revenue"</code>.</p>
@@ -6299,7 +6299,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 <li><strong>It is read by screen readers</strong>: a chart is an image whose text says what it shows (its measures, its extremes, its total); the headers of a table are buttons that sort from the keyboard. See <a href="../guides/customization/#accessibility">Accessibility</a>.</li>
 </ul>
 <p>When no component fits, write the chart yourself: <a href="../guides/custom-charts/">Custom charts and scripts</a>.</p>
-<script type="module" src="../assets/bi-components/cd598069e433/bi-components.js"></script>
+<script type="module" src="../assets/bi-components/ad97e162ad9c/bi-components.js"></script>
 
 
 

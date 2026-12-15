@@ -31,7 +31,7 @@
 - [Email · 2 · B](https://unytics.io/bi-components/examples/code/outputs-email/)
 - [Teams · 2 · B](https://unytics.io/bi-components/examples/code/outputs-teams/)
 - [Slack · 2 · B](https://unytics.io/bi-components/examples/code/outputs-slack/)
-- [Google Chat · 2 · B](https://unytics.io/bi-components/examples/code/outputs-chat/)
+- [Google Chat · 2 · B](https://unytics.io/bi-components/examples/code/outputs-google-chat/)
 - [Excel · 2 · B](https://unytics.io/bi-components/examples/code/outputs-xlsx/)
 - [PNG · 2 · B](https://unytics.io/bi-components/examples/code/outputs-png/)
 
