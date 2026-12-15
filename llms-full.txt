@@ -2067,7 +2067,7 @@ The site runs this page. The sandbox source (`cube-sandbox`) shows the dashboard
 
 <data-table by="category" measure="revenue, net_revenue, orders, units, avg_order_value, discount_rate" sort-by="revenue desc"></data-table>
 
-The [playground](https://unytics.io/bi-components/examples/playground/?c=cube-weekdays) uses this Cube too: choose Cube in its account menu: the page asks Cube for the dashboards a model writes, with the same tokens; their sandboxed frame has no network ([how](../reference/semantic-layers.md#in-a-sandboxed-frame)).
+The [playground](https://unytics.io/bi-components/examples/playground/?c=cube-weekdays) uses this Cube too: choose Cube in its Settings: the page asks Cube for the dashboards a model writes, with the same tokens; their sandboxed frame has no network ([how](../reference/semantic-layers.md#in-a-sandboxed-frame)).
 
 The "Western Europe" token carries `"countries": ["France", "Germany", "Spain"]`: Cube adds them as a filter to every query (`queryRewrite` in [`cube.js`](https://github.com/unytics/bi-components/blob/main/docs/examples/cube/cube.js)). The country filter of the page cannot show another country: the page would need another token.
 
@@ -8789,7 +8789,7 @@ def queries(body: dict, user = Depends(current_user)):
 
 A page then writes `<score-card measure="revenue" compare="year">` or `<bar-chart measure="avg_order_value" by="country">`, and the semantic layer computes `revenue` and `avg_order_value` as it defines them. The definitions stay where they are: no second copy to keep in sync.
 
-The three engines have the same arguments and the same answers as the engine of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures) (`load_measures(...).duckdb(...)`). An application switches from one to another without changing a dashboard: the [playground](https://unytics.io/bi-components/examples/playground/) does it from the **Metrics engine** choice of its account menu.
+The three engines have the same arguments and the same answers as the engine of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures) (`load_measures(...).duckdb(...)`). An application switches from one to another without changing a dashboard: the [playground](https://unytics.io/bi-components/examples/playground/) does it from the **Metrics engine** choice of its Settings.
 
 For all three, `engine.query(spec, row_level_filters=None, options=None)` returns `{"rows", "meta"}`. `engine.capabilities` is the answer to `{"mode": "capabilities"}` (see [Capabilities](query-contract.md#capabilities)), `engine.dictionary` is what the validator of dashboards takes, and `engine.prompt_text()` is the text a model reads, written as for a file of measures.
 
@@ -9082,7 +9082,7 @@ another viewer: another token on your page, then dashboard.setState(...): the fr
 - **CORS**: the requests come from your page, so Cube allows its origin, as for `<source-cube>`. Never `'null'`: that is the origin of any sandboxed frame or local file.
 - **The model** is told what Cube declares: `{ mode: 'capabilities' }` gives its measures, its dimensions and its comparisons (`yoy`, `mom`, `prev_period`, `yoy_364`). Give them to the reference and the validator (`components_reference(capabilities=...)`, `validate_dashboard(..., capabilities=...)`): the prompt lists them, and the validator refuses a comparison Cube does not declare. The tools of the example server do this with Cube (`CubeForTheTools`).
 
-The [playground](https://unytics.io/bi-components/examples/playground/?c=cube-weekdays) does this: choose Cube in the account menu, then change the viewer. Cube also has its own embedded analytics and AI features: see [the comparison](../compare/embedded-analytics.md#cube-cloud).
+The [playground](https://unytics.io/bi-components/examples/playground/?c=cube-weekdays) does this: choose Cube in Settings, then change the viewer in the account menu. Cube also has its own embedded analytics and AI features: see [the comparison](../compare/embedded-analytics.md#cube-cloud).
 
 ## Names
 
@@ -12096,7 +12096,7 @@ In the folder, an artifact is a folder of JSON files, one per version (`<id>/1.j
 
 ## Three examples, one engine
 
-All three run on the same [file of measures](../guides/measures-and-sql.md#a-file-of-measures), [`measures.yaml`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml), and the engine of the package: `load_measures(...).duckdb(connection)` calls `validate_spec` and `restrict_filters`, then looks the names up in the file. [`engines/duckdb.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py) wraps it and declares a named query; [`demo_data.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py) loads the data. The playground can also answer with [MetricFlow](../reference/semantic-layers.md#metricflow), on a dbt project with the same names: a choice of its account menu.
+All three run on the same [file of measures](../guides/measures-and-sql.md#a-file-of-measures), [`measures.yaml`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml), and the engine of the package: `load_measures(...).duckdb(connection)` calls `validate_spec` and `restrict_filters`, then looks the names up in the file. [`engines/duckdb.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py) wraps it and declares a named query; [`demo_data.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/demo_data.py) loads the data. The playground can also answer with [MetricFlow](../reference/semantic-layers.md#metricflow), on a dbt project with the same names: a choice of its Settings.
 
 | | What it is | Source |
 |---|---|---|
