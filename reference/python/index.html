@@ -4212,7 +4212,7 @@
 <tbody>
 <tr>
 <td><code>Engine</code></td>
-<td>The base of every engine. Write <code>query(spec, user=None, *, options=None)</code> and <code>capabilities()</code>; it gives <code>answer(batch, *, user, limits, options, on_event)</code> (a request of <code>&lt;source-api&gt;</code>, <code>{"answers": ...}</code>), <code>reference(*, setup=None, outputs=True)</code> and <code>prompt_text()</code> (the tags it accepts and its names, for a model), <code>render_outputs(html, output=None, *, user, **options)</code>, <code>dictionary</code>, and <code>Engine.schema(name)</code> (the JSON Schemas of the contract). <code>user</code> is always the rights of the viewer, <code>{dimension: [allowed values]}</code> (<code>None</code>: every row).</td>
+<td>The base of every engine. Write <code>query(spec, user=None, *, options=None)</code> and <code>capabilities()</code>; it gives <code>answer(batch, *, user, limits, options, on_event)</code> (a request of <code>&lt;source-api&gt;</code>, <code>{"answers": ...}</code>), <code>reference(*, setup=None, outputs=True)</code> and <code>prompt_text()</code> (the tags it accepts and its names, for a model), <code>dictionary</code>, and <code>Engine.schema(name)</code> (the JSON Schemas of the contract). <code>user</code> is always the rights of the viewer, <code>{dimension: [allowed values]}</code> (<code>None</code>: every row).</td>
 </tr>
 <tr>
 <td><code>duckdb_engine(measures, connection, *, max_limit=10000, named_queries=None)</code></td>
@@ -4505,7 +4505,6 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="p">{</span><span class="s2">"store"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"M001"</span><span class="p">]},</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="s2">"Europe/Paris"</span><span class="p">)</span>
-<span class="c1"># the same: engine.render_outputs(html, user={"store": ["M001"]}, today=..., timezone=...)</span>
 <span class="n">result</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"out/"</span><span class="p">)</span>                       <span class="c1"># email.eml, teams.json, slack.json, google_chat.json, *.xlsx, *.png</span>
 <span class="n">message</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">email</span><span class="o">.</span><span class="n">to_mime</span><span class="p">(</span><span class="n">sender</span><span class="o">=</span><span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"team@example.com"</span><span class="p">])</span>
 </code></pre></div>
@@ -4530,7 +4529,7 @@
 <td><code>RenderResult</code>: <code>ok</code>, <code>files</code>, <code>report</code>, <code>messages</code>, and <code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code> by name; <code>send(deliveries)</code>.</td>
 </tr>
 <tr>
-<td><code>engine.render_outputs(html, output=None, *, user, ...)</code>, <code>artifact.render(engine, ...)</code></td>
+<td><code>artifact.render(engine, output=None, *, user, ...)</code></td>
 <td>Plan, answer with the engine and the rights of <code>user</code> (whoever the output is for), and render. <code>artifact.outputs</code> lists the outputs a dashboard declares.</td>
 </tr>
 <tr>

@@ -5010,7 +5010,7 @@ In Python, the package carries the renderer: no Node to install.
 ```python
 from bi_components import Artifact
 
-result = Artifact(html=html).render(engine, ["email", "teams"], user={"country": ["France"]})   # or engine.render_outputs(html, ...)
+result = Artifact(html=html).render(engine, ["email", "teams"], user={"country": ["France"]})
 message = result.email.to_mime(sender="reports@example.com", to=["team@example.com"])
 post_to_teams(result.teams.payload)          # your workflow URL, your secret
 ```
@@ -5059,9 +5059,10 @@ The message is the same; only the way it travels changes. `bi_components.channel
 
 ```python
 import os
+from bi_components import Artifact
 from bi_components.channels import SlackWebhook
 
-result = engine.render_outputs(html, "slack", user=rights_of_the_channel)
+result = Artifact(html=html).render(engine, "slack", user=rights_of_the_channel)
 print(SlackWebhook(os.environ["SLACK_WEBHOOK_URL"]).send(result.slack))   # SendResult(ok=True, message='Sent to Slack')
 ```
 
@@ -5121,7 +5122,7 @@ Check a message in the [Block Kit Builder](https://app.slack.com/block-kit-build
 
 ## Send it from your server
 
-BI Components renders and never sends: your server renders with [`engine.render_outputs`](../reference/python.md#outputs) and posts the `payload` of the card, on a schedule or on demand. In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-slack), **Schedule** in the header of the panel does it on its server; **Send now** runs the same render and send at once, to a destination of the server or an incoming webhook you paste (at [api.slack.com/apps](https://api.slack.com/apps), **Incoming Webhooks**, **Add New Webhook**), used for that send only.
+BI Components renders and never sends: your server renders with [`Artifact.render`](../reference/python.md#outputs) and posts the `payload` of the card, on a schedule or on demand. In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-slack), **Schedule** in the header of the panel does it on its server; **Send now** runs the same render and send at once, to a destination of the server or an incoming webhook you paste (at [api.slack.com/apps](https://api.slack.com/apps), **Incoming Webhooks**, **Add New Webhook**), used for that send only.
 
 ---
 
@@ -5156,9 +5157,10 @@ The Office 365 connectors of Teams (incoming webhooks) are retired: a channel ta
 
 ```python
 import os
+from bi_components import Artifact
 from bi_components.channels import TeamsWebhook
 
-result = engine.render_outputs(html, "teams", user=rights_of_the_channel)
+result = Artifact(html=html).render(engine, "teams", user=rights_of_the_channel)
 print(TeamsWebhook(os.environ["TEAMS_WORKFLOW_URL"]).send(result.teams))   # Accepted by Teams: the workflow runs, then posts
 ```
 
@@ -5209,7 +5211,7 @@ Check a card in the [Adaptive Cards Designer](https://adaptivecards.microsoft.co
 
 ## Send it from your server
 
-BI Components renders and never sends: your server renders with [`engine.render_outputs`](../reference/python.md#outputs) and posts the `payload` of the card, on a schedule or on demand. In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-teams), **Schedule** in the header of the panel does it on its server; **Send now** runs the same render and send at once, to a destination of the server or the URL of a workflow you paste (step 1; the playground's server takes the addresses of Azure Logic Apps, `https://prod-….logic.azure.com/workflows/…`, only), used for that send only.
+BI Components renders and never sends: your server renders with [`Artifact.render`](../reference/python.md#outputs) and posts the `payload` of the card, on a schedule or on demand. In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-teams), **Schedule** in the header of the panel does it on its server; **Send now** runs the same render and send at once, to a destination of the server or the URL of a workflow you paste (step 1; the playground's server takes the addresses of Azure Logic Apps, `https://prod-….logic.azure.com/workflows/…`, only), used for that send only.
 
 ---
 
@@ -5239,9 +5241,10 @@ Both need a Google Workspace account; an admin may have turned webhooks or apps 
 
 ```python
 import os
+from bi_components import Artifact
 from bi_components.channels import GoogleChatWebhook
 
-result = engine.render_outputs(html, "google_chat", user=rights_of_the_space)
+result = Artifact(html=html).render(engine, "google_chat", user=rights_of_the_space)
 print(GoogleChatWebhook(os.environ["CHAT_WEBHOOK_URL"]).send(result.google_chat))   # SendResult(ok=True, message='Sent to Google Chat')
 ```
 
@@ -5287,7 +5290,7 @@ Check a card in the [Card Builder](https://addons.gsuite.google.com/uikit/builde
 
 ## Send it from your server
 
-BI Components renders and never sends: your server renders with [`engine.render_outputs`](../reference/python.md#outputs) and posts the `payload` of the card, on a schedule or on demand. In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-google-chat), **Schedule** in the header of the panel does it on its server; **Send now** runs the same render and send at once, to a destination of the server or the webhook of a space you paste (step 1), used for that send only.
+BI Components renders and never sends: your server renders with [`Artifact.render`](../reference/python.md#outputs) and posts the `payload` of the card, on a schedule or on demand. In the [playground](https://unytics.io/bi-components/examples/playground/?c=outputs-google-chat), **Schedule** in the header of the panel does it on its server; **Send now** runs the same render and send at once, to a destination of the server or the webhook of a space you paste (step 1), used for that send only.
 
 ---
 
@@ -5318,9 +5321,10 @@ Address: https://unytics.io/bi-components/guides/outputs-email/
 
 ```python
 import os
+from bi_components import Artifact
 from bi_components.channels import SendGridEmail
 
-result = engine.render_outputs(html, "email", user=rights_of_the_list)
+result = Artifact(html=html).render(engine, "email", user=rights_of_the_list)
 mail = SendGridEmail(os.environ["SENDGRID_API_KEY"], "reports@example.com", to=["sales@example.com"])
 print(mail.send(result.email))   # SendResult(ok=True, message='Sent by email to 1 recipient')
 ```
@@ -5468,7 +5472,7 @@ The client's sandbox runs what the model writes; a visual of the thread holds it
 
 ## Outputs: what a delivery sends
 
-An email, a card or a file shows what its queries returned, to everyone who receives it. Run a delivery with an identity scoped to its recipients (`engine.render_outputs(html, user=...)` applies them as for a viewer), keep its secrets (SMTP, the Slack token, the Teams and Google Chat URLs) on your server, and send aggregates: a detail table goes to whoever may read each row. The render escapes every text of the data for its channel, keeps only `https` links, and writes values, never formulas, in Excel. [Security controls](../reference/security-controls.md#outputs) has the detail.
+An email, a card or a file shows what its queries returned, to everyone who receives it. Run a delivery with an identity scoped to its recipients (`Artifact(html=html).render(engine, user=...)` applies them as for a viewer), keep its secrets (SMTP, the Slack token, the Teams and Google Chat URLs) on your server, and send aggregates: a detail table goes to whoever may read each row. The render escapes every text of the data for its channel, keeps only `https` links, and writes values, never formulas, in Excel. [Security controls](../reference/security-controls.md#outputs) has the detail.
 
 ## What your application must do
 
@@ -7892,7 +7896,7 @@ A `<histogram-chart table="...">` needs `bin-width`, and a `<bar-chart-grid>` ne
 - `<meta name="bi-components-outputs" content="always">` shows the tab bar for one output too, `content="off"` never. `content="preview"`, for a page that previews its outputs (the playground): the tab bar for one output too, the messages (email, Teams, Slack, Chat) first in the order of the page, then Dashboard, then the files (Excel, PNG), and the first tab opens. Otherwise Dashboard comes first and opens.
 - A Teams, Slack or Google Chat tab: **Preview | Code** at its top, Preview first. **Code** shows the JSON, pretty-printed, with **Copy** in its corner, in two forms: **Card** (the Adaptive Card alone, for the Designer; the `blocks` for the Block Kit Builder; the `card` of `cardsV2` for the Card Builder) and **Message** (what a webhook or an API takes: `teams.message.json`, `slack.json`, `google_chat.json`). These tabs offer no download: copy from Code, and paste in the official tool for the exact rendering. In a sandboxed frame the Host copies for the click (`clipboard`, on by default), else the JSON is selected for Ctrl+C.
 - The files keep their buttons: the `.eml`, the `.xlsx`, the `.png`. In a sandboxed frame, the `outputs` option of [`embedDashboard`](embed-dashboard.md) writes that line, and the Host [checks and saves](security-controls.md#downloads) the files with `downloads`.
-- No tab sends: the library renders, your server sends ([Sending](security-controls.md#sending)). The playground's **Schedule** and its **Send now** render on its server with `engine.render_outputs` and post each output.
+- No tab sends: the library renders, your server sends ([Sending](security-controls.md#sending)). The playground's **Schedule** and its **Send now** render on its server with `Artifact.render` and post each output.
 - An element whose `for` does not name `dashboard` is hidden in the dashboard.
 - The [Open Data Analytics](https://opendata.unytics.io) gallery shows the dashboard only (`outputs: false`): its rules neither require nor refuse output tags, it sends nothing, and a page keeps them in its source for whoever reuses it.
 
@@ -7981,7 +7985,7 @@ result = plan.render(answers, link="https://example.com/dashboards/sales")
 | `artifact.plan(output=None, *, today, timezone)` | The `Plan`: `as_of`, `state`, `queries` (`Query(key, spec, components)`), `outputs`. |
 | `plan.answer(source, *, user, errors, frozen_by, computed_at)` | The answers file. `source`: an `Engine` (each query answered by `engine.query(spec, user)`), a function `run(spec)`, or your own results by key; a query that raises is written in `errors`. |
 | `plan.render(answers, output=None, *, link, link_hosts, allow_errors, today, timezone, lang, now)` | The `RenderResult`: `ok`, `files`, `report`, `messages`, `outputs`, and `email`, `teams`, `slack`, `google_chat`. `write(folder)` writes every file; `send(deliveries)` sends them ([channels](python.md#channels)). |
-| `engine.render_outputs(html, output=None, *, user, ...)` | A method of every `Engine`: plan, answer and render. Each query takes the path of a query of a page: `engine.query(spec, user)`, which checks it (`validate_spec`) and applies the rights of `user` (`restrict_filters`). `artifact.render(engine, ...)` is the same, and `artifact.outputs` lists the outputs it declares. |
+| `Artifact(html=html).render(engine, output=None, *, user, ...)` | Plan, answer with the engine and render. Each query takes the path of a query of a page: `engine.query(spec, user)`, which checks it (`validate_spec`) and applies the rights of `user` (`restrict_filters`). `artifact.outputs` lists the outputs it declares. |
 
 `EmailOutput`: `subject`, `html`, `text`, `images` (with their `content_id`), `attachments`, `eml`; `to_mime(sender=, to=, cc=, reply_to=)` (an `email.message.EmailMessage` for `smtplib`), `to_eml(...)`, `to_graph_message(to=, cc=)` (the JSON of Microsoft Graph `sendMail`). `CardOutput`: `card`, `payload` (what to post), `size`. `XlsxOutput`: `filename`, `data`, `sheets`. `PngOutput`: `images`.
 
@@ -11810,7 +11814,7 @@ This endpoint answers the components written with `table="sales"` (SQL expressio
 
 | Name | What it is |
 |---|---|
-| `Engine` | The base of every engine. Write `query(spec, user=None, *, options=None)` and `capabilities()`; it gives `answer(batch, *, user, limits, options, on_event)` (a request of `<source-api>`, `{"answers": ...}`), `reference(*, setup=None, outputs=True)` and `prompt_text()` (the tags it accepts and its names, for a model), `render_outputs(html, output=None, *, user, **options)`, `dictionary`, and `Engine.schema(name)` (the JSON Schemas of the contract). `user` is always the rights of the viewer, `{dimension: [allowed values]}` (`None`: every row). |
+| `Engine` | The base of every engine. Write `query(spec, user=None, *, options=None)` and `capabilities()`; it gives `answer(batch, *, user, limits, options, on_event)` (a request of `<source-api>`, `{"answers": ...}`), `reference(*, setup=None, outputs=True)` and `prompt_text()` (the tags it accepts and its names, for a model), `dictionary`, and `Engine.schema(name)` (the JSON Schemas of the contract). `user` is always the rights of the viewer, `{dimension: [allowed values]}` (`None`: every row). |
 | `duckdb_engine(measures, connection, *, max_limit=10000, named_queries=None)` | The engine of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures) (a path, a dict or `load_measures(...)`) on DuckDB. |
 | `cube_engine(url, *, api_secret, security_context, ...)` | [Cube](semantic-layers.md#cube), through its REST API. |
 | `metricflow_engine(dbt_project, connection)`, `dbt_semantic_layer_engine(*, environment_id, token, metrics)` | [MetricFlow](semantic-layers.md#metricflow) and the [dbt Semantic Layer](semantic-layers.md#dbt-semantic-layer). Imported when first used: their extras are optional. |
@@ -12006,7 +12010,6 @@ One difference matters. A named query (`dashboard.query('category_mix')`) arrive
 from bi_components import Artifact
 
 result = Artifact(html=html).render(engine, user={"store": ["M001"]}, today="2026-12-14", timezone="Europe/Paris")
-# the same: engine.render_outputs(html, user={"store": ["M001"]}, today=..., timezone=...)
 result.write("out/")                       # email.eml, teams.json, slack.json, google_chat.json, *.xlsx, *.png
 message = result.email.to_mime(sender="reports@example.com", to=["team@example.com"])
 ```
@@ -12016,7 +12019,7 @@ message = result.email.to_mime(sender="reports@example.com", to=["team@example.c
 | `artifact.plan(output=None, *, today, timezone)` | A `Plan`: the queries of the outputs and the frozen selection. |
 | `plan.answer(engine, *, user)` | The answers file; or `plan.answer(run)`, a function that runs a query, or `plan.answer(results, errors=...)`, your own results by key. |
 | `plan.render(answers, ...)` | `RenderResult`: `ok`, `files`, `report`, `messages`, and `email`, `teams`, `slack`, `google_chat` by name; `send(deliveries)`. |
-| `engine.render_outputs(html, output=None, *, user, ...)`, `artifact.render(engine, ...)` | Plan, answer with the engine and the rights of `user` (whoever the output is for), and render. `artifact.outputs` lists the outputs a dashboard declares. |
+| `artifact.render(engine, output=None, *, user, ...)` | Plan, answer with the engine and the rights of `user` (whoever the output is for), and render. `artifact.outputs` lists the outputs a dashboard declares. |
 | `result.email` | `to_mime(...)` (an `EmailMessage` for `smtplib`), `to_eml(...)`, `to_graph_message(...)` (Microsoft Graph `sendMail`). |
 | `python -m bi_components render` | The command line of `bi-components render`, with the same arguments. |
 
@@ -12417,7 +12420,7 @@ The outputs (`<output-email>`, `<output-teams>`, `<output-slack>`, `<output-goog
 | A figure the engine did not answer, in a subject or a card | Placeholders only (`{period}`, `{as_of}`, `{title}`); digits next to a measure in `subject`, `title` or `text` are refused (`output-literal-figure`) |
 | A formula in a cell (`=HYPERLINK(...)`) | The Excel file holds values; a text that starts with `=`, `+`, `-` or `@` stays text |
 | A file from a sandboxed dashboard | The frame sends the parts (the HTML and images of the email, the tables of the Excel file, the bytes of a PNG, a card as JSON); the Host cleans the HTML (`sanitizeSnapshot`, `cid:` of its own parts only), checks each image and card, and builds the `.eml` and the `.xlsx` itself. It never takes a ZIP or a MIME message from the frame |
-| Who sees what | An output shows what its queries returned: run a delivery with an identity scoped to its recipients (`engine.render_outputs(html, user=...)` applies `restrict_filters`, as for a viewer) |
+| Who sees what | An output shows what its queries returned: run a delivery with an identity scoped to its recipients (`Artifact(html=html).render(engine, user=...)` applies `restrict_filters`, as for a viewer) |
 | Secrets | The SMTP password, the Slack token, the URLs of a Teams workflow and of a Google Chat webhook are your server's: never in the document, the page, the files or a prompt. Your server renders and sends ([Sending](#sending)) |
 
 ### Copy the code of a card
@@ -12431,7 +12434,7 @@ A sandboxed frame may not write the clipboard. **Copy**, in the Code view of a c
 
 ### Sending
 
-The library renders the outputs and never sends them: no option of `embedDashboard` sends, no message of the frame asks the Host to send, and the tabs show no button to send. A frame has no network, and holds no address, token or recipient. Sending is your server's job: it renders the outputs again with the [Python package](outputs.md) (`engine.render_outputs`, with the rights of whoever the output is for) and posts them with its own secrets, on a schedule or when a viewer asks. The playground's server does it from **Schedule** and its **Send now**: one render on the server, then each output to its destination; a pasted webhook address must be on `hooks.slack.com`, `*.environment.api.powerplatform.com`, `*.logic.azure.com` or `chat.googleapis.com` (the checks of `bi_components.channels`), is used for that send only, and is never stored or logged (`docs/examples/server/sending.py`).
+The library renders the outputs and never sends them: no option of `embedDashboard` sends, no message of the frame asks the Host to send, and the tabs show no button to send. A frame has no network, and holds no address, token or recipient. Sending is your server's job: it renders the outputs again with the [Python package](outputs.md) (`Artifact.render`, with the rights of whoever the output is for) and posts them with its own secrets, on a schedule or when a viewer asks. The playground's server does it from **Schedule** and its **Send now**: one render on the server, then each output to its destination; a pasted webhook address must be on `hooks.slack.com`, `*.environment.api.powerplatform.com`, `*.logic.azure.com` or `chat.googleapis.com` (the checks of `bi_components.channels`), is used for that send only, and is never stored or logged (`docs/examples/server/sending.py`).
 
 ## Links
 
