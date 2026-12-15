@@ -2906,10 +2906,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#send-it" class="md-nav__link">
+  <a href="#send-it-with-sendgrid" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Send it
+        Send it with SendGrid
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#or-with-smtp-microsoft-graph-a-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Or with SMTP, Microsoft Graph, a file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-it-and-what-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test it, and what goes wrong
       
     </span>
   </a>
@@ -3914,10 +3936,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#send-it" class="md-nav__link">
+  <a href="#send-it-with-sendgrid" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Send it
+        Send it with SendGrid
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#or-with-smtp-microsoft-graph-a-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Or with SMTP, Microsoft Graph, a file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-it-and-what-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test it, and what goes wrong
       
     </span>
   </a>
@@ -3963,28 +4007,42 @@
               <span class="na">include</span><span class="o">=</span><span class="s">"#kpis, #countries"</span> <span class="na">attach</span><span class="o">=</span><span class="s">"#data, #chart"</span><span class="p">&gt;&lt;/</span><span class="nt">output-email</span><span class="p">&gt;</span>
 </code></pre></div>
 <p><code>subject</code> takes <code>{period}</code>, <code>{as_of}</code> and <code>{title}</code>, never a figure: the validator refuses digits next to a measure there. <code>preheader</code> is the line a mailbox shows after the subject.</p>
-<h2 id="send-it">Send it<a class="headerlink" href="#send-it" title="Permanent link">¶</a></h2>
-<p>The Python package gives the message three ways; none sends it.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">render_with_engine</span>
+<h2 id="send-it-with-sendgrid">Send it with SendGrid<a class="headerlink" href="#send-it-with-sendgrid" title="Permanent link">¶</a></h2>
+<p><code>bi_components.channels</code> sends the email as rendered: HTML and text, the charts inline, the files attached (<a href="../../reference/python/#channels">reference</a>).</p>
+<ol>
+<li><strong>An account.</strong> At <a href="https://sendgrid.com">sendgrid.com</a>, sign up (the free plan sends 100 emails a day).</li>
+<li><strong>A sender.</strong> <strong>Settings</strong>, <strong>Sender Authentication</strong>: <strong>Authenticate Your Domain</strong> (records to add at your DNS, the best for delivery), or <strong>Verify a Single Sender</strong> (one address, a confirmation email). SendGrid refuses any other <code>From</code>.</li>
+<li><strong>A key.</strong> <strong>Settings</strong>, <strong>API Keys</strong>, <strong>Create API Key</strong>, <strong>Restricted Access</strong>, only <strong>Mail Send</strong>. Copy it (<code>SG.…</code>, shown once) into the secrets of your server.</li>
+<li><strong>Send.</strong></li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">SendGridEmail</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">render_with_engine</span>
 
-<span class="n">email</span> <span class="o">=</span> <span class="n">render_with_engine</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="s2">"email"</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights_of_the_list</span><span class="p">)</span><span class="o">.</span><span class="n">email</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">render_with_engine</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="s2">"email"</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights_of_the_list</span><span class="p">)</span>
+<span class="n">mail</span> <span class="o">=</span> <span class="n">SendGridEmail</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"SENDGRID_API_KEY"</span><span class="p">],</span> <span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"sales@example.com"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mail</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">email</span><span class="p">))</span>   <span class="c1"># SendResult(ok=True, message='Sent by email to 1 recipient')</span>
+</code></pre></div>
+<p>An email channel also takes an Excel or PNG output, sent attached: render it too (<code>["email", "data"]</code>), then <code>mail.send(result.outputs["data"])</code>.</p>
+<h2 id="or-with-smtp-microsoft-graph-a-file">Or with SMTP, Microsoft Graph, a file<a class="headerlink" href="#or-with-smtp-microsoft-graph-a-file" title="Permanent link">¶</a></h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">SmtpEmail</span>
 
-<span class="c1"># SMTP: an email.message.EmailMessage</span>
-<span class="n">message</span> <span class="o">=</span> <span class="n">email</span><span class="o">.</span><span class="n">to_mime</span><span class="p">(</span><span class="n">sender</span><span class="o">=</span><span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"sales@example.com"</span><span class="p">])</span>
-<span class="k">with</span> <span class="n">smtplib</span><span class="o">.</span><span class="n">SMTP_SSL</span><span class="p">(</span><span class="s2">"smtp.example.com"</span><span class="p">)</span> <span class="k">as</span> <span class="n">smtp</span><span class="p">:</span>
-    <span class="n">smtp</span><span class="o">.</span><span class="n">login</span><span class="p">(</span><span class="n">user</span><span class="p">,</span> <span class="n">password</span><span class="p">)</span>
-    <span class="n">smtp</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
-
-<span class="c1"># Microsoft Graph: the JSON body of POST /users/{id}/sendMail</span>
-<span class="n">body</span> <span class="o">=</span> <span class="n">email</span><span class="o">.</span><span class="n">to_graph_message</span><span class="p">(</span><span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"sales@example.com"</span><span class="p">])</span>
-
-<span class="c1"># A file: the .eml opens in Outlook, Apple Mail, Thunderbird</span>
-<span class="n">Path</span><span class="p">(</span><span class="s2">"monthly-sales.eml"</span><span class="p">)</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">email</span><span class="o">.</span><span class="n">to_eml</span><span class="p">(</span><span class="n">sender</span><span class="o">=</span><span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"sales@example.com"</span><span class="p">]))</span>
+<span class="n">SmtpEmail</span><span class="p">(</span><span class="s2">"smtp.example.com"</span><span class="p">,</span> <span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"sales@example.com"</span><span class="p">],</span> <span class="n">username</span><span class="o">=</span><span class="n">user</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="n">password</span><span class="p">)</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">email</span><span class="p">)</span>
+<span class="n">body</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">email</span><span class="o">.</span><span class="n">to_graph_message</span><span class="p">(</span><span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"sales@example.com"</span><span class="p">])</span>            <span class="c1"># POST /users/{id}/sendMail</span>
+<span class="n">Path</span><span class="p">(</span><span class="s2">"monthly-sales.eml"</span><span class="p">)</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">email</span><span class="o">.</span><span class="n">to_eml</span><span class="p">(</span><span class="n">sender</span><span class="o">=</span><span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"sales@example.com"</span><span class="p">]))</span>
 </code></pre></div>
 <ul>
+<li><code>SmtpEmail</code> sends the MIME message as it is: STARTTLS on port 587, or <code>tls="ssl"</code> on 465. Another provider: a subclass of <code>EmailChannel</code> with its <code>deliver</code>.</li>
 <li><strong>Microsoft Graph</strong> takes 3 MB per attachment in JSON: <code>to_graph_message</code> refuses more. Send the <code>.eml</code> instead, base64-encoded, with <code>Content-Type: text/plain</code>, to the same endpoint.</li>
 <li><strong>Gmail API</strong>: <code>users.messages.send</code> with <code>raw</code>, the <code>.eml</code> in base64url.</li>
 <li><strong>Node</strong>: <code>email.eml</code> of <code>bi-components render</code> goes to any SMTP library that takes a raw message (nodemailer: <code>raw</code>), with the headers <code>From</code> and <code>To</code> added.</li>
+</ul>
+<h2 id="test-it-and-what-goes-wrong">Test it, and what goes wrong<a class="headerlink" href="#test-it-and-what-goes-wrong" title="Permanent link">¶</a></h2>
+<p>Send to yourself first. The message of <code>SendResult</code> is the provider's own words, without the key or the addresses:</p>
+<ul>
+<li>« The from address does not match a verified Sender Identity »: verify the sender (step 2), or use the address you verified.</li>
+<li>HTTP 401 or 403 from SendGrid: the key was copied wrong, revoked, or lacks <strong>Mail Send</strong>.</li>
+<li>The email lands in spam: authenticate your domain rather than a single sender.</li>
 </ul>
 <h2 id="what-the-email-holds">What the email holds<a class="headerlink" href="#what-the-email-holds" title="Permanent link">¶</a></h2>
 <ul>

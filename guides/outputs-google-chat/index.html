@@ -2878,10 +2878,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-add-a-webhook-to-the-space" class="md-nav__link">
+  <a href="#two-ways-to-deliver-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Add a webhook to the space
+        Two ways to deliver it
       
     </span>
   </a>
@@ -2889,10 +2889,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-post-the-card" class="md-nav__link">
+  <a href="#the-quick-way-a-webhook" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Post the card
+        The quick way: a webhook
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-chat-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Chat app
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-it-and-what-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test it, and what goes wrong
       
     </span>
   </a>
@@ -3936,10 +3958,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-add-a-webhook-to-the-space" class="md-nav__link">
+  <a href="#two-ways-to-deliver-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Add a webhook to the space
+        Two ways to deliver it
       
     </span>
   </a>
@@ -3947,10 +3969,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-post-the-card" class="md-nav__link">
+  <a href="#the-quick-way-a-webhook" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Post the card
+        The quick way: a webhook
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-chat-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Chat app
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-it-and-what-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test it, and what goes wrong
       
     </span>
   </a>
@@ -4001,22 +4045,68 @@
 
 <h1 id="google-chat-post-an-output-in-a-space">Google Chat: post an output in a space<a class="headerlink" href="#google-chat-post-an-output-in-a-space" title="Permanent link">¶</a></h1>
 <p><code>&lt;output-chat&gt;</code> writes <code>chat.json</code>: <code>{ text, cardsV2 }</code>, the body a webhook of a Google Chat space takes. Google Chat draws no chart, and a card from a webhook shows no image of yours: the key figures are <code>decoratedText</code>, a bar chart becomes text bars (<code>▇▇▇▇▇▇ €19,114</code>, ten at most), a line a short text of its trend, a table a grid of 10 rows and 3 columns, a tab group collapsible sections.</p>
-<h2 id="1-add-a-webhook-to-the-space">1. Add a webhook to the space<a class="headerlink" href="#1-add-a-webhook-to-the-space" title="Permanent link">¶</a></h2>
-<p>In Google Chat (a Google Workspace account; an admin may have turned webhooks off):</p>
+<h2 id="two-ways-to-deliver-it">Two ways to deliver it<a class="headerlink" href="#two-ways-to-deliver-it" title="Permanent link">¶</a></h2>
+<p>The card is the same; only the way it travels changes. <code>bi_components.channels</code> has both (<a href="../../reference/python/#channels">reference</a>).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Webhook</th>
+<th>Chat app</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where</td>
+<td>The one space of the webhook</td>
+<td>Any space the app was added to, and threads</td>
+</tr>
+<tr>
+<td>Setup</td>
+<td>A few clicks in the space</td>
+<td>A Google Cloud project, a service account</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>One report to one space</td>
+<td>Many spaces, a company-wide setup</td>
+</tr>
+</tbody>
+</table>
+<p>Both need a Google Workspace account; an admin may have turned webhooks or apps off.</p>
+<h2 id="the-quick-way-a-webhook">The quick way: a webhook<a class="headerlink" href="#the-quick-way-a-webhook" title="Permanent link">¶</a></h2>
 <ol>
 <li>Open the space, its name, <strong>Apps &amp; integrations</strong>, <strong>Webhooks</strong>, <strong>Add webhooks</strong>.</li>
 <li>Name it ("Sales reports"), <strong>Save</strong>, and copy its URL into the secrets of your server. The URL holds its key: whoever has it posts in the space.</li>
 </ol>
-<h2 id="2-post-the-card">2. Post the card<a class="headerlink" href="#2-post-the-card" title="Permanent link">¶</a></h2>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib.request</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">GoogleChatWebhook</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">render_with_engine</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">render_with_engine</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="s2">"chat"</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights_of_the_space</span><span class="p">)</span>
-<span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"CHAT_WEBHOOK_URL"</span><span class="p">],</span> <span class="n">data</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">payload</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(),</span>
-                                 <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Content-Type"</span><span class="p">:</span> <span class="s2">"application/json; charset=UTF-8"</span><span class="p">})</span>
-<span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">GoogleChatWebhook</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"CHAT_WEBHOOK_URL"</span><span class="p">])</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">chat</span><span class="p">))</span>   <span class="c1"># SendResult(ok=True, message='Sent to Google Chat')</span>
 </code></pre></div>
-<p>From Node, post <code>chat.json</code> the same way. Add <code>&amp;messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD</code> and a <code>thread.threadKey</code> to the body to post each week in the same thread.</p>
+<h2 id="a-chat-app">A Chat app<a class="headerlink" href="#a-chat-app" title="Permanent link">¶</a></h2>
+<p><strong>1. A project.</strong> In the <a href="https://console.cloud.google.com/">Google Cloud console</a>, choose or create a project, then <strong>APIs &amp; Services</strong>, <strong>Enable APIs</strong>, <strong>Google Chat API</strong>.</p>
+<p><strong>2. A service account.</strong> <strong>IAM &amp; Admin</strong>, <strong>Service accounts</strong>, <strong>Create service account</strong> (no role needed). On it, <strong>Keys</strong>, <strong>Add key</strong>, <strong>JSON</strong>: store that file in the secrets of your server (a secret manager), never in a repository.</p>
+<p><strong>3. The app.</strong> <strong>Google Chat API</strong>, <strong>Configuration</strong>: a name ("Sales reports"), an avatar URL, a description; under <strong>Functionality</strong>, <strong>Join spaces and group conversations</strong>; under <strong>Visibility</strong>, the people or groups who may add it. <strong>Save</strong>.</p>
+<p><strong>4. Add it to the space.</strong> In the space, <strong>Apps &amp; integrations</strong>, <strong>Add apps</strong>, search its name. The id of the space is in its address: <code>chat.google.com/room/AAAA…</code> is <code>spaces/AAAA…</code>.</p>
+<p><strong>5. Send.</strong> <code>pip install "bi-components[google]"</code> (it signs the token with the key).</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">GoogleChatApp</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">GoogleChatApp</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"CHAT_SERVICE_ACCOUNT"</span><span class="p">]),</span> <span class="s2">"spaces/AAAA…"</span><span class="p">,</span> <span class="n">thread_key</span><span class="o">=</span><span class="s2">"weekly-sales"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"sales"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">app</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">chat</span><span class="p">))</span>   <span class="c1"># a token for the scope chat.bot, then spaces.messages.create</span>
+</code></pre></div>
+<p><code>thread_key</code> posts each week in the same thread. With google-auth or workload identity, give <code>token=</code> a function that returns an access token instead of the key.</p>
+<h2 id="test-it-and-what-goes-wrong">Test it, and what goes wrong<a class="headerlink" href="#test-it-and-what-goes-wrong" title="Permanent link">¶</a></h2>
+<p>Send once by hand from your server, then schedule it. The message of <code>SendResult</code> is Google's own words, without the key or the URL:</p>
+<ul>
+<li>« This Chat app is not a member of this space »: add it (step 4).</li>
+<li><code>PERMISSION_DENIED</code> or « Google Chat API has not been used in project »: enable the API in the project of the service account (step 1).</li>
+<li><code>invalid_grant</code>: the key was deleted or the clock of the server is wrong.</li>
+<li>« API key not valid » from a webhook: it was deleted; make another.</li>
+</ul>
 <h2 id="what-google-chat-gets">What Google Chat gets<a class="headerlink" href="#what-google-chat-gets" title="Permanent link">¶</a></h2>
 <ul>
 <li><code>text</code>: the notification, with the title and the key figures.</li>

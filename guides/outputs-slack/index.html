@@ -103,7 +103,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#slack-post-an-output-with-a-bot" class="md-skip">
+        <a href="#slack-post-an-output-with-a-webhook-or-a-bot" class="md-skip">
           Skip to content
         </a>
       
@@ -2822,10 +2822,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-create-the-app" class="md-nav__link">
+  <a href="#two-ways-to-deliver-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Create the app
+        Two ways to deliver it
       
     </span>
   </a>
@@ -2833,10 +2833,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-install-it" class="md-nav__link">
+  <a href="#the-quick-way-a-webhook" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Install it
+        The quick way: a webhook
       
     </span>
   </a>
@@ -2844,10 +2844,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-post-the-message" class="md-nav__link">
+  <a href="#a-bot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Post the message
+        A bot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-it-and-what-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test it, and what goes wrong
       
     </span>
   </a>
@@ -3947,10 +3958,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-create-the-app" class="md-nav__link">
+  <a href="#two-ways-to-deliver-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Create the app
+        Two ways to deliver it
       
     </span>
   </a>
@@ -3958,10 +3969,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-install-it" class="md-nav__link">
+  <a href="#the-quick-way-a-webhook" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Install it
+        The quick way: a webhook
       
     </span>
   </a>
@@ -3969,10 +3980,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-post-the-message" class="md-nav__link">
+  <a href="#a-bot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Post the message
+        A bot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-it-and-what-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test it, and what goes wrong
       
     </span>
   </a>
@@ -4021,49 +4043,90 @@
   
 
 
-<h1 id="slack-post-an-output-with-a-bot">Slack: post an output with a bot<a class="headerlink" href="#slack-post-an-output-with-a-bot" title="Permanent link">¶</a></h1>
-<p><code>&lt;output-slack&gt;</code> writes <code>slack.json</code>: <code>{ text, blocks }</code>, a message in Block Kit. The key figures are fields, the charts are drawn by Slack (<code>data_visualization</code>), the tables are <code>table</code> blocks. No image: nothing to upload, nothing to host. Your server posts it with the token of a Slack app, its bot.</p>
+<h1 id="slack-post-an-output-with-a-webhook-or-a-bot">Slack: post an output with a webhook or a bot<a class="headerlink" href="#slack-post-an-output-with-a-webhook-or-a-bot" title="Permanent link">¶</a></h1>
+<p><code>&lt;output-slack&gt;</code> writes <code>slack.json</code>: <code>{ text, blocks }</code>, a message in Block Kit. The key figures are fields, the charts are drawn by Slack (<code>data_visualization</code>), the tables are <code>table</code> blocks. No image: nothing to upload, nothing to host. Your server posts it, with a webhook or a bot.</p>
 <div class="admonition warning">
 <p class="admonition-title">Charts are experimental</p>
 <p>The <code>data_visualization</code> blocks follow the documentation of Slack; their rendering in the desktop and mobile apps is not verified yet. Each chart has a text fallback in <code>text</code>, the notification. The validator says so on each <code>&lt;output-slack&gt;</code> with a chart (<code>output-experimental</code>).</p>
 </div>
-<h2 id="1-create-the-app">1. Create the app<a class="headerlink" href="#1-create-the-app" title="Permanent link">¶</a></h2>
-<p>At <a href="https://api.slack.com/apps">api.slack.com/apps</a>, <strong>Create New App</strong>, <strong>From a manifest</strong>, choose the workspace, paste:</p>
+<h2 id="two-ways-to-deliver-it">Two ways to deliver it<a class="headerlink" href="#two-ways-to-deliver-it" title="Permanent link">¶</a></h2>
+<p>The message is the same; only the way it travels changes. <code>bi_components.channels</code> has both (<a href="../../reference/python/#channels">reference</a>).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Webhook</th>
+<th>Bot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where</td>
+<td>The one channel it was made for</td>
+<td>Any channel the bot was invited to, and threads</td>
+</tr>
+<tr>
+<td>Setup</td>
+<td>A few clicks</td>
+<td>An app to install, a token</td>
+</tr>
+<tr>
+<td>Files (PNG, Excel)</td>
+<td>No</td>
+<td>Uploaded with the message</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>One report to one channel</td>
+<td>Many channels, files, a company-wide setup</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-quick-way-a-webhook">The quick way: a webhook<a class="headerlink" href="#the-quick-way-a-webhook" title="Permanent link">¶</a></h2>
+<ol>
+<li>At <a href="https://api.slack.com/apps">api.slack.com/apps</a>, <strong>Create New App</strong>, <strong>From scratch</strong>, a name, your workspace.</li>
+<li><strong>Incoming Webhooks</strong>, turn it on, <strong>Add New Webhook to Workspace</strong>, choose the channel, <strong>Allow</strong>.</li>
+<li>Copy the URL (<code>https://hooks.slack.com/services/…</code>) into the secrets of your server (an environment variable, a secret manager). Whoever has it posts in the channel: never in a page, a repository or a prompt.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">SlackWebhook</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">render_with_engine</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">render_with_engine</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="s2">"slack"</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights_of_the_channel</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">SlackWebhook</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"SLACK_WEBHOOK_URL"</span><span class="p">])</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">slack</span><span class="p">))</span>   <span class="c1"># SendResult(ok=True, message='Sent to Slack')</span>
+</code></pre></div>
+<p><code>rights_of_the_channel</code> is what everyone in the channel may see: a channel is an audience, as a viewer is.</p>
+<h2 id="a-bot">A bot<a class="headerlink" href="#a-bot" title="Permanent link">¶</a></h2>
+<p><strong>1. Create the app.</strong> At <a href="https://api.slack.com/apps">api.slack.com/apps</a>, <strong>Create New App</strong>, <strong>From a manifest</strong>, choose the workspace, paste:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">display_information</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Sales reports</span>
-<span class="w">  </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Posts the dashboards of BI Components</span>
 <span class="nt">features</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">bot_user</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">display_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Sales reports</span>
-<span class="w">    </span><span class="nt">always_online</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="nt">oauth_config</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">scopes</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">bot</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">chat:write</span><span class="w">          </span><span class="c1"># post in the channels the bot was invited to</span>
-<span class="nt">settings</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">org_deploy_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="w">  </span><span class="nt">socket_mode_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="w">  </span><span class="nt">token_rotation_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">files:write</span><span class="w">         </span><span class="c1"># upload PNG images and Excel files</span>
 </code></pre></div>
-<p>Add <code>chat:write.public</code> only if the bot must post in public channels it was not invited to.</p>
-<h2 id="2-install-it">2. Install it<a class="headerlink" href="#2-install-it" title="Permanent link">¶</a></h2>
-<ol>
-<li><strong>Install to Workspace</strong>, and accept. A workspace admin may have to approve the app.</li>
-<li>Copy the <strong>Bot User OAuth Token</strong> (<code>xoxb-...</code>) into the secrets of your server. Never in a page, a repository or a prompt.</li>
-<li>In the channel: <code>/invite @Sales reports</code>.</li>
-</ol>
-<h2 id="3-post-the-message">3. Post the message<a class="headerlink" href="#3-post-the-message" title="Permanent link">¶</a></h2>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib.request</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">render_with_engine</span>
+<p><strong>2. Install it.</strong> <strong>Install to Workspace</strong>, and accept (a workspace admin may have to approve). Copy the <strong>Bot User OAuth Token</strong> (<code>xoxb-…</code>) into the secrets of your server.</p>
+<p><strong>3. Invite it.</strong> In each channel: <code>/invite @Sales reports</code>. The id of a channel (<code>C0123…</code>) is at the bottom of its details (its name, then <strong>About</strong>).</p>
+<p><strong>4. Send.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">Delivery</span><span class="p">,</span> <span class="n">SlackBot</span><span class="p">,</span> <span class="n">render_and_send</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">render_with_engine</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="s2">"slack"</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights_of_the_channel</span><span class="p">)</span>
-<span class="n">body</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">result</span><span class="o">.</span><span class="n">slack</span><span class="o">.</span><span class="n">payload</span><span class="p">,</span> <span class="s2">"channel"</span><span class="p">:</span> <span class="s2">"C0123456789"</span><span class="p">}</span>   <span class="c1"># the id of the channel</span>
-<span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span><span class="s2">"https://slack.com/api/chat.postMessage"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">body</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(),</span>
-    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Bearer </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'SLACK_BOT_TOKEN'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Content-Type"</span><span class="p">:</span> <span class="s2">"application/json; charset=utf-8"</span><span class="p">})</span>
-<span class="n">answer</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">request</span><span class="p">))</span>
-<span class="k">assert</span> <span class="n">answer</span><span class="p">[</span><span class="s2">"ok"</span><span class="p">],</span> <span class="n">answer</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span>
+<span class="n">bot</span> <span class="o">=</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">SlackBot</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"SLACK_BOT_TOKEN"</span><span class="p">],</span> <span class="s2">"C0123456789"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"sales"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">done</span> <span class="ow">in</span> <span class="n">render_and_send</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="p">[</span><span class="n">Delivery</span><span class="p">(</span><span class="s2">"slack"</span><span class="p">,</span> <span class="n">bot</span><span class="p">()),</span> <span class="n">Delivery</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,</span> <span class="n">bot</span><span class="p">())],</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights_of_the_channel</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">done</span><span class="o">.</span><span class="n">output</span><span class="p">,</span> <span class="n">done</span><span class="o">.</span><span class="n">ok</span><span class="p">,</span> <span class="n">done</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>       <span class="c1"># one render, then the card and the images</span>
 </code></pre></div>
-<p>From Node, post <code>slack.json</code> the same way, with the <code>channel</code> added. <code>rights_of_the_channel</code> is what everyone in the channel may see: a channel is an audience, as a viewer is.</p>
+<h2 id="test-it-and-what-goes-wrong">Test it, and what goes wrong<a class="headerlink" href="#test-it-and-what-goes-wrong" title="Permanent link">¶</a></h2>
+<p>Send once by hand from your server, then schedule it. The message of <code>SendResult</code> is Slack's own words, without the token or the URL:</p>
+<ul>
+<li><code>not_in_channel</code>: invite the bot in the channel. <code>channel_not_found</code>: the id of the channel, not its name.</li>
+<li><code>invalid_auth</code>, <code>token_revoked</code>: the token was copied wrong or the app was reinstalled; copy it again.</li>
+<li><code>missing_scope</code>: add the scope to the manifest, then <strong>Reinstall to Workspace</strong>.</li>
+<li><code>no_service</code> or <code>invalid_token</code> from a webhook: it was removed; make another.</li>
+</ul>
 <h2 id="what-slack-gets">What Slack gets<a class="headerlink" href="#what-slack-gets" title="Permanent link">¶</a></h2>
 <ul>
 <li><code>text</code>: the notification and the fallback, with the title, the period and the key figures.</li>

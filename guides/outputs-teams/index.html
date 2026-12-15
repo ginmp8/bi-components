@@ -103,7 +103,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#teams-post-an-output-with-a-workflow" class="md-skip">
+        <a href="#teams-post-an-output-with-a-workflow-or-a-bot" class="md-skip">
           Skip to content
         </a>
       
@@ -2850,10 +2850,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-create-the-workflow" class="md-nav__link">
+  <a href="#two-ways-to-deliver-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Create the workflow
+        Two ways to deliver it
       
     </span>
   </a>
@@ -2861,10 +2861,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-post-the-card" class="md-nav__link">
+  <a href="#the-quick-way-a-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Post the card
+        The quick way: a workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-bot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A bot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-it-and-what-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test it, and what goes wrong
       
     </span>
   </a>
@@ -3936,10 +3958,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-create-the-workflow" class="md-nav__link">
+  <a href="#two-ways-to-deliver-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Create the workflow
+        Two ways to deliver it
       
     </span>
   </a>
@@ -3947,10 +3969,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-post-the-card" class="md-nav__link">
+  <a href="#the-quick-way-a-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Post the card
+        The quick way: a workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-bot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A bot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-it-and-what-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test it, and what goes wrong
       
     </span>
   </a>
@@ -3999,30 +4043,80 @@
   
 
 
-<h1 id="teams-post-an-output-with-a-workflow">Teams: post an output with a workflow<a class="headerlink" href="#teams-post-an-output-with-a-workflow" title="Permanent link">¶</a></h1>
+<h1 id="teams-post-an-output-with-a-workflow-or-a-bot">Teams: post an output with a workflow or a bot<a class="headerlink" href="#teams-post-an-output-with-a-workflow-or-a-bot" title="Permanent link">¶</a></h1>
 <p><code>&lt;output-teams&gt;</code> writes two files: <code>teams.json</code>, an Adaptive Card 1.5, and <code>teams.message.json</code>, the message that carries it, as a Teams workflow takes it. Teams draws the charts itself (<code>Chart.VerticalBar</code>, <code>Chart.HorizontalBar</code>, <code>Chart.Line</code>, <code>Chart.Pie</code>...): no image to host. A tab group becomes buttons that show one section at a time.</p>
 <div class="admonition warning">
 <p class="admonition-title">Charts on mobile are experimental</p>
 <p>The charts of Adaptive Cards are drawn by Teams on the desktop and the web. Their rendering in the iOS and Android apps is not verified yet: each chart carries a text fallback. The validator says so on each <code>&lt;output-teams&gt;</code> with a chart (<code>output-experimental</code>).</p>
 </div>
-<h2 id="1-create-the-workflow">1. Create the workflow<a class="headerlink" href="#1-create-the-workflow" title="Permanent link">¶</a></h2>
+<h2 id="two-ways-to-deliver-it">Two ways to deliver it<a class="headerlink" href="#two-ways-to-deliver-it" title="Permanent link">¶</a></h2>
+<p>The card is the same; only the way it travels changes. <code>bi_components.channels</code> has both (<a href="../../reference/python/#channels">reference</a>).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Workflow (webhook)</th>
+<th>Bot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where</td>
+<td>The one channel of the workflow</td>
+<td>Any team, channel or chat the bot was added to</td>
+</tr>
+<tr>
+<td>Setup</td>
+<td>A few clicks in Teams</td>
+<td>An app registration in Azure, a Teams app to install</td>
+</tr>
+<tr>
+<td>Posts as</td>
+<td>The owner of the workflow, through the Flow bot</td>
+<td>Your bot, with its name and icon</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>One report to one channel</td>
+<td>Many channels, a company-wide setup</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-quick-way-a-workflow">The quick way: a workflow<a class="headerlink" href="#the-quick-way-a-workflow" title="Permanent link">¶</a></h2>
 <p>The Office 365 connectors of Teams (incoming webhooks) are retired: a channel takes a card through the <strong>Workflows</strong> app.</p>
 <ol>
 <li>In the channel: <strong>...</strong>, <strong>Workflows</strong>, the template <strong>Send webhook alerts to a channel</strong> (or <strong>Post to a channel when a webhook request is received</strong>).</li>
 <li>Name it, choose the team and the channel, <strong>Add workflow</strong>.</li>
-<li>Copy the URL it gives into the secrets of your server. Whoever has it posts in the channel: never in a page, a repository or a prompt.</li>
+<li>Copy the URL it gives (on <code>….environment.api.powerplatform.com</code> or <code>….logic.azure.com</code>) into the secrets of your server. Whoever has it posts in the channel: never in a page, a repository or a prompt.</li>
 </ol>
-<p>The workflow posts as its owner, through the Flow bot. An organization may restrict who creates workflows: ask your Teams admin.</p>
-<h2 id="2-post-the-card">2. Post the card<a class="headerlink" href="#2-post-the-card" title="Permanent link">¶</a></h2>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib.request</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">TeamsWebhook</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">render_with_engine</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">render_with_engine</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="s2">"teams"</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights_of_the_channel</span><span class="p">)</span>
-<span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"TEAMS_WORKFLOW_URL"</span><span class="p">],</span> <span class="n">data</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">teams</span><span class="o">.</span><span class="n">payload</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(),</span>
-                                 <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Content-Type"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">})</span>
-<span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>   <span class="c1"># 202 Accepted: the workflow runs, then posts</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">TeamsWebhook</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"TEAMS_WORKFLOW_URL"</span><span class="p">])</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">teams</span><span class="p">))</span>   <span class="c1"># Accepted by Teams: the workflow runs, then posts</span>
 </code></pre></div>
-<p><code>result.teams.payload</code> is <code>teams.message.json</code>: <code>{ "type": "message", "attachments": [{ "contentType": "application/vnd.microsoft.card.adaptive", "content": card }] }</code>. A bot of your own (Bot Framework) sends <code>result.teams.card</code> as the same attachment.</p>
+<p>An organization may restrict who creates workflows: ask your Teams admin.</p>
+<h2 id="a-bot">A bot<a class="headerlink" href="#a-bot" title="Permanent link">¶</a></h2>
+<p><strong>1. Register the bot.</strong> In the Azure portal, <strong>Create a resource</strong>, <strong>Azure Bot</strong>: a name, <strong>Type of App: Single Tenant</strong>, <strong>Create new Microsoft App ID</strong>. When it is created, note the <strong>Microsoft App ID</strong> and the <strong>App Tenant ID</strong> (its <strong>Configuration</strong>), then <strong>Manage Password</strong>, <strong>New client secret</strong>, and copy its value into the secrets of your server.</p>
+<p><strong>2. Turn on Teams.</strong> In the Azure Bot, <strong>Channels</strong>, <strong>Microsoft Teams</strong>, <strong>Apply</strong>.</p>
+<p><strong>3. Install it in Teams.</strong> A Teams app is a zip of <code>manifest.json</code> and two icons: in the <a href="https://dev.teams.microsoft.com/apps">Developer Portal</a>, <strong>New app</strong>, <strong>App features</strong>, <strong>Bot</strong>, the App ID of step 1, the scope <strong>Team</strong>; then <strong>Publish</strong>, <strong>Publish to your org</strong> (a Teams admin approves it in the admin center). In the team: <strong>Apps</strong>, add it.</p>
+<p><strong>4. Find the channel.</strong> In the channel, <strong>...</strong>, <strong>Get link to channel</strong>: the link holds its id, <code>19%3a…%40thread.tacv2</code>, which reads <code>19:…@thread.tacv2</code>. Or let the bot read it: Teams sends the bot an activity when it is added, and <code>teams_conversation(activity)</code> gives its <code>conversation_id</code> and <code>service_url</code> (check the token of that request first, as any bot endpoint does).</p>
+<p><strong>5. Send.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">TeamsBot</span>
+
+<span class="n">bot</span> <span class="o">=</span> <span class="n">TeamsBot</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"TEAMS_APP_ID"</span><span class="p">],</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"TEAMS_APP_SECRET"</span><span class="p">],</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"TEAMS_TENANT_ID"</span><span class="p">],</span>
+               <span class="s2">"19:…@thread.tacv2"</span><span class="p">,</span> <span class="n">service_url</span><span class="o">=</span><span class="s2">"https://smba.trafficmanager.net/teams/"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"sales"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bot</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">teams</span><span class="p">))</span>   <span class="c1"># a token from login.microsoftonline.com, then the card in the channel</span>
+</code></pre></div>
+<h2 id="test-it-and-what-goes-wrong">Test it, and what goes wrong<a class="headerlink" href="#test-it-and-what-goes-wrong" title="Permanent link">¶</a></h2>
+<p>Send once by hand from your server, then schedule it. The message of <code>SendResult</code> is Microsoft's own words, without the secret or the URL:</p>
+<ul>
+<li><code>AADSTS700016</code> (application not found), <code>AADSTS7000215</code> (invalid secret): the App ID, the tenant or the secret; a secret expires, make another.</li>
+<li>« Teams refused the bot: is it installed in this team or chat? »: add the app to the team (step 3).</li>
+<li><code>BadRequest</code> from a workflow: its template expects an Adaptive Card; use the template of step 1.</li>
+</ul>
 <h2 id="what-teams-gets">What Teams gets<a class="headerlink" href="#what-teams-gets" title="Permanent link">¶</a></h2>
 <ul>
 <li>The title, the selection (period, filters, "Data at"), the key figures in columns, their change coloured by <code>good</code>.</li>

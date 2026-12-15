@@ -4480,6 +4480,91 @@
 </tbody>
 </table>
 <p>The render runs a small renderer: a wheel of your platform (Linux x64 and arm64, macOS, Windows) carries it as one executable, so there is no Node to install; the pure wheel uses the system's <code>node</code> (18 or later), and <code>BIC_RENDER_BIN</code> names one of your own. Each call starts it and waits for it to exit. Every argument, every class: <a href="../outputs/#python">Outputs, Python</a>. An example host: <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py"><code>render.py</code></a>.</p>
+<h3 id="channels">Send them: channels<a class="headerlink" href="#channels" title="Permanent link">¶</a></h3>
+<p><code>bi_components.channels</code> is the host's side, on your server: a channel is a destination, made once with its address, its key or its recipients, and <code>send(output)</code> answers <code>SendResult(ok, message)</code>. The message is written for a person, in the channel's own words when it refuses, and never holds the address, the key or the recipients. Nothing is logged. No dependency: <code>urllib</code> and <code>smtplib</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">Delivery</span><span class="p">,</span> <span class="n">SendGridEmail</span><span class="p">,</span> <span class="n">SlackWebhook</span><span class="p">,</span> <span class="n">render_and_send</span>
+
+<span class="n">deliveries</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">Delivery</span><span class="p">(</span><span class="s2">"slack"</span><span class="p">,</span> <span class="n">SlackWebhook</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"SLACK_WEBHOOK"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"sales-slack"</span><span class="p">)),</span>
+    <span class="n">Delivery</span><span class="p">(</span><span class="s2">"email"</span><span class="p">,</span> <span class="n">SendGridEmail</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"SENDGRID_API_KEY"</span><span class="p">],</span> <span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"team@example.com"</span><span class="p">])),</span>
+<span class="p">]</span>
+<span class="k">for</span> <span class="n">done</span> <span class="ow">in</span> <span class="n">render_and_send</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="n">deliveries</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">done</span><span class="o">.</span><span class="n">output</span><span class="p">,</span> <span class="n">done</span><span class="o">.</span><span class="n">channel</span><span class="p">,</span> <span class="n">done</span><span class="o">.</span><span class="n">ok</span><span class="p">,</span> <span class="n">done</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SlackWebhook(url)</code>, <code>TeamsWebhook(url)</code>, <code>GoogleChatWebhook(url)</code></td>
+<td>Post a card (<code>result.slack</code>, <code>teams</code>, <code>chat</code>) to a webhook: <code>hooks.slack.com</code>; the workflows of Teams on <code>*.environment.api.powerplatform.com</code> (Power Automate) or <code>*.logic.azure.com</code> (Logic Apps); <code>chat.googleapis.com</code>. https only, the address checked when the channel is made, 10 s, no redirect, 100 KB at most. <code>webhook(kind, url)</code> picks the class.</td>
+</tr>
+<tr>
+<td><code>SlackBot(token, channel, thread_ts=None)</code></td>
+<td>The same card with the Web API of Slack (<code>chat.postMessage</code>), to any channel the bot is in; PNG images and Excel files are uploaded (<code>files.getUploadURLExternal</code>, <code>files.completeUploadExternal</code>), not linked.</td>
+</tr>
+<tr>
+<td><code>TeamsBot(app_id, app_secret, tenant_id, conversation_id, service_url=)</code></td>
+<td>The Adaptive Card as a proactive message of a bot of Teams (Bot Framework), with a token of <code>login.microsoftonline.com</code>; <code>teams_conversation(activity)</code> reads where to post from what Teams sends the bot.</td>
+</tr>
+<tr>
+<td><code>GoogleChatApp(service_account_info, space)</code></td>
+<td>The card with the Chat API (<code>spaces.messages.create</code>), as a Chat app, its token signed with the key of its service account (<code>pip install "bi-components[google]"</code>). Subclass <code>ChatChannel</code> (<code>post_card</code>, <code>post_files</code>) for another transport.</td>
+</tr>
+<tr>
+<td><code>SendGridEmail(api_key, from_address, to)</code></td>
+<td>The email with the v3 HTTP API of SendGrid: HTML and text, the images of the charts inline by Content-ID, the attachments. <code>from_address</code> is a verified sender of the account.</td>
+</tr>
+<tr>
+<td><code>SmtpEmail(host, from_address, to, username=, password=)</code></td>
+<td>The MIME message as rendered (<code>to_mime</code>), STARTTLS on 587, or <code>tls="ssl"</code> on 465.</td>
+</tr>
+<tr>
+<td><code>EmailChannel(to)</code></td>
+<td>The base of an email channel: implement <code>deliver(email, to)</code> for another provider. An email channel also takes an Excel or PNG output, sent as attachments.</td>
+</tr>
+<tr>
+<td><code>send_outputs(result, deliveries)</code></td>
+<td>Sends the outputs of one render, each to its channel: one <code>DeliveryResult</code> (<code>output</code>, <code>channel</code>, <code>kind</code>, <code>ok</code>, <code>message</code>) per delivery; an output that is missing or a channel that fails does not stop the others.</td>
+</tr>
+<tr>
+<td><code>render_and_send(html, engine, deliveries, **options)</code></td>
+<td>Renders the outputs named, once, with <code>render_with_engine</code>, then <code>send_outputs</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The card is the format, the same for every transport: a webhook or a bot delivers it.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Webhook</th>
+<th>Bot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where</td>
+<td>The one channel of its address</td>
+<td>Any channel or conversation the bot was added to</td>
+</tr>
+<tr>
+<td>Setup</td>
+<td>None: an address made in the channel</td>
+<td>An app to install, and its token or secret</td>
+</tr>
+<tr>
+<td>Files, threads, edits</td>
+<td>No</td>
+<td>Uploads, threads, edit and delete</td>
+</tr>
+</tbody>
+</table>
+<p>The playground's server sends with these classes (<a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/sending.py"><code>sending.py</code></a>).</p>
 <h2 id="mcp">An MCP server<a class="headerlink" href="#mcp" title="Permanent link">¶</a></h2>
 <p><code>bi_components.mcp</code> is an <a href="../mcp-server/">MCP server</a> whose answers are dashboards, with <a href="https://gofastmcp.com">FastMCP</a>: the five tools and the <code>ui://</code> resource of the example server, by the same names, with the same answers.</p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"bi-components[mcp,yaml]"</span>

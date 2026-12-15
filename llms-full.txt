@@ -5026,58 +5026,81 @@ Run a delivery with an identity scoped to its recipients: an output shows what i
 Page: Slack
 Address: https://unytics.io/bi-components/guides/outputs-slack/
 
-# Slack: post an output with a bot
+# Slack: post an output with a webhook or a bot
 
-`<output-slack>` writes `slack.json`: `{ text, blocks }`, a message in Block Kit. The key figures are fields, the charts are drawn by Slack (`data_visualization`), the tables are `table` blocks. No image: nothing to upload, nothing to host. Your server posts it with the token of a Slack app, its bot.
+`<output-slack>` writes `slack.json`: `{ text, blocks }`, a message in Block Kit. The key figures are fields, the charts are drawn by Slack (`data_visualization`), the tables are `table` blocks. No image: nothing to upload, nothing to host. Your server posts it, with a webhook or a bot.
 
 !!! warning "Charts are experimental"
     The `data_visualization` blocks follow the documentation of Slack; their rendering in the desktop and mobile apps is not verified yet. Each chart has a text fallback in `text`, the notification. The validator says so on each `<output-slack>` with a chart (`output-experimental`).
 
-## 1. Create the app
+## Two ways to deliver it
 
-At [api.slack.com/apps](https://api.slack.com/apps), **Create New App**, **From a manifest**, choose the workspace, paste:
+The message is the same; only the way it travels changes. `bi_components.channels` has both ([reference](../reference/python.md#channels)).
+
+| | Webhook | Bot |
+|---|---|---|
+| Where | The one channel it was made for | Any channel the bot was invited to, and threads |
+| Setup | A few clicks | An app to install, a token |
+| Files (PNG, Excel) | No | Uploaded with the message |
+| Best for | One report to one channel | Many channels, files, a company-wide setup |
+
+## The quick way: a webhook
+
+1. At [api.slack.com/apps](https://api.slack.com/apps), **Create New App**, **From scratch**, a name, your workspace.
+2. **Incoming Webhooks**, turn it on, **Add New Webhook to Workspace**, choose the channel, **Allow**.
+3. Copy the URL (`https://hooks.slack.com/services/…`) into the secrets of your server (an environment variable, a secret manager). Whoever has it posts in the channel: never in a page, a repository or a prompt.
+
+```python
+import os
+from bi_components.channels import SlackWebhook
+from bi_components.outputs import render_with_engine
+
+result = render_with_engine(html, engine, "slack", rights=rights_of_the_channel)
+print(SlackWebhook(os.environ["SLACK_WEBHOOK_URL"]).send(result.slack))   # SendResult(ok=True, message='Sent to Slack')
+```
+
+`rights_of_the_channel` is what everyone in the channel may see: a channel is an audience, as a viewer is.
+
+## A bot
+
+**1. Create the app.** At [api.slack.com/apps](https://api.slack.com/apps), **Create New App**, **From a manifest**, choose the workspace, paste:
 
 ```yaml
 display_information:
   name: Sales reports
-  description: Posts the dashboards of BI Components
 features:
   bot_user:
     display_name: Sales reports
-    always_online: false
 oauth_config:
   scopes:
     bot:
       - chat:write          # post in the channels the bot was invited to
-settings:
-  org_deploy_enabled: false
-  socket_mode_enabled: false
-  token_rotation_enabled: false
+      - files:write         # upload PNG images and Excel files
 ```
 
-Add `chat:write.public` only if the bot must post in public channels it was not invited to.
+**2. Install it.** **Install to Workspace**, and accept (a workspace admin may have to approve). Copy the **Bot User OAuth Token** (`xoxb-…`) into the secrets of your server.
 
-## 2. Install it
+**3. Invite it.** In each channel: `/invite @Sales reports`. The id of a channel (`C0123…`) is at the bottom of its details (its name, then **About**).
 
-1. **Install to Workspace**, and accept. A workspace admin may have to approve the app.
-2. Copy the **Bot User OAuth Token** (`xoxb-...`) into the secrets of your server. Never in a page, a repository or a prompt.
-3. In the channel: `/invite @Sales reports`.
-
-## 3. Post the message
+**4. Send.**
 
 ```python
-import json, os, urllib.request
-from bi_components.outputs import render_with_engine
+import os
+from bi_components.channels import Delivery, SlackBot, render_and_send
 
-result = render_with_engine(html, engine, "slack", rights=rights_of_the_channel)
-body = {**result.slack.payload, "channel": "C0123456789"}   # the id of the channel
-request = urllib.request.Request("https://slack.com/api/chat.postMessage", data=json.dumps(body).encode(),
-    headers={"Authorization": f"Bearer {os.environ['SLACK_BOT_TOKEN']}", "Content-Type": "application/json; charset=utf-8"})
-answer = json.load(urllib.request.urlopen(request))
-assert answer["ok"], answer.get("error")
+bot = lambda: SlackBot(os.environ["SLACK_BOT_TOKEN"], "C0123456789", name="sales")
+for done in render_and_send(html, engine, [Delivery("slack", bot()), Delivery("png", bot())], rights=rights_of_the_channel):
+    print(done.output, done.ok, done.message)       # one render, then the card and the images
 ```
 
-From Node, post `slack.json` the same way, with the `channel` added. `rights_of_the_channel` is what everyone in the channel may see: a channel is an audience, as a viewer is.
+## Test it, and what goes wrong
+
+Send once by hand from your server, then schedule it. The message of `SendResult` is Slack's own words, without the token or the URL:
+
+- `not_in_channel`: invite the bot in the channel. `channel_not_found`: the id of the channel, not its name.
+- `invalid_auth`, `token_revoked`: the token was copied wrong or the app was reinstalled; copy it again.
+- `missing_scope`: add the scope to the manifest, then **Reinstall to Workspace**.
+- `no_service` or `invalid_token` from a webhook: it was removed; make another.
 
 ## What Slack gets
 
@@ -5098,36 +5121,71 @@ BI Components renders and never sends: your server renders with [`render_with_en
 Page: Microsoft Teams
 Address: https://unytics.io/bi-components/guides/outputs-teams/
 
-# Teams: post an output with a workflow
+# Teams: post an output with a workflow or a bot
 
 `<output-teams>` writes two files: `teams.json`, an Adaptive Card 1.5, and `teams.message.json`, the message that carries it, as a Teams workflow takes it. Teams draws the charts itself (`Chart.VerticalBar`, `Chart.HorizontalBar`, `Chart.Line`, `Chart.Pie`...): no image to host. A tab group becomes buttons that show one section at a time.
 
 !!! warning "Charts on mobile are experimental"
     The charts of Adaptive Cards are drawn by Teams on the desktop and the web. Their rendering in the iOS and Android apps is not verified yet: each chart carries a text fallback. The validator says so on each `<output-teams>` with a chart (`output-experimental`).
 
-## 1. Create the workflow
+## Two ways to deliver it
+
+The card is the same; only the way it travels changes. `bi_components.channels` has both ([reference](../reference/python.md#channels)).
+
+| | Workflow (webhook) | Bot |
+|---|---|---|
+| Where | The one channel of the workflow | Any team, channel or chat the bot was added to |
+| Setup | A few clicks in Teams | An app registration in Azure, a Teams app to install |
+| Posts as | The owner of the workflow, through the Flow bot | Your bot, with its name and icon |
+| Best for | One report to one channel | Many channels, a company-wide setup |
+
+## The quick way: a workflow
 
 The Office 365 connectors of Teams (incoming webhooks) are retired: a channel takes a card through the **Workflows** app.
 
 1. In the channel: **...**, **Workflows**, the template **Send webhook alerts to a channel** (or **Post to a channel when a webhook request is received**).
 2. Name it, choose the team and the channel, **Add workflow**.
-3. Copy the URL it gives into the secrets of your server. Whoever has it posts in the channel: never in a page, a repository or a prompt.
-
-The workflow posts as its owner, through the Flow bot. An organization may restrict who creates workflows: ask your Teams admin.
-
-## 2. Post the card
+3. Copy the URL it gives (on `….environment.api.powerplatform.com` or `….logic.azure.com`) into the secrets of your server. Whoever has it posts in the channel: never in a page, a repository or a prompt.
 
 ```python
-import json, os, urllib.request
+import os
+from bi_components.channels import TeamsWebhook
 from bi_components.outputs import render_with_engine
 
 result = render_with_engine(html, engine, "teams", rights=rights_of_the_channel)
-request = urllib.request.Request(os.environ["TEAMS_WORKFLOW_URL"], data=json.dumps(result.teams.payload).encode(),
-                                 headers={"Content-Type": "application/json"})
-urllib.request.urlopen(request)   # 202 Accepted: the workflow runs, then posts
+print(TeamsWebhook(os.environ["TEAMS_WORKFLOW_URL"]).send(result.teams))   # Accepted by Teams: the workflow runs, then posts
 ```
 
-`result.teams.payload` is `teams.message.json`: `{ "type": "message", "attachments": [{ "contentType": "application/vnd.microsoft.card.adaptive", "content": card }] }`. A bot of your own (Bot Framework) sends `result.teams.card` as the same attachment.
+An organization may restrict who creates workflows: ask your Teams admin.
+
+## A bot
+
+**1. Register the bot.** In the Azure portal, **Create a resource**, **Azure Bot**: a name, **Type of App: Single Tenant**, **Create new Microsoft App ID**. When it is created, note the **Microsoft App ID** and the **App Tenant ID** (its **Configuration**), then **Manage Password**, **New client secret**, and copy its value into the secrets of your server.
+
+**2. Turn on Teams.** In the Azure Bot, **Channels**, **Microsoft Teams**, **Apply**.
+
+**3. Install it in Teams.** A Teams app is a zip of `manifest.json` and two icons: in the [Developer Portal](https://dev.teams.microsoft.com/apps), **New app**, **App features**, **Bot**, the App ID of step 1, the scope **Team**; then **Publish**, **Publish to your org** (a Teams admin approves it in the admin center). In the team: **Apps**, add it.
+
+**4. Find the channel.** In the channel, **...**, **Get link to channel**: the link holds its id, `19%3a…%40thread.tacv2`, which reads `19:…@thread.tacv2`. Or let the bot read it: Teams sends the bot an activity when it is added, and `teams_conversation(activity)` gives its `conversation_id` and `service_url` (check the token of that request first, as any bot endpoint does).
+
+**5. Send.**
+
+```python
+import os
+from bi_components.channels import TeamsBot
+
+bot = TeamsBot(os.environ["TEAMS_APP_ID"], os.environ["TEAMS_APP_SECRET"], os.environ["TEAMS_TENANT_ID"],
+               "19:…@thread.tacv2", service_url="https://smba.trafficmanager.net/teams/", name="sales")
+print(bot.send(result.teams))   # a token from login.microsoftonline.com, then the card in the channel
+```
+
+## Test it, and what goes wrong
+
+Send once by hand from your server, then schedule it. The message of `SendResult` is Microsoft's own words, without the secret or the URL:
+
+- `AADSTS700016` (application not found), `AADSTS7000215` (invalid secret): the App ID, the tenant or the secret; a secret expires, make another.
+- « Teams refused the bot: is it installed in this team or chat? »: add the app to the team (step 3).
+- `BadRequest` from a workflow: its template expects an Adaptive Card; use the template of step 1.
 
 ## What Teams gets
 
@@ -5151,26 +5209,62 @@ Address: https://unytics.io/bi-components/guides/outputs-google-chat/
 
 `<output-chat>` writes `chat.json`: `{ text, cardsV2 }`, the body a webhook of a Google Chat space takes. Google Chat draws no chart, and a card from a webhook shows no image of yours: the key figures are `decoratedText`, a bar chart becomes text bars (`▇▇▇▇▇▇ €19,114`, ten at most), a line a short text of its trend, a table a grid of 10 rows and 3 columns, a tab group collapsible sections.
 
-## 1. Add a webhook to the space
+## Two ways to deliver it
 
-In Google Chat (a Google Workspace account; an admin may have turned webhooks off):
+The card is the same; only the way it travels changes. `bi_components.channels` has both ([reference](../reference/python.md#channels)).
+
+| | Webhook | Chat app |
+|---|---|---|
+| Where | The one space of the webhook | Any space the app was added to, and threads |
+| Setup | A few clicks in the space | A Google Cloud project, a service account |
+| Best for | One report to one space | Many spaces, a company-wide setup |
+
+Both need a Google Workspace account; an admin may have turned webhooks or apps off.
+
+## The quick way: a webhook
 
 1. Open the space, its name, **Apps & integrations**, **Webhooks**, **Add webhooks**.
 2. Name it ("Sales reports"), **Save**, and copy its URL into the secrets of your server. The URL holds its key: whoever has it posts in the space.
 
-## 2. Post the card
-
 ```python
-import json, os, urllib.request
+import os
+from bi_components.channels import GoogleChatWebhook
 from bi_components.outputs import render_with_engine
 
 result = render_with_engine(html, engine, "chat", rights=rights_of_the_space)
-request = urllib.request.Request(os.environ["CHAT_WEBHOOK_URL"], data=json.dumps(result.chat.payload).encode(),
-                                 headers={"Content-Type": "application/json; charset=UTF-8"})
-urllib.request.urlopen(request)
+print(GoogleChatWebhook(os.environ["CHAT_WEBHOOK_URL"]).send(result.chat))   # SendResult(ok=True, message='Sent to Google Chat')
 ```
 
-From Node, post `chat.json` the same way. Add `&messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD` and a `thread.threadKey` to the body to post each week in the same thread.
+## A Chat app
+
+**1. A project.** In the [Google Cloud console](https://console.cloud.google.com/), choose or create a project, then **APIs & Services**, **Enable APIs**, **Google Chat API**.
+
+**2. A service account.** **IAM & Admin**, **Service accounts**, **Create service account** (no role needed). On it, **Keys**, **Add key**, **JSON**: store that file in the secrets of your server (a secret manager), never in a repository.
+
+**3. The app.** **Google Chat API**, **Configuration**: a name ("Sales reports"), an avatar URL, a description; under **Functionality**, **Join spaces and group conversations**; under **Visibility**, the people or groups who may add it. **Save**.
+
+**4. Add it to the space.** In the space, **Apps & integrations**, **Add apps**, search its name. The id of the space is in its address: `chat.google.com/room/AAAA…` is `spaces/AAAA…`.
+
+**5. Send.** `pip install "bi-components[google]"` (it signs the token with the key).
+
+```python
+import json, os
+from bi_components.channels import GoogleChatApp
+
+app = GoogleChatApp(json.loads(os.environ["CHAT_SERVICE_ACCOUNT"]), "spaces/AAAA…", thread_key="weekly-sales", name="sales")
+print(app.send(result.chat))   # a token for the scope chat.bot, then spaces.messages.create
+```
+
+`thread_key` posts each week in the same thread. With google-auth or workload identity, give `token=` a function that returns an access token instead of the key.
+
+## Test it, and what goes wrong
+
+Send once by hand from your server, then schedule it. The message of `SendResult` is Google's own words, without the key or the URL:
+
+- « This Chat app is not a member of this space »: add it (step 4).
+- `PERMISSION_DENIED` or « Google Chat API has not been used in project »: enable the API in the project of the service account (step 1).
+- `invalid_grant`: the key was deleted or the clock of the server is wrong.
+- « API key not valid » from a webhook: it was deleted; make another.
 
 ## What Google Chat gets
 
@@ -5203,31 +5297,49 @@ Address: https://unytics.io/bi-components/guides/outputs-email/
 
 `subject` takes `{period}`, `{as_of}` and `{title}`, never a figure: the validator refuses digits next to a measure there. `preheader` is the line a mailbox shows after the subject.
 
-## Send it
+## Send it with SendGrid
 
-The Python package gives the message three ways; none sends it.
+`bi_components.channels` sends the email as rendered: HTML and text, the charts inline, the files attached ([reference](../reference/python.md#channels)).
+
+1. **An account.** At [sendgrid.com](https://sendgrid.com), sign up (the free plan sends 100 emails a day).
+2. **A sender.** **Settings**, **Sender Authentication**: **Authenticate Your Domain** (records to add at your DNS, the best for delivery), or **Verify a Single Sender** (one address, a confirmation email). SendGrid refuses any other `From`.
+3. **A key.** **Settings**, **API Keys**, **Create API Key**, **Restricted Access**, only **Mail Send**. Copy it (`SG.…`, shown once) into the secrets of your server.
+4. **Send.**
 
 ```python
+import os
+from bi_components.channels import SendGridEmail
 from bi_components.outputs import render_with_engine
 
-email = render_with_engine(html, engine, "email", rights=rights_of_the_list).email
-
-# SMTP: an email.message.EmailMessage
-message = email.to_mime(sender="reports@example.com", to=["sales@example.com"])
-with smtplib.SMTP_SSL("smtp.example.com") as smtp:
-    smtp.login(user, password)
-    smtp.send_message(message)
-
-# Microsoft Graph: the JSON body of POST /users/{id}/sendMail
-body = email.to_graph_message(to=["sales@example.com"])
-
-# A file: the .eml opens in Outlook, Apple Mail, Thunderbird
-Path("monthly-sales.eml").write_bytes(email.to_eml(sender="reports@example.com", to=["sales@example.com"]))
+result = render_with_engine(html, engine, "email", rights=rights_of_the_list)
+mail = SendGridEmail(os.environ["SENDGRID_API_KEY"], "reports@example.com", to=["sales@example.com"])
+print(mail.send(result.email))   # SendResult(ok=True, message='Sent by email to 1 recipient')
 ```
 
+An email channel also takes an Excel or PNG output, sent attached: render it too (`["email", "data"]`), then `mail.send(result.outputs["data"])`.
+
+## Or with SMTP, Microsoft Graph, a file
+
+```python
+from bi_components.channels import SmtpEmail
+
+SmtpEmail("smtp.example.com", "reports@example.com", ["sales@example.com"], username=user, password=password).send(result.email)
+body = result.email.to_graph_message(to=["sales@example.com"])            # POST /users/{id}/sendMail
+Path("monthly-sales.eml").write_bytes(result.email.to_eml(sender="reports@example.com", to=["sales@example.com"]))
+```
+
+- `SmtpEmail` sends the MIME message as it is: STARTTLS on port 587, or `tls="ssl"` on 465. Another provider: a subclass of `EmailChannel` with its `deliver`.
 - **Microsoft Graph** takes 3 MB per attachment in JSON: `to_graph_message` refuses more. Send the `.eml` instead, base64-encoded, with `Content-Type: text/plain`, to the same endpoint.
 - **Gmail API**: `users.messages.send` with `raw`, the `.eml` in base64url.
 - **Node**: `email.eml` of `bi-components render` goes to any SMTP library that takes a raw message (nodemailer: `raw`), with the headers `From` and `To` added.
+
+## Test it, and what goes wrong
+
+Send to yourself first. The message of `SendResult` is the provider's own words, without the key or the addresses:
+
+- « The from address does not match a verified Sender Identity »: verify the sender (step 2), or use the address you verified.
+- HTTP 401 or 403 from SendGrid: the key was copied wrong, revoked, or lacks **Mail Send**.
+- The email lands in spam: authenticate your domain rather than a single sender.
 
 ## What the email holds
 
@@ -11719,6 +11831,43 @@ message = result.email.to_mime(sender="reports@example.com", to=["team@example.c
 
 The render runs a small renderer: a wheel of your platform (Linux x64 and arm64, macOS, Windows) carries it as one executable, so there is no Node to install; the pure wheel uses the system's `node` (18 or later), and `BIC_RENDER_BIN` names one of your own. Each call starts it and waits for it to exit. Every argument, every class: [Outputs, Python](outputs.md#python). An example host: [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py).
 
+### Send them: channels { #channels }
+
+`bi_components.channels` is the host's side, on your server: a channel is a destination, made once with its address, its key or its recipients, and `send(output)` answers `SendResult(ok, message)`. The message is written for a person, in the channel's own words when it refuses, and never holds the address, the key or the recipients. Nothing is logged. No dependency: `urllib` and `smtplib`.
+
+```python
+from bi_components.channels import Delivery, SendGridEmail, SlackWebhook, render_and_send
+
+deliveries = [
+    Delivery("slack", SlackWebhook(os.environ["SLACK_WEBHOOK"], name="sales-slack")),
+    Delivery("email", SendGridEmail(os.environ["SENDGRID_API_KEY"], "reports@example.com", to=["team@example.com"])),
+]
+for done in render_and_send(html, engine, deliveries, rights=rights, today="2026-12-14"):
+    print(done.output, done.channel, done.ok, done.message)
+```
+
+| | |
+|---|---|
+| `SlackWebhook(url)`, `TeamsWebhook(url)`, `GoogleChatWebhook(url)` | Post a card (`result.slack`, `teams`, `chat`) to a webhook: `hooks.slack.com`; the workflows of Teams on `*.environment.api.powerplatform.com` (Power Automate) or `*.logic.azure.com` (Logic Apps); `chat.googleapis.com`. https only, the address checked when the channel is made, 10 s, no redirect, 100 KB at most. `webhook(kind, url)` picks the class. |
+| `SlackBot(token, channel, thread_ts=None)` | The same card with the Web API of Slack (`chat.postMessage`), to any channel the bot is in; PNG images and Excel files are uploaded (`files.getUploadURLExternal`, `files.completeUploadExternal`), not linked. |
+| `TeamsBot(app_id, app_secret, tenant_id, conversation_id, service_url=)` | The Adaptive Card as a proactive message of a bot of Teams (Bot Framework), with a token of `login.microsoftonline.com`; `teams_conversation(activity)` reads where to post from what Teams sends the bot. |
+| `GoogleChatApp(service_account_info, space)` | The card with the Chat API (`spaces.messages.create`), as a Chat app, its token signed with the key of its service account (`pip install "bi-components[google]"`). Subclass `ChatChannel` (`post_card`, `post_files`) for another transport. |
+| `SendGridEmail(api_key, from_address, to)` | The email with the v3 HTTP API of SendGrid: HTML and text, the images of the charts inline by Content-ID, the attachments. `from_address` is a verified sender of the account. |
+| `SmtpEmail(host, from_address, to, username=, password=)` | The MIME message as rendered (`to_mime`), STARTTLS on 587, or `tls="ssl"` on 465. |
+| `EmailChannel(to)` | The base of an email channel: implement `deliver(email, to)` for another provider. An email channel also takes an Excel or PNG output, sent as attachments. |
+| `send_outputs(result, deliveries)` | Sends the outputs of one render, each to its channel: one `DeliveryResult` (`output`, `channel`, `kind`, `ok`, `message`) per delivery; an output that is missing or a channel that fails does not stop the others. |
+| `render_and_send(html, engine, deliveries, **options)` | Renders the outputs named, once, with `render_with_engine`, then `send_outputs`. |
+
+The card is the format, the same for every transport: a webhook or a bot delivers it.
+
+| | Webhook | Bot |
+|---|---|---|
+| Where | The one channel of its address | Any channel or conversation the bot was added to |
+| Setup | None: an address made in the channel | An app to install, and its token or secret |
+| Files, threads, edits | No | Uploads, threads, edit and delete |
+
+The playground's server sends with these classes ([`sending.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/sending.py)).
+
 ## An MCP server { #mcp }
 
 `bi_components.mcp` is an [MCP server](mcp-server.md) whose answers are dashboards, with [FastMCP](https://gofastmcp.com): the five tools and the `ui://` resource of the example server, by the same names, with the same answers.
@@ -12050,7 +12199,7 @@ A sandboxed frame may not write the clipboard. **Copy**, in the Code view of a c
 
 ### Sending
 
-The library renders the outputs and never sends them: no option of `embedDashboard` sends, no message of the frame asks the Host to send, and the tabs show no button to send. A frame has no network, and holds no address, token or recipient. Sending is your server's job: it renders the outputs again with the [Python package](outputs.md) (`render_with_engine`, with the rights of whoever the output is for) and posts them with its own secrets, on a schedule or when a viewer asks. The playground's server does it from **Schedule** and its **Send now**: one render on the server, then each output to its destination; a pasted webhook address must be on `hooks.slack.com`, `*.logic.azure.com` or `chat.googleapis.com`, is used for that send only, and is never stored or logged (`docs/examples/server/sending.py`).
+The library renders the outputs and never sends them: no option of `embedDashboard` sends, no message of the frame asks the Host to send, and the tabs show no button to send. A frame has no network, and holds no address, token or recipient. Sending is your server's job: it renders the outputs again with the [Python package](outputs.md) (`render_with_engine`, with the rights of whoever the output is for) and posts them with its own secrets, on a schedule or when a viewer asks. The playground's server does it from **Schedule** and its **Send now**: one render on the server, then each output to its destination; a pasted webhook address must be on `hooks.slack.com`, `*.environment.api.powerplatform.com`, `*.logic.azure.com` or `chat.googleapis.com` (the checks of `bi_components.channels`), is used for that send only, and is never stored or logged (`docs/examples/server/sending.py`).
 
 ## Links
 
