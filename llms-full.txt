@@ -5090,10 +5090,11 @@ oauth_config:
 
 ```python
 import os
-from bi_components.channels import Delivery, SlackBot, render_and_send
+from bi_components import Artifact
+from bi_components.channels import Delivery, SlackBot
 
 bot = lambda: SlackBot(os.environ["SLACK_BOT_TOKEN"], "C0123456789", name="sales")
-for done in render_and_send(html, engine, [Delivery("slack", bot()), Delivery("png", bot())], user=rights_of_the_channel):
+for done in Artifact(html=html).send(engine, [Delivery("slack", bot()), Delivery("png", bot())], user=rights_of_the_channel):
     print(done.output, done.ok, done.message)       # one render, then the card and the images
 ```
 
@@ -5169,7 +5170,7 @@ An organization may restrict who creates workflows: ask your Teams admin.
 
 **3. Install it in Teams.** A Teams app is a zip of `manifest.json` and two icons: in the [Developer Portal](https://dev.teams.microsoft.com/apps), **New app**, **App features**, **Bot**, the App ID of step 1, the scope **Team**; then **Publish**, **Publish to your org** (a Teams admin approves it in the admin center). In the team: **Apps**, add it.
 
-**4. Find the channel.** In the channel, **...**, **Get link to channel**: the link holds its id, `19%3a…%40thread.tacv2`, which reads `19:…@thread.tacv2`. Or let the bot read it: Teams sends the bot an activity when it is added, and `teams_conversation(activity)` gives its `conversation_id` and `service_url` (check the token of that request first, as any bot endpoint does).
+**4. Find the channel.** In the channel, **...**, **Get link to channel**: the link holds its id, `19%3a…%40thread.tacv2`, which reads `19:…@thread.tacv2`. Or let the bot read it: Teams sends the bot an activity when it is added, and `TeamsBot.conversation_of(activity)` gives its `conversation_id` and `service_url` (check the token of that request first, as any bot endpoint does).
 
 **5. Send.**
 
@@ -7965,13 +7966,20 @@ smtp.send_message(result.email.to_mime(sender="reports@example.com", to=["team@e
 requests.post(teams_workflow_url, json=result.teams.payload)
 ```
 
-| Function | |
+The steps one by one, for a host that runs the queries itself:
+
+```python
+plan = Artifact(html=html).plan(today="2026-12-14", timezone="Europe/Paris")
+answers = plan.answer(engine, user=rights)        # or plan.answer(run), or plan.answer({key: result}, errors={key: message})
+result = plan.render(answers, link="https://example.com/dashboards/sales")
+```
+
+| Method | |
 |---|---|
-| `plan(html, output=None, *, today, timezone)` | The `Plan`: `as_of`, `state`, `queries` (`Query(key, spec, components)`), `outputs`. |
-| `answers_from(plan, run, *, frozen_by, computed_at)` | The answers file: `run(spec)` answers each query; an exception is written in `errors`. |
-| `answers(plan, results, *, computed_at, errors)` | The answers file from your own runs, by key. |
-| `render(html, answers, output=None, *, link, link_hosts, allow_errors, today, timezone, lang, now)` | The `RenderResult`: `ok`, `files`, `report`, `messages`, `outputs`, and `email`, `teams`, `slack`, `google_chat`. `write(folder)` writes every file. |
-| `engine.render_outputs(html, output=None, *, user, ...)` | A method of every `Engine`: plan, answer and render. Each query takes the path of a query of a page: `engine.query(spec, user)`, which checks it (`validate_spec`) and applies the rights of `user` (`restrict_filters`). `Artifact(html=...).render(engine, ...)` is the same, and `artifact.outputs` lists the outputs it declares. |
+| `artifact.plan(output=None, *, today, timezone)` | The `Plan`: `as_of`, `state`, `queries` (`Query(key, spec, components)`), `outputs`. |
+| `plan.answer(source, *, user, errors, frozen_by, computed_at)` | The answers file. `source`: an `Engine` (each query answered by `engine.query(spec, user)`), a function `run(spec)`, or your own results by key; a query that raises is written in `errors`. |
+| `plan.render(answers, output=None, *, link, link_hosts, allow_errors, today, timezone, lang, now)` | The `RenderResult`: `ok`, `files`, `report`, `messages`, `outputs`, and `email`, `teams`, `slack`, `google_chat`. `write(folder)` writes every file; `send(deliveries)` sends them ([channels](python.md#channels)). |
+| `engine.render_outputs(html, output=None, *, user, ...)` | A method of every `Engine`: plan, answer and render. Each query takes the path of a query of a page: `engine.query(spec, user)`, which checks it (`validate_spec`) and applies the rights of `user` (`restrict_filters`). `artifact.render(engine, ...)` is the same, and `artifact.outputs` lists the outputs it declares. |
 
 `EmailOutput`: `subject`, `html`, `text`, `images` (with their `content_id`), `attachments`, `eml`; `to_mime(sender=, to=, cc=, reply_to=)` (an `email.message.EmailMessage` for `smtplib`), `to_eml(...)`, `to_graph_message(to=, cc=)` (the JSON of Microsoft Graph `sendMail`). `CardOutput`: `card`, `payload` (what to post), `size`. `XlsxOutput`: `filename`, `data`, `sheets`. `PngOutput`: `images`.
 
@@ -11960,9 +11968,9 @@ message = result.email.to_mime(sender="reports@example.com", to=["team@example.c
 
 | | |
 |---|---|
-| `plan(html, ...)` | The queries of the outputs and the frozen selection. |
-| `answers_from(plan, run, ...)` / `answers(plan, results, ...)` | The answers file, from a function that runs a query or from your own results. |
-| `render(html, answers, ...)` | `RenderResult`: `ok`, `files`, `report`, `messages`, and `email`, `teams`, `slack`, `google_chat` by name. |
+| `artifact.plan(output=None, *, today, timezone)` | A `Plan`: the queries of the outputs and the frozen selection. |
+| `plan.answer(engine, *, user)` | The answers file; or `plan.answer(run)`, a function that runs a query, or `plan.answer(results, errors=...)`, your own results by key. |
+| `plan.render(answers, ...)` | `RenderResult`: `ok`, `files`, `report`, `messages`, and `email`, `teams`, `slack`, `google_chat` by name; `send(deliveries)`. |
 | `engine.render_outputs(html, output=None, *, user, ...)`, `artifact.render(engine, ...)` | Plan, answer with the engine and the rights of `user` (whoever the output is for), and render. `artifact.outputs` lists the outputs a dashboard declares. |
 | `result.email` | `to_mime(...)` (an `EmailMessage` for `smtplib`), `to_eml(...)`, `to_graph_message(...)` (Microsoft Graph `sendMail`). |
 | `python -m bi_components render` | The command line of `bi-components render`, with the same arguments. |
@@ -11974,27 +11982,28 @@ The render runs a small renderer: a wheel of your platform (Linux x64 and arm64,
 `bi_components.channels` is the host's side, on your server: a channel is a destination, made once with its address, its key or its recipients, and `send(output)` answers `SendResult(ok, message)`. The message is written for a person, in the channel's own words when it refuses, and never holds the address, the key or the recipients. Nothing is logged. No dependency: `urllib` and `smtplib`.
 
 ```python
-from bi_components.channels import Delivery, SendGridEmail, SlackWebhook, render_and_send
+from bi_components import Artifact
+from bi_components.channels import Delivery, SendGridEmail, SlackWebhook
 
 deliveries = [
     Delivery("slack", SlackWebhook(os.environ["SLACK_WEBHOOK"], name="sales-slack")),
     Delivery("email", SendGridEmail(os.environ["SENDGRID_API_KEY"], "reports@example.com", to=["team@example.com"])),
 ]
-for done in render_and_send(html, engine, deliveries, user=rights, today="2026-12-14"):
+for done in Artifact(html=html).send(engine, deliveries, user=rights, today="2026-12-14"):
     print(done.output, done.channel, done.ok, done.message)
 ```
 
 | | |
 |---|---|
-| `SlackWebhook(url)`, `TeamsWebhook(url)`, `GoogleChatWebhook(url)` | Post a card (`result.slack`, `teams`, `google_chat`) to a webhook: `hooks.slack.com`; the workflows of Teams on `*.environment.api.powerplatform.com` (Power Automate) or `*.logic.azure.com` (Logic Apps); `chat.googleapis.com`. https only, the address checked when the channel is made, 10 s, no redirect, 100 KB at most. `webhook(kind, url)` picks the class. |
+| `SlackWebhook(url)`, `TeamsWebhook(url)`, `GoogleChatWebhook(url)` | Post a card (`result.slack`, `teams`, `google_chat`) to a webhook: `hooks.slack.com`; the workflows of Teams on `*.environment.api.powerplatform.com` (Power Automate) or `*.logic.azure.com` (Logic Apps); `chat.googleapis.com`. https only, the address checked when the channel is made, 10 s, no redirect, 100 KB at most. `ChatWebhook.of(kind, url)` picks the class. |
 | `SlackBot(token, channel, thread_ts=None)` | The same card with the Web API of Slack (`chat.postMessage`), to any channel the bot is in; PNG images and Excel files are uploaded (`files.getUploadURLExternal`, `files.completeUploadExternal`), not linked. |
-| `TeamsBot(app_id, app_secret, tenant_id, conversation_id, service_url=)` | The Adaptive Card as a proactive message of a bot of Teams (Bot Framework), with a token of `login.microsoftonline.com`; `teams_conversation(activity)` reads where to post from what Teams sends the bot. |
+| `TeamsBot(app_id, app_secret, tenant_id, conversation_id, service_url=)` | The Adaptive Card as a proactive message of a bot of Teams (Bot Framework), with a token of `login.microsoftonline.com`; `TeamsBot.conversation_of(activity)` reads where to post from what Teams sends the bot. |
 | `GoogleChatBot(service_account_info, space)` | The card with the Chat API (`spaces.messages.create`), as a Chat app, its token signed with the key of its service account (`pip install "bi-components[google]"`). Subclass `ChatChannel` (`post_card`, `post_files`) for another transport. |
 | `SendGridEmail(api_key, from_address, to)` | The email with the v3 HTTP API of SendGrid: HTML and text, the images of the charts inline by Content-ID, the attachments. `from_address` is a verified sender of the account. |
 | `SmtpEmail(host, from_address, to, username=, password=)` | The MIME message as rendered (`to_mime`), STARTTLS on 587, or `tls="ssl"` on 465. |
 | `EmailChannel(to)` | The base of an email channel: implement `deliver(email, to)` for another provider. An email channel also takes an Excel or PNG output, sent as attachments. |
-| `send_outputs(result, deliveries)` | Sends the outputs of one render, each to its channel: one `DeliveryResult` (`output`, `channel`, `kind`, `ok`, `message`) per delivery; an output that is missing or a channel that fails does not stop the others. |
-| `render_and_send(html, engine, deliveries, **options)` | Renders the outputs named, once, with `engine.render_outputs`, then `send_outputs`. |
+| `result.send(deliveries)` | Sends the outputs of one render (a `RenderResult`), each to its channel: one `DeliveryResult` (`output`, `channel`, `kind`, `ok`, `message`) per delivery; an output that is missing or a channel that fails does not stop the others. |
+| `artifact.send(engine, deliveries, **options)` | Renders the outputs named, once, with `artifact.render`, then `result.send`. |
 
 The card is the format, the same for every transport: a webhook or a bot delivers it.
 
