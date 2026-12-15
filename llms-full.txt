@@ -848,7 +848,7 @@ A model that answers with figures and dashboards, every query checked by your se
 
 ## How it works
 
-![The playground: a model calls the tools of an MCP server; frozen figures in the thread, live dashboards in a panel, every query answered by the server with the rights of the viewer](https://unytics.io/bi-components/assets/diagrams/playground.svg)
+![The playground: the FastAPI server runs the model, which calls the MCP tools in memory; frozen figures in the thread, live dashboards in a panel, queries answered with the viewer's rights](https://unytics.io/bi-components/assets/diagrams/playground.svg)
 
 1. The model of the playground calls the **same tools as a model in Claude**: `bi_components_reference`, `query_data`, `show_dashboard`, `save_artifact`. `agent.py` calls the MCP server of `tools.py` through the in-memory client of FastMCP. No model runs online: the server reads recorded conversations.
 2. A **visual** of the thread holds frozen figures (`table="q_..."`), in a sandboxed frame that asks nothing. A **live dashboard** is an artifact, opened in the panel: `embedDashboard` checks each query and sends it alone to `POST api/queries`, with the profile and the engine.
@@ -4172,7 +4172,7 @@ Open <http://127.0.0.1:8000/>. Without `--measures`, the measures are guessed fr
 
 ### 3. Copy it, then adapt
 
-The app is [`bi_components/chat.py`](https://github.com/unytics/bi-components/blob/main/python/src/bi_components/chat.py), a page and three endpoints. Copy it to add a sign-in, the rights of each viewer, a store for the dashboards and your own prompt. The page is `createChat` of `bi-components/chat`, with `chat.css`: replace its texts, its colours (`--bic-chat-*`) or its parts.
+The app is [`bi_components/chat.py`](https://github.com/unytics/bi-components/blob/main/python/src/bi_components/chat.py), a page and three endpoints. Copy it to add a sign-in, the rights of each viewer, a store for the dashboards and your own prompt. The page is `createChat` of `bi-components/chat`, with `chat.css`: replace its texts, its colours (`--bic-chat-*`) or its parts. Its composer has a **New chat** button (+) only with `newChatButton: true`, as this app sets it: a page with its own list of conversations starts one there.
 
 ## Bring your own chat
 
