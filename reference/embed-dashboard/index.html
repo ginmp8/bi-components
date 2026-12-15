@@ -4277,6 +4277,10 @@
 <td><code>dashboardId</code></td>
 <td>Copied into each event as <code>dashboard</code>. Change it with <code>configure</code> before <code>load</code>.</td>
 </tr>
+<tr>
+<td><code>now()</code></td>
+<td>The clock of the rate limits of downloads and links, in milliseconds (<code>Date.now</code> by default). A test gives its own, to check these limits without waiting.</td>
+</tr>
 </tbody>
 </table>
 <p>An unknown option is refused, with the list of those that exist.</p>
