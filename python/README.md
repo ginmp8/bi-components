@@ -99,3 +99,4 @@ python3 -m unittest discover python/tests
 ```
 
 The tests of the checks and of the compiler need nothing installed. Those of the FastAPI example are skipped without `fastapi`, `httpx` and `duckdb`.
+
