@@ -4765,7 +4765,7 @@
 </div>
 <p>It refuses <code>sum(cost)</code> (unknown column), <code>(select 1)</code>, <code>read_csv('...')</code>, another table, and the <code>where</code> attribute (a free condition). <code>restrict_filters</code> keeps a click on an allowed country and refuses one outside the viewer's scope. What it raises is a <code>QueryError</code>, a <code>ValueError</code>: the endpoint of the complete server already turns it into the error of that query.</p>
 <p>The loop of that endpoint is in the package too: <code>engine.answer(body, user=rights)</code> of an <code>Engine</code> calls its <code>query</code> for each query, gives each its own error, and makes dates and decimals plain for JSON. See <a href="../../guides/in-your-app/">Python, FastAPI, Streamlit</a>.</p>
-<p>A <code>&lt;source-view&gt;</code> of the page goes with each table-mode query on its name: <code>{ "mode": "table", "table": "top_days", ..., "view": { "sql": "select ...", "date_column": "day" } }</code>. Refuse it, or run it with <code>views_engine</code> of <code>bi_components.views</code>, which checks its SQL (<code>check_view</code>: one SELECT, the tables you allow, no table function) and applies the rights of the viewer at each query: <code>engine.answer(body, user=rights)</code>. See <a href="../../guides/measures-and-sql/#views-written-by-the-model">Views written by the model</a>.</p>
+<p>A <code>&lt;source-view&gt;</code> of the page goes with each table-mode query on its name: <code>{ "mode": "table", "table": "top_days", ..., "view": { "sql": "select ...", "date_column": "day" } }</code>. Refuse it, or run it with <code>views_engine</code> of <code>bi_components.views</code>, which checks its SQL (<code>ViewRegistry</code>: one SELECT, the tables you allow, no table function) and applies the rights of the viewer at each query: <code>engine.answer(body, user=rights)</code>. See <a href="../../guides/measures-and-sql/#views-written-by-the-model">Views written by the model</a>.</p>
 <h2 id="how-queries-travel">How queries travel<a class="headerlink" href="#how-queries-travel" title="Permanent link">¶</a></h2>
 <ul>
 <li><strong>One request per render.</strong> The queries asked within 10 ms leave together: the score cards and the charts of a page are one <code>POST</code>, and so is what a click on a filter refreshes. A batch of more than 100 queries is split.</li>
@@ -4805,15 +4805,15 @@
 </tr>
 </tbody>
 </table>
-<p>They are published with the packages too: <code>bi-components/schema/query-spec.schema.json</code> in npm, <code>bi_components.contract.schema("query-spec")</code> in Python.</p>
+<p>They are published with the packages too: <code>bi-components/schema/query-spec.schema.json</code> in npm, <code>Engine.schema("query-spec")</code> in Python.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Python</label><label for="__tabbed_4_2">JavaScript</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">jsonschema</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.contract</span><span class="w"> </span><span class="kn">import</span> <span class="n">schema</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Engine</span>
 
 <span class="n">answer</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">query</span><span class="p">({</span><span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"semantic"</span><span class="p">,</span> <span class="s2">"metrics"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span> <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"country"</span><span class="p">]})</span>
-<span class="n">jsonschema</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">answer</span><span class="p">,</span> <span class="n">schema</span><span class="p">(</span><span class="s2">"answer"</span><span class="p">))</span>
+<span class="n">jsonschema</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">answer</span><span class="p">,</span> <span class="n">Engine</span><span class="o">.</span><span class="n">schema</span><span class="p">(</span><span class="s2">"answer"</span><span class="p">))</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">

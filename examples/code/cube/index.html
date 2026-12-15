@@ -4090,7 +4090,7 @@ uvicorn<span class="w"> </span>app:app<span class="w"> </span>--app-dir<span cla
 </tbody>
 </table>
 <p>The live page writes its tokens in the HTML. With another secret, sign them again:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>python/src<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from bi_components.cube import cube_token; print(cube_token('&lt;secret&gt;', {'profile': 'global_hq'}, expires_in=5 * 365 * 86400)['token'])"</span>
+<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>python/src<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from bi_components.cube import cube_engine; print(cube_engine(api_secret='&lt;secret&gt;').page_token({'profile': 'global_hq'}, expires_in=5 * 365 * 86400)['token'])"</span>
 </code></pre></div>
 <h2 id="swap-a-piece">Swap a piece<a class="headerlink" href="#swap-a-piece" title="Permanent link">¶</a></h2>
 <ul>

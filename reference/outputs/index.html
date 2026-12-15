@@ -4457,7 +4457,7 @@
 <p>Not drawn anywhere but the dashboard: filters (frozen at their default, and written in the selection line), <code>&lt;url-state&gt;</code>, the sources, scripts.</p>
 <p>A <code>&lt;histogram-chart table="..."&gt;</code> needs <code>bin-width</code>, and a <code>&lt;bar-chart-grid&gt;</code> needs <code>by</code>, in any output: a static output asks its queries once.</p>
 <h2 id="the-validator">The validator<a class="headerlink" href="#the-validator" title="Permanent link">¶</a></h2>
-<p><code>validateDashboard</code> (JavaScript) and <code>validate_dashboard</code> (Python) check the outputs of a page with the rest: same codes, same messages, with an <code>output</code> key naming the output (its id, else its kind). The checks that need the answers (sizes, rows) are made by the render.</p>
+<p><code>validateDashboard</code> (JavaScript) and <code>Artifact.validate</code> (Python) check the outputs of a page with the rest: same codes, same messages, with an <code>output</code> key naming the output (its id, else its kind). The checks that need the answers (sizes, rows) are made by the render.</p>
 <table>
 <thead>
 <tr>

@@ -2153,7 +2153,7 @@ uvicorn app:app --app-dir docs/examples/cube --port 8000    # http://127.0.0.1:8
 The live page writes its tokens in the HTML. With another secret, sign them again:
 
 ```bash
-PYTHONPATH=python/src python -c "from bi_components.cube import cube_token; print(cube_token('<secret>', {'profile': 'global_hq'}, expires_in=5 * 365 * 86400)['token'])"
+PYTHONPATH=python/src python -c "from bi_components.cube import cube_engine; print(cube_engine(api_secret='<secret>').page_token({'profile': 'global_hq'}, expires_in=5 * 365 * 86400)['token'])"
 ```
 
 ## Swap a piece
@@ -3554,7 +3554,7 @@ Through your server, `cube_engine(url, api_secret=...)` is the engine above. Fro
 <bar-chart measure="revenue" by="country"></bar-chart>
 ```
 
-The browser never holds the secret: your backend signs `cube_token(api_secret, {"countries": user.countries})`, once every 15 minutes. In a sandbox, the Host holds the token and the frame never does. Detail: [From the browser](../reference/semantic-layers.md#from-the-browser), [In a sandboxed frame](../reference/semantic-layers.md#in-a-sandboxed-frame).
+The browser never holds the secret: your backend signs `engine.page_token({"countries": user.countries})` (a `cube_engine` with its `api_secret`), once every 15 minutes. In a sandbox, the Host holds the token and the frame never does. Detail: [From the browser](../reference/semantic-layers.md#from-the-browser), [In a sandboxed frame](../reference/semantic-layers.md#in-a-sandboxed-frame).
 
 <div class="ex-card" markdown>
 [![Cube](../assets/examples/cube.jpg#only-light){ loading=lazy }![Cube](../assets/examples/cube-dark.jpg#only-dark){ loading=lazy }](../examples/cube.md)
@@ -3914,14 +3914,14 @@ Some questions the measures cannot answer: a top N within each group, a moving a
 3. A query with `table="top_categories"` runs on your server as `with top_categories as (<the checked view>) <the query>`, with the rights of the viewer applied to each table the view reads.
 
 ``` python
-from bi_components import duckdb_engine
-from bi_components.views import ViewRegistry, duckdb_describe, extract_views, views_engine
+from bi_components import Artifact, duckdb_engine
+from bi_components.views import ViewRegistry, extract_views, views_engine
 
 tables = {"orders": ["date", "country", "category", "revenue"], "countries": ["country", "region"]}
-registry = ViewRegistry(tables, secret=os.environ["BIC_VIEWS_SECRET"], dialect="duckdb", describe=duckdb_describe(connection))
+registry = ViewRegistry.for_duckdb(connection, tables, secret=os.environ["BIC_VIEWS_SECRET"])
 engine = views_engine(duckdb_engine("measures.yaml", connection), connection, registry)
 
-checked = engine.validate_dashboard(html, setup="sandbox")   # with its views; its problems go back to the model
+checked = Artifact(html=html).validate(engine, setup="sandbox")   # with its views; its problems go back to the model
 _, views = extract_views(html)
 token = registry.register(views)   # the token of its views. embedDashboard leaves the <source-view> of html out of the frame
 engine.query(query, rights, views=token)
@@ -7322,9 +7322,9 @@ const text = describeView(dashboard.state, answers);
 
 ## `showMcpDashboard(element, options)`
 
-The interface of an [MCP App](claude-chatgpt.md): a dashboard in the conversation of an assistant. Exported by `bi-components-host.js`. The server writes the `ui://` resource whose page calls it: in Python, `mcp_app_page(script, resources=..., css=..., lang=..., host_styles=...)` and `resource_domains(script, resources)` of `bi_components.mcp_app` give its HTML and the origins of its policy.
+The interface of an [MCP App](claude-chatgpt.md): a dashboard in the conversation of an assistant. Exported by `bi-components-host.js`. The server writes the `ui://` resource whose page calls it: in Python, `create_mcp_server(engine, script=...)` of `bi_components.mcp` serves it, with the origins of its policy.
 
-The page of that resource calls `showMcpDashboard(element, { resources, css, lang, hostStyles })`. By default the dashboard takes the colours and the font of the client (`hostContext.styles.variables`); `hostStyles: false` keeps the look of the library and of your `resources` (`host_styles=False` of `mcp_app_page`). The theme of the client, light or dark, applies either way. It speaks the protocol of MCP Apps to the client, with no SDK, and shows in `embedDashboard` the `structuredContent.html` of each result of the tool, never its arguments. It shows frozen figures only: a tag whose `table` names an entry of state in the page (`table="q_..."`, a `<script type="application/json" data-bi-state>` written by the server) reads its rows; a tag that cites no result says that the conversation shows results of `query_data` only. No query leaves, no tool is called. A result whose `structuredContent.version` is another version than `version` (the version of the library the server serves) is shown with that version, from jsDelivr, or with the files of the server when jsDelivr cannot give it. Other options: `version`, `timeoutMs` (30,000), `onError(error)`.
+The page of that resource calls `showMcpDashboard(element, { resources, css, lang, hostStyles })`. By default the dashboard takes the colours and the font of the client (`hostContext.styles.variables`); `hostStyles: false` keeps the look of the library and of your `resources` (the MCP App of `create_mcp_server` does). The theme of the client, light or dark, applies either way. It speaks the protocol of MCP Apps to the client, with no SDK, and shows in `embedDashboard` the `structuredContent.html` of each result of the tool, never its arguments. It shows frozen figures only: a tag whose `table` names an entry of state in the page (`table="q_..."`, a `<script type="application/json" data-bi-state>` written by the server) reads its rows; a tag that cites no result says that the conversation shows results of `query_data` only. No query leaves, no tool is called. A result whose `structuredContent.version` is another version than `version` (the version of the library the server serves) is shown with that version, from jsDelivr, or with the files of the server when jsDelivr cannot give it. Other options: `version`, `timeoutMs` (30,000), `onError(error)`.
 
 ## `createConversation(options)`
 
@@ -7405,7 +7405,7 @@ Every option is optional: the checks that need one are skipped without it. A `di
 | `invalid-table-query` | With `table`: an expression a Host refuses (a statement, a sub-query, an unsafe function), or with `tables`, an unknown table or column. Without `tables`, skipped with `setup: 'page'`, where the SQL is yours. |
 | `not-allowed-in-sandbox` | With `setup: 'sandbox'`: a `where` attribute, `<source-table>`, `<source-api>`, and `<source-view>` unless the engine takes [views](measures-and-sql.md#views-written-by-the-model) (`views` in its capabilities). |
 | `view-name`, `view-too-long`, `view-limit`, `view-date-column` | With an engine that takes views: a `<source-view>` without a plain name, or with the name of a table, a name given twice, more than 20,000 characters, more views than its `max_views`, or a `date-column` that is not a column of the view. |
-| `view-syntax`, `view-not-select`, `view-table`, `view-table-function`, `view-function` | The same, read by the server (Python `validate_dashboard(..., views=registry)`): SQL that does not parse, not one SELECT (a `DELETE`, two statements), a table outside its list, a table function (`read_csv`), a function a view may not call. The browser checks the shape only: the server reads the SQL. |
+| `view-syntax`, `view-not-select`, `view-table`, `view-table-function`, `view-function` | The same, read by the server (Python `Artifact(html=html).validate(engine)`, an engine with views): SQL that does not parse, not one SELECT (a `DELETE`, two statements), a table outside its list, a table function (`read_csv`), a function a view may not call. The browser checks the shape only: the server reads the SQL. |
 | `missing-date-column` | With `table`: `time` on a chart or a `<bar-chart-grid>`, `sparkline` or `compare` on a `<score-card>`, or a `sparkline` column in the `format` of a `<data-table>`, on a table with no date column. The date column is the `date-column` of the component, else of the `<source-table>` or `<source-view>` of that name, else of `dateColumns`. A table the page does not declare is checked only with `dateColumns`. |
 | `markdown-placement`, `markdown-tag`, `markdown-link`, `markdown-size`, `markdown-values` | A [`<bi-markdown>`](../components.md#text) inside a paragraph, a heading or a component; an element other than `<bi-value>` in its text (its text is shown as text, a `<script>` is not shown); a link to an address other than `https:`, `http:` or `mailto:` (shown as text); more than 20,000 characters; more than 100 `<bi-value>`. |
 
@@ -7847,7 +7847,7 @@ A `<histogram-chart table="...">` needs `bin-width`, and a `<bar-chart-grid>` ne
 
 ## The validator
 
-`validateDashboard` (JavaScript) and `validate_dashboard` (Python) check the outputs of a page with the rest: same codes, same messages, with an `output` key naming the output (its id, else its kind). The checks that need the answers (sizes, rows) are made by the render.
+`validateDashboard` (JavaScript) and `Artifact.validate` (Python) check the outputs of a page with the rest: same codes, same messages, with an `output` key naming the output (its id, else its kind). The checks that need the answers (sizes, rows) are made by the render.
 
 | Code | Level | When |
 |---|---|---|
@@ -8510,7 +8510,7 @@ It refuses `sum(cost)` (unknown column), `(select 1)`, `read_csv('...')`, anothe
 
 The loop of that endpoint is in the package too: `engine.answer(body, user=rights)` of an `Engine` calls its `query` for each query, gives each its own error, and makes dates and decimals plain for JSON. See [Python, FastAPI, Streamlit](../guides/in-your-app.md).
 
-A `<source-view>` of the page goes with each table-mode query on its name: `{ "mode": "table", "table": "top_days", ..., "view": { "sql": "select ...", "date_column": "day" } }`. Refuse it, or run it with `views_engine` of `bi_components.views`, which checks its SQL (`check_view`: one SELECT, the tables you allow, no table function) and applies the rights of the viewer at each query: `engine.answer(body, user=rights)`. See [Views written by the model](../guides/measures-and-sql.md#views-written-by-the-model).
+A `<source-view>` of the page goes with each table-mode query on its name: `{ "mode": "table", "table": "top_days", ..., "view": { "sql": "select ...", "date_column": "day" } }`. Refuse it, or run it with `views_engine` of `bi_components.views`, which checks its SQL (`ViewRegistry`: one SELECT, the tables you allow, no table function) and applies the rights of the viewer at each query: `engine.answer(body, user=rights)`. See [Views written by the model](../guides/measures-and-sql.md#views-written-by-the-model).
 
 ## How queries travel
 
@@ -8543,16 +8543,16 @@ The same contract is two files, [JSON Schema](https://json-schema.org/) 2020-12:
 | [`query-spec.schema.json`](https://unytics.io/bi-components/schema/query-spec.schema.json) | A query: the modes `semantic`, `table`, `named` and `capabilities`, filters and their conditions, the period, comparisons, bins, params, sort and limit. `#/$defs/batch` is the body of a request of `<source-api>`. |
 | [`answer.schema.json`](https://unytics.io/bi-components/schema/answer.schema.json) | An answer: `rows` and `meta` (formats, labels, time column, comparisons, bins), an error, or the capabilities of the engine. `#/$defs/batch` is the answer to a request of `<source-api>`. |
 
-They are published with the packages too: `bi-components/schema/query-spec.schema.json` in npm, `bi_components.contract.schema("query-spec")` in Python.
+They are published with the packages too: `bi-components/schema/query-spec.schema.json` in npm, `Engine.schema("query-spec")` in Python.
 
 === "Python"
 
     ``` python
     import jsonschema
-    from bi_components.contract import schema
+    from bi_components import Engine
 
     answer = engine.query({"mode": "semantic", "metrics": ["revenue"], "dimensions": ["country"]})
-    jsonschema.validate(answer, schema("answer"))
+    jsonschema.validate(answer, Engine.schema("answer"))
     ```
 
 === "JavaScript"
@@ -9042,7 +9042,7 @@ browser                      your backend                      Cube
    |-- GET /cube-token (a minute before it expires) ->|           |
 ```
 
-- **Your backend** is called once per token: at the first query, then a minute before the token expires, or when Cube refuses it (401, 403). Not for each query. With the Python package: `cube_token(api_secret, {"countries": user.countries})` returns `{"token", "expires_in"}` (15 minutes).
+- **Your backend** is called once per token: at the first query, then a minute before the token expires, or when Cube refuses it (401, 403). Not for each query. With the Python package: `engine.page_token({"countries": user.countries})` of a `cube_engine(url, api_secret=...)` returns `{"token", "expires_in"}` (15 minutes).
 - **Cube** reads the claims of the token as its security context. A rule of your model applies them to every query; in the example, `queryRewrite` in `cube.js` adds the countries as a filter. A filter of the page cannot widen it: the page would need another token, and only the holder of the secret can sign one.
 - **CORS**: Cube must allow the address of your site: `http.cors` in `cube.js` (or `CUBEJS_CORS`). The token is the credential: the page sends no cookie to Cube.
 - **An app that already holds a token** gives it as a header: `document.querySelector('source-cube').headers = () => ({ authorization: token })`.
@@ -9090,7 +9090,7 @@ another viewer: another token on your page, then dashboard.setState(...): the fr
 - **The frame** keeps `connect-src 'none'`: no request leaves it. Every query goes through the checks of your page (`sanitizeSpec`, the comparisons it allows) before Cube sees it.
 - **The token** stays on your page. `token` can be a function (`tokenFetcher('/cube-token')`) to sign a short one for the signed-in viewer. Another viewer: build the engine with their token (one engine per token reads `/meta` once), and call `dashboard.setState(...)` so the frame asks again.
 - **CORS**: the requests come from your page, so Cube allows its origin, as for `<source-cube>`. Never `'null'`: that is the origin of any sandboxed frame or local file.
-- **The model** is told what Cube declares: `{ mode: 'capabilities' }` gives its measures, its dimensions and its comparisons (`yoy`, `mom`, `prev_period`, `yoy_364`). Give them to the reference and the validator (`components_reference(capabilities=...)`, `validate_dashboard(..., capabilities=...)`): the prompt lists them, and the validator refuses a comparison Cube does not declare. The tools of the example server do this with Cube (`CubeForTheTools`).
+- **The model** is told what Cube declares: `{ mode: 'capabilities' }` gives its measures, its dimensions and its comparisons (`yoy`, `mom`, `prev_period`, `yoy_364`). Give them to the reference and the validator (`engine.reference()`, `Artifact(html=html).validate(engine)`): the prompt lists them, and the validator refuses a comparison Cube does not declare. The tools of the example server do this with Cube (`CubeForTheTools`).
 
 The [playground](https://unytics.io/bi-components/examples/playground/?c=cube-weekdays) does this: choose Cube in the account menu (**Metrics engine**), then change the viewer in the account menu. Cube also has its own embedded analytics and AI features: see [the comparison](../compare/embedded-analytics.md#cube-cloud).
 
@@ -9420,20 +9420,20 @@ In Python:
 ``` python
 from bi_components import Engine
 from bi_components.contract import capabilities
-from bi_components.engine_layer import answer_query
+from bi_components.engine_layer import EngineLayer
 from bi_components.spec import restrict_filters, validate_spec
 
-ENGINE = {
-    "name": "My engine",
-    "time_column": "date",
-    "measures": {
+LAYER = EngineLayer(
+    name="My engine",
+    time_column="date",
+    measures={
         "revenue": {"parts": {"add": "sum"}, "label": "Revenue", "format": "eur"},
         "orders": {"parts": {"add": "sum"}, "label": "Orders"},
         "avg_order_value": {"parts": {"ratio": ["revenue", "orders"]}, "label": "Average order value"},
         "customers": {"parts": None},  # a distinct count: never added up again
     },
-    "dimensions": {"country": {"label": "Country"}, "channel": {}},
-}
+    dimensions={"country": {"label": "Country"}, "channel": {}},
+)
 
 def run(simple: dict) -> list[dict]:
     """One simple query -> its rows, by the names of the components."""
@@ -9451,7 +9451,7 @@ class MyEngine(Engine):
     def query(self, spec: dict, user: dict | None = None, *, options: dict | None = None) -> dict:
         spec = validate_spec(spec, comparisons=["yoy", "mom", "prev_period", "yoy_364"])
         spec["filters"] = restrict_filters(spec["filters"], user)   # the rights of the viewer
-        return answer_query(spec, ENGINE, run)
+        return LAYER.answer(spec, run)
 ```
 
 In JavaScript, the same with `answerQuery` of `bi-components/engine-layer`, and `run` returning a promise:
@@ -9462,7 +9462,7 @@ import { answerQuery } from 'bi-components/engine-layer';
 const answer = await answerQuery(spec, { name: 'My engine', timeColumn: 'date', measures, dimensions }, async (simple) => rowsOf(simple));
 ```
 
-`answer_query` asks `run` one simple query, or two (a comparison), or four (a comparison without a period: the first and last days first), or a few more (a distinct count compared by day, below), and returns `{"rows", "meta"}`, the answer of [the contract](query-contract.md#the-contract). Check the query and apply the rights of the viewer before: the layer trusts the spec it gets.
+`LAYER.answer(spec, run)` asks `run` one simple query, or two (a comparison), or four (a comparison without a period: the first and last days first), or a few more (a distinct count compared by day, below), and returns `{"rows", "meta"}`, the answer of [the contract](query-contract.md#the-contract). Check the query and apply the rights of the viewer before: the layer trusts the spec it gets.
 
 ## A simple query
 
@@ -9528,7 +9528,7 @@ Why not the comparison of the engine itself, such as Cube's `compareDateRange`? 
 
 ## Without `run`
 
-The layer is two pure functions, for a connector that sends its queries itself (in a batch, from a worker): `plan_queries(spec, engine)` gives `{"queries": [...]}`, and `compose_answer(plan, rows_of_each_query)` the answer. After `first_day` and `last_day`, `compose_answer` gives `{"period": [first, last]}`: plan again with `plan_queries(spec, engine, period)`. In JavaScript, `planQueries(spec, engine, { period })` and `composeAnswer(plan, rows)`; the Cube connector's `toCubeQueries` and `fromCubeResults` are built on them.
+The layer is two pure steps, for a connector that sends its queries itself (in a batch, from a worker): `LAYER.plan(spec)` gives `{"queries": [...]}`, and `LAYER.compose(plan, rows_of_each_query)` the answer. After `first_day` and `last_day`, `compose` gives `{"period": [first, last]}`: plan again with `LAYER.plan(spec, period)`. In JavaScript, `planQueries(spec, engine, { period })` and `composeAnswer(plan, rows)`; the Cube connector's `toCubeQueries` and `fromCubeResults` are built on them.
 
 The two languages give the same queries and the same answers: [`tests/fixtures/engine_layer.json`](https://github.com/unytics/bi-components/blob/main/tests/fixtures/engine_layer.json) holds cases both run.
 
@@ -9637,9 +9637,9 @@ import { MANIFEST, componentsReference } from 'bi-components/manifest';
 const reference = componentsReference(MANIFEST, { capabilities, setup: 'sandbox' });
 ```
 
-For an engine of named measures, it leaves out `table`, `where`, `date-column`, `bins`, the sources, `<tables-list>` and `<table-columns>`: about 2,400 characters. With `setup: 'sandbox'`, it leaves out what a sandboxed frame refuses or ignores: the sources, `where` and `<url-state>` (the app keeps the selection in its address). In Python: `components_reference(capabilities=..., setup="sandbox")`. The conversation loop, the MCP server and the evaluations do it for you.
+For an engine of named measures, it leaves out `table`, `where`, `date-column`, `bins`, the sources, `<tables-list>` and `<table-columns>`: about 2,400 characters. With `setup: 'sandbox'`, it leaves out what a sandboxed frame refuses or ignores: the sources, `where` and `<url-state>` (the app keeps the selection in its address). In Python: `engine.reference(setup="sandbox")`. The conversation loop, the MCP server and the evaluations do it for you.
 
-The reference also teaches the [output tags](../guides/outputs.md), so a model asked for "this every Monday by email and in Teams" writes them: the content first, with ids; one output tag per channel after it, with `include` and `for`; no figure in a subject or a title (`{period}` instead), since a render freezes the filters at their defaults. The validator answers with what each channel simplifies or refuses, with an `output` key, and the four output cases of the [evaluations](evals.md) score it. A host that sends nothing leaves the group out: `componentsReference(MANIFEST, { outputs: false })`, `components_reference(outputs=False)`.
+The reference also teaches the [output tags](../guides/outputs.md), so a model asked for "this every Monday by email and in Teams" writes them: the content first, with ids; one output tag per channel after it, with `include` and `for`; no figure in a subject or a title (`{period}` instead), since a render freezes the filters at their defaults. The validator answers with what each channel simplifies or refuses, with an `output` key, and the four output cases of the [evaluations](evals.md) score it. A host that sends nothing leaves the group out: `componentsReference(MANIFEST, { outputs: false })`, `engine.reference(outputs=False)`.
 
 Things that work well in practice:
 
@@ -9756,7 +9756,7 @@ turn = run_turn_sync(ask, [*history, {"role": "user", "content": "Revenue by cou
 
 The playground of the [example server](https://github.com/unytics/bi-components/tree/main/docs/examples/server) runs this loop (`agent.py` adds its viewer and its engine), and so does the [chat kit](../guides/chat-kit.md), served by `python -m bi_components chat`.
 
-The package gives the parts of a loop of your own, for a model that writes its HTML in its text, without tools: `html_system_prompt`, `dictionary_text`, `extract_html` and `correction_message` of `bi_components.conversation`, and the validator, [`engine.validate_dashboard(html)`](python.md#check-a-dashboard-before-you-show-it), in Python: nothing else to install. (`system_prompt` of `bi_components.agent` is the prompt of the loop with tools, above.) The validator also checks each query of the dashboard as the engine of the file of measures would: a sort on a measure the chart does not ask for, a `limit` above the maximum, an attribute without its dimension.
+The package gives the parts of a loop of your own, for a model that writes its HTML in its text, without tools: [`HtmlPrompt`](python.md#html-prompt) of `bi_components.conversation` (`HtmlPrompt.for_engine(engine).system()`, then `extract(reply)` and `correction(problems)`), and the validator, [`Artifact(html=html).validate(engine)`](python.md#check-a-dashboard-before-you-show-it), in Python: nothing else to install. (The loop with tools, above, tells its model the instructions of the MCP server.) The validator also checks each query of the dashboard as the engine of the file of measures would: a sort on a measure the chart does not ask for, a `limit` above the maximum, an attribute without its dimension.
 
 ### In Streamlit
 
@@ -9776,7 +9776,7 @@ for part in answer["parts"]:
 
 ### In a chat you do not build
 
-In an assistant such as Claude or ChatGPT, the loop is the conversation itself: an MCP server gives the model a tool that checks and shows the dashboard. See [MCP server](mcp-server.md). In [Open WebUI](../examples/code/open-webui.md), the open-source chat interface you host, with the model of your choice, a tool server does the same, in Python: its tool checks the dashboard with `validate_dashboard`, and its answer is the page Open WebUI shows in the conversation.
+In an assistant such as Claude or ChatGPT, the loop is the conversation itself: an MCP server gives the model a tool that checks and shows the dashboard. See [MCP server](mcp-server.md). In [Open WebUI](../examples/code/open-webui.md), the open-source chat interface you host, with the model of your choice, a tool server does the same, in Python: its tool checks the dashboard with `Artifact.validate`, and its answer is the page Open WebUI shows in the conversation.
 
 Store the HTML of a dashboard, a few kilobytes, to show it again later or to another person: it runs with *their* rights.
 
@@ -9878,9 +9878,9 @@ The server has five tools, one resource, and two routes of its own. The limits b
 | | For | Does |
 |---|---|---|
 | `bi_components_reference()` | the model | Returns the [components reference](generative-ai.md#the-system-prompt) for the engine, the measures and dimensions, the tables a query may read, and the rules of the tools. |
-| `query_data({ measures, by, time, period, filters, sort, limit } or { sql })` | the model | Runs a query of named measures, or one `SELECT` checked by `check_view` (`bi_components.views`). The model reads an extract: the columns, at most 20 rows, the totals, the number of rows, and the name of the result, `q_` and 8 hexadecimal digits (a hash of the query). The whole result stays on the server: 2,000 rows and 100,000 characters at most. |
-| `show_dashboard({ html, title })` | the model | Frozen figures only. Checks the HTML with `validate_dashboard(..., frozen_only=True)`: every component cites a result of `query_data` (`table="q_..."`), and no filter. With errors, it answers `isError: true` and the errors as text, so the model writes again; nothing is shown. Otherwise it writes one entry of state per result the dashboard cites and answers a short summary for the model, and in `structuredContent`, for the interface only, the HTML and `version`, the version of the library that checked it. The whole result is at most 120,000 characters (see [Size](#size-and-version-of-a-result)). |
-| `run_queries({ queries })` | Claude artifacts, not the model (read-only) | Answers the queries of a live dashboard: each checked (`validate_spec`, `check_view` for a view), then answered by the engine (`engine.answer`), with `meta.computed_at`, in `structuredContent: {answers}`, and a short text. 2,000 rows and 256 KB per answer, 1 MB per call. Visible to the model so that a [Claude artifact](claude-artifacts.md) can call it; its description tells the model to call `query_data` instead. |
+| `query_data({ measures, by, time, period, filters, sort, limit } or { sql })` | the model | Runs a query of named measures, or one `SELECT` checked as a view (`ViewRegistry.check_sql` of `bi_components.views`). The model reads an extract: the columns, at most 20 rows, the totals, the number of rows, and the name of the result, `q_` and 8 hexadecimal digits (a hash of the query). The whole result stays on the server: 2,000 rows and 100,000 characters at most. |
+| `show_dashboard({ html, title })` | the model | Frozen figures only. Checks the HTML with `Artifact(html=html).validate(engine, frozen_only=True)`: every component cites a result of `query_data` (`table="q_..."`), and no filter. With errors, it answers `isError: true` and the errors as text, so the model writes again; nothing is shown. Otherwise it writes one entry of state per result the dashboard cites and answers a short summary for the model, and in `structuredContent`, for the interface only, the HTML and `version`, the version of the library that checked it. The whole result is at most 120,000 characters (see [Size](#size-and-version-of-a-result)). |
+| `run_queries({ queries })` | Claude artifacts, not the model (read-only) | Answers the queries of a live dashboard: each checked (`validate_spec`, and the SQL of a view), then answered by the engine (`engine.answer`), with `meta.computed_at`, in `structuredContent: {answers}`, and a short text. 2,000 rows and 256 KB per answer, 1 MB per call. Visible to the model so that a [Claude artifact](claude-artifacts.md) can call it; its description tells the model to call `query_data` instead. |
 | `save_artifact({ title, html, artifact })` | the model, only when the person asks (`visibility: ["model"]`, not read-only) | Saves the HTML of a Claude artifact in the application: see [Save an artifact](claude-artifacts.md#save-it-in-your-application). |
 | `ui://bi-components/dashboard.html` | the client | The interface: a small page that loads `bi-components-host.js` from the server itself and calls `showMcpDashboard`. Its policy (`_meta.ui.csp.resourceDomains`, which the specification applies to scripts, stylesheets, images and fonts) names the origin of the server, and jsDelivr for the [version of a result](#size-and-version-of-a-result). |
 | `PUBLIC_URL/artifacts/{id}`, `PUBLIC_URL/api/queries` | a browser | The page of a saved artifact, a Host that shows it in the sandboxed frame of `embedDashboard`, and the queries of the frame, with the protocol of `<source-api>`: the same function as `run_queries`. |
@@ -9911,7 +9911,7 @@ A live dashboard, when the person asks for one, is a [Claude artifact](claude-ar
 
 **Size.** Claude never shows a widget whose tool result is more than about 150,000 characters ([MCP Apps troubleshooting](https://claude.com/docs/connectors/building/mcp-apps/troubleshooting.md)). `show_dashboard` refuses a result (its text and `structuredContent`, as JSON) of more than 120,000 characters, and asks the model to cite fewer results, or more aggregated ones. So that one result always fits, a result of `query_data` is at most 100,000 characters (and 2,000 rows).
 
-**Version.** A client keeps the results of the tools with the conversation, and shows them again by reading the `ui://` resource of today, with today's library. The API of the library changes: an old visual could break. So `show_dashboard` writes in `structuredContent.version` the version of the library that checked it (that of the package, the same source as the line of an artifact), and the interface shows it with that version: `bi-components.js`, and `layout.css`, `echarts.js` and `ssf.js` next to it, from `https://cdn.jsdelivr.net/npm/bi-components@{version}/dist/`. A result with no version, or the version of the server (`mcp_app_page(..., version=...)`), uses the files of the server, so a server built before a release works. When jsDelivr cannot give that version (not published, unreachable), the interface uses the files of the server too: a preload of the file says so first, and no other request is made. The policy of the resource allows `https://cdn.jsdelivr.net` (`resource_domains(..., versions=True)`).
+**Version.** A client keeps the results of the tools with the conversation, and shows them again by reading the `ui://` resource of today, with today's library. The API of the library changes: an old visual could break. So `show_dashboard` writes in `structuredContent.version` the version of the library that checked it (that of the package, the same source as the line of an artifact), and the interface shows it with that version: `bi-components.js`, and `layout.css`, `echarts.js` and `ssf.js` next to it, from `https://cdn.jsdelivr.net/npm/bi-components@{version}/dist/`. A result with no version, or the version of the server, uses the files of the server, so a server built before a release works. When jsDelivr cannot give that version (not published, unreachable), the interface uses the files of the server too: a preload of the file says so first, and no other request is made. The policy of the resource allows `https://cdn.jsdelivr.net` for that (`_meta.ui.csp.resourceDomains`).
 
 ### The interface
 
@@ -9962,7 +9962,7 @@ app.mount(f"{mcp_path}/static", StaticFiles(directory=STATIC), name="static")
 app.mount("/", mcp_app)
 ```
 
-The parts that come from the package: `bi_components.mcp` (the tools, the resource, their limits: [An MCP server](python.md#mcp)), on `bi_components.mcp_app` (the page of the interface, its origins, the reference), `bi_components.state` (the entries of state), `Engine.validate_dashboard`, `Engine.answer`, `MemoryResultStore`, and the engine of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures) on DuckDB.
+The parts that come from the package: `bi_components.mcp` (the tools, the resource, their limits: [An MCP server](python.md#mcp)), on `bi_components.mcp_app` (the page of the interface, its origins, the reference), `bi_components.state` (the entries of state), `Artifact.validate`, `Engine.answer`, `MemoryResultStore`, and the engine of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures) on DuckDB.
 
 ??? example "`tools.py`: the MCP server, wired"
 
@@ -10071,7 +10071,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
     # The files of the library the pages load, from this origin: the copy the Python package carries, at its version
     # (dist/ of the repository when the package is used from it, not built). The MCP App, the page of a saved artifact
     # and the playground load them from here; only a result of show_dashboard written with another version is shown with
-    # that version, from jsDelivr (mcp_app_page `version`), and an artifact saved in Claude loads artifact_script().
+    # that version, from jsDelivr (the `version` of its result), and an artifact saved in Claude loads the library from jsDelivr.
     STATIC = static_dir()
     # The modules of src/ the playground imports to ask Cube itself (src/connectors/cube.js): in the repository and the image
     SOURCE = HERE.parents[2] / "src"
@@ -10557,7 +10557,7 @@ The dashboard is written by a model: it is untrusted code, as in [the security m
 
 **The dashboard never runs in the interface.** The interface can call `ui/message` (write in the conversation as the user), `ui/open-link`, `ui/update-model-context` (tell the model something) and any tool the client lets it call. A script of the dashboard, in the frame of `embedDashboard`, has none of these: it only has the messages of the frame, every query passes `sanitizeSpec` in the interface and then the checks of your server. A dashboard written by the author of the server may run without the nested frame; a dashboard written by a model, never.
 
-**The server is the guard.** `run_queries` and `/api/queries` are for the artifacts, not the model, but anyone with the developer tools can call them: the server checks every query, and the SQL of a view at each run (`check_view`: one `SELECT`, the allowed tables only, no table function), and applies the rights of the user of the session itself. The example has one profile, which sees every country; a real server takes the rights from the authentication of the session (OAuth, with a client such as Claude).
+**The server is the guard.** `run_queries` and `/api/queries` are for the artifacts, not the model, but anyone with the developer tools can call them: the server checks every query, and the SQL of a view at each run (`ViewRegistry`: one `SELECT`, the allowed tables only, no table function), and applies the rights of the user of the session itself. The example has one profile, which sees every country; a real server takes the rights from the authentication of the session (OAuth, with a client such as Claude).
 
 **Only the server writes the figures of the conversation.** The entries of state are written by `show_dashboard`, from results it computed; an entry written by the model is removed. A visual of the conversation never queries and calls no tool: its figures are those of the result, kept by the client with the conversation.
 
@@ -10579,7 +10579,7 @@ What the library and the example are tested for:
 | | How |
 |---|---|
 | The protocol of the interface: initialize, the result of the tool, no tool called, theme, the arguments of the model never shown | Unit tests against a fake client (`tests/mcp_app.test.mjs`) |
-| The tools of the server: `_meta.ui` of each, the resource and its policy, `query_data` (extract, name, bounds, SQL refused by `check_view`), `show_dashboard` (entries of state for the results cited only, a live dashboard and filters refused), `run_queries` (a view outside the allowed tables refused), `save_artifact` (versions, a `q_` or a date in a view refused), the page of a saved artifact (a Host, its HTML as escaped JSON, the scripts of the model allowed) and `/api/queries` on a view, the data moved to end yesterday | `pytest docs/examples/server` with the in-memory client of FastMCP; over HTTP against the image, the page of a saved artifact drawn in Chromium, in its sandboxed frame, where a script of the artifact runs and cannot reach the page (`tests/example_apps.live.mjs`, in the CI and after each deploy) |
+| The tools of the server: `_meta.ui` of each, the resource and its policy, `query_data` (extract, name, bounds, SQL refused as a view), `show_dashboard` (entries of state for the results cited only, a live dashboard and filters refused), `run_queries` (a view outside the allowed tables refused), `save_artifact` (versions, a `q_` or a date in a view refused), the page of a saved artifact (a Host, its HTML as escaped JSON, the scripts of the model allowed) and `/api/queries` on a view, the data moved to end yesterday | `pytest docs/examples/server` with the in-memory client of FastMCP; over HTTP against the image, the page of a saved artifact drawn in Chromium, in its sandboxed frame, where a script of the artifact runs and cannot reach the page (`tests/example_apps.live.mjs`, in the CI and after each deploy) |
 | A visual of the conversation drawn from its entries of state, with no call of a tool; a result the page does not hold says "figures not kept"; a tag that cites none says so | Browser test (`tests/e2e/pages/mcp_app.html`), and unit tests (`tests/state_results.test.mjs`) |
 | The interface in a client page with the policy of the specification (`frame-src 'none'`, `resourceDomains`): the nested frames load, the height follows, a `ui/message` of the dashboard reaches nothing | Browser test (`tests/e2e/pages/mcp_app.html`), in Chromium, Firefox and WebKit |
 | The interface driven by the `AppBridge` of `@modelcontextprotocol/ext-apps` 2.1.0 | By hand, in Chromium |
@@ -10615,7 +10615,7 @@ A Claude artifact (a page of claude.ai) can call the MCP connectors of the perso
 
 ## The page
 
-The tags of a live dashboard, on the named measures of the server (`revenue`, `orders`, `avg_order_value`...; dimensions `country`, `channel`, `category`), and one line that loads the library at the exact version of the server's package (`artifact_script()`), so that an artifact never changes under its author when the library does:
+The tags of a live dashboard, on the named measures of the server (`revenue`, `orders`, `avg_order_value`...; dimensions `country`, `channel`, `category`), and one line that loads the library at the exact version of the server's package (the version of the package, from jsDelivr), so that an artifact never changes under its author when the library does:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/bi-components@1.17.0/dist/bi-components.js" defer></script>
@@ -10650,7 +10650,7 @@ The artifact declares the capability it uses, the connector by its name in Claud
 
 `Sales MCP` stands for the name you gave the connector in Claude. Claude may ask the viewer to allow it (the page then shows "Allow"). `listTools()` only lists the connectors of this declaration that the viewer has: the first one with `run_queries` is the one declared. Its answer, as the runtime of claude.ai documents it: `{ servers: [{ server, kind, authStatus, tools: [{ name, description }] }] }`.
 
-The tool is the `run_queries` of the example server, with the protocol of `<source-api>`: `{"queries": {id: QuerySpec}}` in, `structuredContent: {"answers": {id: {rows, meta} | {error}}}` out. An artifact is not an MCP App: it does not see a tool whose `visibility` is `["app"]`, which is why the example server shows `run_queries` to the model too, with a description that sends the model to `query_data`. `bi_components_reference` tells the model how to write such a page (`reference_text(..., artifact=True, save_tool="save_artifact")`): named measures first, no `table="q_..."`, a `<source-view>` with no date in its SQL, and a `<period-filter>` whose default is the relative period of the question (`default="this_month"` for "this month"; `this_year`, `30d`, `90d`, `365d`), two dates (`default="2026-11-01, 2026-11-30"`) only when the question names a fixed period.
+The tool is the `run_queries` of the example server, with the protocol of `<source-api>`: `{"queries": {id: QuerySpec}}` in, `structuredContent: {"answers": {id: {rows, meta} | {error}}}` out. An artifact is not an MCP App: it does not see a tool whose `visibility` is `["app"]`, which is why the example server shows `run_queries` to the model too, with a description that sends the model to `query_data`. `bi_components_reference` tells the model how to write such a page (`create_mcp_server` writes it when it has `artifacts`): named measures first, no `table="q_..."`, a `<source-view>` with no date in its SQL, and a `<period-filter>` whose default is the relative period of the question (`default="this_month"` for "this month"; `this_year`, `30d`, `90d`, `365d`), two dates (`default="2026-11-01, 2026-11-30"`) only when the question names a fixed period.
 
 ## Ask Claude for one
 
@@ -10671,10 +10671,10 @@ The queries of a render are one watch (`mcp.watchTool`), whose identity is its i
 
 When the person asks to save the artifact, the model calls `save_artifact({ title, html })` with the same HTML as the Claude artifact, or `save_artifact({ title, html, artifact })` to save a new version of an artifact saved before. Its description says to call it only then; there is no tool that shows an artifact in the conversation, and no "Explorer" button.
 
-- **Checked as a live dashboard**: `validate_dashboard` (named measures, a `<source-view>` checked by `check_view` as at each run, filters allowed), and `artifact_problems` of `bi_components.mcp_app`: no `table="q_..."` (an artifact has no state), no date written in the SQL of a view. Entries of state written in the HTML are removed. With errors, nothing is saved and the model reads them.
+- **Checked as a live dashboard**: `Artifact.validate` (named measures, a `<source-view>` checked as at each run, filters allowed), and the rules of a live dashboard (`bi_components.mcp_app`): no `table="q_..."` (an artifact has no state), no date written in the SQL of a view. Entries of state written in the HTML are removed. With errors, nothing is saved and the model reads them.
 - **Kept** with its title, its version (1, then one more each time the same `artifact` is saved), `created_at`, and its author: the identity of the token of the session (`get_access_token()`), none in the example, which has no authentication. The example keeps them in a folder with `FileSystemArtifactStore` of the Python package ([Keep artifacts and conversations](python.md#store)), in the memory of its instance on Cloud Run (lost at a restart, hence one instance at most): a real server keeps them in its database, with a subclass of `ArtifactStore` given to `create_app`.
 - **Answered** with `structuredContent: { id, version, url }`, `url` being `PUBLIC_URL/artifacts/{id}`.
-- **Served** at that address (`?version=n` for an earlier one) by a Host page, as every page that shows HTML written by a model: its title, its version, the time of its figures, and `artifact.js` of the example, which loads `bi-components-host.js` of the server and shows the HTML with `embedDashboard`, in a sandboxed frame (`sandbox="allow-scripts"`, no network). The scripts of the model run there, as in a Claude artifact, with no access to the origin of the server, its cookies or its API. `embedDashboard` leaves out the script line (jsDelivr) and the `layout.css` line, since the frame has both from the server, and keeps the `<source-view>` on the side of the Host: the page adds the SQL of a view to each query on its name (`view: { sql, date_column }`), and sends the queries of the frame to `PUBLIC_URL/api/queries`, answered by the same function, engine and rights as `run_queries` (`check_view` again at each run), with the session of whoever opens the page. The HTML reaches the page as data, JSON in a `<script type="application/json">` in which `<`, `>` and `&` are escaped, never as its markup.
+- **Served** at that address (`?version=n` for an earlier one) by a Host page, as every page that shows HTML written by a model: its title, its version, the time of its figures, and `artifact.js` of the example, which loads `bi-components-host.js` of the server and shows the HTML with `embedDashboard`, in a sandboxed frame (`sandbox="allow-scripts"`, no network). The scripts of the model run there, as in a Claude artifact, with no access to the origin of the server, its cookies or its API. `embedDashboard` leaves out the script line (jsDelivr) and the `layout.css` line, since the frame has both from the server, and keeps the `<source-view>` on the side of the Host: the page adds the SQL of a view to each query on its name (`view: { sql, date_column }`), and sends the queries of the frame to `PUBLIC_URL/api/queries`, answered by the same function, engine and rights as `run_queries` (the view checked again at each run), with the session of whoever opens the page. The HTML reaches the page as data, JSON in a `<script type="application/json">` in which `<`, `>` and `&` are escaped, never as its markup.
 
 An artifact can carry [output tags](../guides/outputs.md) too (`<output-email>`, `<output-teams>`...): Claude shows the dashboard only, as the outputs need a render on your server. `save_artifact` saves them with the page, and answers what each channel simplifies ("Outputs: line 12: `<bar-chart id="countries">` is drawn as text bars in Google Chat"), so that the model can say so; an output a channel refuses is an error, as any other. Your scheduler then renders the saved page with `artifact.render(engine)` and sends the files.
 
@@ -11810,7 +11810,7 @@ This endpoint answers the components written with `table="sales"` (SQL expressio
 
 | Name | What it is |
 |---|---|
-| `Engine` | The base of every engine. Write `query(spec, user=None, *, options=None)` and `capabilities()`; it gives `answer(batch, *, user, limits, options, on_event)` (a request of `<source-api>`, `{"answers": ...}`), `validate_dashboard(html, **options)`, `render_outputs(html, output=None, *, user, **options)` and `dictionary`. `user` is always the rights of the viewer, `{dimension: [allowed values]}` (`None`: every row). |
+| `Engine` | The base of every engine. Write `query(spec, user=None, *, options=None)` and `capabilities()`; it gives `answer(batch, *, user, limits, options, on_event)` (a request of `<source-api>`, `{"answers": ...}`), `reference(*, setup=None, outputs=True)` and `prompt_text()` (the tags it accepts and its names, for a model), `render_outputs(html, output=None, *, user, **options)`, `dictionary`, and `Engine.schema(name)` (the JSON Schemas of the contract). `user` is always the rights of the viewer, `{dimension: [allowed values]}` (`None`: every row). |
 | `duckdb_engine(measures, connection, *, max_limit=10000, named_queries=None)` | The engine of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures) (a path, a dict or `load_measures(...)`) on DuckDB. |
 | `cube_engine(url, *, api_secret, security_context, ...)` | [Cube](semantic-layers.md#cube), through its REST API. |
 | `metricflow_engine(dbt_project, connection)`, `dbt_semantic_layer_engine(*, environment_id, token, metrics)` | [MetricFlow](semantic-layers.md#metricflow) and the [dbt Semantic Layer](semantic-layers.md#dbt-semantic-layer). Imported when first used: their extras are optional. |
@@ -11841,7 +11841,7 @@ async def library_cors(request, call_next):
     return response
 ```
 
-A page then loads `<script src="/bi/bi-components.js" defer></script>`, or imports `embedDashboard` from `/bi/bi-components-host.js`; an MCP App gets the full address, `mcp_app_page("https://example.com/bi/bi-components-host.js")`. Run from a clone of the repository without building the package, it is `dist/`. Two cases load another copy: a result of `show_dashboard` written with another version is shown with that version, from jsDelivr (`mcp_app_page(..., version=...)`), and an artifact saved in Claude loads `artifact_script()`, pinned on jsDelivr, since Claude serves no file of yours.
+A page then loads `<script src="/bi/bi-components.js" defer></script>`, or imports `embedDashboard` from `/bi/bi-components-host.js`; an MCP App gets the full address (`create_mcp_server(..., script="https://example.com/bi/bi-components-host.js")`). Run from a clone of the repository without building the package, it is `dist/`. Two cases load another copy: a result of `show_dashboard` written with another version is shown with that version, from jsDelivr, and an artifact saved in Claude loads the library pinned on jsDelivr, since Claude serves no file of yours.
 
 ## Streamlit in five lines { #streamlit }
 
@@ -11916,13 +11916,13 @@ A page runs in the browser of a visitor: anyone can send your endpoint any query
 
 Other arguments of `validate_spec`: `comparisons` (the values of `compare` you know), `time_column` (the name of the time column of a time series, `"date"`), `values_metric` (a metric to add when a filter asks for the values of a dimension), and `sanitize_params`, a function that gets the [`param-*` attributes](../reference/query-contract.md#your-own-parameters) and returns those to keep. Without it they are dropped.
 
-`answer` also answers `{"mode": "capabilities"}` with `capabilities()`, what your engine accepts, built by `bi_components.contract.capabilities(modes=[...], comparisons=[...], dictionary=...)`: see [The contract](../reference/query-contract.md#capabilities). The two JSON Schemas of the contract are in the package: `bi_components.contract.schema("query-spec")` and `schema("answer")`.
+`answer` also answers `{"mode": "capabilities"}` with `capabilities()`, what your engine accepts, built by `bi_components.contract.capabilities(modes=[...], comparisons=[...], dictionary=...)`: see [The contract](../reference/query-contract.md#capabilities). The JSON Schemas of the contract are in the package: `Engine.schema("query-spec")`, `Engine.schema("answer")` and `Engine.schema("answers")`.
 
-For named measures, `duckdb_engine("measures.yaml", connection)` reads a [file of measures](../guides/measures-and-sql.md#a-file-of-measures) and is an engine that makes all these checks and looks the names up in the file; `combine_engines(a, b)` of `bi_components.measures` answers with several files. When the measures are dbt metrics, `metricflow_engine(dbt_project, connection)` makes the same checks and lets [MetricFlow](../reference/semantic-layers.md#metricflow) compute them: `pip install "bi-components[metricflow]"`. When they are in Cube, `cube_engine(url, api_secret=...)` makes the same checks and sends each query to [Cube](../reference/semantic-layers.md#cube). When they are in dbt Cloud, `dbt_semantic_layer_engine(environment_id=..., token=...)` makes the same checks and sends each query to the [dbt Semantic Layer](../reference/semantic-layers.md#dbt-semantic-layer): `pip install "bi-components[dbt]"`. For another semantic layer, [write a connector](../reference/write-a-connector.md): it translates simple queries, and `bi_components.engine_layer` answers the rest.
+For named measures, `duckdb_engine("measures.yaml", connection)` reads a [file of measures](../guides/measures-and-sql.md#a-file-of-measures) and is an engine that makes all these checks and looks the names up in the file; `combine_engines(a, b)` of `bi_components.measures` answers with several files. When the measures are dbt metrics, `metricflow_engine(dbt_project, connection)` makes the same checks and lets [MetricFlow](../reference/semantic-layers.md#metricflow) compute them: `pip install "bi-components[metricflow]"`. When they are in Cube, `cube_engine(url, api_secret=...)` makes the same checks and sends each query to [Cube](../reference/semantic-layers.md#cube). When they are in dbt Cloud, `dbt_semantic_layer_engine(environment_id=..., token=...)` makes the same checks and sends each query to the [dbt Semantic Layer](../reference/semantic-layers.md#dbt-semantic-layer): `pip install "bi-components[dbt]"`. For another semantic layer, [write a connector](../reference/write-a-connector.md): it translates simple queries, and `EngineLayer` of `bi_components.engine_layer` answers the rest.
 
-The parts of these functions are public in their modules: `validate_spec` and `restrict_filters` in `bi_components.spec`; `compile_sql`, `validate_table_spec(spec, tables=None)`, `validate_expression(expression, columns=None)` and `applicable_filters` in `bi_components.sql`; `validate_expression_tree` in `bi_components.syntax_tree`. Without `tables` or `columns`, the two `validate_*` check only the shape of the query or the words of the expression; with them, the names too.
+The parts of these functions are public in their modules: `validate_spec` and `restrict_filters` in `bi_components.spec`; `compile_sql`, `validate_table_spec(spec, tables=None)`, `validate_expression(expression, columns=None)`, `validate_bins(bins, dimensions)` and `applicable_filters` in `bi_components.sql`; `validate_expression_tree` in `bi_components.syntax_tree`. Without `tables` or `columns`, the two `validate_*` check only the shape of the query or the words of the expression; with them, the names too.
 
-`bi_components.views` checks and runs the [views a model writes](../guides/measures-and-sql.md#views-written-by-the-model) (`<source-view>`, opt-in): `ViewRegistry(tables, secret=..., dialect="duckdb", describe=duckdb_describe(connection))` checks them on their syntax tree and signs them, `views_engine(engine, connection, registry)` answers `table="name"` with them and sends every other query to your engine, `extract_views(html)` takes them out of a dashboard, and `check_view(sql, tables=...)` checks one. A refused view raises `ViewError`, whose `code` is the one of the validator (`view-not-select`, `view-table`...). It needs sqlglot.
+`bi_components.views` checks and runs the [views a model writes](../guides/measures-and-sql.md#views-written-by-the-model) (`<source-view>`, opt-in): `ViewRegistry(tables, secret=..., dialect=..., describe=...)` checks them on their syntax tree and signs them (`ViewRegistry.for_duckdb(connection, tables, secret=...)` on DuckDB: the columns of each view read by the database), `views_engine(engine, connection, registry)` answers `table="name"` with them and sends every other query to your engine, `extract_views(html)` takes them out of a dashboard, and `registry.check_sql(sql)` checks one SELECT as a view. A refused view raises `ViewError`, whose `code` is the one of the validator (`view-not-select`, `view-table`...). It needs sqlglot.
 
 `check="ast"` and `dialect` need [sqlglot](https://github.com/tobymao/sqlglot): `pip install "bi-components[sqlglot]"`. Without it the word check works as before, and either option raises an `ImportError` that says what to install. Use `check="ast"` whenever your engine runs SQL expressions sent by a page.
 
@@ -11934,7 +11934,7 @@ A dashboard written by a model, or by a person in a form, is checked before it i
 from bi_components import Artifact, duckdb_engine
 
 engine = duckdb_engine("measures.yaml", connection)
-result = Artifact(html=html).validate(engine, setup="sandbox")     # or engine.validate_dashboard(html, setup="sandbox")
+result = Artifact(html=html).validate(engine, setup="sandbox")
 if not result["ok"]:
     for error in result["errors"]:
         print(error["line"], error["code"], error["message"])
@@ -11967,7 +11967,7 @@ It says what [`validateDashboard`](../reference/generative-ai.md#check-before-yo
 
 Without sqlglot, the SQL expressions are checked word by word, as in the browser: `pip install "bi-components[sqlglot]"` adds the syntax tree. A query that depends on the viewer (an `*-option` attribute, a filter value) is not guessed. `checks="browser"` gives exactly what the JavaScript validator gives, without these checks.
 
-`engine.validate_dashboard(html, **options)` gives the engine's capabilities (and, for a file of measures, its checks); `validate_dashboard(html, **options)` of `bi_components.validate` takes them as arguments:
+`Artifact(html=html).validate(engine, **options)` is the one way to check a dashboard. With an engine, it gives the engine's capabilities (and, for a file of measures or views, their checks); without, `validate(**options)` takes them as arguments:
 
 | Argument | |
 |---|---|
@@ -11978,6 +11978,7 @@ Without sqlglot, the SQL expressions are checked word by word, as in the browser
 | `tables`, `date_columns` | `{table: [columns]}` for the SQL expressions, `{table: column}` for their date column. |
 | `checks` | `"engine"` (the default) or `"browser"`. |
 | `max_limit` | The biggest `limit` your engine accepts, as given to `validate_spec` (10000). |
+| `frozen_only`, `figures` | Every component reads a result of `query_data` and no filter (a visual of a conversation); a figure typed in the text of a `<bi-markdown>` is a warning. |
 
 The [MCP tools](../reference/generative-ai.md#in-python) of the example server use it: `show_dashboard` and `save_artifact` refuse a dashboard with problems, and the model reads them and corrects it.
 
@@ -11993,7 +11994,7 @@ The expressions are still read as DuckDB, the language of the library: the dashb
 
 ## The same rules as the JavaScript
 
-`validate_spec`, `restrict_filters`, `compile_sql` and `validate_dashboard` (of `bi_components.spec`, `.sql` and `.validate`) are ports of `sanitizeSpec`, `restrictFilters`, `compileSQL` and `validateDashboard`, which a JavaScript Host or a Node server uses. The test cases are data, in [`tests/fixtures/`](https://github.com/unytics/bi-components/tree/main/tests/fixtures), read by both test suites: the same query gives the same SQL, or is refused with the same message, and the same dashboard gets the same errors.
+`validate_spec`, `restrict_filters`, `compile_sql` and `Artifact.validate` (of `bi_components.spec`, `.sql` and `bi_components`) are ports of `sanitizeSpec`, `restrictFilters`, `compileSQL` and `validateDashboard`, which a JavaScript Host or a Node server uses. The test cases are data, in [`tests/fixtures/`](https://github.com/unytics/bi-components/tree/main/tests/fixtures), read by both test suites: the same query gives the same SQL, or is refused with the same message, and the same dashboard gets the same errors.
 
 One difference matters. A named query (`dashboard.query('category_mix')`) arrives with the filters and the period of the page. In JavaScript the Host replaces them with the selection it holds; a server holds none, so `validate_spec` checks and keeps the ones it received. They only narrow a result: the rights of the user are yours to add, as for any query.
 
@@ -12092,7 +12093,7 @@ app = mcp.http_app(path="/mcp", stateless_http=True, json_response=True)   # uvi
 |---|---|
 | `engine` | An `Engine`: one of the package, or yours. With `check_select(sql)` and `select(sql)`, `query_data` also takes one `SELECT`. |
 | `rights()` | The rights of whoever calls a tool, read at each call (`{dimension: [values]}`; `None`: every row). |
-| `author()` | Who saves an artifact: the email or subject of the OAuth token by default (`token_author`). |
+| `author()` | Who saves an artifact: the email or subject of the OAuth token by default. |
 | `results` | Where the results of `query_data` are kept, a `ResultStore`: a `MemoryResultStore()` by default. Another storage (shared by the instances of a server) is a subclass with `save`, `get` and `spec`. |
 | `artifacts`, `artifact_url` | Where `save_artifact` saves: an `ArtifactStore`, or a function `save(html, *, title, artifact_id, author)` that returns what it saved (`id`, `version`) and raises `ValueError` to refuse (a review, a pull request); `artifact_url(saved)`, the address the tool gives. Without `artifacts`, no `save_artifact`. |
 | `script` | The address of `bi-components-host.js` the interface loads: jsDelivr at the version of the package by default, or your server's ([`static_dir()`](#static-dir)). |
@@ -12108,10 +12109,10 @@ The server is a `FastMCP`: mount `http_app` in FastAPI, or open it with the in-m
 `bi_components.agent` is the loop of a conversation whose model calls the tools of `create_mcp_server`: it asks the model, calls the tools it names through the in-memory client of FastMCP, gives it their results (a refusal too: the model corrects itself), and stops when it answers without a call. Behind the `mcp` extra; no provider SDK.
 
 ```python
-from bi_components.agent import checked_history, run_turn
+from bi_components.agent import Turn, run_turn
 
 server = create_mcp_server(engine, artifacts=store, artifact_url=lambda saved: f"/artifacts/{saved.id}")
-turn = await run_turn(ask, [*checked_history(history), {"role": "user", "content": question}], server)
+turn = await run_turn(ask, [*Turn.validate_history(history), {"role": "user", "content": question}], server)
 return turn.as_dict()            # {"parts", "history", "title"}
 ```
 
@@ -12120,10 +12121,10 @@ return turn.as_dict()            # {"parts", "history", "title"}
 | `model` | `ask(*, system, messages, tools)`, sync or async: returns a text, or `{"text", "tool_calls": [{"id", "name", "arguments"}]}` (`arguments` as a dict or as JSON text). A model that streams also has `ask.stream`, the same call as an iterable, sync or async, of chunks: `{"thinking": delta}`, `{"text": delta}` (or a bare text), `{"tool_calls": [...]}`; other keys (`usage`) are ignored. |
 | `messages` | The history, then the question. Each is `{"role": "user", "content"}`, `{"role": "assistant", "content", "tool_calls"}` or `{"role": "tool", "tool_call_id", "name", "content", "is_error"}`. Not changed: the new ones are in `turn.history`. |
 | `tools` | The server (`create_mcp_server`, a `FastMCP`), or an open `fastmcp.Client`. The model gets each tool as `{"name", "description", "input_schema"}`, all but `hidden` (`run_queries`). |
-| `system` | What the model is told: the `instructions` of the server by default. `system_prompt(server, template="...{{instructions}}...")` of `bi_components.agent` puts them in a text of yours. (`html_system_prompt` of `bi_components.conversation` is the other model: one that writes HTML blocks in its text, without tools.) |
+| `system` | What the model is told: the `instructions` of the server by default (`server.instructions`, to put in a text of yours). (`HtmlPrompt` of `bi_components.conversation` is for the other model: one that writes HTML blocks in its text, without tools.) |
 | `max_steps` | The calls of the model for one question, 12 by default: then a text says it was stopped. |
 
-It returns a `Turn`: `parts`, `history` and `title` (that of the first visual or artifact, or the question). `run_turn_sync` is the same outside an event loop. `checked_history(history)` checks a history a browser sent back (roles, keys, at most 200 messages and 2 MB): it raises `ValueError`. `recorded_model(steps)` is a model that answers recorded steps, `{"text", "calls": [{"name", "arguments"}]}`, where `"$q1"` is the first result of `query_data` and `"$a1"` the first saved artifact: a demo or a test with no key (`record.py` of the playground records its conversations with it).
+It returns a `Turn`: `parts`, `history` and `title` (that of the first visual or artifact, or the question). `run_turn_sync` is the same outside an event loop. `Turn.validate_history(history)` checks a history a browser sent back (roles, keys, at most 200 messages and 2 MB): it raises `ValueError`. `recorded_model(steps)` of `bi_components.testing` is a model that answers recorded steps, `{"text", "calls": [{"name", "arguments"}]}`, where `"$q1"` is the first result of `query_data` and `"$a1"` the first saved artifact: a demo or a test with no key (`record.py` of the playground records its conversations with it).
 
 **Streaming.** `run_turn_stream(model, messages, tools, *, ...)`, with the same arguments, gives the turn as events, as they happen; `run_turn` is its last event. With `model.stream`, the thinking and the text come as the model writes them; without it, its text comes at once. What the model or a tool raises is raised; closing the iterator stops the turn.
 
@@ -12163,11 +12164,29 @@ return StreamingResponse(events(), media_type="text/event-stream", headers={"Cac
 | Option | |
 |---|---|
 | `--model module:function` | The model, as above. Without it, the page says no model is connected. |
-| `--measures file.yaml`, `--data [table=]file.csv` | The measures engine on DuckDB, with the files as tables (CSV, Parquet, JSON). Without `--measures`, the measures are guessed from the columns (`guess_measures`). |
+| `--measures file.yaml`, `--data [table=]file.csv` | The measures engine on DuckDB, with the files as tables (CSV, Parquet, JSON). Without `--measures`, the measures are guessed from the columns. |
 | `--engine module:attribute` | An engine of yours, or a function that returns one, instead. |
 | `--context`, `--title`, `--host`, `--port` | What the model is told of the data, the title of the page, where it listens (127.0.0.1:8000). |
 
 `create_chat_app(engine, model, *, artifacts=None, rights=None, context="", system=None, title=..., name=None)` is the ASGI app: `GET /`, the library under `static/` (`static_dir()`), `POST api/ask`, `POST api/queries` and `GET api/artifacts/{id}`.
+
+### A model without tools { #html-prompt }
+
+A model that answers with one block of HTML in its text, and calls no tool, gets its prompt from `HtmlPrompt` of `bi_components.conversation`: the instructions, the tags the engine accepts and its names. Its answer is read and corrected with the same object:
+
+```python
+from bi_components import Artifact
+from bi_components.conversation import HtmlPrompt
+
+prompt = HtmlPrompt.for_engine(engine, setup="sandbox")      # engine.reference(setup=...) and engine.prompt_text()
+reply = ask(system=prompt.system(), messages=messages)
+html, text = prompt.extract(reply)                             # the ```html block, and the text a person reads
+result = Artifact(html=html).validate(engine, setup="sandbox")
+if not result["ok"]:
+    messages.append({"role": "user", "content": prompt.correction(result["errors"])})
+```
+
+`HtmlPrompt(dictionary="", instructions=DEFAULT_INSTRUCTIONS, reference=None)` takes the parts yourself (`reference=None`: every tag). `MODEL_WARNINGS` names the warnings of the validator that are mistakes when a model writes the page (an unknown tag or attribute, a figure typed in a `<bi-markdown>`). The cases of `tests/fixtures/conversation.json` run against `src/conversation.js` too.
 
 ## Keep artifacts and conversations { #store }
 
@@ -12207,7 +12226,7 @@ while page:
     page = artifacts.list(limit=20, author="ana", cursor=page.next_cursor) if page.next_cursor else []
 ```
 
-In the folder, an artifact is a folder of JSON files, one per version (`<id>/1.json`), and a conversation one JSON file (`<id>.json`); `.index.json` holds the summaries, so `list()` reads one file, not every one. It is replaced at once after each save, update and deletion, and rebuilt from the files when it is missing; after copying files into the folder yourself, call `rebuild_index()`. A version is written in a temporary file, then linked to its number only if no other writer took it: two processes that save at once get two versions, and no reader sees half a file. An id is 1 to 64 lowercase letters, digits, `-` and `_`, so never a path: anything else raises `ValueError`. `FileSystemArtifactStore(root, limit=500)` keeps the 500 artifacts saved last. The methods are synchronous: call them from a thread in an async server. Another storage, a database or object storage, is a subclass with the same methods: `now()` and `with_library_version(metadata)` of `bi_components.store` give the `created_at` and the `metadata` a version gets. `ResultStore` and `MemoryResultStore`, the results of `query_data`, are in `bi_components.store` too: see [An MCP server](#mcp). The example server keeps the artifacts of `save_artifact` and the conversations of the playground with them ([`stores.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/stores.py)).
+In the folder, an artifact is a folder of JSON files, one per version (`<id>/1.json`), and a conversation one JSON file (`<id>.json`); `.index.json` holds the summaries, so `list()` reads one file, not every one. It is replaced at once after each save, update and deletion, and rebuilt from the files when it is missing; after copying files into the folder yourself, call `rebuild_index()`. A version is written in a temporary file, then linked to its number only if no other writer took it: two processes that save at once get two versions, and no reader sees half a file. An id is 1 to 64 lowercase letters, digits, `-` and `_`, so never a path: anything else raises `ValueError`. `FileSystemArtifactStore(root, limit=500)` keeps the 500 artifacts saved last. The methods are synchronous: call them from a thread in an async server. Another storage, a database or object storage, is a subclass with the same methods, which gives each version its `created_at` (UTC, to the second) and `library_version` in its `metadata`: the [Datastore store](https://github.com/unytics/bi-components/blob/main/docs/examples/server/cloud_store.py) of the example server is one. `ResultStore` and `MemoryResultStore`, the results of `query_data`, are in `bi_components.store` too: see [An MCP server](#mcp). The example server keeps the artifacts of `save_artifact` and the conversations of the playground with them ([`stores.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/stores.py)).
 
 ## Three examples, one engine
 
