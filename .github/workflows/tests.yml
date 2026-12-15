@@ -21,6 +21,57 @@ permissions:
   contents: read
 
 jobs:
+  # What the change touches, for the jobs below to skip what it cannot break. On a pull request only: a push to main,
+  # the weekly run and a run by hand run everything (all = yes). Each file changed falls in one class:
+  #   docs     the pages of the site outside the examples (docs/guides, reference, compare, assets...), Markdown at the
+  #            root, the templates of issues: the unit tests and the Python tests read them, the job docs builds them
+  #   python   the Python package and the Python examples (server, Streamlit, Open WebUI, MetricFlow)
+  #   code     anything else: the library, its tests, the scripts, the workflows, the other examples
+  # The jobs: unit, python and docs always run. A change of docs only skips the others. A change of python and docs
+  # only skips the JavaScript browser tests (browsers, evals) and supabase. The wheels of the six platforms are built
+  # when python/ or the renderer changes (scripts/build_renderer.mjs, scripts/renderer/, bin/render.mjs, src/outputs/,
+  # the lock file, wheels.yml); otherwise the pure wheel only, which carries the same bundle and is tested the same way.
+  # No check is required to merge (main has no branch protection), and a skipped job counts as passed anyway.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
+      python: ${{ steps.changes.outputs.python }}
+      wheels: ${{ steps.changes.outputs.wheels }}
+      docusaurus: ${{ steps.changes.outputs.docusaurus }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # a pull request is tested on its merge into main: the first parent is main, to see what it changes
+      - id: changes
+        env:
+          DOCS: '^(docs/(guides|reference|compare|stylesheets|site_theme_overrides)/|docs/assets/(screenshots/)?[^/]*\.(png|jpe?g|webp|gif)$|docs/[^/]+\.md$|[^/]+\.md$|LICENSE$|\.github/ISSUE_TEMPLATE/|\.github/workflows/README\.md$)'
+          PYTHON: '^(python/|docs/examples/(server|streamlit|open-webui|metricflow)/)'
+          # The renderer the platform wheels carry, built on each platform (wheels.yml)
+          WHEELS: '^(python/|scripts/build_renderer\.mjs$|scripts/renderer/|bin/render\.mjs$|src/outputs/|package(-lock)?\.json$|\.github/workflows/wheels\.yml$)'
+          # The Docusaurus site of the examples (job apps): its folder, the library it bundles (src/, packages/react/,
+          # and what builds dist/), how it is built, published and tested
+          DOCUSAURUS: '^(docs/examples/docusaurus/|src/|packages/react/|packages/core\.js$|scripts/(build|build_apps)\.mjs$|scripts/(versioned_library|mkdocs_hooks)\.py$|tests/docusaurus\.e2e\.mjs$|package(-lock)?\.json$|\.github/workflows/tests\.yml$)'
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && changed=$(git diff --name-only HEAD^1 HEAD); then
+            echo "$changed"
+            has() { echo "$changed" | grep -qE "$1" && echo yes || echo no; }
+            python=$(has "$PYTHON")
+            code=$(echo "$changed" | grep -vE "$DOCS" | grep -vE "$PYTHON" | grep -q . && echo yes || echo no)
+            wheels=$(has "$WHEELS"); docusaurus=$(has "$DOCUSAURUS")
+          else
+            code=yes python=yes wheels=yes docusaurus=yes
+            # A push to main builds the Docusaurus site only when it touches it: a breaking release of one of its
+            # dependencies (no lock file) shows in the weekly run, not on an unrelated commit
+            if [ "$GITHUB_EVENT_NAME" = push ] && git fetch --no-tags --depth=1 origin "$BEFORE" \
+              && changed=$(git diff --name-only "$BEFORE" HEAD) && ! echo "$changed" | grep -qE "$DOCUSAURUS"; then
+              docusaurus=no
+            fi
+          fi
+          echo "code: $code, python: $python, wheels of every platform: $wheels, Docusaurus site: $docusaurus"
+          printf 'code=%s\npython=%s\nwheels=%s\ndocusaurus=%s\n' $code $python $wheels $docusaurus >> "$GITHUB_OUTPUT"
+
   unit:
     runs-on: ubuntu-latest
     steps:
@@ -69,7 +120,11 @@ jobs:
   # The wheels of the Python package, built and tested (.github/workflows/wheels.yml): one per platform with the
   # renderer of bi_components.outputs inside, tested where no Node is installed, and the pure wheel
   wheels:
+    needs: changes
+    if: needs.changes.outputs.code == 'yes' || needs.changes.outputs.python == 'yes'
     uses: ./.github/workflows/wheels.yml
+    with:
+      platforms: ${{ needs.changes.outputs.wheels == 'yes' && 'all' || 'pure' }}
 
   # LiveTest of python/tests/test_dbt_semantic_layer.py, against the dbt Semantic Layer of an account, when the
   # environment live-tests (main only: a workflow of another branch cannot read its secrets) has DBT_SL_TOKEN and
@@ -102,6 +157,8 @@ jobs:
   # it writes is the one in the repository, and MetricFlow gives the rows of the measures engine.
   # dbt has its own job: its dependencies are not those of Streamlit and FastAPI.
   metricflow:
+    needs: changes
+    if: needs.changes.outputs.code == 'yes' || needs.changes.outputs.python == 'yes'
     runs-on: ubuntu-latest
     env:
       DBT_SEND_ANONYMOUS_USAGE_STATS: 'false'
@@ -124,6 +181,8 @@ jobs:
   # The Cube example (docs/examples/cube): a Cube server from npm, on DuckDB, and the parity tests against it.
   # Without it, python/tests/test_cube.py reads the answers Cube gave before (tests/fixtures/cube_answers.json), and so does tests/cube.test.mjs.
   cube:
+    needs: changes
+    if: needs.changes.outputs.code == 'yes' || needs.changes.outputs.python == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -195,6 +254,8 @@ jobs:
   # playground and its API, at their paths on unytics.io; the same visual has the same style in the playground, on the
   # page of a saved artifact and on a static page. (The Cube app is checked in the job cube, which has a Cube.)
   example-apps:
+    needs: changes
+    if: needs.changes.outputs.code == 'yes' || needs.changes.outputs.python == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -293,6 +354,8 @@ jobs:
   # auth.jwt() of Supabase (tests/fixtures/supabase/supabase.sql), sql/supabase/install.sql, the sample and its orders.
   # npm test runs the same cases on PGlite, with an emulation of PostgREST (tests/supabase.test.mjs).
   supabase:
+    needs: changes
+    if: needs.changes.outputs.code == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -348,6 +411,8 @@ jobs:
           node bin/bi-components.mjs check-supabase --db-url "$DATABASE_URL"
 
   browsers:
+    needs: changes
+    if: needs.changes.outputs.code == 'yes'
     runs-on: ubuntu-latest
     # The image of Playwright has the browsers and their system libraries: no apt, which took from 30 seconds
     # to more than 15 minutes on a slow mirror. Its version is the one installed below: they must match.
@@ -387,12 +452,12 @@ jobs:
   # built only when a change touches it or the library, and in the weekly run: a breaking release of one of its
   # dependencies shows there, not in an unrelated pull request. The site publishes it on every deploy (publish-docs.yml).
   apps:
+    needs: changes
+    if: needs.changes.outputs.code == 'yes' || needs.changes.outputs.python == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2   # a pull request is tested on its merge into main: the first parent is main, to see what it changes
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -400,25 +465,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Does this change touch the Docusaurus site or the library?
+      - name: Does this change touch the Docusaurus site or the library? (job changes)
         id: docusaurus
-        env:
-          BEFORE: ${{ github.event.before }}
-          # Its folder, the library it bundles (src/, packages/react/, and what builds dist/), how it is built, published and tested
-          PATHS: '^(docs/examples/docusaurus/|src/|packages/react/|packages/core\.js$|scripts/(build|build_apps)\.mjs$|scripts/(versioned_library|mkdocs_hooks)\.py$|tests/docusaurus\.e2e\.mjs$|package(-lock)?\.json$|\.github/workflows/tests\.yml$)'
         run: |
-          case "$GITHUB_EVENT_NAME" in
-            pull_request) base=HEAD^1 ;;
-            push) base=$BEFORE; git fetch --no-tags --depth=1 origin "$BEFORE" || base= ;;
-            *) base= ;;   # the weekly run, or by hand
-          esac
-          if [ -n "$base" ] && changed=$(git diff --name-only "$base" HEAD) && ! echo "$changed" | grep -qE "$PATHS"; then
-            build=no
-          else
-            build=yes
-          fi
-          echo "Docusaurus site: $build"
-          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "Docusaurus site: ${{ needs.changes.outputs.docusaurus }}"
+          echo "build=${{ needs.changes.outputs.docusaurus }}" >> "$GITHUB_OUTPUT"
           echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
       # The packages of the Docusaurus site: some 1,300, 50 s of npm install without a lock file, 2 s once they are
       # there (npm install adds only what is missing). Kept for a week: the next week installs the latest versions again,
@@ -474,6 +525,8 @@ jobs:
   # Chromium and its queries scored. Fails when an answer that was valid in evals/results/reference-run.json is not
   # anymore: a change of the grammar, of the validator or of the reference broke what a model wrote.
   evals:
+    needs: changes
+    if: needs.changes.outputs.code == 'yes'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
