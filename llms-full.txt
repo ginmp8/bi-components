@@ -880,6 +880,8 @@ The playground is at <http://localhost:8080/>, the MCP endpoint at `http://local
 | `CORS_ORIGINS` | Other origins allowed to call the API, e.g. `http://localhost:8000`. |
 | `DATA_DIR` | The example data. |
 | `STORE_DIR` | The folder of the stores, where the recordings are copied at start. |
+| `DATASTORE_PROJECT`, `DATASTORE_DATABASE` | `cloud_store.py` |
+| `BIC_ADMINS` | Over `settings.yaml`. |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN` | Sign-in (`auth.py`); off when unset. The auth domain is the host of the page, its `/__/auth/` proxied to Firebase. |
 | `SENDGRID_API_KEY`, `SENDGRID_FROM` | The email of « My email ». |
 | `BIC_DESTINATIONS_KEY` | The Fernet key of the users' webhooks. |
@@ -10027,15 +10029,15 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
     from engines.duckdb import NAMED_QUERIES, ORDERS_MEASURES, DuckDBEngine, measures_engine
     from engines.metricflow import metricflow_engine
     from account_api import account_router, http_error, user_dependency
-    from accounts import Spaces, Vault
+    from accounts import Vault
     from auth import Auth
     from identity import SETTINGS, DemoIdentity
     from origin_auth import OriginAuth
     from playground import LIBRARY_FOLDER, SOURCE_FOLDER, Playground
     from sending import RateLimit, SendError, check_deliveries, dashboard_renderer, deliver, destinations_of, email_sender, outputs_of, run_schedules, send_to, set_schedule
-    from stores import artifact_json, artifact_store, find_artifact, seeded_artifact_store, seeded_conversation_store, store_folder
+    from stores import artifact_json, artifact_store, find_artifact, seeded_artifact_store, seeded_conversation_store, usage_log, user_spaces
     from tools import mcp_server
-    from usage import QuotaError, Usage
+    from usage import QuotaError
 
     HERE = Path(__file__).resolve().parent
     # The public address of the MCP endpoint: its path is where the endpoint is served, and the interface of the MCP App
@@ -10101,10 +10103,12 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
     #    BIC_DESTINATIONS_KEY; their quotas and the logs of the Admin view are in STORE_DIR/admin (settings.yaml).
     #    A user sends only to themselves: their verified address (SendGrid: SENDGRID_API_KEY, SENDGRID_FROM) and their
     #    own webhooks (sending.py). The schedules run when POST /api/run-schedules is called with the header
-    #    X-Schedule-Token set to SCHEDULE_TOKEN (off without it).
+    #    X-Schedule-Token set to SCHEDULE_TOKEN (off without it). With DATASTORE_PROJECT (and DATASTORE_DATABASE), the
+    #    users' data, the quotas and the logs are kept in that database instead (Firestore in Datastore mode,
+    #    cloud_store.py): they outlive the instance.
     auth = Auth.from_env()
-    spaces = Spaces(store_folder("users"), Vault.from_env(), max_destinations=int(SETTINGS["quotas"].get("destinations_per_user") or 10))
-    usage = Usage(store_folder("admin"), limits=SETTINGS["quotas"], prices=SETTINGS.get("prices"))
+    spaces = user_spaces(Vault.from_env(), max_destinations=int(SETTINGS["quotas"].get("destinations_per_user") or 10))
+    usage = usage_log(limits=SETTINGS["quotas"], prices=SETTINGS.get("prices"))
 
 
     # ==================================================================================================== The app
@@ -10385,7 +10389,7 @@ The parts that come from the package: `bi_components.mcp` (the tools, the resour
                     return destinations_of(space, space.account.get("email"), playground.email)
 
                 def log(space: Any, saved: Any, output: str, target: Any, status: dict) -> None:
-                    logger(space.account.get("email") or "?", f"key:{space.root.name}", saved, scheduled=True)(output, target, status)
+                    logger(space.account.get("email") or "?", f"key:{space.key}", saved, scheduled=True)(output, target, status)
 
                 return {"runs": run_schedules(playground.spaces, render=renderer, destinations=destinations, send=send, log=log)}
 
