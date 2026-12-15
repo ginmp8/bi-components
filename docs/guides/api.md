@@ -297,3 +297,4 @@ What the Host checks in each message, and how the document of the frame is writt
 ## Another engine: your own connector
 
 `createDashboard({ query })` and `installDashboard(dashboard)`, from `src/dashboard.js`, install a `window.dashboard` that answers queries with a function of yours: an engine reached another way than DuckDB-WASM, `<source-api>` or a Host. See [Write a connector: a connector in the browser](../reference/write-a-connector.md#a-connector-in-the-browser).
+
