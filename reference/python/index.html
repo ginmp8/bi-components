@@ -3608,6 +3608,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Skills
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#streamlit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4123,6 +4134,17 @@
     <span class="md-ellipsis">
       
         Keep artifacts and conversations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Skills
       
     </span>
   </a>
@@ -4723,6 +4745,10 @@
 <td>Where artifacts, conversations and the results of <code>query_data</code> are kept: <a href="#store">Keep artifacts and conversations</a>.</td>
 </tr>
 <tr>
+<td><code>Skill</code>, <code>SkillSummary</code>, <code>SkillStore</code>, <code>FileSystemSkillStore</code>, <code>MemorySkillStore</code>, <code>Skills</code></td>
+<td>Markdown documents that teach the model a kind of analysis, and their certified and personal stores: <a href="#skills">Skills</a>.</td>
+</tr>
+<tr>
 <td><code>static_dir()</code></td>
 <td>The folder (a <code>Path</code>) of the JavaScript library the package carries.</td>
 </tr>
@@ -5203,7 +5229,7 @@
 </tr>
 <tr>
 <td><code>system</code></td>
-<td>What the model is told: the <code>instructions</code> of the server by default (<code>server.instructions</code>, to put in a text of yours). (<code>HtmlPrompt</code> of <code>bi_components.prompt</code> is for the other model: one that writes HTML blocks in its text, without tools.)</td>
+<td>What the model is told: the <code>instructions</code> of the server by default (<code>server.instructions</code>, to put in a text of yours), with the <a href="#skills">skills</a> of whoever calls, read at each turn, when the server has skills. (<code>HtmlPrompt</code> of <code>bi_components.prompt</code> is for the other model: one that writes HTML blocks in its text, without tools.)</td>
 </tr>
 <tr>
 <td><code>hidden</code></td>
@@ -5335,7 +5361,7 @@
 </tbody>
 </table>
 </div>
-<p><code>create_chat_app(engine, model, *, rights, artifacts=None, context="", system=None, title=..., max_steps=12, name=None)</code> is the ASGI app (<code>rights(request)</code>: the rights of whoever sent the Starlette <code>request</code>, read at each request, by its session or token; <code>rights=lambda request: None</code> reads every row; the engine runs in a thread, never in the event loop): <code>GET /</code>, the library under <code>static/</code> (<code>static_dir()</code>), <code>POST api/ask</code>, <code>POST api/queries</code> and <code>GET api/artifacts/{id}</code>. <code>artifacts</code> is the <code>ArtifactStore</code> where the model saves dashboards; <code>None</code> (the default) saves nothing, as in <code>create_mcp_server</code>: the model has no <code>save_artifact</code> tool and <code>api/artifacts</code> answers 404.</p>
+<p><code>create_chat_app(engine, model, *, rights, artifacts=None, skills=None, context="", system=None, title=..., max_steps=12, name=None)</code> is the ASGI app (<code>rights(request)</code>: the rights of whoever sent the Starlette <code>request</code>, read at each request, by its session or token; <code>rights=lambda request: None</code> reads every row; the engine runs in a thread, never in the event loop): <code>GET /</code>, the library under <code>static/</code> (<code>static_dir()</code>), <code>POST api/ask</code>, <code>POST api/queries</code> and <code>GET api/artifacts/{id}</code>. <code>artifacts</code> is the <code>ArtifactStore</code> where the model saves dashboards; <code>None</code> (the default) saves nothing, as in <code>create_mcp_server</code>: the model has no <code>save_artifact</code> tool and <code>api/artifacts</code> answers 404. <code>skills</code>: see <a href="#skills">Skills</a>; its <code>personal(request)</code> gives the store of whoever sent the request.</p>
 <h3 id="html-prompt">A model without tools<a class="headerlink" href="#html-prompt" title="Permanent link">¶</a></h3>
 <p>A model that answers with one block of HTML in its text, and calls no tool, gets its prompt from <code>HtmlPrompt</code> of <code>bi_components.prompt</code>: the instructions, the tags the engine accepts and its names. Its answer is read and corrected with the same object:</p>
 <figure class="dg-figure">
@@ -5407,7 +5433,7 @@
 </code></pre></div>
 <p><code>HtmlPrompt(dictionary="", instructions=DEFAULT_INSTRUCTIONS, reference=None)</code> takes the parts yourself (<code>reference=None</code>: every tag). <code>MODEL_WARNINGS</code> names the warnings of the validator that are mistakes when a model writes the page (an unknown tag or attribute, a figure typed in a <code>&lt;bi-markdown&gt;</code>). The cases of <code>tests/fixtures/conversation.json</code> run against <code>src/conversation.js</code> too.</p>
 <h2 id="mcp">An MCP server<a class="headerlink" href="#mcp" title="Permanent link">¶</a></h2>
-<p><code>bi_components.mcp</code> is an <a href="../mcp-server/">MCP server</a> whose answers are dashboards, with <a href="https://gofastmcp.com">FastMCP</a>: the five tools and the <code>ui://</code> resource of the example server, by the same names, with the same answers.</p>
+<p><code>bi_components.mcp</code> is an <a href="../mcp-server/">MCP server</a> whose answers are dashboards, with <a href="https://gofastmcp.com">FastMCP</a>: the five tools and the <code>ui://</code> resource of the example server, by the same names, with the same answers; with <code>skills</code>, <code>get_skill</code> and <code>save_skill</code> (<a href="#skills">Skills</a>).</p>
 <figure class="dg-figure">
 <svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="440" viewBox="0 0 340 440" role="img" aria-label="The MCP server of create_mcp_server(engine, rights, artifacts, results). A client, Claude, ChatGPT or an Agent, calls its tools; rights() is read at each call. bi_components_reference returns engine.reference() and its names. query_data runs a query with engine.query and the rights, keeps the result in the ResultStore with those rights, named q_ and 8 digits signed by the server, and returns an extract. show_dashboard checks the HTML with Artifact.validate(frozen_only) and writes the figures in. run_queries answers the queries of a live artifact with engine.answer. save_artifact saves the HTML in the ArtifactStore and returns its address.">
 <style>
@@ -5517,6 +5543,10 @@
 <tr>
 <td><code>result_secret</code></td>
 <td>The key that signs the name of each result (<code>q_</code> and 8 hexadecimal digits, an HMAC of the query and the rights of the caller): a name another caller cites is refused, and only its own caller computes it again once it is forgotten. Random by default; give the same key (32 characters or more) to every instance that shares <code>results</code>.</td>
+</tr>
+<tr>
+<td><code>skills</code></td>
+<td>The skills the model may read: a <code>Skills(certified=..., personal=...)</code>, or a <code>SkillStore</code> of certified skills. Adds <code>get_skill</code>, and <code>save_skill</code> with a personal store; the instructions list the certified skills. None (the default): no tool, no word of them. See <a href="#skills">Skills</a>.</td>
 </tr>
 <tr>
 <td><code>artifacts</code>, <code>artifact_url</code></td>
@@ -5702,6 +5732,64 @@
 </table>
 <p>Two more extension points give fixed ids and times, for tests and recordings: <code>new_id()</code> (the id of a new artifact, 16 random hexadecimal digits) and <code>now()</code> (the time of a save, <code>2026-12-13T09:30:00Z</code>) on <code>ArtifactStore</code>, <code>now()</code> on <code>ConversationStore</code>; <code>create_mcp_server(clock=...)</code> gives the time of a result of <code>query_data</code>. <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/record.py"><code>record.py</code></a> of the example server records its conversations with them.</p>
 <p>The <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/cloud_store.py">Datastore store</a> of the example server is one, written with the public API only. <code>ResultStore</code> and <code>MemoryResultStore</code>, the results of <code>query_data</code>, are in <code>bi_components.store</code> too: see <a href="#mcp">An MCP server</a>. The example server keeps the artifacts of <code>save_artifact</code> and the conversations of the playground with them (<a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/stores.py"><code>stores.py</code></a>).</p>
+<h2 id="skills">Skills<a class="headerlink" href="#skills" title="Permanent link">¶</a></h2>
+<p>A skill is a markdown document that teaches the model a specific kind of analysis, as the <a href="https://agentskills.io">Agent Skills</a> convention writes it: a <code>SKILL.md</code> whose YAML front matter gives its <code>name</code> (a slug: lowercase letters, digits and single hyphens, 64 characters at most) and its <code>description</code> (when to use it, 1024 at most), then its instructions. <code>bi_components.skills</code> reads and writes them, and keeps them in stores; the rights on who may read or share a skill stay with your application.</p>
+<div class="highlight"><pre><span></span><code>skills/                          # the certified skills, kept in Git
+  churn-analysis/SKILL.md
+  margins/SKILL.md
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileSystemSkillStore</span><span class="p">,</span> <span class="n">MemorySkillStore</span><span class="p">,</span> <span class="n">Skill</span><span class="p">,</span> <span class="n">Skills</span>
+
+<span class="n">certified</span> <span class="o">=</span> <span class="n">FileSystemSkillStore</span><span class="p">(</span><span class="s2">"skills"</span><span class="p">,</span> <span class="n">read_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>          <span class="c1"># skills/&lt;name&gt;/SKILL.md</span>
+<span class="n">personal</span> <span class="o">=</span> <span class="n">MemorySkillStore</span><span class="p">()</span>                                        <span class="c1"># or FileSystemSkillStore("data/skills/ana")</span>
+<span class="n">personal</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">Skill</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"weekly-review"</span><span class="p">,</span> <span class="s2">"Review the week: revenue, orders, and what changed."</span><span class="p">,</span>
+                          <span class="s2">"1. Read revenue by day for the last two weeks.</span><span class="se">\n</span><span class="s2">2. Compare the weeks."</span><span class="p">))</span>
+<span class="n">skills</span> <span class="o">=</span> <span class="n">Skills</span><span class="p">(</span><span class="n">certified</span><span class="o">=</span><span class="n">certified</span><span class="p">,</span> <span class="n">personal</span><span class="o">=</span><span class="n">personal</span><span class="p">)</span>
+<span class="p">[</span><span class="n">summary</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">summary</span> <span class="ow">in</span> <span class="n">skills</span><span class="o">.</span><span class="n">list</span><span class="p">()]</span>      <span class="c1"># the certified ones first, then the personal ones</span>
+<span class="n">skills</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"weekly-review"</span><span class="p">)</span><span class="o">.</span><span class="n">markdown</span>              <span class="c1"># the whole SKILL.md, front matter included</span>
+</code></pre></div>
+<p><code>Skill.parse(markdown)</code> reads a SKILL.md and <code>Skill.write(name, description, body)</code> writes one (<code>body</code>: markdown without front matter); both raise <code>SkillError</code> (<code>bi_components.errors</code>) with what is wrong: no front matter, a name that is no slug, no description, no instructions. Other keys of the front matter (<code>license</code>, <code>metadata</code>) stay in the document, unread.</p>
+<p><strong>The MCP server.</strong> <code>create_mcp_server(..., skills=skills)</code> adds the tools of the skills, and <code>create_chat_app(..., skills=skills)</code> gives them to its server:</p>
+<div class="py-api">
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_skill(name)</code></td>
+<td>The markdown of the skill. Without a name, the list of the skills of the caller (<code>name (certified): description</code>); an unknown name is refused with that list. With a certified skill or a personal store.</td>
+</tr>
+<tr>
+<td><code>save_skill(name, description, markdown)</code></td>
+<td>Saves one of the caller's skills (it replaces theirs of that name). Only with a personal store.</td>
+</tr>
+<tr>
+<td>The instructions of the server</td>
+<td>The same for every caller (a client such as Claude reads them once): they end with <code>Skills: ...</code> and one line per certified skill, <code>- name: description</code>, read once when the server is made. With a personal store, a line says that <code>get_skill</code> without a name lists them all and that <code>save_skill</code> keeps one.</td>
+</tr>
+<tr>
+<td>The prompt of <code>Agent</code></td>
+<td>Without a <code>system</code> of yours: the instructions of the server, but its <code>Skills:</code> lines are those of whoever calls, read at each turn: every certified skill (a skill added to the folder is in the next turn) and the caller's personal ones, <code>- name: description</code>, so the model knows when to call <code>get_skill</code>. <code>caller_instructions(server)</code> (<code>bi_components.mcp</code>) gives that text, for a prompt of yours.</td>
+</tr>
+<tr>
+<td>No skills</td>
+<td><code>skills=None</code>, or no certified skill and no personal store: no tool, and the instructions are those of a server without skills, to the byte.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_mcp_server</span>
+
+<span class="n">mcp</span> <span class="o">=</span> <span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="n">skills</span><span class="o">=</span><span class="n">skills</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mcp</span><span class="o">.</span><span class="n">instructions</span><span class="p">)</span>          <span class="c1"># ends with "Skills: ..." and "- &lt;name&gt;: &lt;description&gt;" per certified skill</span>
+</code></pre></div>
+<p><strong>Certified and personal.</strong> The certified store is read-only (<code>read_only=True</code>: <code>save</code> and <code>delete</code> raise <code>SkillError</code>), the same for everyone; a change goes through your review, in Git. <code>personal</code> is a writable store, or a function that gives the store of whoever calls, read at each call and each turn as <code>rights()</code> is: <code>personal=lambda: FileSystemSkillStore(f"data/skills/{user_id()}")</code>, or <code>None</code> for a caller who keeps none. In <code>create_chat_app</code>, as its <code>rights(request)</code>, the function takes the Starlette request: <code>personal=lambda request: store_of(request.user)</code>; the prompt of each question lists the skills of whoever sent it. A certified skill wins its name: <code>save_skill</code> refuses it ("choose another name"), and a personal skill of that name, saved before the certified one appeared, is not read or listed. No namespace: a name always says which skill it is. A client that reads only the instructions of the server (Claude, ChatGPT) learns the personal skills with <code>get_skill</code>; the <code>Agent</code> lists them in its prompt.</p>
+<p><strong>One text per skill.</strong> A store keeps the latest text of each skill, with <code>updated_at</code>: the history of a certified skill is that of Git, and a personal one is short enough to be rewritten whole. <code>list()</code> gives a <code>SkillSummary</code> of each (<code>name</code>, <code>description</code>, <code>updated_at</code>, <code>certified</code>), by name, without its body; skills are few, so there is no page.</p>
+<p><strong>A storage of yours</strong> (a database): a subclass of <code>SkillStore</code> writes <code>read(name)</code>, <code>write(skill)</code>, <code>names()</code> and <code>remove(name)</code>, and may override <code>summaries()</code> to read an index; <code>get</code>, <code>save</code>, <code>list</code> and <code>delete</code> come with the base class, which checks the names (never a path) and sets <code>updated_at</code> (<code>now()</code>, to override for fixed times). In a folder, a <code>SKILL.md</code> is written to a temporary file then renamed; its <code>updated_at</code> is the time of the file. A <code>SKILL.md</code> whose name is not that of its folder is refused, with its path: test your certified folder with <code>FileSystemSkillStore("skills", read_only=True).list()</code>.</p>
 <h2 id="streamlit">Streamlit in five lines<a class="headerlink" href="#streamlit" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"bi-components[streamlit]"</span>
 </code></pre></div>
@@ -5842,6 +5930,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">MeasuresError</span><span class="p">(</span><span class="n">BIComponentsError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span>     <span class="c1"># a refused file of measures; .errors, every problem</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ChannelError</span><span class="p">(</span><span class="n">BIComponentsError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span>      <span class="c1"># a channel refused before sending; never the address</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RenderError</span><span class="p">(</span><span class="n">BIComponentsError</span><span class="p">,</span> <span class="ne">RuntimeError</span><span class="p">)</span>     <span class="c1"># the renderer of the outputs could not run</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SkillError</span><span class="p">(</span><span class="n">BIComponentsError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span>        <span class="c1"># a refused skill: its front matter, its name, a read-only store</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">QueryError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">MeasuresError</span>
@@ -5997,10 +6086,37 @@
 <div class="highlight"><pre><span></span><code><span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights_of_caller</span><span class="p">,</span> <span class="n">results</span><span class="o">=</span><span class="n">MyRedisResults</span><span class="p">())</span>  <span class="c1"># shared by the instances of a server</span>
 </code></pre></div>
 <p>See <a href="#mcp">An MCP server</a>.</p>
+<h3 id="skill-skillstore-skills">Skill, SkillStore, Skills<a class="headerlink" href="#skill-skillstore-skills" title="Permanent link">¶</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># bi_components; FileSystemSkillStore(root, *, read_only=False), MemorySkillStore(skills=(), *, read_only=False)</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Skill</span><span class="p">:</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">;</span> <span class="n">description</span><span class="p">:</span> <span class="nb">str</span><span class="p">;</span> <span class="n">markdown</span><span class="p">:</span> <span class="nb">str</span><span class="p">;</span> <span class="n">updated_at</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">body</span><span class="p">:</span> <span class="nb">str</span>                                          <span class="c1"># the markdown after its front matter</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">markdown</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">updated_at</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Skill</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">description</span><span class="p">,</span> <span class="n">body</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Skill</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SkillStore</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Skill</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">skill</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Skill</span>                     <span class="c1"># SkillError in a read-only store</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">SkillSummary</span><span class="p">]</span>               <span class="c1"># name, description, updated_at, certified</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+    <span class="c1"># the extension points: read, write, names, remove; summaries(), read_only, now()</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Skills</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">certified</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">personal</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>   <span class="c1"># personal: a store, or a function that gives one</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">SkillSummary</span><span class="p">]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Skill</span> <span class="o">|</span> <span class="kc">None</span>                <span class="c1"># the certified one first</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">skill</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Skill</span>                     <span class="c1"># SkillError: no personal store, or a certified name</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">listing</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>                           <span class="c1"># what get_skill gives without a name</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">instructions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">caller</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>     <span class="c1"># certified only (the server); caller=True: and the caller's (Agent)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="n">skills</span> <span class="o">=</span> <span class="n">Skills</span><span class="p">(</span><span class="n">certified</span><span class="o">=</span><span class="n">FileSystemSkillStore</span><span class="p">(</span><span class="s2">"skills"</span><span class="p">,</span> <span class="n">read_only</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">personal</span><span class="o">=</span><span class="n">MemorySkillStore</span><span class="p">())</span>
+</code></pre></div>
+<p>See <a href="#skills">Skills</a>.</p>
 <h3 id="create_mcp_server">create_mcp_server<a class="headerlink" href="#create_mcp_server" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components.mcp</span>
 <span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="n">author</span><span class="o">=...</span><span class="p">,</span> <span class="n">results</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">result_secret</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                  <span class="n">artifacts</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">artifact_url</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">script</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+                  <span class="n">artifacts</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">artifact_url</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">skills</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">script</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
                   <span class="n">limits</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">clock</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="o">=...</span><span class="p">,</span> <span class="n">version</span><span class="o">=...</span><span class="p">,</span> <span class="n">instructions</span><span class="o">=...</span><span class="p">,</span>
                   <span class="o">**</span><span class="n">server_options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FastMCP</span>
 </code></pre></div>
@@ -6050,7 +6166,7 @@
 <p>See <a href="#html-prompt">A model without tools</a>.</p>
 <h3 id="create_chat_app">create_chat_app<a class="headerlink" href="#create_chat_app" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components.chat</span>
-<span class="n">create_chat_app</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="n">artifacts</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="n">create_chat_app</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="n">artifacts</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">skills</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                 <span class="n">title</span><span class="o">=</span><span class="s2">"BI Components chat"</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                 <span class="o">**</span><span class="n">server_options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Starlette</span>
 </code></pre></div>

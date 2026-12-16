@@ -2566,6 +2566,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#skills-analyses-the-model-learns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Skills: analyses the model learns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#who-checks-what" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3956,6 +3967,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#skills-analyses-the-model-learns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Skills: analyses the model learns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#who-checks-what" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4091,6 +4113,9 @@ python<span class="w"> </span>-m<span class="w"> </span>bi_components<span class
 <span class="kd">const</span><span class="w"> </span><span class="nx">panel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">mountArtifactPanel</span><span class="p">(</span><span class="nx">side</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">artifact</span><span class="o">:</span><span class="w"> </span><span class="nx">part</span><span class="p">,</span><span class="w"> </span><span class="nx">resolveQuery</span><span class="o">:</span><span class="w"> </span><span class="nx">httpResolver</span><span class="p">(</span><span class="s1">'/api/queries'</span><span class="p">)</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
 <p>A visual holds its figures, read by <code>query_data</code> with the rights of who asked. An artifact holds none: its queries go to your server with the rights of who looks at it.</p>
+<h2 id="skills-analyses-the-model-learns">Skills: analyses the model learns<a class="headerlink" href="#skills-analyses-the-model-learns" title="Permanent link">¶</a></h2>
+<p>A skill is a markdown document that teaches the model one kind of analysis: a <code>SKILL.md</code> whose front matter gives its <code>name</code> (a slug) and its <code>description</code> (when to use it), then its steps, as the Agent Skills convention writes it. The certified skills live in a folder of your repository, <code>skills/&lt;name&gt;/SKILL.md</code>, reviewed like code; each user may keep their own, in a store your server gives them.</p>
+<p>Give them to the server: <code>create_mcp_server(engine, rights=..., skills=Skills(certified=FileSystemSkillStore("skills", read_only=True), personal=lambda: store_of(current_user())))</code>, <code>personal</code> optional (<code>create_chat_app</code> takes <code>skills=</code> too, with <code>personal=lambda request: ...</code>). At each question, the prompt lists the name and description of every skill the person can use, certified and their own; the model reads one with <code>get_skill</code> when a question calls for it, and keeps a new one with <code>save_skill</code> when the person asks. A personal skill cannot take the name of a certified one. Without skills, nothing changes. Examples and a storage of yours: <a href="../../reference/python/#skills">Skills</a>.</p>
 <h2 id="who-checks-what">Who checks what<a class="headerlink" href="#who-checks-what" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -4142,6 +4167,10 @@ python<span class="w"> </span>-m<span class="w"> </span>bi_components<span class
 <tr>
 <td>The tools the model calls</td>
 <td><a href="../../reference/mcp-server/">MCP server</a></td>
+</tr>
+<tr>
+<td>Skills: stores, tools, a storage of yours</td>
+<td><a href="../../reference/python/#skills">Skills</a></td>
 </tr>
 <tr>
 <td>A complete app on the kit</td>
