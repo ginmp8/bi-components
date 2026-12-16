@@ -58,7 +58,8 @@ The playground is at <http://localhost:8080/>, the MCP endpoint at `http://local
 | `server.py` | The wiring: the block "Configuration", one line per part; `create_app()`; the routes |
 | `tools.py` | The MCP server: `create_mcp_server` of `bi_components.mcp`, wired |
 | `engines/` | One file per engine: DuckDB on `measures.yaml`, MetricFlow, the dbt Semantic Layer, Cube |
-| `stores.py` | Dashboards, conversations |
+| `stores.py` | Dashboards, conversations, skills |
+| `skills/`, `data/skills/` | Certified, demo skills |
 | `identity.py`, `settings.yaml` | The viewer profiles, the admins, the quotas |
 | `auth.py`, `accounts.py`, `account_api.py`, `usage.py` | Sign-in, each user's folder, `api/me`, the quotas and logs |
 | `agent.py`, `system_prompt.md` | The model and its prompt; the loop is `Agent` of `bi_components.agent` |
