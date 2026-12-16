@@ -108,7 +108,6 @@
 - [Evaluations and observability](https://unytics.io/bi-components/reference/evals/)
 - [Command line](https://unytics.io/bi-components/reference/cli/)
 - [Security controls](https://unytics.io/bi-components/reference/security-controls/)
-- [Install and versions](https://unytics.io/bi-components/reference/install/)
 
 ## Reference · Tags
 
@@ -118,6 +117,7 @@
 
 ## Reference · JavaScript
 
+- [Install and versions](https://unytics.io/bi-components/reference/install/)
 - [window.dashboard and frames](https://unytics.io/bi-components/reference/window-dashboard/)
 - [Host library: embedDashboard, engines](https://unytics.io/bi-components/reference/embed-dashboard/)
 - [Validator and JSON form](https://unytics.io/bi-components/reference/validate/)
