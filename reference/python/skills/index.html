@@ -3268,7 +3268,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3296,7 +3296,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3324,7 +3352,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4035,6 +4063,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../security-controls/" class="md-nav__link">
         
   
@@ -4432,7 +4488,7 @@
 <h1 id="skills_1">Skills<a class="headerlink" href="#skills_1" title="Permanent link">¶</a></h1>
 <p><code>bi_components.skills</code>: markdown documents that teach the model a kind of analysis, and their certified and personal stores. Guide: <a href="../../../guides/chat-kit/">A conversational app</a>. The other pages of the <a href="../">Python library</a>: its layers, its objects and the <a href="../#rights">rights</a> every path takes.</p>
 <h2 id="skills">Skills and their stores<a class="headerlink" href="#skills" title="Permanent link">¶</a></h2>
-<p>A skill is a markdown document that teaches the model a specific kind of analysis, as the <a href="https://agentskills.io">Agent Skills</a> convention writes it: a <code>SKILL.md</code> whose YAML front matter gives its <code>name</code> (a slug: lowercase letters, digits and single hyphens, 64 characters at most) and its <code>description</code> (when to use it, 1024 at most), then its instructions. <code>bi_components.skills</code> reads and writes them, and keeps them in stores; the rights on who may read or share a skill stay with your application.</p>
+<p>A skill is a markdown document that teaches the model a specific kind of analysis, as the <a href="https://agentskills.io">Agent Skills</a> convention writes it: a <code>SKILL.md</code> (<code>SKILL_FILE</code>) whose YAML front matter gives its <code>name</code> (a slug: lowercase letters, digits and single hyphens, 64 characters at most) and its <code>description</code> (when to use it, 1024 at most), then its instructions. <code>bi_components.skills</code> reads and writes them, and keeps them in stores; the rights on who may read or share a skill stay with your application.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components; FileSystemSkillStore(root, *, read_only=False), MemorySkillStore(skills=(), *, read_only=False)</span>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Skill</span><span class="p">:</span>

@@ -3268,7 +3268,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3296,7 +3296,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3324,7 +3352,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4035,6 +4063,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../security-controls/" class="md-nav__link">
         
   
@@ -4533,7 +4589,7 @@
 </tbody>
 </table>
 </div>
-<p>A live dashboard the model saved (<code>save_artifact</code>) is a <code>dashboard</code>. The <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit">Streamlit example</a> is a whole conversation, with the tools of the example server: see <a href="../../generative-ai/#in-streamlit">The conversation loop</a>.</p>
+<p>A live dashboard the model saved (<code>save_artifact</code>) is a <code>dashboard</code>. The <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit">Streamlit example</a> is a whole conversation, with the tools of the example server: see <a href="../conversation/#agent">A conversation</a>.</p>
 <p>How it works: a Streamlit component has a single value, overwritten by each call, so queries cannot be sent one by one. The component gathers them during a fixed 10 ms window and sends every query still waiting as one value. Python answers those it has not answered yet, and one rerun delivers them. Nothing is lost when Streamlit abandons a run to start a newer one.</p>
 <h3 id="streamlit-alone-or-with-bi-components">Streamlit alone, or with BI Components<a class="headerlink" href="#streamlit-alone-or-with-bi-components" title="Permanent link">¶</a></h3>
 <p>BI Components is most often used inside <a href="https://streamlit.io">Streamlit</a>, not instead of it: the first application in production is a Streamlit app, where Streamlit draws the app and the chat, and BI Components shows the dashboards the model writes. They build pages from opposite ends. In Streamlit a Python script runs on the server at each interaction and sends what to draw; with BI Components the dashboard is HTML, each tag asks for its data, and a server in any language only answers queries.</p>

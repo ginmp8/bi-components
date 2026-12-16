@@ -16,7 +16,7 @@
         <link rel="prev" href="../window-dashboard/">
       
       
-        <link rel="next" href="../generative-ai/">
+        <link rel="next" href="../validate/">
       
       
         
@@ -27,7 +27,7 @@
     
     
       
-        <title>embedDashboard options - BI Components</title>
+        <title>Host library: embedDashboard, engines - BI Components</title>
       
     
     
@@ -69,14 +69,14 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BI Components">
-  <meta property="og:title" content="embedDashboard options · BI Components">
+  <meta property="og:title" content="Host library: embedDashboard, engines · BI Components">
   <meta property="og:description" content="Dashboards as code. Any client writes them, any engine answers them: open-source HTML tags read in a page, an app, Claude, an email, Teams or Slack, answered by your own engine.">
   <meta property="og:url" content="https://unytics.io/bi-components/reference/embed-dashboard/">
   <meta property="og:image" content="https://unytics.io/bi-components/assets/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="embedDashboard options · BI Components">
+  <meta name="twitter:title" content="Host library: embedDashboard, engines · BI Components">
   <meta name="twitter:description" content="Dashboards as code. Any client writes them, any engine answers them: open-source HTML tags read in a page, an app, Claude, an email, Teams or Slack, answered by your own engine.">
   <meta name="twitter:image" content="https://unytics.io/bi-components/assets/social.png">
 
@@ -103,7 +103,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#embeddashboard-options" class="md-skip">
+        <a href="#host-library-embeddashboard-and-engines" class="md-skip">
           Skip to content
         </a>
       
@@ -138,7 +138,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              embedDashboard options
+              Host library: embedDashboard, engines
             
           </span>
         </div>
@@ -3270,7 +3270,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3307,7 +3307,7 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
   
 
     
@@ -3325,7 +3325,7 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
   
 
     
@@ -3351,32 +3351,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#options" class="md-nav__link">
+  <a href="#embeddashboard" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Options
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-handle" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The handle
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#events" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Events
+        embedDashboard(container, options)
       
     </span>
   </a>
@@ -3421,6 +3399,61 @@
     <span class="md-ellipsis">
       
         Engines in the Host
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#engine-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Engine modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#describeview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        describeView(state, answers, options)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#showmcpdashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        showMcpDashboard(element, options)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fetchcapabilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fetchCapabilities(source, options)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extractviews" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        extractViews(html), extractSourceTables(html)
       
     </span>
   </a>
@@ -3487,6 +3520,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../generative-ai/" class="md-nav__link">
         
   
@@ -3494,7 +3555,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4145,6 +4206,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../security-controls/" class="md-nav__link">
         
   
@@ -4509,32 +4598,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#options" class="md-nav__link">
+  <a href="#embeddashboard" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Options
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-handle" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The handle
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#events" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Events
+        embedDashboard(container, options)
       
     </span>
   </a>
@@ -4579,6 +4646,61 @@
     <span class="md-ellipsis">
       
         Engines in the Host
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#engine-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Engine modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#describeview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        describeView(state, answers, options)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#showmcpdashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        showMcpDashboard(element, options)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fetchcapabilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fetchCapabilities(source, options)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extractviews" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        extractViews(html), extractSourceTables(html)
       
     </span>
   </a>
@@ -4649,14 +4771,15 @@
   
 
 
-<h1 id="embeddashboard-options"><code>embedDashboard</code> options<a class="headerlink" href="#embeddashboard-options" title="Permanent link">¶</a></h1>
-<p>Shows a dashboard written by someone else in a sandboxed frame, and answers its queries: <a href="../../guides/model-in-your-app/">A model in your app</a>.</p>
+<h1 id="host-library-embeddashboard-and-engines">Host library: <code>embedDashboard</code> and engines<a class="headerlink" href="#host-library-embeddashboard-and-engines" title="Permanent link">¶</a></h1>
+<p><code>bi-components-host.js</code>, the module of a page that shows dashboards written by someone else, each in a sandboxed frame, and answers their queries: <a href="../../guides/model-in-your-app/">A model in your app</a>. Also <code>import ... from 'bi-components'</code> with npm. This page has every export of it but those of the <a href="../validate/">validator and the JSON form</a> and of the <a href="../generative-ai/#the-conversation-loop">conversation loop</a>, and the engine modules a Host imports. Other exports of these files may change without notice.</p>
+<h2 id="embeddashboard"><code>embedDashboard(container, options)</code><a class="headerlink" href="#embeddashboard" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">embedDashboard</span><span class="p">,</span><span class="w"> </span><span class="nx">restrictFilters</span><span class="p">,</span><span class="w"> </span><span class="nx">validateTableSpec</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'https://unytics.io/bi-components/dist/bi-components-host.js'</span><span class="p">;</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">dashboard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">embedDashboard</span><span class="p">(</span><span class="nx">container</span><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="p">);</span>
 </code></pre></div>
 <p><code>container</code> is the element the iframe goes in; the iframe takes its width and height.</p>
-<h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">¶</a></h2>
+<h3 id="options">Options<a class="headerlink" href="#options" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -4675,7 +4798,7 @@
 </tr>
 <tr>
 <td><code>json</code></td>
-<td>The dashboard in its <a href="../window-dashboard/#the-json-form">JSON form</a>, in place of <code>html</code>.</td>
+<td>The dashboard in its <a href="../validate/#the-json-form">JSON form</a>, in place of <code>html</code>.</td>
 </tr>
 <tr>
 <td><code>state</code></td>
@@ -4784,7 +4907,7 @@
 </tbody>
 </table>
 <p>An unknown option is refused, with the list of those that exist.</p>
-<h2 id="the-handle">The handle<a class="headerlink" href="#the-handle" title="Permanent link">¶</a></h2>
+<h3 id="the-handle">The handle<a class="headerlink" href="#the-handle" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -4827,7 +4950,7 @@
 </tr>
 </tbody>
 </table>
-<h2 id="events">Events<a class="headerlink" href="#events" title="Permanent link">¶</a></h2>
+<h3 id="events">Events<a class="headerlink" href="#events" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nx">embedDashboard</span><span class="p">(</span><span class="nx">element</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nx">html</span><span class="p">,</span><span class="w"> </span><span class="nx">resolveQuery</span><span class="p">,</span>
 <span class="w">  </span><span class="nx">onReady</span><span class="o">:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">hideSpinner</span><span class="p">(),</span><span class="w">                       </span><span class="c1">// the first render is done</span>
@@ -4949,7 +5072,7 @@
 <tbody>
 <tr>
 <td><code>maxBytes</code></td>
-<td>What the tables no dashboard uses may hold before the least recently used are dropped: the size of their files once unzipped, 256 MB by default (DuckDB keeps each file in the memory of the page). <code>Infinity</code>: never on its own.</td>
+<td>What the tables no dashboard uses may hold before the least recently used are dropped: the size of their files once unzipped, 256 MB by default (<code>DEFAULT_MAX_BYTES</code> of <code>bi-components/duckdb</code>; DuckDB keeps each file in the memory of the page). <code>Infinity</code>: never on its own.</td>
 </tr>
 <tr>
 <td><code>lang</code></td>
@@ -5007,21 +5130,162 @@
 </tr>
 </tbody>
 </table>
-<h3 id="cube">Cube<a class="headerlink" href="#cube" title="Permanent link">¶</a></h3>
-<p>With Cube, the token of the viewer stays on your page:</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createCubeEngine</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'bi-components/cube'</span><span class="p">;</span>
+<h2 id="engine-modules">Engine modules<a class="headerlink" href="#engine-modules" title="Permanent link">¶</a></h2>
+<p>Engines a Host calls in <code>resolveQuery</code>, outside <code>bi-components-host.js</code>, each in a module of its own. Their public names are below; the others may change.</p>
+<h3 id="cube">Cube: <code>bi-components/cube</code><a class="headerlink" href="#cube" title="Permanent link">¶</a></h3>
+<p>The token of the viewer stays on your page:</p>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createCubeEngine</span><span class="p">,</span><span class="w"> </span><span class="nx">tokenFetcher</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'bi-components/cube'</span><span class="p">;</span>
 
-<span class="kd">const</span><span class="w"> </span><span class="nx">cube</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createCubeEngine</span><span class="p">({</span><span class="w"> </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="s1">'https://cube.example.com/cubejs-api/v1'</span><span class="p">,</span><span class="w"> </span><span class="nx">token</span><span class="o">:</span><span class="w"> </span><span class="nx">tokenOfTheViewer</span><span class="w"> </span><span class="p">});</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">cube</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createCubeEngine</span><span class="p">({</span><span class="w"> </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="s1">'https://cube.example.com/cubejs-api/v1'</span><span class="p">,</span><span class="w"> </span><span class="nx">token</span><span class="o">:</span><span class="w"> </span><span class="nx">tokenFetcher</span><span class="p">(</span><span class="s1">'/cube-token'</span><span class="p">)</span><span class="w"> </span><span class="p">});</span>
 <span class="kd">const</span><span class="w"> </span><span class="nx">dashboard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">embedDashboard</span><span class="p">(</span><span class="nx">container</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nx">html</span><span class="p">,</span>
 <span class="w">  </span><span class="nx">resolveQuery</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">spec</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">cube</span><span class="p">.</span><span class="nx">query</span><span class="p">(</span><span class="nx">spec</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">options</span><span class="o">:</span><span class="w"> </span><span class="nx">dashboard</span><span class="p">.</span><span class="nx">state</span><span class="p">.</span><span class="nx">options</span><span class="w"> </span><span class="p">}),</span>
 <span class="p">});</span>
 </code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>createCubeEngine({ url, token, headers, timeoutMs, fetch, transport, ...modelOptions })</code></td>
+<td>Reads <code>/meta</code> once and posts each query to <code>/load</code>. <code>token</code> is a token, or a function <code>({ refresh }) =&gt; token</code>. The engine: <code>query(spec, { rowLevelFilters, options })</code> (<code>{ rows, meta }</code>, or <code>{ capabilities }</code>), <code>capabilities()</code>, <code>dictionary()</code>, <code>model()</code>, <code>refresh()</code>.</td>
+</tr>
+<tr>
+<td><code>tokenFetcher(url, { credentials, fetch })</code></td>
+<td>A <code>token</code> function that asks your backend for <code>{ token }</code>, and again a minute before it expires or when Cube refuses it.</td>
+</tr>
+<tr>
+<td><code>cubeModel(meta, options)</code>, <code>toCubeQueries(spec, model, context)</code>, <code>fromCubeResults(spec, results, model, context)</code></td>
+<td>The mapping, without network: see <a href="../semantic-layers/#without-the-tag">Without the tag</a>.</td>
+</tr>
+<tr>
+<td><code>checkCubeQuery(model, spec, { options })</code>, <code>cubeCapabilities(model)</code>, <code>cubeDictionary(model)</code></td>
+<td>The checks of a query, and what the engine accepts.</td>
+</tr>
+<tr>
+<td><code>createCubeConnector(settings, options)</code></td>
+<td>The <code>window.dashboard</code> of <code>&lt;source-cube&gt;</code>: <code>settings</code> are its attributes (<code>url</code>, <code>token</code>, <code>tokenUrl</code>, <code>headers</code>, <code>params</code>, <code>timeDimension</code>).</td>
+</tr>
+</tbody>
+</table>
 <p>The frame keeps <code>connect-src 'none'</code>. See <a href="../semantic-layers/#in-a-sandboxed-frame">Cube: in a sandboxed frame</a>.</p>
+<h3 id="supabase">Supabase: <code>bi-components/supabase</code><a class="headerlink" href="#supabase" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>createSupabaseEngine({ url, anonKey, token, client, timeoutMs, fetch, transport })</code></td>
+<td>Reads <code>bi.bi_capabilities()</code> once and posts each query to <code>bi.bi_query</code>, with the session of a supabase-js <code>client</code>, or <code>token</code>: the JWT of the user, or a function <code>({ refresh }) =&gt; token</code> (<code>tokenFetcher</code> of <code>bi-components/cube</code> is one). Refuses a secret key. The engine: <code>query(spec, { options })</code>, <code>capabilities()</code>, <code>dictionary()</code>, <code>model()</code>, <code>refresh()</code>. See <a href="../supabase/#in-a-sandboxed-frame">Supabase: in a sandboxed frame</a>.</td>
+</tr>
+<tr>
+<td><code>checkSupabaseQuery(model, spec, { options })</code>, <code>supabaseCapabilities(model)</code>, <code>supabaseDictionary(model)</code>, <code>supabaseModel(capabilities)</code></td>
+<td>The checks of a query, and what the engine accepts.</td>
+</tr>
+<tr>
+<td><code>createSupabaseConnector(settings, options)</code></td>
+<td>The <code>window.dashboard</code> of <code>&lt;source-supabase&gt;</code>: <code>settings</code> are its attributes (<code>url</code>, <code>anonKey</code>, <code>token</code>, <code>tokenUrl</code>, <code>client</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="comparisons">Comparisons: <code>bi-components/comparisons</code><a class="headerlink" href="#comparisons" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>COMPARISON_METHODS</code></td>
+<td>The four methods of the library and their label: <code>{ yoy: "Same period, a year before", mom, prev_period, yoy_364 }</code>.</td>
+</tr>
+<tr>
+<td><code>comparisonRange(method, [start, end])</code></td>
+<td>The period a period compares with: see <a href="../query-contract/#comparison-methods">Comparison methods</a>.</td>
+</tr>
+<tr>
+<td><code>alignedPeriods(comparison, granularity, days)</code></td>
+<td>Whether the periods of the period before, moved by the comparison, are periods of the current one (a month a year before is a month; a week is not): then the engine groups both at the same granularity.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="engine-layer">The layer of the engines: <code>bi-components/engine-layer</code><a class="headerlink" href="#engine-layer" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>answerQuery(spec, engine, run)</code></td>
+<td>Answers a query of the components with <code>run(simpleQuery)</code>, which resolves to rows: comparisons, regrouped days, bins, totals.</td>
+</tr>
+<tr>
+<td><code>planQueries(spec, engine, { period })</code>, <code>composeAnswer(plan, answers)</code></td>
+<td>The same in two steps, for an engine that runs the simple queries itself.</td>
+</tr>
+</tbody>
+</table>
+<p>How to describe <code>engine</code>, and the same layer in Python: <a href="../../guides/write-a-connector/">Write a connector</a>.</p>
+<h2 id="describeview"><code>describeView(state, answers, options)</code><a class="headerlink" href="#describeview" title="Permanent link">¶</a></h2>
+<p>What the viewer sees, as a short text for a model: the filters, the period and the options, then for each answer its measures and dimensions and its first rows. Pure, in a browser or in Node; exported by <code>bi-components-host.js</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">embedDashboard</span><span class="p">,</span><span class="w"> </span><span class="nx">describeView</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'https://unytics.io/bi-components/dist/bi-components-host.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">answers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Map</span><span class="p">();</span><span class="w">  </span><span class="c1">// the latest answer of each query</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">dashboard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">embedDashboard</span><span class="p">(</span><span class="nx">container</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">html</span><span class="p">,</span>
+<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="nx">resolveQuery</span><span class="p">(</span><span class="nx">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">yourEngine</span><span class="p">(</span><span class="nx">query</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">filters</span><span class="p">,</span><span class="w"> </span><span class="nx">date_range</span><span class="p">,</span><span class="w"> </span><span class="p">...</span><span class="nx">same</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">query</span><span class="p">;</span><span class="w">  </span><span class="c1">// the same chart with another selection replaces its answer</span>
+<span class="w">    </span><span class="nx">answers</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">same</span><span class="p">),</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">spec</span><span class="o">:</span><span class="w"> </span><span class="nx">query</span><span class="p">,</span><span class="w"> </span><span class="nx">rows</span><span class="o">:</span><span class="w"> </span><span class="nx">answer</span><span class="p">.</span><span class="nx">rows</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">answer</span><span class="p">;</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">});</span>
+<span class="c1">// For your own agent: "what did I just click?"</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">describeView</span><span class="p">(</span><span class="nx">dashboard</span><span class="p">.</span><span class="nx">state</span><span class="p">,</span><span class="w"> </span><span class="nx">answers</span><span class="p">);</span>
+</code></pre></div>
+<p><code>answers</code> is a list or a <code>Map</code> of <code>{ spec, rows }</code>. <code>options</code>: <code>maxRows</code> per answer (10), <code>maxLength</code> of the text (4,000 characters). Each value is put on one line and clipped to 80 characters. Build it from what your Host holds, never from text the frame sends: then a script of the dashboard cannot write in the context of your model. The values come from your database: text in the data reaches the model.</p>
+<h2 id="showmcpdashboard"><code>showMcpDashboard(element, options)</code><a class="headerlink" href="#showmcpdashboard" title="Permanent link">¶</a></h2>
+<p>The interface of an <a href="../../guides/claude-chatgpt/">MCP App</a>: a dashboard in the conversation of an assistant. Exported by <code>bi-components-host.js</code>. The server writes the <code>ui://</code> resource whose page calls it: in Python, <code>create_mcp_server(engine, script=...)</code> of <code>bi_components.mcp</code> serves it, with the origins of its policy.</p>
+<p>The page of that resource calls <code>showMcpDashboard(element, { resources, css, lang, hostStyles })</code>. By default the dashboard takes the colours and the font of the client (<code>hostContext.styles.variables</code>); <code>hostStyles: false</code> keeps the look of the library and of your <code>resources</code> (the MCP App of <code>create_mcp_server</code> does). The theme of the client, light or dark, applies either way. It speaks the protocol of MCP Apps to the client, with no SDK, and shows in <code>embedDashboard</code> the <code>structuredContent.html</code> of each result of the tool, never its arguments. It shows frozen figures only: a tag whose <code>table</code> names an entry of state in the page (<code>table="q_..."</code>, a <code>&lt;script type="application/json" data-bi-state&gt;</code> written by the server) reads its rows; a tag that cites no result says that the conversation shows results of <code>query_data</code> only. No query leaves, no tool is called. A result whose <code>structuredContent.version</code> is another version than <code>version</code> (the version of the library the server serves) is shown with that version, from jsDelivr, or with the files of the server when jsDelivr cannot give it. Other options: <code>version</code>, <code>timeoutMs</code> (30,000), <code>onError(error)</code>.</p>
+<h2 id="fetchcapabilities"><code>fetchCapabilities(source, options)</code><a class="headerlink" href="#fetchcapabilities" title="Permanent link">¶</a></h2>
+<p>Asks an engine what it accepts, once: <code>source</code> is a <code>resolveQuery</code>, called with <code>{ mode: 'capabilities' }</code>, or the address of a <code>&lt;source-api&gt;</code> endpoint. Resolves to the checked <a href="../query-contract/#capabilities">capabilities</a>, or <code>null</code> for an engine that does not answer them (an error, no capabilities, no answer in <code>timeoutMs</code>, 10 s). Capabilities of a wrong shape throw a <code>TypeError</code>. <code>options</code>, for an address: <code>headers</code>, <code>body</code>, <code>credentials</code>, <code>timeoutMs</code>, <code>fetch</code>. Its use: <a href="../query-contract/#reading-it">Reading it</a>.</p>
+<h2 id="extractviews"><code>extractViews(html)</code>, <code>extractSourceTables(html)</code><a class="headerlink" href="#extractviews" title="Permanent link">¶</a></h2>
+<p>The <code>&lt;source-view&gt;</code> and <code>&lt;source-table&gt;</code> elements of a dashboard, in the order of the document, and the dashboard without them. An element in an HTML comment is not one.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extractViews(html)</code></td>
+<td><code>{ html, views: [{ name, sql, date_column, line }] }</code>. <code>embedDashboard</code> uses it: a view never reaches the frame. Your server checks the views themselves: see <a href="../../guides/measures-and-sql/#views-written-by-the-model">Views written by the model</a>.</td>
+</tr>
+<tr>
+<td><code>extractSourceTables(html)</code></td>
+<td><code>{ html, tables: [{ name, url, format, columns, date_column, measures_file, line }] }</code>, what <code>createDuckDBEngine</code> loads.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="conversation-parts">Conversation parts<a class="headerlink" href="#conversation-parts" title="Permanent link">¶</a></h2>
 <p>The parts of a conversation tied to the sealed frame, for a Host whose model calls the tools of an MCP server: the <code>visual</code> and <code>artifact</code> parts of <a href="../python/conversation/#agent"><code>bi_components.agent</code></a>. Their look is <code>chat.css</code> (also published as <code>conversation.css</code>); the <a href="../../guides/chat-kit/">chat kit</a> puts them in a thread.</p>
 <h3 id="mountvisualelement-part-options"><code>mountVisual(element, part, options)</code><a class="headerlink" href="#mountvisualelement-part-options" title="Permanent link">¶</a></h3>
-<p>A <code>visual</code> part (<code>{ html, title }</code>), frozen: <code>embedDashboard</code> with <code>autoHeight: true</code> and a <code>resolveQuery</code> that refuses every query (its figures are in its HTML). <code>options</code> are those of <code>embedDashboard</code>: <code>resources</code>, <code>lang</code>, <code>theme</code>, <code>css</code>... It returns the handle of <code>embedDashboard</code>.</p>
+<p>A <code>visual</code> part (<code>{ html, title }</code>), frozen: <code>embedDashboard</code> with <code>autoHeight: true</code> and a <code>resolveQuery</code> that refuses every query (its figures are in its HTML) with <code>FROZEN_MESSAGE</code>, the text a tag that cites no result of <code>query_data</code> shows. <code>options</code> are those of <code>embedDashboard</code>: <code>resources</code>, <code>lang</code>, <code>theme</code>, <code>css</code>... It returns the handle of <code>embedDashboard</code>.</p>
 <h3 id="mountartifactpanelelement-settings"><code>mountArtifactPanel(element, settings)</code><a class="headerlink" href="#mountartifactpanelelement-settings" title="Permanent link">¶</a></h3>
 <p>An <code>artifact</code> part, live, in a <code>&lt;bi-artifact-panel&gt;</code> (<code>element</code>, or a new one in it): Preview and Code, the title, the versions, Copy.</p>
 <table>
@@ -5086,7 +5350,7 @@
 <tbody>
 <tr>
 <td><code>bi-components-host.js</code></td>
-<td>In your page: <code>embedDashboard</code>, <code>restrictFilters</code>, <code>validateTableSpec</code>, <code>createDuckDBEngine</code>, <code>mountVisual</code>, <code>mountArtifactPanel</code></td>
+<td>In your page: the functions of this page, the <a href="../validate/">validator</a> and the <a href="../generative-ai/#the-conversation-loop">conversation loop</a></td>
 <td>83 kB</td>
 </tr>
 <tr>

@@ -3270,7 +3270,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3298,7 +3298,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3326,7 +3354,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4090,6 +4118,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../security-controls/" class="md-nav__link">
         
   
@@ -4595,7 +4651,7 @@
 <span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">askAgentAgain</span><span class="p">(</span><span class="nx">problemsText</span><span class="p">(</span><span class="nx">result</span><span class="p">.</span><span class="nx">errors</span><span class="p">));</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>validateA2ui</code> reads the surfaces of the messages (<code>createSurface</code>, <code>updateComponents</code>, <code>deleteSurface</code>), turns each one into the <a href="../window-dashboard/#the-json-form">JSON form</a> of the tags and runs the validator on it. Each problem names the component the agent wrote, in the words of the catalog:</p>
+<p><code>validateA2ui</code> reads the surfaces of the messages (<code>createSurface</code>, <code>updateComponents</code>, <code>deleteSurface</code>), turns each one into the <a href="../validate/#the-json-form">JSON form</a> of the tags and runs the validator on it. Each problem names the component the agent wrote, in the words of the catalog:</p>
 <div class="highlight"><pre><span></span><code>The components have problems. Fix them and send the components again:
 - margin_card: "gross_margin" is not a measure the server knows. The measures are: revenue, orders, units, avg_order_value, web_revenue, web_share.
 - by_country: "contry" is not a dimension the server knows. Did you mean "country"? The dimensions are: country, channel, category, customer_type, order_amount.
@@ -4700,7 +4756,7 @@ Revenue over the period: {% bi-value measure="revenue" format="eur" /%}.
 <div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">validateMarkdoc</span><span class="p">(</span><span class="nx">source</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">measures</span><span class="p">,</span><span class="w"> </span><span class="nx">setup</span><span class="o">:</span><span class="w"> </span><span class="s1">'page'</span><span class="w"> </span><span class="p">});</span>
 <span class="c1">// result.errors: [{ code, line, tag, message }], the line in the Markdoc text</span>
 </code></pre></div>
-<p>Markdoc checks the attributes first, with the types and choices of the manifest: an attribute no tag has, a wrong type, a value that is not a choice, a missing <code>measure</code>. Then the <a href="../generative-ai/#check-before-you-show">validator</a> of the library reads the HTML: a measure not in your dictionary, what a sandbox refuses. Each problem has its line in the Markdoc text. This page:</p>
+<p>Markdoc checks the attributes first, with the types and choices of the manifest: an attribute no tag has, a wrong type, a value that is not a choice, a missing <code>measure</code>. Then the <a href="../validate/#validatedashboardhtml-options">validator</a> of the library reads the HTML: a measure not in your dictionary, what a sandbox refuses. Each problem has its line in the Markdoc text. This page:</p>
 <div class="highlight"><pre><span></span><code><span class="gh"># Sales</span>
 
 {% source-table name="orders" url="orders.csv" date-column="date" measures-file="measures.json" /%}
@@ -4714,7 +4770,7 @@ Revenue over the period: {% bi-value measure="revenue" format="eur" /%}.
 line 7: Invalid attribute: 'group-by'. Did you mean 'by'?
 line 7: Attribute 'horizontal' must be type of 'Boolean'
 </code></pre></div>
-<p><code>setup</code>, <code>capabilities</code> and <code>dictionary</code> are those of <a href="../window-dashboard/#validatedashboardhtml-options"><code>validateDashboard</code></a>; <code>measures</code> is the JSON of a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, as for the catalogs. Give <code>config</code> when yours has tags of its own.</p>
+<p><code>setup</code>, <code>capabilities</code> and <code>dictionary</code> are those of <a href="../validate/#validatedashboardhtml-options"><code>validateDashboard</code></a>; <code>measures</code> is the JSON of a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, as for the catalogs. Give <code>config</code> when yours has tags of its own.</p>
 <p>The config is written from the <a href="../generative-ai/#the-system-prompt">manifest</a>, as the catalogs are. <code>bi-components/markdoc/schema.json</code> is the same schema as JSON, without functions, for an editor or a tool in another language.</p>
 <h2 id="the-examples">The examples<a class="headerlink" href="#the-examples" title="Permanent link">¶</a></h2>
 <p>Three pages of this site, with no agent and no key, ask the same questions in each format: <a href="../../examples/generative-ui/a2ui.html">a conversation in A2UI</a>, <a href="../../examples/generative-ui/json-render.html">the same in json-render</a> and <a href="../../examples/generative-ui/markdoc.html">the same questions in Markdoc</a>. Each reply is checked as above, drawn by the real renderer and answered by DuckDB-WASM in the page. One reply is refused and corrected; a filter and a button send their action to the agent. Open "What the agent sent" under each answer to read the A2UI messages, the json-render spec or the Markdoc text.</p>

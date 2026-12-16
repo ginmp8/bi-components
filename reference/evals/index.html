@@ -16,7 +16,7 @@
         <link rel="prev" href="../claude-artifacts/">
       
       
-        <link rel="next" href="../security-controls/">
+        <link rel="next" href="../cli/">
       
       
         
@@ -3268,7 +3268,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3296,7 +3296,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3324,7 +3352,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4055,6 +4083,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../security-controls/" class="md-nav__link">
         
   
@@ -4564,40 +4620,7 @@
 </code></pre></div>
 <p><code>--save-answers &lt;dir&gt;</code> keeps the answers: <code>--answers &lt;dir&gt;</code> scores them again later, without the model, after a change of the grammar or of the validator.</p>
 <p>Rendering needs Playwright and DuckDB-WASM, which <code>bi-components</code> does not install: <code>npm install --no-save playwright @duckdb/duckdb-wasm</code>, then <code>npx playwright install chromium</code>. <code>--no-render</code> skips the browser: validity and cost only.</p>
-<table>
-<thead>
-<tr>
-<th>Other options</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--out &lt;dir&gt;</code></td>
-<td>Writes <code>&lt;model&gt;.md</code> (the table) and <code>&lt;model&gt;.json</code> (every case: its errors, the expected queries missed, the queries sent)</td>
-</tr>
-<tr>
-<td><code>--json</code></td>
-<td>Prints the JSON instead of the table</td>
-</tr>
-<tr>
-<td><code>--only &lt;text&gt;</code></td>
-<td>The cases whose id contains the text</td>
-</tr>
-<tr>
-<td><code>--engine &lt;url&gt;</code></td>
-<td>Your own engine answers the queries instead of DuckDB: one <code>POST { "queries": { id: query } }</code> per query, the protocol of <a href="../../guides/your-server/"><code>&lt;source-api&gt;</code></a></td>
-</tr>
-<tr>
-<td><code>--baseline &lt;file.json&gt;</code></td>
-<td>An earlier <code>&lt;model&gt;.json</code> of the same answers: exits with 1 when a case that was valid is not anymore</td>
-</tr>
-<tr>
-<td><code>--print-prompt</code></td>
-<td>Prints the system prompt of the set</td>
-</tr>
-</tbody>
-</table>
+<p>Every option of the command (<code>--out</code>, <code>--json</code>, <code>--only</code>, <code>--engine</code>, <code>--baseline</code>, <code>--print-prompt</code>...): <a href="../cli/#eval"><code>bi-components eval</code></a>.</p>
 <h3 id="a-set-of-cases">A set of cases<a class="headerlink" href="#a-set-of-cases" title="Permanent link">¶</a></h3>
 <p>A folder with a <code>suite.json</code>, a prompt, and the cases:</p>
 <div class="highlight"><pre><span></span><code>evals/public/

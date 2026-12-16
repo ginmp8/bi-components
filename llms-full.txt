@@ -1061,7 +1061,7 @@ Address: https://unytics.io/bi-components/examples/code/ai-sdk/
 
 # AI SDK · 2 · B
 
-A chat in Next.js on the [Vercel AI SDK](https://ai-sdk.dev). Ask "revenue by country and by channel this year": the model calls the tool `showDashboard` with a dashboard in the [JSON form of the tags](https://unytics.io/bi-components/reference/generative-ai/#json-instead-of-html), the tool checks it, and the page draws it with `embedDashboard`. A dashboard with errors goes back to the model, which corrects it.
+A chat in Next.js on the [Vercel AI SDK](https://ai-sdk.dev). Ask "revenue by country and by channel this year": the model calls the tool `showDashboard` with a dashboard in the [JSON form of the tags](https://unytics.io/bi-components/reference/validate/#json-instead-of-html), the tool checks it, and the page draws it with `embedDashboard`. A dashboard with errors goes back to the model, which corrects it.
 
 [Open live](https://unytics.io/bi-components/examples/ai-sdk/live), with recorded answers. [Source](https://github.com/unytics/bi-components/tree/main/docs/examples/ai-sdk) · [All examples](https://unytics.io/bi-components/examples/)
 
@@ -4223,14 +4223,14 @@ The words are written for the selection the model saw: a filter changes the figu
 | Claude, ChatGPT, an MCP client | [Claude and ChatGPT](claude-chatgpt.md) |
 | Open WebUI | [Open WebUI · 2 · B](../examples/code/open-webui.md) |
 | Among the components of an agent: A2UI, json-render, Markdoc | [Generative UI catalogs](../reference/generative-ui-catalogs.md) |
-| A tool whose input is JSON, not HTML | [JSON instead of HTML](../reference/generative-ai.md#json-instead-of-html) |
+| A tool whose input is JSON, not HTML | [JSON instead of HTML](../reference/validate.md#json-instead-of-html) |
 
 ## Go further
 
 | To | See |
 |---|---|
 | Measure a model and a prompt before you ship | [Evaluations](evals.md) |
-| Check a dashboard yourself | [Check before you show](../reference/generative-ai.md#check-before-you-show) |
+| Check a dashboard yourself | [Check before you show](../reference/validate.md#validatedashboardhtml-options) |
 | What the sandbox guarantees | [Security model](security.md) |
 
 ---
@@ -4822,7 +4822,7 @@ The layout could have been components with a script (`<dashboard-row>`, `<dashbo
 
 - **A currency** is any code of ISO 4217, in lower or upper case: `usd`, `GBP`, `chf`. `currency:USD` says the same thing, longer. Amounts from 1,000 on have no cents; below, the digits of the currency (none for `jpy`). Charts write their axes short: $1.2M.
 - **The symbol and its place** follow the language of the page, not the currency: `usd` is `$1,234` in English and `1 234 $US` in French.
-- **A wrong code** (`currency:XYZ`) is reported by the [validator](../reference/window-dashboard.md#validatedashboardhtml-options), and the number is written without a currency.
+- **A wrong code** (`currency:XYZ`) is reported by the [validator](../reference/validate.md#validatedashboardhtml-options), and the number is written without a currency.
 - **The Excel file** of a download keeps the currency: `#,##0.00 "$"`.
 
 A score card also takes a spreadsheet pattern: `format="#,##0.0"`. Its separators are those of the language of the page: `1 234,5` in French.
@@ -4885,7 +4885,7 @@ embedDashboard(container, {
 
 `dashboard.setState({ variables: { messages } })` changes them later. A text is written as text, never as HTML. `{name}` in a text is replaced by a value: `'period.days': 'Last {n} days'`.
 
-The errors written by your server or your database are shown as they are: write them in the language of the viewer. The errors of an author (a wrong attribute) stay in English: the [validator](../reference/window-dashboard.md#validatedashboardhtml-options) reports them before any viewer sees them.
+The errors written by your server or your database are shown as they are: write them in the language of the viewer. The errors of an author (a wrong attribute) stay in English: the [validator](../reference/validate.md#validatedashboardhtml-options) reports them before any viewer sees them.
 
 ## Accessibility
 
@@ -4926,7 +4926,7 @@ The rule behind every option: **the Host decides, the dashboard never does.** Th
 | A CSS framework | Your page loads what it wants | The `resources` option (below) |
 | The title read by screen readers | The page's own | The `title` option |
 
-All the options of `embedDashboard`: [JavaScript API](../reference/embed-dashboard.md#options).
+All the options of `embedDashboard`: [Host library](../reference/embed-dashboard.md#options).
 
 ### A CSS framework for generated dashboards
 
@@ -5066,7 +5066,7 @@ The same script, with two differences:
 - **Nothing can be imported.** The frame cannot download a module by its address. ECharts is there for any dashboard that mentions `echarts`, before its scripts run; a library you want every dashboard to have goes in the [`resources`](customization.md#in-a-sandboxed-frame) of the Host, as a classic script.
 - **A failure is reported to the Host**, through `onRuntimeError`, which is how a generated script gets corrected.
 
-See [Generative AI](../reference/generative-ai.md#the-system-prompt) to teach a model these few lines. Every member of `window.dashboard` is listed in the [JavaScript API](../reference/window-dashboard.md#windowdashboard).
+See [Generative AI](../reference/generative-ai.md#the-system-prompt) to teach a model these few lines. Every member of `window.dashboard` is listed in the [`window.dashboard` reference](../reference/window-dashboard.md#windowdashboard).
 
 ---
 
@@ -6994,7 +6994,7 @@ Sends the queries of the page to your server, one `POST` per render: the answer 
     | `body` | A JSON object added to every request. |
     | `credentials` | `same-origin` (default) or `include`, for an API on another site. |
 
-    Its `headers` and `body` properties take an object or a function: see [Who is looking](../guides/your-server.md#3-who-is-looking).
+    Its `headers` and `body` properties take an object or a function: see [Who is looking](../guides/your-server.md#3-who-is-looking). Its properties, its methods and the protocol: [Query contract](query-contract.md#source-api).
 
 ### Source Cube
 
@@ -7483,22 +7483,7 @@ bi-components render plan page.html --today 2026-12-14 --timezone Europe/Paris >
 bi-components render page.html --answers answers.json --link https://example.com/dashboards/sales --out outputs/
 ```
 
-| Option | |
-|---|---|
-| `--today YYYY-MM-DD` | The day the periods are computed from: today in `--timezone` for `plan`, `as_of` of the answers for a render. |
-| `--timezone zone` | The IANA time zone of today and of "Data at" (`UTC`). |
-| `--output id\|kind` | Only this output (repeat it); all by default. |
-| `--answers file.json` | The answers of the plan. |
-| `--link https://...` | The address of "Open the dashboard" (wins over the `link` attribute). |
-| `--link-host host` | Links only to this host (repeat it). |
-| `--allow-errors` | Render an output whose queries failed, with "Not available" in their place. |
-| `--out dir` | Where the files go (`.`). |
-| `--json` | Print `{ ok, report, files }` (files base64-encoded) instead of writing files. |
-| `--stdin` | One request `{ "command": "plan" \| "render", "html", "answers", "options" }` on stdin, one JSON result on stdout. |
-
-Exit code: 0; 1 when an asked output has an error (nothing incomplete is sent by default); 2 for a wrong usage. `report.json` holds the verdicts of each output, its size and its messages.
-
-The plan: `{ version, as_of, timezone, state, selection, queries: [{ key, spec, components }], outputs: [{ id, kind, queries }] }`. A query the outputs share is in it once.
+Every option, the plan it prints and the files it writes: [`bi-components render`](cli.md#render). Exit code: 1 when an asked output has an error, so nothing incomplete is sent by default.
 
 ## The answers file
 
@@ -7528,39 +7513,23 @@ const plan = planOutputs(html, { today: '2026-12-14', timezone: 'Europe/Paris' }
 const { ok, files, report, results } = await renderOutputs(html, answers, { link: 'https://example.com/dashboards/sales' });
 ```
 
-`files`: `[{ name, type, bytes }]`. `results`: each output by name, as data (the card, the HTML of the email and its images). Also `checkOutputs`, `queryKey`, `toEml`, `verdictTable`. Charts as images need `echarts` and `@resvg/resvg-wasm`, optional dependencies of the npm package; cards and Excel files need neither.
+Charts as images need `echarts` and `@resvg/resvg-wasm`, optional dependencies of the npm package; cards and Excel files need neither.
+
+| Export | |
+|---|---|
+| `planOutputs(html, { today, timezone, outputs })` | The plan: `{ version, as_of, today, timezone, state, selection, queries: [{ key, spec, components }], outputs }`. |
+| `renderOutputs(html, answers, { today, timezone, outputs, link, linkHosts, allowErrors, lang, now })` | Resolves to `{ ok, files, report, results }`. `files`: `[{ name, type, bytes }]`. `results`: each output by name, as data (the card, the HTML of the email and its images). |
+| `checkOutputs(root)` | The problems of the output tags of a tree, as the [validator](#the-validator) reports them. |
+| `parseTree(html)` | The tree the outputs read: `{ tag, attrs, children, offset }`, without a DOM. |
+| `toEml(email, { date })` | The bytes of an `.eml` from the email of `results`. |
+| `queryKey(spec)`, `canonicalJson(spec)` | The [key](#the-answers-file) of a query, and the canonical JSON it hashes. |
+| `verdictTable()` | The [table of verdicts](#what-each-channel-does-with-each-component), as data. |
+| `KINDS`, `LIMITS`, `DEFAULT_ROWS` | The kinds of output in the order of the tab bar, the [limits](#limits) of each channel, the rows of a `<data-table>` per output. |
+| `handleRequest(request)`, `PROTOCOL_VERSION` | The JSON protocol of `render --stdin` and of the renderer of the Python package: one request in, one result out, files base64-encoded. It never throws. |
 
 ## Python
 
-`bi_components.outputs`, with no Node to install: a wheel of your platform carries the renderer as one executable (Linux x64 and arm64, macOS, Windows). The pure wheel runs it with the system's `node` (18 or later). `BIC_RENDER_BIN` names a renderer of your own.
-
-```python
-from bi_components import Artifact
-
-result = Artifact(html=html).render(engine, today="2026-12-14", timezone="Europe/Paris",
-                                    rights={"store": ["M001", "M002"]}, link="https://example.com/dashboards/sales")
-smtp.send_message(result.email.to_mime(sender="reports@example.com", to=["team@example.com"]))
-requests.post(teams_workflow_url, json=result.teams.payload)
-```
-
-The steps one by one, for a host that runs the queries itself:
-
-```python
-plan = Artifact(html=html).plan(today="2026-12-14", timezone="Europe/Paris")
-answers = plan.answers(engine, rights=rights)        # or plan.answers_from(run), or plan.answers_from_results({key: result}, errors={key: message})
-result = plan.render(answers, link="https://example.com/dashboards/sales")
-```
-
-| Method | |
-|---|---|
-| `artifact.plan(*, outputs=None, today=None, timezone=None)` | The `Plan` (the outputs named in `outputs`, or all): `as_of`, `state`, `queries` (`Query(key, spec, components)`), `outputs`. |
-| `plan.answers(engine, *, rights, frozen_by=None, computed_at=None)` | The answers file, each query answered by `engine.query(spec, rights=rights)`. A query that raises is written in `errors` as "Query failed", what a reader of the output may see; the exception goes to the log (logger `bi_components`). |
-| `plan.answers_from(run, *, frozen_by=None, computed_at=None)` | The same from your function `run(spec) -> {"rows", "meta"}`, which applies the rights itself. |
-| `plan.answers_from_results(results, *, errors=None, frozen_by=None, computed_at=None)` | The same from your own results by key, and your own `errors` by key: write messages a reader may see. |
-| `plan.render(answers, *, outputs=None, link, link_hosts, allow_errors, today, timezone, lang, now)` | The `RenderResult`: `ok`, `files`, `report`, `messages`, `outputs`, and `email`, `teams`, `slack`, `google_chat`. `write(folder)` writes every file; `send(deliveries)` sends them ([channels](python/outputs.md#channels)). |
-| `Artifact(html=html).render(engine, *, rights, outputs=None, ...)` | Plan, answer with the engine and render. `rights` is required ([Rights](python/index.md#rights): `rights=None` reads every row). Each query takes the path of a query of a page: `engine.query(spec, rights=rights)`, which checks it (`sanitize_spec`) and applies `rights` (`restrict_filters`). The outputs say "Query failed" for a query that failed; `result.query_errors` gives the host the exception of each, by query key. `artifact.outputs` lists the outputs it declares. |
-
-`EmailOutput`: `subject`, `html`, `text`, `images` (with their `content_id`), `attachments`, `eml`; `to_mime(sender=, to=, cc=, reply_to=)` (an `email.message.EmailMessage` for `smtplib`), `to_eml(...)`, `to_graph_message(to=, cc=)` (the JSON of Microsoft Graph `sendMail`). `CardOutput`: `card`, `payload` (what to post), `size`. `XlsxOutput`: `filename`, `data`, `sheets`. `PngOutput`: `images`.
+`bi_components.outputs`, with no Node to install: [Outputs and channels](python/outputs.md#outputs).
 
 ## Security
 
@@ -7576,12 +7545,12 @@ Rendering never touches the network; `bi_components.channels` is an optional sen
 
 ---
 
-Page: JavaScript API
+Page: window.dashboard and frames
 Address: https://unytics.io/bi-components/reference/window-dashboard/
 
-# JavaScript API
+# `window.dashboard` and frames
 
-The reference of what scripts can call: `window.dashboard` in a dashboard, `<source-api>` in a page of your own, `embedDashboard` in a Host. The tags and their attributes are in [Components](components.md).
+What the scripts of a dashboard can call: `window.dashboard`, the same in every setup, the global `BIComponents`, and the messages a sandboxed frame exchanges with its Host. The tags and their attributes are in [Components](components.md); the queries and their answers in the [Query contract](query-contract.md); the Host page in the [Host library](embed-dashboard.md).
 
 ## How the pieces fit
 
@@ -7615,7 +7584,7 @@ The same members in every setup. See [Custom charts and scripts](../guides/custo
 
 | Member | Description |
 |---|---|
-| `query(specOrName, { timeoutMs = 30000 })` | Returns `Promise<{ rows, meta }>`. Takes a [query](#the-query) object, or the name (string) of a named query: a `<source-view>` of a static page, or a query your server or Host defines (`'region_profile'` is short for `{ mode: 'named', name: 'region_profile' }`). When `filters` / `date_range` are omitted, the current selection is used. |
+| `query(specOrName, { timeoutMs = 30000 })` | Returns `Promise<{ rows, meta }>`. Takes a [query](query-contract.md#from-a-tag-to-a-query) object, or the name (string) of a named query: a `<source-view>` of a static page, or a query your server or Host defines (`'region_profile'` is short for `{ mode: 'named', name: 'region_profile' }`). When `filters` / `date_range` are omitted, the current selection is used. |
 | `filters.get(dimension)` / `filters.getAll()` | Current selection: `string`, `string[]` or `undefined`. |
 | `filters.set(dimension, value)` | Sets a filter, or removes it with `null`. |
 | `filters.toggle(dimension, value, { multi })` | What a click does. Simple click: select / unselect the value. `multi: true` (`Ctrl` / `Cmd` + click): add / remove the value of a multi-selection. |
@@ -7634,222 +7603,15 @@ The same members in every setup. See [Custom charts and scripts](../guides/custo
 
 The page dispatches `dashboard-ready` on `document` each time a connector installs `window.dashboard`. With `<source-api>`, it also dispatches `bic:event` for each query answered or refused, the first figure and the first render: see [Observability](evals.md#on-a-page-with-source-api).
 
-## The query
+## The global `BIComponents` { #bicomponents }
 
-What a component sends, and what `query()` takes. The presence of the `table` attribute decides its mode.
+`bi-components.js` defines `window.BIComponents` in every page it runs in:
 
-### Named measures: no `table`
-
-``` html
-<bar-chart measure="revenue" by="region" compare="year">
-```
-
-sends `{ "mode": "semantic", "measures": ["revenue"], "dimensions": ["region"], "period_comparison_method": "yoy", ... }`, with the filters and the period of the page. Each field, the attribute it comes from, and what your code answers: [Your measures engine: from a tag to a query](query-contract.md#from-a-tag-to-a-query).
-
-### SQL expressions: `table="..."`
-
-``` html
-<bar-chart table="stocks" measure="avg(stock_value)" by="company" breakdown-by="sector" sort-by="avg(stock_value) desc" limit="20">
-```
-
-``` json
-{
-  "mode": "table",
-  "table": "stocks",
-  "measures": ["avg(stock_value)"],
-  "dimensions": ["company"],
-  "breakdown": "sector",
-  "breakdown_limit": 6,
-  "attributes": [],
-  "filters": { "country": ["US", "FR"] },
-  "date_range": ["2026-01-01", "2026-11-30"],
-  "sort_by": "avg(stock_value)",
-  "sort_ascending": false,
-  "limit": 20
-}
-```
-
-Measures and dimensions are SQL expressions; a trailing alias (`measure="sum(ca) as ca"`) is used as the displayed name. The SQL itself is only written by the connector ([`sql_compiler.js`](https://github.com/unytics/bi-components/blob/main/src/connectors/sql_compiler.js)): `WHERE` (with `IN (...)` for multi-selections and the period when the table has a `date-column`), `GROUP BY`, `ORDER BY`, `LIMIT`. Result rows are keyed by the exact strings of the query (`row["avg(stock_value)"]`).
-
-Optional fields: `where` (a condition, refused from a sandboxed frame), `date_column`, `date_granularity` (from `time`: the rows are grouped by period of the date column), `normalized` (shares of the total instead of values).
-
-### `params`
-
-`param-*` attributes travel as they are, in both modes:
-
-``` html
-<score-card measure="revenue" param-scope="like_for_like" param-with-tax>
-```
-
-``` json
-{ "mode": "semantic", "measures": ["revenue"], "params": { "scope": "like_for_like", "with_tax": true } }
-```
-
-The library carries `params` without interpreting them (they also keep two score cards apart when batching). A Host **drops them unless it validates them**, with `sanitizeParams`.
-
-### `meta`
-
-Optional help for the display, in the answer `{ rows, meta }`: `formats`, `labels`, `time_col`, `comparisons`. See [Query contract: the answer](query-contract.md#the-answer). In a static page, `meta.sql` holds the SQL that was run.
-
-## `<source-api>`
-
-Sends the queries of a page to your server: [Your server](../guides/your-server.md).
-
-``` text
-POST <url>   { ...body, "queries": { "q1": query, "q2": query } }
-         ->  { "answers": { "q1": { "rows": [...], "meta": {...} }, "q2": { "error": "Unknown measures: margin" } } }
-```
-
-| | |
+| Member | |
 |---|---|
-| `url` attribute | Where the queries go, relative to the page. |
-| `body` attribute | A JSON object added to every request: `body='{"profile": "global_hq"}'`. |
-| `credentials` attribute | `same-origin` by default: a request to the same site carries its cookies. `include` for an API on another site, which must then allow it with CORS. |
-| `body` and `headers` properties | An object, or a function of the dashboard called for each request: ``api.headers = () => ({ authorization: `Bearer ${getToken()}` })``. A `body` property replaces the attribute. |
-| `dashboard` property | The dashboard it installed. |
-| `refresh()` | Every component asks again. Changing an attribute or a property does it too. |
-
-- The queries a render asks within 10 ms leave together, as one request. A batch of more than 100 queries is split.
-- An error of one query goes to the component that asked; a refused request (HTTP 4xx / 5xx) to every query it held, with the `detail` or `error` of its body.
-- A new query of a component replaces its previous one, whose answer is ignored. A query times out after 30 s.
-- Each `<source-api>` added to the page installs a new `window.dashboard`, with a fresh selection; the components move to it, wherever the element is in the page.
-
-## `embedDashboard`
-
-Shows a dashboard written by someone else in a sandboxed frame: every option, the handle, `createDuckDBEngine`, `restrictFilters`, `validateTableSpec`, `readUrlState`: [`embedDashboard` options](embed-dashboard.md).
-
-## `describeView(state, answers, options)`
-
-What the viewer sees, as a short text for a model: the filters, the period and the options, then for each answer its measures and dimensions and its first rows. Pure, in a browser or in Node; exported by `bi-components-host.js`.
-
-``` js
-import { embedDashboard, describeView } from 'https://unytics.io/bi-components/dist/bi-components-host.js';
-
-const answers = new Map();  // the latest answer of each query
-const dashboard = embedDashboard(container, {
-  html,
-  async resolveQuery(query) {
-    const answer = await yourEngine(query);
-    const { filters, date_range, ...same } = query;  // the same chart with another selection replaces its answer
-    answers.set(JSON.stringify(same), { spec: query, rows: answer.rows });
-    return answer;
-  },
-});
-// For your own agent: "what did I just click?"
-const text = describeView(dashboard.state, answers);
-```
-
-`answers` is a list or a `Map` of `{ spec, rows }`. `options`: `maxRows` per answer (10), `maxLength` of the text (4,000 characters). Each value is put on one line and clipped to 80 characters. Build it from what your Host holds, never from text the frame sends: then a script of the dashboard cannot write in the context of your model. The values come from your database: text in the data reaches the model.
-
-## `showMcpDashboard(element, options)`
-
-The interface of an [MCP App](../guides/claude-chatgpt.md): a dashboard in the conversation of an assistant. Exported by `bi-components-host.js`. The server writes the `ui://` resource whose page calls it: in Python, `create_mcp_server(engine, script=...)` of `bi_components.mcp` serves it, with the origins of its policy.
-
-The page of that resource calls `showMcpDashboard(element, { resources, css, lang, hostStyles })`. By default the dashboard takes the colours and the font of the client (`hostContext.styles.variables`); `hostStyles: false` keeps the look of the library and of your `resources` (the MCP App of `create_mcp_server` does). The theme of the client, light or dark, applies either way. It speaks the protocol of MCP Apps to the client, with no SDK, and shows in `embedDashboard` the `structuredContent.html` of each result of the tool, never its arguments. It shows frozen figures only: a tag whose `table` names an entry of state in the page (`table="q_..."`, a `<script type="application/json" data-bi-state>` written by the server) reads its rows; a tag that cites no result says that the conversation shows results of `query_data` only. No query leaves, no tool is called. A result whose `structuredContent.version` is another version than `version` (the version of the library the server serves) is shown with that version, from jsDelivr, or with the files of the server when jsDelivr cannot give it. Other options: `version`, `timeoutMs` (30,000), `onError(error)`.
-
-## `createConversation(options)`
-
-The conversation loop: `createConversation({ model, measures }).ask(question)` sends the question to your model, validates the dashboard it writes, sends the problems back at most twice, and returns `{ ok, html, reply, problems, warnings, corrections, attempts, history, id }`. Also `import { createConversation } from 'bi-components/conversation'`. The options, the events and the Python and Streamlit versions are in [The conversation loop](generative-ai.md#the-conversation-loop).
-
-## The JSON form
-
-The same tags as JSON, one to one with the HTML, for what speaks JSON: the input or the result of a tool, a catalog of A2UI, a structured output. Exported by `bi-components-host.js`, and by `src/dashboard_json.js`, which runs in Node.
-
-``` js
-import { dashboardToHtml, dashboardFromHtml, validateDashboardJson, dashboardJsonSchema } from 'https://unytics.io/bi-components/dist/bi-components-host.js';
-
-dashboardToHtml([{ tag: 'bar-chart', measure: 'revenue', by: 'country', horizontal: true }]);
-// -> '<bar-chart measure="revenue" by="country" horizontal></bar-chart>'
-```
-
-A dashboard is a list of nodes, or `{ "dashboard": [nodes] }`. A node is a text, or an object: `tag`, its attributes, and the nodes it holds in `children`. An attribute is a text, a number, or `true` for an attribute written without a value; `false` and `null` leave it out. The key is `tag` and not `type`, since `<value-filter>` has an attribute named `type`.
-
-| Function | |
-|---|---|
-| `dashboardToHtml(json)` | The HTML, one element per line. Throws a `DashboardJsonError` whose `errors` are `{ path, message }`: `dashboard[1].children[0].measure: an attribute is a text, a number or true, not a list`. It checks the shape only: what the tags mean is the job of the validator. |
-| `dashboardFromHtml(html)` | The JSON of the HTML: integers as numbers, an attribute without a value as `true`, comments and blank text left out. `dashboardToHtml(dashboardFromHtml(html))` gives the same dashboard. |
-| `validateDashboardJson(json, options)` | [`validateDashboard`](#validatedashboardhtml-options) on its HTML, with the same options: `{ ok, errors, warnings, html }`, and each problem has the `path` of its node. A problem of shape is an error of code `json`. |
-| `dashboardJsonSchema(options)` | The JSON Schema (2020-12) of `{ "dashboard": [nodes] }`, written from the manifest: one definition per tag, with its attributes, the values of each enum and the attributes it requires, and the elements of the layout (`div`, `h2`, `p`...) with `class`. `{ descriptions: false }` leaves out the descriptions of the attributes: about 20 kB instead of 70, for the input of a tool whose model reads the [reference](generative-ai.md#the-system-prompt) in its prompt. |
-
-## `validateDashboard(html, options)`
-
-Checks the HTML of a dashboard before it is shown: what a browser would ignore without any error. It reads text and runs nothing, in a browser or in Node. The code of `<script>` blocks is not checked.
-
-``` js
-import { validateDashboard } from 'bi-components/validate';  // also exported by bi-components-host.js
-
-const { ok, errors, warnings } = validateDashboard(html, {
-  setup: 'sandbox',
-  dictionary: { measures: ['revenue'], dimensions: ['region'], attributes: ['city'] },
-  tables: { sales: ['date', 'region', 'revenue'] },
-});
-```
-
-| Option | |
-|---|---|
-| `setup` | `'page'`, `'backend'` or `'sandbox'`. With `'sandbox'`, what a sandboxed frame refuses is reported. |
-| `dictionary` | `{ measures, dimensions, attributes }`, each a list of names. The names used by the components without `table` are checked against it. `synonyms`, `{ turnover: "revenue" }`, is optional: a word of it gets its name suggested (`Did you mean "revenue"?`) before the closest spelling. `measuresDictionary(model)` of `src/measures.js` builds the whole dictionary from a [file of measures](../guides/measures-and-sql.md#a-file-of-measures). |
-| `tables` | `{ table: [columns] }`. The expressions of the components with `table` are checked against it, as [`validateTableSpec`](embed-dashboard.md#validatetablespecquery-tables) does. So is a date column that comes from a `<source-table>` or from `dateColumns`. |
-| `dateColumns` | `{ table: column }`, as `compileSQL` takes it: the date column of the tables the page does not declare (a Host, a backend). |
-| `capabilities` | What the engine answered to `{ mode: 'capabilities' }`, from [`fetchCapabilities`](query-contract.md#reading-it): the modes, comparisons and params it accepts are checked, and its dictionary and tables are used when `dictionary` and `tables` are not given. `null` (an engine that does not answer): nothing more is checked. |
-| `frozenOnly` | `true` for a visual of the conversation (the result of `show_dashboard`): every component that shows data reads a result of `query_data` (`table="q_..."`), and the page has no filter (`not-frozen`, `frozen-filter`). In Python: `frozen_only=True`. |
-| `figures` | `true` for a page a model wrote: a number typed in the text of a `<bi-markdown>` is a warning (`markdown-figure`), since a `<bi-value>` would ask the engine. In Python: `figures=True`. A page written by hand is not warned. |
-
-Every option is optional: the checks that need one are skipped without it. A `dictionary`, `tables`, `dateColumns` or `capabilities` of another shape throws, and so does an unknown `setup`: a check is never skipped without a word. `ok` is `false` when there is an error. Each error and warning is an object a model can act on:
-
-``` json
-{
-  "code": "missing-attribute",
-  "line": 12,
-  "tag": "bar-chart",
-  "attribute": "measure",
-  "message": "<bar-chart> needs a \"measure\" attribute. \"measure\" is not \"measure\". As in <bar-chart measure=\"revenue, margin_rate\" by=\"region\" format=\"revenue:eur, margin_rate:pct:line:right\" sort-by=\"revenue desc\" limit=\"10\"></bar-chart>"
-}
-```
-
-| Error | Case |
-|---|---|
-| `self-closed-tag` | `<bar-chart ... />`: HTML does not close a custom element this way. |
-| `unclosed-tag` | A component, or another custom element, without its closing tag. |
-| `invalid-value` | A value that is not one of the choices of the attribute, not a whole number, or not JSON. |
-| `missing-attribute` | A tag without an attribute it needs: `measure` on a chart, `dimension` on a `<value-filter>`, `option` on an `<option-filter>`. When an unknown attribute looks like it (`metric`), the message says so. |
-| `several-measures` | Several measures on a component that shows one, or not two on a `<scatter-chart>`, or one on a `<funnel-chart>` or a `<waterfall-chart>` without `by`. |
-| `conflicting-attributes` | `repeat-by` with `breakdown-by`, or with several measures. |
-| `wrong-mode` | An attribute for SQL expressions (`where`, `date-column`...) without `table`, or an attribute for named measures (`compare` on a chart) with `table`. |
-| `renamed` | A tag, an attribute or a value of an earlier version, which no component reads any more: `measures`, `<ui-filter>`, `value`, `order_by`, `<table-chart>`, `<inline-value>`, `time="auto"`, `class="bic-row"`... The message gives what to write. |
-| `unknown-measure`, `unknown-dimension` | With `dictionary`, or the dictionary of `capabilities`: a name that is not in it. |
-| `mode-not-accepted` | With `capabilities`: a tag with `table` for an engine that does not accept SQL expressions, or a measure (or a `<value-filter>` without `choices`) for one that does not accept named measures. |
-| `frozen-filter` | A `<period-filter>`, `<value-filter>` or `<option-filter>` in a dashboard with a component that reads a result of `query_data` (`table="q_..."`), or in any dashboard with `frozenOnly`: frozen figures are never filtered. |
-| `not-frozen` | With `frozenOnly` (a visual of the conversation, `show_dashboard`): a component that shows data and reads no result of `query_data`. A live dashboard is an artifact. |
-| `comparison-not-accepted` | With `capabilities`: a `compare`, or a choice of `<option-filter option="period_comparison_method">`, that is not one of its comparisons. |
-| `unknown-param` | With `capabilities`: a `param-*` attribute it does not read. |
-| `invalid-table-query` | With `table`: an expression a Host refuses (a statement, a sub-query, an unsafe function), or with `tables`, an unknown table or column. Without `tables`, skipped with `setup: 'page'`, where the SQL is yours. |
-| `not-allowed-in-sandbox` | With `setup: 'sandbox'`: a `where` attribute, `<source-table>`, `<source-api>`, and `<source-view>` unless the engine takes [views](../guides/measures-and-sql.md#views-written-by-the-model) (`views` in its capabilities). |
-| `view-name`, `view-too-long`, `view-limit`, `view-date-column` | With an engine that takes views: a `<source-view>` without a plain name, or with the name of a table, a name given twice, more than 20,000 characters, more views than its `max_views`, or a `date-column` that is not a column of the view. |
-| `view-syntax`, `view-not-select`, `view-table`, `view-table-function`, `view-function` | The same, read by the server (Python `Artifact(html=html).validate(engine)`, an engine with views): SQL that does not parse, not one SELECT (a `DELETE`, two statements), a table outside its list, a table function (`read_csv`), a function a view may not call. The browser checks the shape only: the server reads the SQL. |
-| `missing-date-column` | With `table`: `time` on a chart or a `<bar-chart-grid>`, `sparkline` or `compare` on a `<score-card>`, or a `sparkline` column in the `format` of a `<data-table>`, on a table with no date column. The date column is the `date-column` of the component, else of the `<source-table>` or `<source-view>` of that name, else of `dateColumns`. A table the page does not declare is checked only with `dateColumns`. |
-| `markdown-placement`, `markdown-tag`, `markdown-link`, `markdown-size`, `markdown-values` | A [`<bi-markdown>`](components.md#text) inside a paragraph, a heading or a component; an element other than `<bi-value>` in its text (its text is shown as text, a `<script>` is not shown); a link to an address other than `https:`, `http:` or `mailto:` (shown as text); more than 20,000 characters; more than 100 `<bi-value>`. |
-
-| Warning | Case |
-|---|---|
-| `external-resource` | With `setup: 'sandbox'`: a `<script src>`, `<link href>`, `<img src>` or `<iframe src>` with an address, which the frame cannot load. |
-| `ignored-in-sandbox` | With `setup: 'sandbox'`: a `<url-state>`, which does nothing in a frame. The app keeps the selection in its address with `readUrlState` and `writeUrlState`. |
-| `period-ignored` | A `<period-filter>` in the page, and a component with `table` whose table has no date column (same rule as `missing-date-column`): the period does not filter it. |
-| `unknown-attribute` | An attribute the tag does not have, close to one it has (`group-by` for `by`, `granularty`): it is read by nobody. Any other attribute is accepted without a word (`onclick`, `x-data`, `hx-get`): the page may use it. |
-| `row-children` | A `<bi-row>` with fewer than two elements: a row of one is a column. |
-| `unknown-tag` | A custom element that is not a component. A page may define its own, so it is accepted and its attributes are not checked. The message names the closest component, in case it was a mistake. |
-| `no-component` | The document has no component at all. |
-| `markdown-table`, `markdown-image`, `markdown-entity`, `markdown-empty`, `markdown-values` | In a `<bi-markdown>`: a Markdown table or an image (shown as text, nothing loaded), a named entity the outputs do not read (`&copy;`: write the character), no text, more than 20 `<bi-value>`; `value-placement`: a `<bi-value>` alone in a block, outside a sentence. With `figures`, `markdown-figure`: a number typed by hand. |
-
-`extractViews(html)` (exported by `bi-components-host.js`) gives `{ html, views }`: the dashboard without its `<source-view>` elements, and each view as `{ name, sql, date_column, line }`. `embedDashboard` uses it: a view never reaches the frame. Your server checks the views themselves: see [Views written by the model](../guides/measures-and-sql.md#views-written-by-the-model).
-
-The rules come from the [manifest](generative-ai.md#the-system-prompt) of the library, so they follow each release. The same check as a command, for a server in another language or a test:
-
-``` bash
-npx bi-components validate dashboard.html --setup sandbox --dictionary dictionary.json --tables tables.json --json
-```
-
-`--date-columns orders=date,returns=day` gives `dateColumns`, or a JSON file of it (`--date-columns dates.json`) for a date column written with a comma. `--measures measures.json` takes the dictionary from a [file of measures](../guides/measures-and-sql.md#a-file-of-measures) in JSON, instead of `--dictionary`. `--capabilities capabilities.json` gives the [capabilities](query-contract.md#capabilities) of the engine (its answer, or what it holds). `-` instead of the file reads the standard input. Without `--json`, it prints one line per problem. It exits with 0 when the dashboard has no error, 1 when it has one, 2 for a wrong usage.
+| `setMessages(lang, texts)` | Adds or replaces texts of the interface for a language: `BIComponents.setMessages('fr', { 'table.search': 'Chercher' })`. See [the dictionary](../guides/customization.md#the-dictionary). |
+| `messages` | The shipped texts, by language (`en`, `fr`): `BIComponents.messages.en['table.search']`. |
+| `librariesFolder(folder)` | The folder `echarts.js` and `ssf.js` are loaded from, set before the first chart; with no argument, the folder in use (`null` for jsDelivr). See [Where `echarts.js` and `ssf.js` come from](install.md#where-echartsjs-and-ssfjs-come-from). |
 
 ## Messages between a frame and its Host
 
@@ -7875,18 +7637,38 @@ A sandboxed frame has no network. `iframe-bridge.js` implements `window.dashboar
 
 What the Host checks in each message, and how the document of the frame is written: [Security model](security-controls.md#what-the-browser-checks-a-first-line).
 
-## Another engine: your own connector
+## Your own connector: `createDashboard`, `installDashboard` { #another-engine-your-own-connector }
 
-`createDashboard({ query })` and `installDashboard(dashboard)`, from `src/dashboard.js`, install a `window.dashboard` that answers queries with a function of yours: an engine reached another way than DuckDB-WASM, `<source-api>` or a Host. See [Write a connector: a connector in the browser](../guides/write-a-connector.md#a-connector-in-the-browser).
+``` js
+import { createDashboard, installDashboard } from 'bi-components/src/dashboard.js';
+
+const { dashboard } = createDashboard({
+  query: async (spec, { timeoutMs }) => ({ rows: await askMyEngine(spec), meta: {} }),
+});
+installDashboard(dashboard);
+```
+
+| | |
+|---|---|
+| `createDashboard(engine, initialState)` | A `window.dashboard` whose queries `engine.query(spec, { timeoutMs })` answers; `engine.download(file)`, optional, gives the `download` member. It holds the filters, the period, the options, the variables, the theme and the subscriptions, and never touches the network. `initialState`: `{ filters, dateRange, options, variables, theme }`. Returns `{ dashboard, sync, emit }`. |
+| `installDashboard(dashboard, win, { address })` | Publishes it as `win.dashboard`, reads the selection of a `<url-state>` (unless `address: false`, as in a frame) and the required filters, then dispatches `dashboard-ready`. |
+
+An engine reached another way than DuckDB-WASM, `<source-api>` or a Host: see [Write a connector: a connector in the browser](../guides/write-a-connector.md#a-connector-in-the-browser).
+
+## Former sections of this page { #moved }
+
+This page held the whole JavaScript reference. Each name now has one entry, on the page of its surface, and the former addresses lead there: [The query](query-contract.md#from-a-tag-to-a-query){ #the-query .moved }, [Named measures](query-contract.md#from-a-tag-to-a-query){ #named-measures-no-table .moved }, [SQL expressions](query-contract.md#three-kinds-of-queries){ #sql-expressions-table .moved }, [`params`](query-contract.md#your-own-parameters){ #params .moved }, [`meta`](query-contract.md#the-answer){ #meta .moved }, [`<source-api>`](query-contract.md#source-api){ #source-api .moved }, [`embedDashboard`](embed-dashboard.md){ #embeddashboard .moved }, [`describeView`](embed-dashboard.md#describeview){ #describeviewstate-answers-options .moved }, [`showMcpDashboard`](embed-dashboard.md#showmcpdashboard){ #showmcpdashboardelement-options .moved }, [`createConversation`](generative-ai.md#the-conversation-loop){ #createconversationoptions .moved }, [The JSON form](validate.md#the-json-form){ #the-json-form .moved }, [`validateDashboard`](validate.md#validatedashboardhtml-options){ #validatedashboardhtml-options .moved }.
 
 ---
 
-Page: embedDashboard options
+Page: Host library: embedDashboard, engines
 Address: https://unytics.io/bi-components/reference/embed-dashboard/
 
-# `embedDashboard` options
+# Host library: `embedDashboard` and engines
 
-Shows a dashboard written by someone else in a sandboxed frame, and answers its queries: [A model in your app](../guides/model-in-your-app.md).
+`bi-components-host.js`, the module of a page that shows dashboards written by someone else, each in a sandboxed frame, and answers their queries: [A model in your app](../guides/model-in-your-app.md). Also `import ... from 'bi-components'` with npm. This page has every export of it but those of the [validator and the JSON form](validate.md) and of the [conversation loop](generative-ai.md#the-conversation-loop), and the engine modules a Host imports. Other exports of these files may change without notice.
+
+## `embedDashboard(container, options)` { #embeddashboard }
 
 ``` js
 import { embedDashboard, restrictFilters, validateTableSpec } from 'https://unytics.io/bi-components/dist/bi-components-host.js';
@@ -7896,13 +7678,13 @@ const dashboard = embedDashboard(container, options);
 
 `container` is the element the iframe goes in; the iframe takes its width and height.
 
-## Options
+### Options
 
 | Option | |
 |---|---|
 | `resolveQuery(query)` | **Required.** Gets every query once validated, and answers it: `{ rows, meta }`, or a promise of it. `query.mode` is `'semantic'`, `'table'` or `'named'`. Throw for what you do not accept: the message is shown in the component that asked. On an endpoint of yours: `httpResolver(url)`, below. |
 | `html` | The dashboard: a string of HTML. Without it, nothing is shown until `load(html)`. |
-| `json` | The dashboard in its [JSON form](window-dashboard.md#the-json-form), in place of `html`. |
+| `json` | The dashboard in its [JSON form](validate.md#the-json-form), in place of `html`. |
 | `state` | `{ filters, dateRange, options, variables, theme }` at start. |
 | `components` | The address of `bi-components.js`, which each frame loads. By default the file next to `bi-components-host.js`. |
 | `resources` | A list of addresses, stylesheets (`.css`), classic scripts (`.js`) and fonts (`.woff2`, `.woff`), every dashboard gets, in this order, before the components. A font is only allowed by the policy of the frame: the `@font-face` of a stylesheet you give loads it. Anything else is refused. |
@@ -7932,7 +7714,7 @@ const dashboard = embedDashboard(container, options);
 
 An unknown option is refused, with the list of those that exist.
 
-## The handle
+### The handle
 
 | | |
 |---|---|
@@ -7945,7 +7727,7 @@ An unknown option is refused, with the list of those that exist.
 | `iframe` | The frame of the dashboard shown: each `load` after the first creates a new one. |
 | `destroy()` | Removes the iframe and stops listening. |
 
-## Events
+### Events
 
 ``` js
 embedDashboard(element, {
@@ -8084,7 +7866,7 @@ dashboard.load(otherHtml);
 
 | Setting | |
 |---|---|
-| `maxBytes` | What the tables no dashboard uses may hold before the least recently used are dropped: the size of their files once unzipped, 256 MB by default (DuckDB keeps each file in the memory of the page). `Infinity`: never on its own. |
+| `maxBytes` | What the tables no dashboard uses may hold before the least recently used are dropped: the size of their files once unzipped, 256 MB by default (`DEFAULT_MAX_BYTES` of `bi-components/duckdb`; DuckDB keeps each file in the memory of the page). `Infinity`: never on its own. |
 | `lang` | The language of the messages (`'fr'`); by default that of the Host page. |
 | `timeoutMs` | How long a query waits for its table (30 s). |
 | `fetch` | The function that downloads the files, for headers of your own. |
@@ -8100,21 +7882,100 @@ dashboard.load(otherHtml);
 | `tables` | `[{ name, kind, url, bytes, ready, error }]`. |
 | `starts` | How many times DuckDB-WASM was started: 1, unless a start failed and a later `load` tried again. |
 
-### Cube
+## Engine modules { #engine-modules }
 
-With Cube, the token of the viewer stays on your page:
+Engines a Host calls in `resolveQuery`, outside `bi-components-host.js`, each in a module of its own. Their public names are below; the others may change.
+
+### Cube: `bi-components/cube` { #cube }
+
+The token of the viewer stays on your page:
 
 ``` js
-import { createCubeEngine } from 'bi-components/cube';
+import { createCubeEngine, tokenFetcher } from 'bi-components/cube';
 
-const cube = createCubeEngine({ url: 'https://cube.example.com/cubejs-api/v1', token: tokenOfTheViewer });
+const cube = createCubeEngine({ url: 'https://cube.example.com/cubejs-api/v1', token: tokenFetcher('/cube-token') });
 const dashboard = embedDashboard(container, {
   html,
   resolveQuery: (spec) => cube.query(spec, { options: dashboard.state.options }),
 });
 ```
 
+| Export | |
+|---|---|
+| `createCubeEngine({ url, token, headers, timeoutMs, fetch, transport, ...modelOptions })` | Reads `/meta` once and posts each query to `/load`. `token` is a token, or a function `({ refresh }) => token`. The engine: `query(spec, { rowLevelFilters, options })` (`{ rows, meta }`, or `{ capabilities }`), `capabilities()`, `dictionary()`, `model()`, `refresh()`. |
+| `tokenFetcher(url, { credentials, fetch })` | A `token` function that asks your backend for `{ token }`, and again a minute before it expires or when Cube refuses it. |
+| `cubeModel(meta, options)`, `toCubeQueries(spec, model, context)`, `fromCubeResults(spec, results, model, context)` | The mapping, without network: see [Without the tag](semantic-layers.md#without-the-tag). |
+| `checkCubeQuery(model, spec, { options })`, `cubeCapabilities(model)`, `cubeDictionary(model)` | The checks of a query, and what the engine accepts. |
+| `createCubeConnector(settings, options)` | The `window.dashboard` of `<source-cube>`: `settings` are its attributes (`url`, `token`, `tokenUrl`, `headers`, `params`, `timeDimension`). |
+
 The frame keeps `connect-src 'none'`. See [Cube: in a sandboxed frame](semantic-layers.md#in-a-sandboxed-frame).
+
+### Supabase: `bi-components/supabase` { #supabase }
+
+| Export | |
+|---|---|
+| `createSupabaseEngine({ url, anonKey, token, client, timeoutMs, fetch, transport })` | Reads `bi.bi_capabilities()` once and posts each query to `bi.bi_query`, with the session of a supabase-js `client`, or `token`: the JWT of the user, or a function `({ refresh }) => token` (`tokenFetcher` of `bi-components/cube` is one). Refuses a secret key. The engine: `query(spec, { options })`, `capabilities()`, `dictionary()`, `model()`, `refresh()`. See [Supabase: in a sandboxed frame](supabase.md#in-a-sandboxed-frame). |
+| `checkSupabaseQuery(model, spec, { options })`, `supabaseCapabilities(model)`, `supabaseDictionary(model)`, `supabaseModel(capabilities)` | The checks of a query, and what the engine accepts. |
+| `createSupabaseConnector(settings, options)` | The `window.dashboard` of `<source-supabase>`: `settings` are its attributes (`url`, `anonKey`, `token`, `tokenUrl`, `client`). |
+
+### Comparisons: `bi-components/comparisons` { #comparisons }
+
+| Export | |
+|---|---|
+| `COMPARISON_METHODS` | The four methods of the library and their label: `{ yoy: "Same period, a year before", mom, prev_period, yoy_364 }`. |
+| `comparisonRange(method, [start, end])` | The period a period compares with: see [Comparison methods](query-contract.md#comparison-methods). |
+| `alignedPeriods(comparison, granularity, days)` | Whether the periods of the period before, moved by the comparison, are periods of the current one (a month a year before is a month; a week is not): then the engine groups both at the same granularity. |
+
+### The layer of the engines: `bi-components/engine-layer` { #engine-layer }
+
+| Export | |
+|---|---|
+| `answerQuery(spec, engine, run)` | Answers a query of the components with `run(simpleQuery)`, which resolves to rows: comparisons, regrouped days, bins, totals. |
+| `planQueries(spec, engine, { period })`, `composeAnswer(plan, answers)` | The same in two steps, for an engine that runs the simple queries itself. |
+
+How to describe `engine`, and the same layer in Python: [Write a connector](../guides/write-a-connector.md).
+
+## `describeView(state, answers, options)` { #describeview }
+
+What the viewer sees, as a short text for a model: the filters, the period and the options, then for each answer its measures and dimensions and its first rows. Pure, in a browser or in Node; exported by `bi-components-host.js`.
+
+``` js
+import { embedDashboard, describeView } from 'https://unytics.io/bi-components/dist/bi-components-host.js';
+
+const answers = new Map();  // the latest answer of each query
+const dashboard = embedDashboard(container, {
+  html,
+  async resolveQuery(query) {
+    const answer = await yourEngine(query);
+    const { filters, date_range, ...same } = query;  // the same chart with another selection replaces its answer
+    answers.set(JSON.stringify(same), { spec: query, rows: answer.rows });
+    return answer;
+  },
+});
+// For your own agent: "what did I just click?"
+const text = describeView(dashboard.state, answers);
+```
+
+`answers` is a list or a `Map` of `{ spec, rows }`. `options`: `maxRows` per answer (10), `maxLength` of the text (4,000 characters). Each value is put on one line and clipped to 80 characters. Build it from what your Host holds, never from text the frame sends: then a script of the dashboard cannot write in the context of your model. The values come from your database: text in the data reaches the model.
+
+## `showMcpDashboard(element, options)` { #showmcpdashboard }
+
+The interface of an [MCP App](../guides/claude-chatgpt.md): a dashboard in the conversation of an assistant. Exported by `bi-components-host.js`. The server writes the `ui://` resource whose page calls it: in Python, `create_mcp_server(engine, script=...)` of `bi_components.mcp` serves it, with the origins of its policy.
+
+The page of that resource calls `showMcpDashboard(element, { resources, css, lang, hostStyles })`. By default the dashboard takes the colours and the font of the client (`hostContext.styles.variables`); `hostStyles: false` keeps the look of the library and of your `resources` (the MCP App of `create_mcp_server` does). The theme of the client, light or dark, applies either way. It speaks the protocol of MCP Apps to the client, with no SDK, and shows in `embedDashboard` the `structuredContent.html` of each result of the tool, never its arguments. It shows frozen figures only: a tag whose `table` names an entry of state in the page (`table="q_..."`, a `<script type="application/json" data-bi-state>` written by the server) reads its rows; a tag that cites no result says that the conversation shows results of `query_data` only. No query leaves, no tool is called. A result whose `structuredContent.version` is another version than `version` (the version of the library the server serves) is shown with that version, from jsDelivr, or with the files of the server when jsDelivr cannot give it. Other options: `version`, `timeoutMs` (30,000), `onError(error)`.
+
+## `fetchCapabilities(source, options)` { #fetchcapabilities }
+
+Asks an engine what it accepts, once: `source` is a `resolveQuery`, called with `{ mode: 'capabilities' }`, or the address of a `<source-api>` endpoint. Resolves to the checked [capabilities](query-contract.md#capabilities), or `null` for an engine that does not answer them (an error, no capabilities, no answer in `timeoutMs`, 10 s). Capabilities of a wrong shape throw a `TypeError`. `options`, for an address: `headers`, `body`, `credentials`, `timeoutMs`, `fetch`. Its use: [Reading it](query-contract.md#reading-it).
+
+## `extractViews(html)`, `extractSourceTables(html)` { #extractviews }
+
+The `<source-view>` and `<source-table>` elements of a dashboard, in the order of the document, and the dashboard without them. An element in an HTML comment is not one.
+
+| | |
+|---|---|
+| `extractViews(html)` | `{ html, views: [{ name, sql, date_column, line }] }`. `embedDashboard` uses it: a view never reaches the frame. Your server checks the views themselves: see [Views written by the model](../guides/measures-and-sql.md#views-written-by-the-model). |
+| `extractSourceTables(html)` | `{ html, tables: [{ name, url, format, columns, date_column, measures_file, line }] }`, what `createDuckDBEngine` loads. |
 
 ## Conversation parts { #conversation-parts }
 
@@ -8122,7 +7983,7 @@ The parts of a conversation tied to the sealed frame, for a Host whose model cal
 
 ### `mountVisual(element, part, options)`
 
-A `visual` part (`{ html, title }`), frozen: `embedDashboard` with `autoHeight: true` and a `resolveQuery` that refuses every query (its figures are in its HTML). `options` are those of `embedDashboard`: `resources`, `lang`, `theme`, `css`... It returns the handle of `embedDashboard`.
+A `visual` part (`{ html, title }`), frozen: `embedDashboard` with `autoHeight: true` and a `resolveQuery` that refuses every query (its figures are in its HTML) with `FROZEN_MESSAGE`, the text a tag that cites no result of `query_data` shows. `options` are those of `embedDashboard`: `resources`, `lang`, `theme`, `css`... It returns the handle of `embedDashboard`.
 
 ### `mountArtifactPanel(element, settings)`
 
@@ -8166,7 +8027,7 @@ A Host uses these files, in one folder, and loads only the first two itself:
 
 | File | Runs | Compressed |
 |---|---|---|
-| `bi-components-host.js` | In your page: `embedDashboard`, `restrictFilters`, `validateTableSpec`, `createDuckDBEngine`, `mountVisual`, `mountArtifactPanel` | 83 kB |
+| `bi-components-host.js` | In your page: the functions of this page, the [validator](validate.md) and the [conversation loop](generative-ai.md#the-conversation-loop) | 83 kB |
 | `bi-components-duckdb.js` | In your page, with the first `createDuckDBEngine()`: the engine of `<source-table>` (DuckDB-WASM itself comes from jsDelivr) | 27 kB |
 | `bi-components.js` | In each frame: the components | 128 kB, downloaded once for every frame |
 | `layout.css` | In each frame, unless `layout: false`: the page around the components | 3 kB, once |
@@ -8177,12 +8038,161 @@ Each frame loads the `bi-components.js` and `layout.css` found next to `bi-compo
 
 ---
 
-Page: Dashboards written by a model
+Page: Validator and JSON form
+Address: https://unytics.io/bi-components/reference/validate/
+
+# Validator and JSON form
+
+`validateDashboard` checks the HTML of a dashboard before anyone sees it, and the JSON form writes the same dashboard as data, for a tool. Both run in a browser or in Node, and run nothing of the dashboard. The command line: [`bi-components validate`](cli.md#validate). In Python: [`Artifact.validate`](python/artifacts.md#check-a-dashboard-before-you-show-it).
+
+| Import | Exports |
+|---|---|
+| `bi-components/validate` (`src/validate.js`) | `validateDashboard`, `SETUPS` (`['page', 'backend', 'sandbox']`) |
+| `bi-components` (`dist/bi-components-host.js`) | `validateDashboard`, `dashboardToHtml`, `dashboardFromHtml`, `validateDashboardJson`, `dashboardJsonSchema`, `DashboardJsonError` |
+| `bi-components/src/dashboard_json.js` | The JSON functions, in Node |
+
+The other exports of these files may change without notice.
+
+## `validateDashboard(html, options)` { #validatedashboardhtml-options }
+
+Checks the HTML of a dashboard before it is shown: what a browser would ignore without any error, such as a tag that does not exist (`<scatter-plot>` for `<scatter-chart>`), a self-closed tag (`<bar-chart ... />`, which swallows the rest of the page) or an attribute that does not exist (`group-by`). It reads text and runs nothing, in a browser or in Node. The code of `<script>` blocks is not checked. Your application still checks every query.
+
+``` js
+import { validateDashboard } from 'bi-components/validate';  // also exported by bi-components-host.js
+
+const { ok, errors, warnings } = validateDashboard(html, {
+  setup: 'sandbox',
+  dictionary: { measures: ['revenue'], dimensions: ['region'], attributes: ['city'] },
+  tables: { sales: ['date', 'region', 'revenue'] },
+});
+// A model has no elements or attributes of its own: for it, these warnings are mistakes too
+const problems = [...errors, ...warnings.filter((warning) => ['unknown-tag', 'unknown-attribute'].includes(warning.code))];
+const report = problems.map((problem) => `line ${problem.line}: ${problem.message}`).join('\n');   // for the model
+```
+
+| Option | |
+|---|---|
+| `setup` | `'page'`, `'backend'` or `'sandbox'`. With `'sandbox'`, what a sandboxed frame refuses is reported. |
+| `dictionary` | `{ measures, dimensions, attributes }`, each a list of names. The names used by the components without `table` are checked against it. `synonyms`, `{ turnover: "revenue" }`, is optional: a word of it gets its name suggested (`Did you mean "revenue"?`) before the closest spelling. `measuresDictionary(model)` of `src/measures.js` builds the whole dictionary from a [file of measures](../guides/measures-and-sql.md#a-file-of-measures). |
+| `tables` | `{ table: [columns] }`. The expressions of the components with `table` are checked against it, as [`validateTableSpec`](embed-dashboard.md#validatetablespecquery-tables) does. So is a date column that comes from a `<source-table>` or from `dateColumns`. |
+| `dateColumns` | `{ table: column }`, as `compileSQL` takes it: the date column of the tables the page does not declare (a Host, a backend). |
+| `capabilities` | What the engine answered to `{ mode: 'capabilities' }`, from [`fetchCapabilities`](query-contract.md#reading-it): the modes, comparisons and params it accepts are checked, and its dictionary and tables are used when `dictionary` and `tables` are not given. `null` (an engine that does not answer): nothing more is checked. |
+| `frozenOnly` | `true` for a visual of the conversation (the result of `show_dashboard`): every component that shows data reads a result of `query_data` (`table="q_..."`), and the page has no filter (`not-frozen`, `frozen-filter`). In Python: `frozen_only=True`. |
+| `figures` | `true` for a page a model wrote: a number typed in the text of a `<bi-markdown>` is a warning (`markdown-figure`), since a `<bi-value>` would ask the engine. In Python: `figures=True`. A page written by hand is not warned. |
+
+Every option is optional: the checks that need one are skipped without it. A `dictionary`, `tables`, `dateColumns` or `capabilities` of another shape throws, and so does an unknown `setup`: a check is never skipped without a word. `ok` is `false` when there is an error. Each error and warning is an object a model can act on:
+
+``` json
+{
+  "code": "missing-attribute",
+  "line": 12,
+  "tag": "bar-chart",
+  "attribute": "measure",
+  "message": "<bar-chart> needs a \"measure\" attribute. \"measure\" is not \"measure\". As in <bar-chart measure=\"revenue, margin_rate\" by=\"region\" format=\"revenue:eur, margin_rate:pct:line:right\" sort-by=\"revenue desc\" limit=\"10\"></bar-chart>"
+}
+```
+
+| Error | Case |
+|---|---|
+| `self-closed-tag` | `<bar-chart ... />`: HTML does not close a custom element this way. |
+| `unclosed-tag` | A component, or another custom element, without its closing tag. |
+| `invalid-value` | A value that is not one of the choices of the attribute, not a whole number, or not JSON. |
+| `missing-attribute` | A tag without an attribute it needs: `measure` on a chart, `dimension` on a `<value-filter>`, `option` on an `<option-filter>`. When an unknown attribute looks like it (`metric`), the message says so. |
+| `several-measures` | Several measures on a component that shows one, or not two on a `<scatter-chart>`, or one on a `<funnel-chart>` or a `<waterfall-chart>` without `by`. |
+| `conflicting-attributes` | `repeat-by` with `breakdown-by`, or with several measures. |
+| `wrong-mode` | An attribute for SQL expressions (`where`, `date-column`...) without `table`, or an attribute for named measures (`compare` on a chart) with `table`. |
+| `renamed` | A tag, an attribute or a value of an earlier version, which no component reads any more: `measures`, `<ui-filter>`, `value`, `order_by`, `<table-chart>`, `<inline-value>`, `time="auto"`, `class="bic-row"`... The message gives what to write. |
+| `unknown-measure`, `unknown-dimension` | With `dictionary`, or the dictionary of `capabilities`: a name that is not in it. |
+| `mode-not-accepted` | With `capabilities`: a tag with `table` for an engine that does not accept SQL expressions, or a measure (or a `<value-filter>` without `choices`) for one that does not accept named measures. |
+| `frozen-filter` | A `<period-filter>`, `<value-filter>` or `<option-filter>` in a dashboard with a component that reads a result of `query_data` (`table="q_..."`), or in any dashboard with `frozenOnly`: frozen figures are never filtered. |
+| `not-frozen` | With `frozenOnly` (a visual of the conversation, `show_dashboard`): a component that shows data and reads no result of `query_data`. A live dashboard is an artifact. |
+| `comparison-not-accepted` | With `capabilities`: a `compare`, or a choice of `<option-filter option="period_comparison_method">`, that is not one of its comparisons. |
+| `unknown-param` | With `capabilities`: a `param-*` attribute it does not read. |
+| `invalid-table-query` | With `table`: an expression a Host refuses (a statement, a sub-query, an unsafe function), or with `tables`, an unknown table or column. Without `tables`, skipped with `setup: 'page'`, where the SQL is yours. |
+| `not-allowed-in-sandbox` | With `setup: 'sandbox'`: a `where` attribute, `<source-table>`, `<source-api>`, and `<source-view>` unless the engine takes [views](../guides/measures-and-sql.md#views-written-by-the-model) (`views` in its capabilities). |
+| `view-name`, `view-too-long`, `view-limit`, `view-date-column` | With an engine that takes views: a `<source-view>` without a plain name, or with the name of a table, a name given twice, more than 20,000 characters, more views than its `max_views`, or a `date-column` that is not a column of the view. |
+| `view-syntax`, `view-not-select`, `view-table`, `view-table-function`, `view-function` | The same, read by the server (Python `Artifact(html=html).validate(engine)`, an engine with views): SQL that does not parse, not one SELECT (a `DELETE`, two statements), a table outside its list, a table function (`read_csv`), a function a view may not call. The browser checks the shape only: the server reads the SQL. |
+| `missing-date-column` | With `table`: `time` on a chart or a `<bar-chart-grid>`, `sparkline` or `compare` on a `<score-card>`, or a `sparkline` column in the `format` of a `<data-table>`, on a table with no date column. The date column is the `date-column` of the component, else of the `<source-table>` or `<source-view>` of that name, else of `dateColumns`. A table the page does not declare is checked only with `dateColumns`. |
+| `markdown-placement`, `markdown-tag`, `markdown-link`, `markdown-size`, `markdown-values` | A [`<bi-markdown>`](components.md#text) inside a paragraph, a heading or a component; an element other than `<bi-value>` in its text (its text is shown as text, a `<script>` is not shown); a link to an address other than `https:`, `http:` or `mailto:` (shown as text); more than 20,000 characters; more than 100 `<bi-value>`. |
+
+| Warning | Case |
+|---|---|
+| `external-resource` | With `setup: 'sandbox'`: a `<script src>`, `<link href>`, `<img src>` or `<iframe src>` with an address, which the frame cannot load. |
+| `ignored-in-sandbox` | With `setup: 'sandbox'`: a `<url-state>`, which does nothing in a frame. The app keeps the selection in its address with `readUrlState` and `writeUrlState`. |
+| `period-ignored` | A `<period-filter>` in the page, and a component with `table` whose table has no date column (same rule as `missing-date-column`): the period does not filter it. |
+| `unknown-attribute` | An attribute the tag does not have, close to one it has (`group-by` for `by`, `granularty`): it is read by nobody. Any other attribute is accepted without a word (`onclick`, `x-data`, `hx-get`): the page may use it. |
+| `row-children` | A `<bi-row>` with fewer than two elements: a row of one is a column. |
+| `unknown-tag` | A custom element that is not a component. A page may define its own, so it is accepted and its attributes are not checked. The message names the closest component, in case it was a mistake. |
+| `no-component` | The document has no component at all. |
+| `markdown-table`, `markdown-image`, `markdown-entity`, `markdown-empty`, `markdown-values` | In a `<bi-markdown>`: a Markdown table or an image (shown as text, nothing loaded), a named entity the outputs do not read (`&copy;`: write the character), no text, more than 20 `<bi-value>`; `value-placement`: a `<bi-value>` alone in a block, outside a sentence. With `figures`, `markdown-figure`: a number typed by hand. |
+
+The rules come from the [manifest](generative-ai.md#the-system-prompt) of the library, so they follow each release. Which model, which prompt? [Evaluations](evals.md) measure how many dashboards of a model pass the validator.
+
+## The JSON form { #the-json-form }
+
+The same tags as JSON, one to one with the HTML, for what speaks JSON: the input or the result of a tool, a catalog of A2UI, a structured output. Exported by `bi-components-host.js`, and by `src/dashboard_json.js`, which runs in Node.
+
+``` js
+import { dashboardToHtml, dashboardFromHtml, validateDashboardJson, dashboardJsonSchema } from 'https://unytics.io/bi-components/dist/bi-components-host.js';
+
+dashboardToHtml([{ tag: 'bar-chart', measure: 'revenue', by: 'country', horizontal: true }]);
+// -> '<bar-chart measure="revenue" by="country" horizontal></bar-chart>'
+```
+
+A dashboard is a list of nodes, or `{ "dashboard": [nodes] }`. A node is a text, or an object: `tag`, its attributes, and the nodes it holds in `children`. An attribute is a text, a number, or `true` for an attribute written without a value; `false` and `null` leave it out. The key is `tag` and not `type`, since `<value-filter>` has an attribute named `type`.
+
+| Function | |
+|---|---|
+| `dashboardToHtml(json)` | The HTML, one element per line. Throws a `DashboardJsonError` whose `errors` are `{ path, message }`: `dashboard[1].children[0].measure: an attribute is a text, a number or true, not a list`. It checks the shape only: what the tags mean is the job of the validator. |
+| `dashboardFromHtml(html)` | The JSON of the HTML: integers as numbers, an attribute without a value as `true`, comments and blank text left out. `dashboardToHtml(dashboardFromHtml(html))` gives the same dashboard. |
+| `validateDashboardJson(json, options)` | [`validateDashboard`](#validatedashboardhtml-options) on its HTML, with the same options: `{ ok, errors, warnings, html }`, and each problem has the `path` of its node. A problem of shape is an error of code `json`. |
+| `dashboardJsonSchema(options)` | The JSON Schema (2020-12) of `{ "dashboard": [nodes] }`, written from the manifest: one definition per tag, with its attributes, the values of each enum and the attributes it requires, and the elements of the layout (`div`, `h2`, `p`...) with `class`. `{ descriptions: false }` leaves out the descriptions of the attributes: about 20 kB instead of 70, for the input of a tool whose model reads the [reference](generative-ai.md#the-system-prompt) in its prompt. |
+
+### In a tool { #json-instead-of-html }
+
+A tool takes JSON, and so do A2UI and structured outputs. The same dashboard as JSON:
+
+``` json
+{ "dashboard": [
+  { "tag": "div", "class": "grid grid-cols-2 gap-4", "children": [
+    { "tag": "score-card", "measure": "revenue", "compare": "year" },
+    { "tag": "bar-chart", "measure": "revenue", "by": "country", "horizontal": true }
+  ] }
+] }
+```
+
+Give the model `dashboardJsonSchema({ descriptions: false })` as the input of a tool, and the [reference](generative-ai.md#the-system-prompt) in its prompt. Check what it wrote with `validateDashboardJson`: each error has the path of its node (`dashboard[0].children[1]`), which the model finds more easily than a line. Show it with `embedDashboard(container, { json, resolveQuery })`. The [**Vercel AI SDK** example](../examples/code/ai-sdk.md) draws a dashboard as the result of a tool, in a React app: the tool `showDashboard` takes the JSON form.
+
+On **CopilotKit**, the same tool is a frontend tool that takes the HTML. Its handler answers the model with the errors, its render draws a dashboard that passed. `Dashboard` calls `embedDashboard`, as in the AI SDK example:
+
+``` tsx
+const check = (html) =>
+  validateDashboard(html, { setup: 'sandbox', capabilities });
+
+useFrontendTool({
+  name: 'show_dashboard',
+  description: 'Shows a dashboard. html: BI Components tags. Fix its errors.',
+  parameters: z.object({ html: z.string() }),
+  handler: async ({ html }) => {
+    const { ok, errors } = check(html);
+    if (ok) return 'Shown.';
+    return errors.map((e) => `line ${e.line}: ${e.message}`).join('\n');
+  },
+  render: ({ args, status }) =>
+    status === 'complete' && check(args.html).ok ? <Dashboard html={args.html} /> : null,
+});
+```
+
+An agent built on A2UI or json-render places components from a catalog instead: see [Generative UI catalogs](generative-ui-catalogs.md).
+
+---
+
+Page: Prompt, conversation loop, chat kit
 Address: https://unytics.io/bi-components/reference/generative-ai/
 
-# Generative AI: dashboards written by a model
+# Prompt, conversation loop and chat kit
 
-The guide: [Generative AI](../guides/generative-ai.md). This page holds the detail.
+What a model is told, the loop that checks what it writes, and the chat kit, in JavaScript. The guide: [Generative AI](../guides/generative-ai.md). The same in Python: [MCP server, agent and chat](python/conversation.md).
 
 Language models are good at writing HTML. BI Components turn that into dashboards: the model writes a short page with a few of the 27 tags, and your application displays it in the [sandbox](../guides/model-in-your-app.md), on real data, with the rights of the person looking at it.
 
@@ -8251,6 +8261,8 @@ import { MANIFEST, componentsReference } from 'bi-components/manifest';
 const reference = componentsReference(MANIFEST, { capabilities, setup: 'sandbox' });
 ```
 
+`componentsReference(manifest = MANIFEST, { version, capabilities, setup, outputs = true })` writes the text of `components-reference.txt`. `MANIFEST` is the data of `bi-components.manifest.json`: every tag, its attributes, their types and values. Both from `bi-components/manifest` (`src/manifest.js`).
+
 For an engine of named measures, it leaves out `table`, `where`, `date-column`, `bins`, the sources, `<tables-list>` and `<table-columns>`: about 2,400 characters. With `setup: 'sandbox'`, it leaves out what a sandboxed frame refuses or ignores: the sources, `where` and `<url-state>` (the app keeps the selection in its address). In Python: `engine.reference(setup="sandbox")`. The conversation loop, the MCP server and the evaluations do it for you.
 
 The reference also teaches the [output tags](../guides/outputs.md), so a model asked for "this every Monday by email and in Teams" writes them: the content first, with ids; one output tag per channel after it, with `include` and `for`; no figure in a subject or a title (`{period}` instead), since a render freezes the filters at their defaults. The validator answers with what each channel simplifies or refuses, with an `output` key, and the four output cases of the [evaluations](evals.md) score it. A host that sends nothing leaves the group out: `componentsReference(MANIFEST, { outputs: false })`, `engine.reference(outputs=False)`.
@@ -8263,7 +8275,7 @@ Things that work well in practice:
 
 ## The conversation loop
 
-A question goes to your model, the model writes a dashboard, the validator checks it, the problems go back to the model, and only a dashboard that passes is shown. The library does this loop for you: `createConversation` in JavaScript, [`Conversation`](#in-python) in Python, [`conversation`](#in-streamlit) in Streamlit. The model call stays yours: no provider is built in.
+A question goes to your model, the model writes a dashboard, the validator checks it, the problems go back to the model, and only a dashboard that passes is shown. The library does this loop for you: `createConversation`, exported by `bi-components-host.js` and by `bi-components/conversation` (`src/conversation.js`, which runs in Node). The model call stays yours: no provider is built in. In Python, the loop of a model that calls tools is [`Agent`](python/conversation.md#agent), and that of a model without tools [`HtmlPrompt`](python/conversation.md#html-prompt); in Streamlit, [`visual` and `dashboard`](python/streamlit.md#visual) show its parts.
 
 ``` js
 import { createConversation, embedDashboard } from 'https://unytics.io/bi-components/dist/bi-components-host.js';
@@ -8291,7 +8303,7 @@ async function model({ system, messages }) {
 
 1. Sends the **system prompt** and the conversation to `model`. The prompt has three parts: short instructions, the [reference of the tags](#the-system-prompt) without what the frame and your engine refuse, and your data dictionary.
 2. Takes the **HTML block** of the answer: the last ` ```html ` block, or the answer itself when it is only HTML. The text around it is the `reply`.
-3. **Validates** it with [`validateDashboard`](#check-before-you-show), with your names and `setup: 'sandbox'`. An unknown tag or attribute is a problem too: a model has none of its own.
+3. **Validates** it with [`validateDashboard`](validate.md#validatedashboardhtml-options), with your names and `setup: 'sandbox'`. An unknown tag or attribute is a problem too: a model has none of its own.
 4. When there are problems, sends them back as the next message, and goes back to 1. **Two corrections** at most (`maxCorrections`).
 5. Returns the last answer:
 
@@ -8329,13 +8341,22 @@ const fixed = await conversation.ask(correctionMessage(shown));
 | `instructions` | Replace the instructions of the prompt, to describe your own look: a CSS framework the frame loads, your classes. The reference of the tags and the dictionary are kept. |
 | `system` | Replace the whole system prompt. |
 | `maxCorrections` | 2. |
-| `strictWarnings` | The warnings treated as problems: `['unknown-tag', 'unknown-attribute']`. |
+| `setup` | What the validator checks: `'sandbox'` by default, the dashboard runs in `embedDashboard`. The reference in the prompt leaves out what that frame refuses or ignores. |
+| `strictWarnings` | The warnings treated as problems: `MODEL_WARNINGS`, `['unknown-tag', 'unknown-attribute', 'markdown-figure']`. |
 | `validate` | Another validator: `(html) => ({ errors, warnings })`. |
 | `onEvent` | The events of the loop, below. |
 | `id` | Names the conversation in the events. |
 | `history` | A stored conversation to go on from. |
 
-`systemPrompt`, `dictionaryText`, `extractHtml` and `correctionMessage` are exported too, to build your own loop from the same parts.
+The parts of the loop are exported too, to build your own from them:
+
+| Export | |
+|---|---|
+| `systemPrompt({ instructions, reference, dictionary })` | The system prompt: the instructions (`DEFAULT_INSTRUCTIONS`), the reference of the tags (`componentsReference(MANIFEST)` by default) and the dictionary, as text. |
+| `dictionaryText({ measures, capabilities, dictionary })` | The data dictionary as text, from one of the three. |
+| `extractHtml(text)` | `{ html, reply }`: the last `` ```html `` block of an answer (or the answer itself when it is only HTML), and the text around it. `html` is `null` when there is none. |
+| `correctionMessage(problems)` | The message that sends problems back: validator problems (`{ line, message }`) or texts (a refused query, a runtime error). |
+| `DEFAULT_INSTRUCTIONS`, `MODEL_WARNINGS` | The instructions of the prompt, and the warnings that are mistakes when a model writes the page. From `bi-components/conversation` only. |
 
 ### Events
 
@@ -8351,118 +8372,28 @@ With `onEvent`, as for [embedDashboard](evals.md#observability):
 
 With the `query` events of the dashboard that shows the answer, an `answer` is what an [evaluation case](evals.md#from-a-logged-question-to-an-evaluation-case) needs.
 
-### In Python
+## The chat kit: `createChat` { #createchat }
 
-In Python, the loop is the one of an MCP server: the model calls tools, `query_data` to read figures, `show_dashboard` to draw them frozen, `save_artifact` to keep a live dashboard, and reads their refusals to correct itself, as in Claude. The package has both: the tools (`create_mcp_server` of [`bi_components.mcp`](python/conversation.md#mcp)) and the loop ([`Agent`](python/conversation.md#agent) of `bi_components.agent`), which calls them for the model of your choice, through the in-memory client of FastMCP:
-
-``` python
-from bi_components.agent import Agent
-from bi_components.mcp import create_mcp_server
-
-def ask(*, system, messages, tools):
-    # messages: {"role": "user" | "assistant" | "tool", ...}; tools: name, description, input_schema, as tools/list gives them
-    reply = my_client.complete(system=system, messages=messages, tools=tools)   # your provider
-    return {"text": reply.text, "tool_calls": [{"id": ..., "name": ..., "arguments": {...}}]}
-
-agent = Agent(ask, create_mcp_server(engine, rights=lambda: None))   # rights: those of the user; None, every row
-turn = agent.turn_sync([*history, {"role": "user", "content": "Revenue by country"}])
-# turn.parts: texts, tool calls, visuals (frozen HTML), artifacts (live HTML); turn.history: for the next question
-```
-
-The playground of the [example server](https://github.com/unytics/bi-components/tree/main/docs/examples/server) runs this loop (`agent.py` adds its viewer and its engine), and so does the [chat kit](../guides/chat-kit.md), served by `python -m bi_components chat`.
-
-The package gives the parts of a loop of your own, for a model that writes its HTML in its text, without tools: [`HtmlPrompt`](python/conversation.md#html-prompt) of `bi_components.prompt` (`HtmlPrompt.for_engine(engine).system()`, then `extract(reply)` and `correction(problems)`), and the validator, [`Artifact(html=html).validate(engine)`](python/artifacts.md#check-a-dashboard-before-you-show-it), in Python: nothing else to install. (The loop with tools, above, tells its model the instructions of the MCP server.) The validator also checks each query of the dashboard as the engine of the file of measures would: a sort on a measure the chart does not ask for, a `limit` above the maximum, an attribute without its dimension.
-
-### In Streamlit
-
-``` python
-from bi_components.streamlit import dashboard, visual
-
-answer = agent.turn_sync([*history, {"role": "user", "content": question}]).to_dict()   # the Agent above
-for part in answer["parts"]:
-    if part["type"] == "text":
-        st.markdown(part["text"])
-    elif part["type"] == "visual":          # show_dashboard: frozen figures, a frame of its own
-        visual(part["html"], title=part["title"], key=f"visual-{number}")
-    elif part["type"] == "artifact":        # save_artifact: a live dashboard, asked with the rights of the viewer
-        dashboard(part["html"], engine=engine, rights=rights, key=f"artifact-{part['id']}")
-```
-
-`visual` shows the HTML `show_dashboard` returned in a sandboxed frame of its own, with the look of the playground (`chat.css`): its figures are written in it, and it asks nothing. A dashboard saved with `save_artifact` is a [`dashboard`](python/streamlit.md#streamlit), whose queries `engine` answers with `rights`, those of the viewer. The [Streamlit example](https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit) is this conversation, with the tools and the loop of the example server, imported, and a toy model that needs no key.
-
-### In a chat you do not build
-
-In an assistant such as Claude or ChatGPT, the loop is the conversation itself: an MCP server gives the model a tool that checks and shows the dashboard. See [MCP server](mcp-server.md). In [Open WebUI](../examples/code/open-webui.md), the open-source chat interface you host, with the model of your choice, a tool server does the same, in Python: its tool checks the dashboard with `Artifact.validate`, and its answer is the page Open WebUI shows in the conversation.
-
-Store the HTML of a dashboard, a few kilobytes, to show it again later or to another person: it runs with *their* rights.
-
-## Check before you show
-
-Some mistakes of a model show nothing at all: a tag that does not exist (`<scatter-plot>`, for `<scatter-chart>`), a self-closed tag (`<bar-chart ... />`, which swallows the rest of the page), an attribute that does not exist (`group-by`). `validateDashboard` reads the HTML and finds them before anyone sees the dashboard. Each problem says where, what and how to fix it.
+`bi-components/chat` (`dist/bi-components-chat.js`, next to `bi-components-host.js`, with `chat.css`) is a starting point for a conversational app, to copy and adapt: a thread, a composer, the calls of the model folded under each answer, its visuals each in a sealed frame ([`mountVisual`](embed-dashboard.md#mountvisualelement-part-options)), and a panel for the dashboards it saves ([`mountArtifactPanel`](embed-dashboard.md#mountartifactpanelelement-settings)). It renders the [parts](python/conversation.md#agent) of `bi_components.agent`, as they stream. The guide: [A conversational app](../guides/chat-kit.md).
 
 ``` js
-import { validateDashboard } from 'https://unytics.io/bi-components/dist/bi-components-host.js';
+import { createChat } from 'bi-components/chat';
 
-const dictionary = { measures: ['revenue', 'orders'], dimensions: ['country', 'channel'], attributes: [] };
-const { errors, warnings } = validateDashboard(html, { setup: 'sandbox', dictionary });
-// The model has no elements or attributes of its own: for it, these are mistakes
-const problems = [...errors, ...warnings.filter((warning) => ['unknown-tag', 'unknown-attribute'].includes(warning.code))];
-const report = problems.map((problem) => `line ${problem.line}: ${problem.message}`).join('\n');   // for the model
+const chat = createChat(document.getElementById('chat'), { api: '/api', newChatButton: true });
 ```
 
-An unknown element (`<my-widget>`) and an attribute that looks like one of the component (`group-by`) are warnings, since a page may have its own; the conversation loop treats both as problems. With `dictionary` (a [file of measures](../guides/measures-and-sql.md#the-validator) gives it), an unknown measure is an error, with the names it knows and its synonyms: `measure="turnover"` gets `Did you mean "revenue"?`. With `setup: 'sandbox'`, so is what a sandboxed frame refuses. The validator reads text and runs nothing: your application still checks every query. Every code and option: [JavaScript API](window-dashboard.md#validatedashboardhtml-options).
+| Setting | |
+|---|---|
+| `api` | The address of the endpoints: `POST <api>/ask` (`{ question, history }`, answered with the events of `Agent.stream` or JSON) and `POST <api>/queries`, one per query of the panel. `python -m bi_components chat` serves both. |
+| `ask(request, { onEvent, signal })`, `resolveQuery(spec)` | Or your own: `onEvent(event)` for each event as it streams, `signal` aborts it (the Stop button). `readAnswer(response, onEvent)` reads an answer of either kind. |
+| `body()` | What goes with each question and each query (who is looking, the engine...). |
+| `conversation` | The one shown first, `{ id, title, messages, history }`; a new one by default. |
+| `visual`, `dashboard`, `state(artifact, current)` | The options of `mountVisual`; those of the `embedDashboard` of the panel; the state a dashboard opens with. |
+| `texts`, `status`, `note`, `connected` | The words of the interface; the line of the composer and the line under it (HTML); the dot of the status in green. |
+| `newChatButton` | `true` for a **New chat** button (+) in the composer, for a page with no list of conversations of its own. |
+| `onSubmit(question)`, `onNewChat()`, `onRetry(message)`, `onAnswer(conversation)`, `onWide(wide)`, `onOpen(conversation)` | Your hooks; `onSubmit` returns `false` to keep the question. |
 
-On a server, or in a test, the same check is a command. It exits with 1 when the dashboard has an error:
-
-``` bash
-npx bi-components validate dashboard.html --setup sandbox --dictionary dictionary.json
-npx bi-components validate dashboard.html --setup sandbox --measures measures.json   # a file of measures, in JSON
-```
-
-``` text
-dashboard.html:12  error  missing-attribute  <bar-chart> needs one of these attributes: measure, measures. "metric" is not "measure". As in <bar-chart measure="revenue" by="region" breakdown-by="channel" stacked sort-by="revenue desc" limit="10"></bar-chart>
-```
-
-Which model, which prompt? [Evaluations](evals.md) measure it on a set of questions: how many dashboards pass the validator, how many send the queries a right answer sends, and what the prompt costs.
-
-## JSON instead of HTML
-
-A tool takes JSON, and so do A2UI and structured outputs. The same dashboard has a JSON form, one to one with the HTML:
-
-``` json
-{ "dashboard": [
-  { "tag": "div", "class": "grid grid-cols-2 gap-4", "children": [
-    { "tag": "score-card", "measure": "revenue", "compare": "year" },
-    { "tag": "bar-chart", "measure": "revenue", "by": "country", "horizontal": true }
-  ] }
-] }
-```
-
-Give the model `dashboardJsonSchema({ descriptions: false })` as the input of a tool, and the [reference](#the-system-prompt) in its prompt. Check what it wrote with `validateDashboardJson`: each error has the path of its node (`dashboard[0].children[1]`), which the model finds more easily than a line. Show it with `embedDashboard(container, { json, resolveQuery })`. See the [JavaScript API](window-dashboard.md#the-json-form).
-
-The [**Vercel AI SDK** example](../examples/code/ai-sdk.md) draws a dashboard as the result of a tool, in a React app: the tool `showDashboard` takes the JSON form; the page draws the input of each call that passed the validator.
-
-On **CopilotKit**, the same tool is a frontend tool that takes the HTML. Its handler answers the model with the errors, its render draws a dashboard that passed. `validateDashboard` comes from `bi-components/validate`, and `Dashboard` calls `embedDashboard`, as in the AI SDK example:
-
-``` tsx
-const check = (html) =>
-  validateDashboard(html, { setup: 'sandbox', capabilities });
-
-useFrontendTool({
-  name: 'show_dashboard',
-  description: 'Shows a dashboard. html: BI Components tags. Fix its errors.',
-  parameters: z.object({ html: z.string() }),
-  handler: async ({ html }) => {
-    const { ok, errors } = check(html);
-    if (ok) return 'Shown.';
-    return errors.map((e) => `line ${e.line}: ${e.message}`).join('\n');
-  },
-  render: ({ args, status }) =>
-    status === 'complete' && check(args.html).ok ? <Dashboard html={args.html} /> : null,
-});
-```
-
-An agent built on A2UI or json-render places components from a catalog instead: BI Components ships one for each, `bi-components/a2ui` and `bi-components/json-render`, with your measures in their instructions and the validator on what the agent wrote. `bi-components/markdoc` gives the tags as Markdoc tags, for an agent or a site that writes Markdoc. See [A2UI, json-render and Markdoc catalogs](generative-ui-catalogs.md), and [the same conversation in the three formats](../examples/generative-ui/README.md).
+It returns the chat: `root`, `main`, `header`, `title`, `thread`, `composer`, `panel`, `conversation`, and `open(conversation)`, `send(question)`, `showArtifact(id, version)`, `setTheme(mode)`, `toast(text)`, `render()`, `destroy()`. Its other exports (`icon`, `escapeHtml`, `textHtml`...) may change.
 
 ## Named measures, or SQL expressions
 
@@ -8473,6 +8404,10 @@ A generated dashboard runs with the rights of its **viewer**, not of its author:
 ## Want this on your data?
 
 The playground runs on sample data. Setting it up in a company means plugging your measures (a semantic layer, [dbt metrics](semantic-layers.md#metricflow), or plain SQL views) behind the Host, and connecting the model of your choice. [Contact me on LinkedIn](https://www.linkedin.com/in/paul-marcombes) or [open an issue](https://github.com/unytics/bi-components/issues).
+
+## Former sections of this page { #moved }
+
+[In Python](python/conversation.md#agent){ #in-python .moved }, [In Streamlit](python/streamlit.md#visual){ #in-streamlit .moved }, [In a chat you do not build](mcp-server.md){ #in-a-chat-you-do-not-build .moved }, [Check before you show](validate.md#validatedashboardhtml-options){ #check-before-you-show .moved }, [JSON instead of HTML](validate.md#json-instead-of-html){ #json-instead-of-html .moved }.
 
 ---
 
@@ -8977,7 +8912,7 @@ if (!result.ok) {
 }
 ```
 
-`validateA2ui` reads the surfaces of the messages (`createSurface`, `updateComponents`, `deleteSurface`), turns each one into the [JSON form](window-dashboard.md#the-json-form) of the tags and runs the validator on it. Each problem names the component the agent wrote, in the words of the catalog:
+`validateA2ui` reads the surfaces of the messages (`createSurface`, `updateComponents`, `deleteSurface`), turns each one into the [JSON form](validate.md#the-json-form) of the tags and runs the validator on it. Each problem names the component the agent wrote, in the words of the catalog:
 
 ``` text
 The components have problems. Fix them and send the components again:
@@ -9136,7 +9071,7 @@ const result = validateMarkdoc(source, { measures, setup: 'page' });
 // result.errors: [{ code, line, tag, message }], the line in the Markdoc text
 ```
 
-Markdoc checks the attributes first, with the types and choices of the manifest: an attribute no tag has, a wrong type, a value that is not a choice, a missing `measure`. Then the [validator](generative-ai.md#check-before-you-show) of the library reads the HTML: a measure not in your dictionary, what a sandbox refuses. Each problem has its line in the Markdoc text. This page:
+Markdoc checks the attributes first, with the types and choices of the manifest: an attribute no tag has, a wrong type, a value that is not a choice, a missing `measure`. Then the [validator](validate.md#validatedashboardhtml-options) of the library reads the HTML: a measure not in your dictionary, what a sandbox refuses. Each problem has its line in the Markdoc text. This page:
 
 ``` markdown
 # Sales
@@ -9156,7 +9091,7 @@ line 7: Invalid attribute: 'group-by'. Did you mean 'by'?
 line 7: Attribute 'horizontal' must be type of 'Boolean'
 ```
 
-`setup`, `capabilities` and `dictionary` are those of [`validateDashboard`](window-dashboard.md#validatedashboardhtml-options); `measures` is the JSON of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures), as for the catalogs. Give `config` when yours has tags of its own.
+`setup`, `capabilities` and `dictionary` are those of [`validateDashboard`](validate.md#validatedashboardhtml-options); `measures` is the JSON of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures), as for the catalogs. Give `config` when yours has tags of its own.
 
 The config is written from the [manifest](generative-ai.md#the-system-prompt), as the catalogs are. `bi-components/markdoc/schema.json` is the same schema as JSON, without functions, for an editor or a tool in another language.
 
@@ -9483,6 +9418,7 @@ Every path that reads data takes `rights`, a required keyword: `engine.answer`, 
 | `QueryError`, `BIComponentsError` | [Errors](errors.md) |
 | `Rights` | [Rights](#rights) |
 | `static_dir` | [Below](#static-dir) |
+| `__version__` | The version of the package (`"1.18.0"`), the version of the JavaScript library it carries; `"0.0.0"` when it is not installed. |
 
 ## Serve the library from your server { #static-dir }
 
@@ -9783,7 +9719,7 @@ Three row limits, each in its place: `sanitize_spec(max_limit=...)` (and `max_li
 
 Other arguments of `sanitize_spec`: `comparisons` (the values of `compare` you know), `time_column` (the name of the time column of a time series, `"date"`), `values_measure` (a measure to add when a filter asks for the values of a dimension), and `sanitize_params`, a function that gets the [`param-*` attributes](../query-contract.md#your-own-parameters) and returns those to keep. Without it they are dropped.
 
-`answer` also answers `{"mode": "capabilities"}` with `capabilities()`, what your engine accepts, built by `bi_components.contract.build_capabilities(modes=[...], comparisons=[...], dictionary=...)`: see [The contract](../query-contract.md#capabilities). The JSON Schemas of the contract are in the package: `Engine.schema("query-spec")`, `Engine.schema("answer")` and `Engine.schema("answers")`.
+`answer` also answers `{"mode": "capabilities"}` with `capabilities()`, what your engine accepts, built by `bi_components.contract.build_capabilities(modes=[...], comparisons=[...], dictionary=..., tables=..., params=...)`, which checks the shape and adds `contract`, the version of the contract (`CONTRACT`, `"1"`): see [The contract](../query-contract.md#capabilities). `bi_components.comparisons` has the four comparison methods of the library, `COMPARISON_METHODS` (each with its label), and `comparison_range(method, (start, end))`, the period a period compares with: see [Comparison methods](../query-contract.md#comparison-methods). The JSON Schemas of the contract are in the package: `Engine.schema("query-spec")`, `Engine.schema("answer")` and `Engine.schema("answers")`.
 
 The parts of these functions are public in their modules: `sanitize_spec` and `restrict_filters` in `bi_components.spec`; `compile_sql`, `check_table_spec(spec, tables=None)` and `check_expression(expression, columns=None)` in `bi_components.sql`. Without `tables` or `columns`, the two `check_*` check only the shape of the query or the words of the expression; with them, the names too.
 
@@ -9872,7 +9808,7 @@ it prints:
 
 It returns `{"ok", "errors", "warnings"}`, each problem a dict with `code`, `line`, `tag`, `attribute` and `message`. It runs in Python, with the standard library: no Node.js, no JavaScript engine.
 
-It says what [`validateDashboard`](../generative-ai.md#check-before-you-show) says in JavaScript: the same rules, the same codes, the same messages. The rules of each tag and attribute come from the manifest of the components, which the package carries, and the test cases are shared ([`tests/fixtures/validate_dashboard.json`](https://github.com/unytics/bi-components/blob/main/tests/fixtures/validate_dashboard.json)). Then, because it runs next to the engine, it checks each query the dashboard sends as the page loads, as the server would:
+It says what [`validateDashboard`](../validate.md#validatedashboardhtml-options) says in JavaScript: the same rules, the same codes, the same messages. The rules of each tag and attribute come from the manifest of the components, which the package carries, and the test cases are shared ([`tests/fixtures/validate_dashboard.json`](https://github.com/unytics/bi-components/blob/main/tests/fixtures/validate_dashboard.json)). Then, because it runs next to the engine, it checks each query the dashboard sends as the page loads, as the server would:
 
 | What | Checked with | The problem |
 |---|---|---|
@@ -10174,32 +10110,41 @@ class Plan:
     def render(self, answers, *, outputs=None, link=None, link_hosts=None, allow_errors=False,
                today=None, timezone=None, lang=None, now=None) -> RenderResult
 class RenderResult:
-    ok: bool; files: list[File]; report: dict
+    ok: bool; files: list[File]; report: dict; outputs: dict
     query_errors: dict[str, Exception]  # Artifact.render: each failed query, for the host
     email, teams, slack, google_chat, messages  # by name
+    def file(self, name) -> File
     def write(self, folder) -> list[Path]
     def send(self, deliveries) -> list[DeliveryResult]
+Query(key, spec, components)
 ```
 
 ``` python
 plan = Artifact(html=html).plan(today="2026-12-14", timezone="Europe/Paris")
-result = plan.render(plan.answers(engine, rights=rights))
+answers = plan.answers(engine, rights=rights)   # or plan.answers_from(run), or plan.answers_from_results({key: result}, errors={key: message})
+result = plan.render(answers, link="https://example.com/dashboards/sales")
+smtp.send_message(result.email.to_mime(sender="reports@example.com", to=["team@example.com"]))
+requests.post(teams_workflow_url, json=result.teams.payload)
 ```
 
 <div class="py-sig" markdown>
 
 | | |
 |---|---|
-| `artifact.plan(*, outputs=None, today=None, timezone=None)` | A `Plan`: the queries of the outputs (all, or those named in `outputs`) and the frozen selection. |
-| `plan.answers(engine, *, rights)` | The answers file. `plan.answers_from(run)`: from your function `run(spec)`; `plan.answers_from_results(results, errors=...)`: from your own results by key. A query that fails is written "Query failed" (what the outputs show); the exception goes to the log. |
-| `plan.render(answers, *, outputs=None, ...)` | `RenderResult`: `ok`, `files`, `report`, `messages`, and `email`, `teams`, `slack`, `google_chat` by name; `send(deliveries)`. |
+| `artifact.plan(*, outputs=None, today=None, timezone=None)` | A `Plan` (the outputs named in `outputs`, or all): `as_of`, `timezone`, `state` (the selection frozen at its defaults), `queries` (each a `Query(key, spec, components)`, the [key](../outputs.md#the-answers-file) of its spec and the ids of the components that ask it), `outputs`. |
+| `plan.answers(engine, *, rights, frozen_by=None, computed_at=None)` | The [answers file](../outputs.md#the-answers-file), each query answered by `engine.query(spec, rights=rights)`. `plan.answers_from(run)`: from your function `run(spec) -> {"rows", "meta"}`, which applies the rights itself; `plan.answers_from_results(results, errors=...)`: from your own results by key, and your own `errors` by key (messages a reader may see). A query that fails is written "Query failed" (what the outputs show); the exception goes to the log (logger `bi_components`). |
+| `plan.render(answers, *, outputs=None, link=None, link_hosts=None, allow_errors=False, today=None, timezone=None, lang=None, now=None)` | The `RenderResult`, with the options of [`bi-components render`](../cli.md#render). |
+| `RenderResult` | `ok`, `files` (each a `File(name, type, data)`), `report` (the verdicts of each output), `outputs` and `messages`; `email`, `teams`, `slack`, `google_chat`, the output of that kind or `None`; `file(name)`; `write(folder)` writes every file; `send(deliveries)` sends them ([channels](#channels)). |
 | `artifact.render(engine, *, rights, outputs=None, ...)` | Plan, answer with the engine and `rights` (those of whoever the output is for; see [Rights](index.md#rights)), and render. The outputs say "Query failed"; `result.query_errors` gives the host each exception, by query key. `artifact.outputs` lists the outputs a dashboard declares. |
-| `result.email` | `to_mime(...)` (an `EmailMessage` for `smtplib`), `to_eml(...)`, `to_graph_message(...)` (Microsoft Graph `sendMail`). |
-| `python -m bi_components render` | The command line of `bi-components render`, with the same arguments. |
+| `EmailOutput` | `result.email`: `name`, `subject`, `preheader`, `html`, `text`, `images`, `attachments`, `eml`; `to_mime(sender=, to=, cc=, reply_to=)` (an `email.message.EmailMessage` for `smtplib`), `to_eml(...)` (its bytes, with those addresses), `to_graph_message(to=, cc=, save_to_sent_items=True)` (the JSON of Microsoft Graph `sendMail`). |
+| `CardOutput` | `result.teams`, `slack`, `google_chat`: `name`, `kind`, `card`, `payload` (what to post), `size`; `to_json()`. |
+| `XlsxOutput`, `PngOutput` | `name`, `filename`, `data` (the bytes of the workbook), `sheets`; `name`, `images`. |
+| `Image`, `Attachment` | The values of an output: `Image(filename, data, alt, width, height, content_id)` (an image of an email carries its `content_id`); `Attachment(filename, type, data)`. |
+| `python -m bi_components render` | The [command line](../cli.md#python-render) of `bi-components render`, with the same arguments. |
 
 </div>
 
-The render runs a small renderer: a wheel of your platform (Linux x64 and arm64, macOS, Windows) carries it as one executable, so there is no Node to install; the pure wheel uses the system's `node` (18 or later), and `BIC_RENDER_BIN` names one of your own. Each call starts it and waits for it to exit. Every argument, every class: [Outputs, Python](../outputs.md#python). An example host: [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py).
+The render runs a small renderer: a wheel of your platform (Linux x64 and arm64, macOS, Windows) carries it as one executable, so there is no Node to install; the pure wheel uses the system's `node` (18 or later), and `BIC_RENDER_BIN` names one of your own. Each call starts it and waits for it to exit. The tags, the verdict of each channel and the limits: [Outputs](../outputs.md). An example host: [`render.py`](https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py).
 
 ## Send them: channels { #channels }
 
@@ -10330,6 +10275,14 @@ create_mcp_server(engine, *, rights, author=..., results=None, result_secret=Non
                   artifacts=None, artifact_url=None, skills=None, script=None, context="",
                   limits=None, tools=None, clock=None, name=..., version=..., instructions=...,
                   **server_options) -> FastMCP
+@dataclass(frozen=True)
+class ToolLimits(Limits):
+    max_html: int = 200_000; max_shown: int = 120_000; max_state_bytes: int = 100_000; extract_rows: int = 20
+caller_instructions(server) -> str | None
+TOOLS: tuple[str, ...]          # bi_components_reference, query_data, show_dashboard, run_queries, save_artifact
+SKILL_TOOLS: tuple[str, ...]    # get_skill, save_skill
+INSTRUCTIONS: str
+TOOL_WARNINGS: tuple[str, ...]
 ```
 
 ``` bash
@@ -10372,13 +10325,15 @@ app = mcp.http_app(path="/mcp", stateless_http=True, json_response=True)   # uvi
 | `artifacts`, `artifact_url` | Where `save_artifact` saves: an [`ArtifactStore`](artifacts.md#artifactstore), or a function `save(artifact)` (an `Artifact` with its `title`, `author`, and `id` for a new version) that returns what it saved (`id`, `version`) and raises `ValueError` to refuse (a review, a pull request); `artifact_url(saved)`, the address the tool gives. Without `artifacts`, no `save_artifact`. |
 | `script` | The address of `bi-components-host.js` the interface loads: jsDelivr at the version of the package by default, or your server's ([`static_dir()`](index.md#static-dir)). |
 | `context` | What the model is told of the data, at the end of the reference. |
-| `limits` | `ToolLimits`: the `Limits` of `engine.answer` (`max_rows` also bounds a result of `query_data`), `max_html` (200,000), `max_shown` (120,000), `max_state_bytes` (100,000), `extract_rows` (20). |
+| `limits` | `ToolLimits`: the [`Limits`](engines.md#limits) of `engine.answer` (`max_rows` also bounds a result of `query_data`), and those of the tools: `max_html` (200,000), the characters of the HTML given to `show_dashboard` and `save_artifact`; `max_shown` (120,000), the characters of a result of `show_dashboard` (Claude shows no widget whose result is more than about 150,000); `max_state_bytes` (100,000), the characters of one result of `query_data` written in a dashboard; `extract_rows` (20), the rows of a result the model reads. |
 | Errors | A `QueryError` of the engine is told to the model (a refusal it can correct); any other exception is logged (logger `bi_components`) and the model reads "the engine could not answer this query". |
 | `tools` | The tools to register, among `TOOLS`: all by default. Leave one out to write your own under its name. |
 | `clock()` | The time a result of `query_data` is computed at (`computed_at`, `2026-12-13T09:30:00Z`): now by default; your own for fixed times (tests, recordings). |
-| `name`, `version`, `instructions`, and the rest | Given to `FastMCP` (`website_url`, `icons`, `auth`...). |
+| `name`, `version`, `instructions`, and the rest | Given to `FastMCP` (`website_url`, `icons`, `auth`...). `instructions` is `INSTRUCTIONS` by default, followed by the skills when there are some. |
 
 </div>
+
+The names of the module: `TOOLS`, the five tools `tools` chooses from; `SKILL_TOOLS`, the two that `skills` adds; `INSTRUCTIONS`, what the model is told by default; `TOOL_WARNINGS`, the warnings of the validator for which `show_dashboard` and `save_artifact` refuse a dashboard (`MODEL_WARNINGS` of [`bi_components.prompt`](#html-prompt), with `external-resource` and `no-component`); [`caller_instructions(server)`](skills.md#skills), the instructions with the skills of whoever calls.
 
 The server is a `FastMCP`: mount `http_app` in FastAPI, or open it with the in-memory `fastmcp.Client`, as the playground does. FastMCP runs each tool in a thread, so the engine never blocks the event loop. The [example server](https://github.com/unytics/bi-components/blob/main/docs/examples/server/tools.py) wires it on its engine, stores and identity. `import bi_components` needs no FastMCP; `import bi_components.mcp` without it says what to install.
 
@@ -10476,6 +10431,11 @@ class Turn:
     def to_dict(self) -> dict
     @staticmethod
     def check_history(history, *, max_messages=200, max_bytes=2_000_000) -> list[dict]
+# The parts, typed dicts: what turn.parts holds
+TextPart(type="text", text); ThinkingPart(type="thinking", text)
+ToolPart(type="tool", name, input, output, error); VisualPart(type="visual", title, html, version)
+ArtifactPart(type="artifact", id, version, title, html, url)
+Part = TextPart | ThinkingPart | ToolPart | VisualPart | ArtifactPart
 ```
 
 ```python
@@ -10529,7 +10489,7 @@ async def events():
 return StreamingResponse(events(), media_type="text/event-stream", headers=STREAM_HEADERS)
 ```
 
-**The parts** are the contract between the loop and any interface: the [chat kit](../../guides/chat-kit.md), the playground, or your own chat.
+**The parts** are the contract between the loop and any interface: the [chat kit](../generative-ai.md#createchat), the playground, or your own chat. Each is a typed dict of the module (`TextPart`, `ThinkingPart`, `ToolPart`, `VisualPart`, `ArtifactPart`; `Part` is any of them), a plain `dict` at run time.
 
 <div class="py-api" markdown>
 
@@ -10576,19 +10536,7 @@ app = create_chat_app(MeasuresEngine("measures.yaml", connection), ask,
 
 `create_chat_app` is the ASGI app (`rights(request)`: the rights of whoever sent the Starlette `request`, read at each request, by its session or token; `rights=lambda request: None` reads every row; the engine runs in a thread, never in the event loop): `GET /`, the library under `static/` (`static_dir()`), `POST api/ask`, `POST api/queries` and `GET api/artifacts/{id}`. `artifacts` is the `ArtifactStore` where the model saves dashboards; `None` (the default) saves nothing, as in `create_mcp_server`: the model has no `save_artifact` tool and `api/artifacts` answers 404. `skills`: see [Skills](skills.md); its `personal(request)` gives the store of whoever sent the request.
 
-`python -m bi_components chat` serves the kit on your data, with Starlette: `pip install "bi-components[chat]"` (FastMCP, DuckDB, PyYAML). A starting point, to copy and adapt ([`chat.py`](https://github.com/unytics/bi-components/blob/main/python/src/bi_components/chat.py)).
-
-<div class="py-api" markdown>
-
-| Option | |
-|---|---|
-| `--model module:function` | The model, as [above](#agent). Without it, the page says no model is connected. |
-| `--measures file.yaml`, `--data [table=]file.csv` | The measures engine on DuckDB, with the files as tables (CSV, Parquet, JSON). Without `--measures`, the measures are guessed from the columns. |
-| `--engine module:attribute` | An engine of yours, or a function that returns one, instead. |
-| `--artifacts folder` | Where the dashboards the model saves are kept: a temporary folder by default. |
-| `--context`, `--title`, `--host`, `--port` | What the model is told of the data, the title of the page, where it listens (127.0.0.1:8000). |
-
-</div>
+[`python -m bi_components chat`](../cli.md#python-chat) serves the kit on your data, with Starlette: `pip install "bi-components[chat]"` (FastMCP, DuckDB, PyYAML). A starting point, to copy and adapt ([`chat.py`](https://github.com/unytics/bi-components/blob/main/python/src/bi_components/chat.py)).
 
 ## A model without tools { #html-prompt }
 A model that answers with one block of HTML in its text, and calls no tool, gets its prompt from `HtmlPrompt` of `bi_components.prompt`: the instructions, the tags the engine accepts and its names. Its answer is read and corrected with the same object:
@@ -10687,7 +10635,7 @@ Address: https://unytics.io/bi-components/reference/python/skills/
 `bi_components.skills`: markdown documents that teach the model a kind of analysis, and their certified and personal stores. Guide: [A conversational app](../../guides/chat-kit.md). The other pages of the [Python library](index.md): its layers, its objects and the [rights](index.md#rights) every path takes.
 
 ## Skills and their stores { #skills }
-A skill is a markdown document that teaches the model a specific kind of analysis, as the [Agent Skills](https://agentskills.io) convention writes it: a `SKILL.md` whose YAML front matter gives its `name` (a slug: lowercase letters, digits and single hyphens, 64 characters at most) and its `description` (when to use it, 1024 at most), then its instructions. `bi_components.skills` reads and writes them, and keeps them in stores; the rights on who may read or share a skill stay with your application.
+A skill is a markdown document that teaches the model a specific kind of analysis, as the [Agent Skills](https://agentskills.io) convention writes it: a `SKILL.md` (`SKILL_FILE`) whose YAML front matter gives its `name` (a slug: lowercase letters, digits and single hyphens, 64 characters at most) and its `description` (when to use it, 1024 at most), then its instructions. `bi_components.skills` reads and writes them, and keeps them in stores; the rights on who may read or share a skill stay with your application.
 
 ``` python
 # bi_components; FileSystemSkillStore(root, *, read_only=False), MemorySkillStore(skills=(), *, read_only=False)
@@ -10840,7 +10788,7 @@ In a conversation, a model reads figures with a tool (`query_data` of an [MCP se
 
 </div>
 
-A live dashboard the model saved (`save_artifact`) is a `dashboard`. The [Streamlit example](https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit) is a whole conversation, with the tools of the example server: see [The conversation loop](../generative-ai.md#in-streamlit).
+A live dashboard the model saved (`save_artifact`) is a `dashboard`. The [Streamlit example](https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit) is a whole conversation, with the tools of the example server: see [A conversation](conversation.md#agent).
 
 How it works: a Streamlit component has a single value, overwritten by each call, so queries cannot be sent one by one. The component gathers them during a fixed 10 ms window and sends every query still waiting as one value. Python answers those it has not answered yet, and one rerun delivers them. Nothing is lost when Streamlit abandons a run to start a newer one.
 
@@ -11085,7 +11033,7 @@ The filter on a component's own dimension is left out of its query: a bar chart 
 | `time_col` | The name of the time column of a time series | Charts with `time` and no `by`. |
 | `comparisons` | `{ measure: column holding its comparison value }` | The badge of a score card, the dashed series of a chart, the "Δ" column of a table. |
 
-Giving formats and labels from the server keeps them out of every dashboard, which matters most when a model writes them.
+In a static page, `meta.sql` holds the SQL that was run. Giving formats and labels from the server keeps them out of every dashboard, which matters most when a model writes them.
 
 To refuse a query, answer `{ "error": "Unknown measures: margin" }` to `<source-api>`, or throw an `Error` in `resolveQuery`. The message is shown in the component that asked.
 
@@ -11190,7 +11138,7 @@ With `table` and `bins="20"` instead of a width, the chart first sends `measures
 }
 ```
 
-Rows are keyed by the exact strings of the query: `row["sum(revenue)"]`. A tag with `time` adds `date_granularity`: the rows are then grouped by the first day of each period of the date column, in a column named after it, and sorted by it. In the sandbox, `embedDashboard` has already refused statements, sub-queries and unsafe functions; a page with `<source-api>` sends the expressions as written, so your server is their only check: `compileSQL(spec, { tables, dateColumns })`, in Python `compile_sql(spec, tables=..., date_columns=...)`, checks them and writes the SQL.
+Measures and dimensions are SQL expressions; a trailing alias (`measure="sum(ca) as ca"`) is the displayed name. `breakdown-by` adds `breakdown` and `breakdown_limit` (6). Optional fields: `where` (a condition, refused from a sandboxed frame), `date_column`, `normalized` (shares of the total instead of values). Rows are keyed by the exact strings of the query: `row["sum(revenue)"]`. A tag with `time` adds `date_granularity`: the rows are then grouped by the first day of each period of the date column, in a column named after it, and sorted by it. In the sandbox, `embedDashboard` has already refused statements, sub-queries and unsafe functions; a page with `<source-api>` sends the expressions as written, so your server is their only check: `compileSQL(spec, { tables, dateColumns })`, in Python `compile_sql(spec, tables=..., date_columns=...)`, checks them and writes the SQL.
 
 **`"named"`: a query by its name.** A script calls `dashboard.query('category_mix')`, and your code receives `{ "mode": "named", "name": "category_mix", "filters": ..., "date_range": ... }` with the selection of the page. The definition stays on your side; answer `{ rows, meta }` of any shape, and refuse a name you do not know.
 
@@ -11416,6 +11364,24 @@ A `<source-view>` of the page goes with each table-mode query on its name: `{ "m
 - **The latest query of a component wins.** A new query replaces the previous one, whose answer is ignored.
 - **A query times out** after 30 seconds, with an error in its component.
 
+### `<source-api>` { #source-api }
+
+The tag that sends the queries of a page to your server ([Your server](../guides/your-server.md)); its attributes are in [Components](components.md#source-api).
+
+``` text
+POST <url>   { ...body, "queries": { "q1": query, "q2": query } }
+         ->  { "answers": { "q1": { "rows": [...], "meta": {...} }, "q2": { "error": "Unknown measures: margin" } } }
+```
+
+| Property or method | |
+|---|---|
+| `body` and `headers` properties | An object, or a function of the dashboard called for each request: ``api.headers = () => ({ authorization: `Bearer ${getToken()}` })``. A `body` property replaces the attribute. |
+| `dashboard` property | The dashboard it installed. |
+| `refresh()` | Every component asks again. Changing an attribute or a property does it too. |
+
+- An error of one query goes to the component that asked; a refused request (HTTP 4xx / 5xx) to every query it held, with the `detail` or `error` of its body.
+- Each `<source-api>` added to the page installs a new `window.dashboard`, with a fresh selection; the components move to it, wherever the element is in the page.
+
 ## What your server must check
 
 The page, and the Host of a sandbox, run in the viewer's browser. Whatever they check, anyone can call your endpoint with any query. Treat it as any public API:
@@ -11568,7 +11534,7 @@ With an address, it sends one request of `<source-api>`: `{ ...body, "queries": 
 - `unknown-param`: a `param-*` the engine does not read;
 - `unknown-measure`, `unknown-dimension`: a name outside its dictionary, as with the `dictionary` option. A `dictionary` or `tables` given next to `capabilities` wins.
 
-Named queries come from scripts, which the validator does not read. From the command line, save the answer in a file: `npx bi-components validate dashboard.html --capabilities capabilities.json`.
+Named queries come from scripts, which the validator does not read. From the command line, save the answer in a file: [`npx bi-components validate dashboard.html --capabilities capabilities.json`](cli.md#validate).
 
 Give the same capabilities to the prompt of a model, so it is never told about a mode or a comparison the engine refuses: the dictionary with labels and descriptions is what [`measuresText`](../guides/measures-and-sql.md#the-text-for-a-model) writes for a file of measures.
 
@@ -11618,15 +11584,7 @@ http://localhost:8000/api/queries: 10 passed, 1 failed, 0 skipped
 
 The command sends the queries the components send, to the address of your `<source-api>` endpoint, one `POST` per case: `{ "queries": { id: query } }`. It checks each answer against the schemas, and against what must hold on any data. It never expects a value: run it on your own data, in development or against a staging server. The exit code is 1 when a case fails: put it in your continuous integration. Node 18 or later, no install: `npx` takes the command from the npm package.
 
-| Option | |
-|---|---|
-| `--header "Authorization: Bearer ..."` | A header of every request. Repeat it for several. |
-| `--body '{"profile": "manager"}'` | Fields sent next to `queries`, as the `body` attribute of `<source-api>` does. JSON, or `@file.json`. |
-| `--capabilities capabilities.json` | For an engine that does not answer `{ "mode": "capabilities" }`: what it accepts, written by hand. |
-| `--measure margin`, `--dimension store` | The names of the cases, instead of the first measure and the first dimension of the capabilities. |
-| `--comparison yoy` | The comparison of the case `comparison`, instead of `prev_period`, `yoy` or `mom`, in this order. |
-| `--timeout 60` | Seconds to wait for each request (30). |
-| `--json` | `{ ok, url, capabilities, names, results: [{ id, title, status, reason }] }`, for a script. |
+Its options (headers, a body, capabilities written by hand, the names of the cases): [`bi-components test-engine`](cli.md#test-engine).
 
 **Names.** The first query asks for the [capabilities](#capabilities). The cases take their names from the answer: the first measure of `dictionary.measures`, a second one for the totals, the first dimension that is not an attribute. A measure whose sum makes sense and a dimension with a few values give the clearest results.
 
@@ -13244,14 +13202,7 @@ export default async ({ system, question, model }) => {
 
 Rendering needs Playwright and DuckDB-WASM, which `bi-components` does not install: `npm install --no-save playwright @duckdb/duckdb-wasm`, then `npx playwright install chromium`. `--no-render` skips the browser: validity and cost only.
 
-| Other options | |
-|---|---|
-| `--out <dir>` | Writes `<model>.md` (the table) and `<model>.json` (every case: its errors, the expected queries missed, the queries sent) |
-| `--json` | Prints the JSON instead of the table |
-| `--only <text>` | The cases whose id contains the text |
-| `--engine <url>` | Your own engine answers the queries instead of DuckDB: one `POST { "queries": { id: query } }` per query, the protocol of [`<source-api>`](../guides/your-server.md) |
-| `--baseline <file.json>` | An earlier `<model>.json` of the same answers: exits with 1 when a case that was valid is not anymore |
-| `--print-prompt` | Prints the system prompt of the set |
+Every option of the command (`--out`, `--json`, `--only`, `--engine`, `--baseline`, `--print-prompt`...): [`bi-components eval`](cli.md#eval).
 
 ### A set of cases
 
@@ -13520,6 +13471,238 @@ python docs/examples/streamlit/events_to_cases.py events.jsonl my-set/cases/ --n
 It writes one file per question (`case-001.json`, `case-002.json`...), ready for the `cases/` folder of a [set of cases](#a-set-of-cases). Then add a `suite.json` with your file of measures, your prompt and the address of your engine (`engine`), or a copy of your data. Keep the set with you: it holds the questions of your company.
 
 Read each case before you keep it: a rule never catches every name, and the expected queries are those of a dashboard that worked, not always the best answer. Add `anyOf` where another answer is right too.
+
+---
+
+Page: Command line
+Address: https://unytics.io/bi-components/reference/cli/
+
+# Command line
+
+Every command of the npm package and of the Python package, with its options. Node 18 or later runs the first ones with no install: `npx` takes them from the npm package. Each command prints its usage with `--help`.
+
+| Command | What it does |
+|---|---|
+| [`bi-components validate`](#validate) | Checks the HTML of a dashboard. |
+| [`bi-components test-engine`](#test-engine) | Runs the conformance cases against an engine. |
+| [`bi-components eval`](#eval) | Scores the dashboards a model writes for a set of questions. |
+| [`bi-components check-supabase`](#check-supabase) | Audits a Supabase project that answers the components. |
+| [`bi-components render`](#render) | Renders the outputs of a dashboard: email, Teams, Slack, Google Chat, Excel, PNG. |
+| [`python -m bi_components measures`](#python-measures) | Checks a file of measures, and writes it as JSON or as text for a model. |
+| [`python -m bi_components render`](#python-render) | `bi-components render`, from the Python package. |
+| [`python -m bi_components chat`](#python-chat) | Serves the chat kit on your data. |
+
+The exit codes are the same everywhere: 0 when all is well, 1 when the command found a problem (a dashboard with an error, a case or a check that fails, an output that cannot be rendered), 2 for a wrong usage.
+
+## `bi-components validate` { #validate }
+
+``` text
+bi-components validate <file.html | -> [options]
+```
+
+Checks a dashboard as [`validateDashboard`](validate.md#validatedashboardhtml-options) does: for a server in another language, a test or a continuous integration. `-` reads the standard input.
+
+| Option | |
+|---|---|
+| `--setup page\|backend\|sandbox` | Where the dashboard runs: the `setup` option. With `sandbox`, what a sandboxed frame refuses is reported. |
+| `--dictionary file.json` | `{ "measures": [...], "dimensions": [...], "attributes": [...] }`: the names the engine knows. |
+| `--measures file.json` | A [file of measures](../guides/measures-and-sql.md#a-file-of-measures) in JSON, whose names and synonyms are the dictionary, instead of `--dictionary`. For a YAML file, write its JSON with [`python -m bi_components measures`](#python-measures). |
+| `--tables file.json` | `{ "table": ["column", ...] }`: the tables and columns of the SQL expressions. |
+| `--date-columns orders=date,returns=day` | The date column of the tables the page does not declare (`dateColumns`), or a JSON file `{ "table": "column" }` for a date column written with a comma. |
+| `--capabilities file.json` | The [capabilities](query-contract.md#capabilities) of the engine (its answer to `{ "mode": "capabilities" }`, or what it holds): its modes, comparisons and params are checked, and its dictionary and tables are used when `--dictionary`, `--measures` and `--tables` are not given. |
+| `--json` | Print `{ ok, errors, warnings }` as JSON, instead of one line per problem. |
+
+``` bash
+python -m bi_components measures measures.yaml --json > measures.json
+npx bi-components validate dashboard.html --setup sandbox --measures measures.json
+```
+
+``` text
+dashboard.html:2  error  missing-attribute  <bar-chart> needs a "measure" attribute. "metric" is not "measure". As in <bar-chart measure="revenue, margin_rate" by="region" format="revenue:eur, margin_rate:pct:line:right" sort-by="revenue desc" limit="10"></bar-chart>
+dashboard.html:2  warning  unknown-attribute  <bar-chart> has no "metric" attribute: it is ignored. Did you mean "measure"?
+1 error, 1 warning
+```
+
+Exit code: 1 when the dashboard has an error. Warnings do not change it.
+
+## `bi-components test-engine` { #test-engine }
+
+``` text
+bi-components test-engine <url> [options]
+```
+
+Sends the queries the components send to the `<source-api>` endpoint of an engine, one `POST` per case, and checks the answers: [Test your engine](query-contract.md#test-your-engine) says what each case checks and when it is skipped.
+
+| Option | |
+|---|---|
+| `--header "Name: value"` | A header of every request, such as `"Authorization: Bearer ..."`. Repeat it for several. |
+| `--body '{"profile": "manager"}'` | Fields sent next to `queries`, as the `body` attribute of `<source-api>` does: JSON, or `@file.json`. |
+| `--capabilities file.json` | For an engine that does not answer `{ "mode": "capabilities" }`: what it accepts, written by hand. |
+| `--measure name`, `--dimension name` | The names of the cases, instead of the first measure and the first dimension of the capabilities. |
+| `--comparison name` | The comparison of the case `comparison`, instead of `prev_period`, `yoy` or `mom`, in this order. |
+| `--timeout seconds` | How long to wait for each request (30). |
+| `--json` | Print `{ ok, url, capabilities, names, results: [{ id, title, status, reason }] }`. |
+
+``` bash
+python -m bi_components chat --data orders=orders.csv &     # an engine, on http://127.0.0.1:8000/api/queries
+npx bi-components test-engine http://127.0.0.1:8000/api/queries
+```
+
+``` text
+pass  capabilities            modes semantic; 3 measures, 4 dimensions
+pass  key-figure              rows = 3836
+...
+http://127.0.0.1:8000/api/queries: 11 passed, 0 failed, 0 skipped
+```
+
+Exit code: 1 when a case fails. A skipped case is not a failure.
+
+## `bi-components eval` { #eval }
+
+``` text
+bi-components eval <cases dir> --model <name> (--answers <dir> | --command "<shell command>" | --hook <file.mjs>) [options]
+```
+
+Scores the dashboards a model writes for the questions of a set: validity, correctness of the queries they send, cost. How the runner works, how to plug your model and how to write a set: [Evaluations](evals.md#evaluations).
+
+| Option | |
+|---|---|
+| `--answers <dir>` | Recorded answers: `<dir>/<case id>.html`, the HTML of each dashboard, or the whole answer of the model (its `` ```html `` block is taken). |
+| `--command "<command>"` | A shell command run once per case: the prompt on its standard input, the answer on its standard output. See [Plug your model](evals.md#plug-your-model). |
+| `--hook <file.mjs>` | A module whose default export is `async ({ system, question, testCase, model }) => answer`. |
+| `--model <name>` | The name of the model, in the tables (by default the name of the answers folder, or `model`). |
+| `--save-answers <dir>` | Write each answer to `<dir>/<case id>.html`: a run `--answers` replays. |
+| `--out <dir>` | Write `<model>.json` (every case: its errors, the expected queries missed, the queries sent) and `<model>.md` (the table) there, instead of printing the table. |
+| `--baseline <file.json>` | An earlier `<model>.json` of the same answers: exit with 1 when a case that was valid is not anymore. |
+| `--only <text>` | The cases whose id contains this text. |
+| `--engine <url>` | Your engine answers the queries of the dashboards, instead of DuckDB on the data of the set: one `POST { "queries": { id: query } }` per query, as `<source-api>` sends. |
+| `--no-render` | Validity and cost only: no browser, no correctness. |
+| `--print-prompt` | Print the system prompt of the set, and stop. |
+| `--timeout <ms>` | How long a dashboard may take to render (20,000). |
+| `--json` | Print the results as JSON. |
+
+Rendering needs Playwright and DuckDB-WASM, which `bi-components` does not install: `npm install --no-save playwright @duckdb/duckdb-wasm`, then `npx playwright install chromium`. The sets are in the repository, not in the npm package.
+
+``` bash
+npx bi-components eval evals/public --answers evals/answers/blind-run --no-render
+```
+
+Exit code: 0, or 1 when `--baseline` finds a case that is not valid anymore.
+
+## `bi-components check-supabase` { #check-supabase }
+
+``` text
+bi-components check-supabase --db-url <postgres url> [--json]
+```
+
+Audits a Supabase (or Postgres) database that answers the components with `sql/supabase/install.sql`. It only reads the catalog: [what it checks](supabase.md#the-audit).
+
+| Option | |
+|---|---|
+| `--db-url <url>` | The connection string of the database (Project Settings > Database > Connection string), or the environment variable `DATABASE_URL`. Connect as `postgres`, or a role that reads the catalog. |
+| `--json` | Print `{ ok, checks }` as JSON. |
+
+It needs the Postgres driver, which `bi-components` does not install. Without it, run `sql/supabase/audit.sql` in the SQL editor of the project.
+
+``` bash
+npm install pg
+npx bi-components check-supabase --db-url "postgresql://postgres:...@db.abcdefgh.supabase.co:5432/postgres"
+```
+
+Exit code: 1 when a check fails.
+
+## `bi-components render` { #render }
+
+``` text
+bi-components render plan <file.html | -> [--today YYYY-MM-DD] [--timezone zone] [--output id|kind ...]
+bi-components render <file.html | -> --answers answers.json [options]
+bi-components render --stdin
+```
+
+Renders the [outputs](outputs.md) a document declares, in three steps. It sends nothing: your server delivers.
+
+1. `plan` prints the queries of the outputs, with the filters frozen at their defaults, as JSON: `{ version, as_of, timezone, state, selection, queries: [{ key, spec, components }], outputs: [{ id, kind, queries }] }`. A query the outputs share is in it once.
+2. Your engine answers `plan.queries`, with your credentials, into the [answers file](outputs.md#the-answers-file).
+3. Without `plan`, the outputs are written: `email.eml`, `email.html`, `teams.json`, `teams.message.json`, `slack.json`, `google_chat.json`, `<file-name>.xlsx`, `<file-name>.png`, and `report.json`, the verdicts of each output, its size and its messages.
+
+| Option | |
+|---|---|
+| `--today YYYY-MM-DD` | The day the periods are computed from: today in `--timezone` for `plan`, `as_of` of the answers for a render. |
+| `--timezone zone` | The IANA time zone of today and of "Data at" (`UTC`). |
+| `--output id\|kind` | Only this output (repeat it); all by default. |
+| `--answers file.json` | The answers of the plan. |
+| `--link https://...` | The address of "Open the dashboard" (wins over the `link` attribute). |
+| `--link-host host` | Links only to this host (repeat it). |
+| `--allow-errors` | Render an output whose queries failed, with "Not available" in their place. |
+| `--out dir` | Where the files go (`.`). |
+| `--json` | Print `{ ok, report, files }` (files base64-encoded) instead of writing files. |
+| `--stdin` | Read one request `{ "command": "plan" \| "render", "html", "answers", "options" }` on the standard input, and write one JSON result. |
+
+``` bash
+npx bi-components render plan page.html --today 2026-12-14 --timezone Europe/Paris > plan.json
+# your engine answers plan.queries into answers.json
+npx bi-components render page.html --answers answers.json --link https://example.com/dashboards/sales --out outputs/
+```
+
+Exit code: 1 when an asked output has an error: nothing incomplete is sent by default. Charts as images need `echarts` and `@resvg/resvg-wasm`, optional dependencies of the npm package.
+
+## `python -m bi_components measures` { #python-measures }
+
+``` text
+python -m bi_components measures <file.yaml | file.json> [--json]
+```
+
+Checks a [file of measures](../guides/measures-and-sql.md#a-file-of-measures), and prints the [text a model reads](../guides/measures-and-sql.md#the-text-for-a-model), or with `--json` the file as JSON: what `bi-components validate --measures` and `src/measures.js` read, since JavaScript reads no YAML. A YAML file needs `pip install "bi-components[yaml]"`.
+
+``` bash
+python -m bi_components measures measures.yaml
+```
+
+``` text
+Measures:
+- revenue: Revenue, eur. Revenue of the orders, before discounts. Also: sales, turnover.
+- orders: Orders, int. Number of orders. Also: order_count.
+...
+```
+
+Exit code: 1 when the file is refused, with every problem.
+
+## `python -m bi_components render` { #python-render }
+
+``` text
+python -m bi_components render plan <file.html> [options]
+python -m bi_components render <file.html> --answers answers.json [options]
+```
+
+[`bi-components render`](#render), with the same arguments, the same files and the same exit codes, run by the renderer of the Python package: a wheel of your platform carries it, so no Node is needed; the pure wheel runs it with the system's `node`; `BIC_RENDER_BIN` names one of your own. In Python, [`Artifact.render`](python/outputs.md#outputs) does the same without the command line.
+
+``` bash
+python -m bi_components render page.html --answers answers.json --out outputs/
+```
+
+## `python -m bi_components chat` { #python-chat }
+
+``` text
+python -m bi_components chat [--model module:function] [--measures file.yaml] [--data file.csv] [options]
+```
+
+Serves the [chat kit](../guides/chat-kit.md) on your data, with Starlette: the page, the library, `POST /api/ask`, `POST /api/queries` and `GET /api/artifacts/{id}`. A starting point, to copy and adapt ([`create_chat_app`](python/conversation.md#chat)). It needs `pip install "bi-components[chat]"`.
+
+| Option | |
+|---|---|
+| `--model module:function` | The model: `ask(*, system, messages, tools)`, as for [`Agent`](python/conversation.md#agent). Without it, the page says no model is connected. |
+| `--measures file.yaml` | A file of measures (YAML or JSON), on DuckDB. Without it, the measures are guessed from the columns. |
+| `--data [table=]file.csv` | A CSV, Parquet or JSON file, as a table. Repeat it for several. |
+| `--engine module:attribute` | An engine of yours, or a function that returns one, instead of the file of measures (`measures`, the default). |
+| `--context text` | What the model is told of the data. |
+| `--title text` | The title of the page (`BI Components chat`). |
+| `--artifacts folder` | Where the dashboards the model saves are kept: a temporary folder by default. |
+| `--host`, `--port` | Where it listens (`127.0.0.1`, `8000`). |
+
+``` bash
+pip install "bi-components[chat]"
+python -m bi_components chat --model my_models:ask --measures measures.yaml --data orders=orders.csv
+```
 
 ---
 
@@ -13798,7 +13981,7 @@ A dashboard can still change its height as often as it likes, within the bound. 
 
 In an [MCP App](../guides/claude-chatgpt.md) the Host is the interface the client shows, `showMcpDashboard`. It can call `ui/message` (write in the conversation as the user), `ui/open-link`, `ui/update-model-context` and the tools the client lets it call. So the dashboard, written by a model, never runs in it: it runs one level below, in the frame of `embedDashboard`, with the guarantees of this page. Two more points:
 
-- **What the model is told after a click.** The interface tells the model what is on screen with `ui/update-model-context`. The text is written by [`describeView`](window-dashboard.md#describeviewstate-answers-options) from the state the interface holds and the answers it received, never from text the frame sends: a script of the dashboard cannot write in the context of the model. The values come from your database, so text stored in your data reaches the model, as in any tool result.
+- **What the model is told after a click.** The interface tells the model what is on screen with `ui/update-model-context`. The text is written by [`describeView`](embed-dashboard.md#describeview) from the state the interface holds and the answers it received, never from text the frame sends: a script of the dashboard cannot write in the context of the model. The values come from your database, so text stored in your data reaches the model, as in any tool result.
 - **The client must check the sender.** A script of the dashboard can post a message to every window above it, the client included. The specification of MCP Apps asks the client to accept messages from the frame of the interface only; the browser tests check that a client that does so ignores them. The tool that answers the queries (`run_queries`) is meant for the dashboards, not the model, and anyone who sees the page can call it: your server checks every query and applies the rights of the user of the session.
 
 ## How the frame is written
@@ -14013,7 +14196,7 @@ For each app team, when they are ready: bump the pinned version, run the validat
 |---|---|---|
 | [The conformance suite](query-contract.md#test-your-engine): `npx bi-components test-engine <address>` | Your team, in the CI of the engine | An answer of the wrong shape, a sort or a limit not applied, a comparison not named, a batch that fails as a whole |
 | [Capabilities](query-contract.md#capabilities) | The engine answers, every app reads | A mode, a comparison or a param the engine refuses, before a viewer sees it |
-| [The validator](window-dashboard.md#validatedashboardhtml-options) | Each app, in CI; a Host, before it shows a generated dashboard | A wrong attribute, an unknown measure, a tag not closed |
+| [The validator](validate.md#validatedashboardhtml-options) | Each app, in CI; a Host, before it shows a generated dashboard | A wrong attribute, an unknown measure, a tag not closed |
 | [Events](evals.md#observability) | Each app sends them to one place | Queries refused in production, slow first figures, dashboards with errors |
 
 Ask every app to send its events to one endpoint of yours, with the name of the app: `onEvent` of a Host, `bic:event` of a page, or the `Dashboard` component. The queries refused by the engine, by app, are where to start each week.
@@ -14344,7 +14527,7 @@ The first week goes well: a `BarChart` takes rows and draws them, an endpoint ru
 - **Pivots and totals.** The total of a margin rate is not the sum of the rates: the engine must compute it. A home-made table usually sums what it received.
 - **Exports.** CSV, Excel with real numbers, a PNG, a page that prints on A4. Each one is a day, with edge cases (a cell that starts with `=` is a formula in Excel).
 - **State in the URL.** A filtered view, sent as a link, opens the same view: [`<url-state>`](../reference/components.md#selection-in-the-address).
-- **A validator, with errors written for the model.** A model writes `<bar-chart metric="revenue">`; nothing appears. BI Components [reads the HTML before it is shown](../reference/generative-ai.md#check-before-you-show) and answers: "`<bar-chart>` needs one of these attributes: measure, measures". That sentence goes back to the model. Keeping such messages true for every tag, at each release, is ongoing work.
+- **A validator, with errors written for the model.** A model writes `<bar-chart metric="revenue">`; nothing appears. BI Components [reads the HTML before it is shown](../reference/validate.md#validatedashboardhtml-options) and answers: "`<bar-chart>` needs one of these attributes: measure, measures". That sentence goes back to the model. Keeping such messages true for every tag, at each release, is ongoing work.
 - **Isolation of generated code.** What a model writes is untrusted code. It must run in a [sandboxed frame](../guides/model-in-your-app.md) with no network, a policy written before the first byte, a second frame so it cannot navigate away with data, and queries rebuilt from a strict schema. Almost right is easy; the [security model](../guides/security.md) lists what right took.
 - **MCP Apps.** The same dashboards in Claude, ChatGPT and other clients: see [MCP Apps](../guides/claude-chatgpt.md).
 - **Ten apps.** The second app copies the components, and by the fifth there are three bar charts, and the prompt describes one that no longer exists. A library with a [reference generated from its code](../reference/generative-ai.md#the-system-prompt) keeps one grammar.
@@ -14595,8 +14778,8 @@ What the BI Components catalog brings to these frameworks: a query described rat
 - **A2UI**: `bi-components/a2ui` is an A2UI 1.0 catalog, one component per tag and a `Dashboard` that holds the connection to your engine, drawn by the Lit, React and Angular renderers next to the basic catalog.
 - **json-render**: `bi-components/json-render` gives the Zod definitions of the same components, rules for `catalog.prompt()`, and a React registry, to spread into your catalog.
 - **Markdoc**: `bi-components/markdoc` is a Markdoc config where every tag is a Markdoc tag: `{% bar-chart measure="revenue" by="country" /%}` renders as `<bar-chart measure="revenue" by="country">`, and `validateMarkdoc` runs Markdoc's checks, then the validator.
-- **The AI SDK**: a tool `showDashboard` takes the dashboard in its [JSON form](../reference/generative-ai.md#json-instead-of-html), returns the validator's errors to the model, or the dashboard, drawn with [`embedDashboard`](../guides/model-in-your-app.md). See the [example](../examples/code/ai-sdk.md).
-- **CopilotKit**: the same, as a frontend tool; see [the code in Generative AI](../reference/generative-ai.md#json-instead-of-html). Since AG-UI carries A2UI, a CopilotKit agent can also send surfaces of the A2UI catalog.
+- **The AI SDK**: a tool `showDashboard` takes the dashboard in its [JSON form](../reference/validate.md#json-instead-of-html), returns the validator's errors to the model, or the dashboard, drawn with [`embedDashboard`](../guides/model-in-your-app.md). See the [example](../examples/code/ai-sdk.md).
+- **CopilotKit**: the same, as a frontend tool; see [the code in Generative AI](../reference/validate.md#json-instead-of-html). Since AG-UI carries A2UI, a CopilotKit agent can also send surfaces of the A2UI catalog.
 - **In an assistant**, the same tags are shown by [MCP Apps](../guides/claude-chatgpt.md), which A2UI and CopilotKit also support.
 
 The [catalogs guide](../reference/generative-ui-catalogs.md) has the code. See them live, with no key: a recorded conversation [in A2UI](../examples/generative-ui/a2ui.html), [in json-render](../examples/generative-ui/json-render.html) and [in Markdoc](../examples/generative-ui/markdoc.html), the same questions in the three.

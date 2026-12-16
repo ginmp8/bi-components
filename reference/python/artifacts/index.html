@@ -3268,7 +3268,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3296,7 +3296,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3324,7 +3352,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4057,6 +4085,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../security-controls/" class="md-nav__link">
         
   
@@ -4515,7 +4571,7 @@
 3 refused-query The engine refuses the query of &lt;bar-chart&gt;: Invalid sort_by: orders.
 </code></pre></div>
 <p>It returns <code>{"ok", "errors", "warnings"}</code>, each problem a dict with <code>code</code>, <code>line</code>, <code>tag</code>, <code>attribute</code> and <code>message</code>. It runs in Python, with the standard library: no Node.js, no JavaScript engine.</p>
-<p>It says what <a href="../../generative-ai/#check-before-you-show"><code>validateDashboard</code></a> says in JavaScript: the same rules, the same codes, the same messages. The rules of each tag and attribute come from the manifest of the components, which the package carries, and the test cases are shared (<a href="https://github.com/unytics/bi-components/blob/main/tests/fixtures/validate_dashboard.json"><code>tests/fixtures/validate_dashboard.json</code></a>). Then, because it runs next to the engine, it checks each query the dashboard sends as the page loads, as the server would:</p>
+<p>It says what <a href="../../validate/#validatedashboardhtml-options"><code>validateDashboard</code></a> says in JavaScript: the same rules, the same codes, the same messages. The rules of each tag and attribute come from the manifest of the components, which the package carries, and the test cases are shared (<a href="https://github.com/unytics/bi-components/blob/main/tests/fixtures/validate_dashboard.json"><code>tests/fixtures/validate_dashboard.json</code></a>). Then, because it runs next to the engine, it checks each query the dashboard sends as the page loads, as the server would:</p>
 <table>
 <thead>
 <tr>

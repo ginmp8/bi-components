@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://unytics.io/bi-components/reference/generative-ai/">
       
       
-        <link rel="prev" href="../embed-dashboard/">
+        <link rel="prev" href="../validate/">
       
       
         <link rel="next" href="../frameworks/">
@@ -27,7 +27,7 @@
     
     
       
-        <title>Dashboards written by a model - BI Components</title>
+        <title>Prompt, conversation loop, chat kit - BI Components</title>
       
     
     
@@ -69,14 +69,14 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BI Components">
-  <meta property="og:title" content="Dashboards written by a model · BI Components">
+  <meta property="og:title" content="Prompt, conversation loop, chat kit · BI Components">
   <meta property="og:description" content="Dashboards as code. Any client writes them, any engine answers them: open-source HTML tags read in a page, an app, Claude, an email, Teams or Slack, answered by your own engine.">
   <meta property="og:url" content="https://unytics.io/bi-components/reference/generative-ai/">
   <meta property="og:image" content="https://unytics.io/bi-components/assets/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Dashboards written by a model · BI Components">
+  <meta name="twitter:title" content="Prompt, conversation loop, chat kit · BI Components">
   <meta name="twitter:description" content="Dashboards as code. Any client writes them, any engine answers them: open-source HTML tags read in a page, an app, Claude, an email, Teams or Slack, answered by your own engine.">
   <meta name="twitter:image" content="https://unytics.io/bi-components/assets/social.png">
 
@@ -103,7 +103,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#generative-ai-dashboards-written-by-a-model" class="md-skip">
+        <a href="#prompt-conversation-loop-and-chat-kit" class="md-skip">
           Skip to content
         </a>
       
@@ -138,7 +138,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Dashboards written by a model
+              Prompt, conversation loop, chat kit
             
           </span>
         </div>
@@ -3270,7 +3270,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3298,7 +3298,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3335,7 +3363,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -3353,7 +3381,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -3423,21 +3451,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-before-you-show" class="md-nav__link">
+  <a href="#createchat" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Check before you show
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#json-instead-of-html" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        JSON instead of HTML
+        The chat kit: createChat
       
     </span>
   </a>
@@ -3460,6 +3477,17 @@
     <span class="md-ellipsis">
       
         Want this on your data?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#moved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Former sections of this page
       
     </span>
   </a>
@@ -4112,6 +4140,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../security-controls/" class="md-nav__link">
         
   
@@ -4520,21 +4576,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-before-you-show" class="md-nav__link">
+  <a href="#createchat" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Check before you show
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#json-instead-of-html" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        JSON instead of HTML
+        The chat kit: createChat
       
     </span>
   </a>
@@ -4563,6 +4608,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#moved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Former sections of this page
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4583,8 +4639,8 @@
   
 
 
-<h1 id="generative-ai-dashboards-written-by-a-model">Generative AI: dashboards written by a model<a class="headerlink" href="#generative-ai-dashboards-written-by-a-model" title="Permanent link">¶</a></h1>
-<p>The guide: <a href="../../guides/generative-ai/">Generative AI</a>. This page holds the detail.</p>
+<h1 id="prompt-conversation-loop-and-chat-kit">Prompt, conversation loop and chat kit<a class="headerlink" href="#prompt-conversation-loop-and-chat-kit" title="Permanent link">¶</a></h1>
+<p>What a model is told, the loop that checks what it writes, and the chat kit, in JavaScript. The guide: <a href="../../guides/generative-ai/">Generative AI</a>. The same in Python: <a href="../python/conversation/">MCP server, agent and chat</a>.</p>
 <p>Language models are good at writing HTML. BI Components turn that into dashboards: the model writes a short page with a few of the 27 tags, and your application displays it in the <a href="../../guides/model-in-your-app/">sandbox</a>, on real data, with the rights of the person looking at it.</p>
 <p><a class="md-button md-button--primary" href="https://unytics.io/bi-components/examples/playground/">Open the playground</a></p>
 <p>The playground is a chat with recorded conversations, whose model calls the tools of an <a href="../mcp-server/">MCP server</a>, as in Claude: the figures it reads are drawn in the thread, frozen, and a dashboard to explore opens in a panel, with its HTML and the prompt. It is not connected to a model, but everything after the model is real: the tools, the sandbox, the validation, the queries.</p>
@@ -4654,6 +4710,7 @@
 <span class="c1">// capabilities: what your engine answers to { "mode": "capabilities" } (fetchCapabilities)</span>
 <span class="kd">const</span><span class="w"> </span><span class="nx">reference</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">componentsReference</span><span class="p">(</span><span class="nx">MANIFEST</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">capabilities</span><span class="p">,</span><span class="w"> </span><span class="nx">setup</span><span class="o">:</span><span class="w"> </span><span class="s1">'sandbox'</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
+<p><code>componentsReference(manifest = MANIFEST, { version, capabilities, setup, outputs = true })</code> writes the text of <code>components-reference.txt</code>. <code>MANIFEST</code> is the data of <code>bi-components.manifest.json</code>: every tag, its attributes, their types and values. Both from <code>bi-components/manifest</code> (<code>src/manifest.js</code>).</p>
 <p>For an engine of named measures, it leaves out <code>table</code>, <code>where</code>, <code>date-column</code>, <code>bins</code>, the sources, <code>&lt;tables-list&gt;</code> and <code>&lt;table-columns&gt;</code>: about 2,400 characters. With <code>setup: 'sandbox'</code>, it leaves out what a sandboxed frame refuses or ignores: the sources, <code>where</code> and <code>&lt;url-state&gt;</code> (the app keeps the selection in its address). In Python: <code>engine.reference(setup="sandbox")</code>. The conversation loop, the MCP server and the evaluations do it for you.</p>
 <p>The reference also teaches the <a href="../../guides/outputs/">output tags</a>, so a model asked for "this every Monday by email and in Teams" writes them: the content first, with ids; one output tag per channel after it, with <code>include</code> and <code>for</code>; no figure in a subject or a title (<code>{period}</code> instead), since a render freezes the filters at their defaults. The validator answers with what each channel simplifies or refuses, with an <code>output</code> key, and the four output cases of the <a href="../evals/">evaluations</a> score it. A host that sends nothing leaves the group out: <code>componentsReference(MANIFEST, { outputs: false })</code>, <code>engine.reference(outputs=False)</code>.</p>
 <p>Things that work well in practice:</p>
@@ -4663,7 +4720,7 @@
 <li><strong>Keep charts to one or two measures.</strong> A bar, line or area chart takes several (<code>measure="revenue, margin_rate"</code>), and a second axis for a rate; more than two makes generated charts hard to read.</li>
 </ul>
 <h2 id="the-conversation-loop">The conversation loop<a class="headerlink" href="#the-conversation-loop" title="Permanent link">¶</a></h2>
-<p>A question goes to your model, the model writes a dashboard, the validator checks it, the problems go back to the model, and only a dashboard that passes is shown. The library does this loop for you: <code>createConversation</code> in JavaScript, <a href="#in-python"><code>Conversation</code></a> in Python, <a href="#in-streamlit"><code>conversation</code></a> in Streamlit. The model call stays yours: no provider is built in.</p>
+<p>A question goes to your model, the model writes a dashboard, the validator checks it, the problems go back to the model, and only a dashboard that passes is shown. The library does this loop for you: <code>createConversation</code>, exported by <code>bi-components-host.js</code> and by <code>bi-components/conversation</code> (<code>src/conversation.js</code>, which runs in Node). The model call stays yours: no provider is built in. In Python, the loop of a model that calls tools is <a href="../python/conversation/#agent"><code>Agent</code></a>, and that of a model without tools <a href="../python/conversation/#html-prompt"><code>HtmlPrompt</code></a>; in Streamlit, <a href="../python/streamlit/#visual"><code>visual</code> and <code>dashboard</code></a> show its parts.</p>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createConversation</span><span class="p">,</span><span class="w"> </span><span class="nx">embedDashboard</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'https://unytics.io/bi-components/dist/bi-components-host.js'</span><span class="p">;</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">dashboard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">embedDashboard</span><span class="p">(</span><span class="nx">element</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">resolveQuery</span><span class="w"> </span><span class="p">});</span>
@@ -4685,7 +4742,7 @@
 <ol>
 <li>Sends the <strong>system prompt</strong> and the conversation to <code>model</code>. The prompt has three parts: short instructions, the <a href="#the-system-prompt">reference of the tags</a> without what the frame and your engine refuse, and your data dictionary.</li>
 <li>Takes the <strong>HTML block</strong> of the answer: the last <code>```html</code> block, or the answer itself when it is only HTML. The text around it is the <code>reply</code>.</li>
-<li><strong>Validates</strong> it with <a href="#check-before-you-show"><code>validateDashboard</code></a>, with your names and <code>setup: 'sandbox'</code>. An unknown tag or attribute is a problem too: a model has none of its own.</li>
+<li><strong>Validates</strong> it with <a href="../validate/#validatedashboardhtml-options"><code>validateDashboard</code></a>, with your names and <code>setup: 'sandbox'</code>. An unknown tag or attribute is a problem too: a model has none of its own.</li>
 <li>When there are problems, sends them back as the next message, and goes back to 1. <strong>Two corrections</strong> at most (<code>maxCorrections</code>).</li>
 <li>Returns the last answer:</li>
 </ol>
@@ -4780,8 +4837,12 @@
 <td>2.</td>
 </tr>
 <tr>
+<td><code>setup</code></td>
+<td>What the validator checks: <code>'sandbox'</code> by default, the dashboard runs in <code>embedDashboard</code>. The reference in the prompt leaves out what that frame refuses or ignores.</td>
+</tr>
+<tr>
 <td><code>strictWarnings</code></td>
-<td>The warnings treated as problems: <code>['unknown-tag', 'unknown-attribute']</code>.</td>
+<td>The warnings treated as problems: <code>MODEL_WARNINGS</code>, <code>['unknown-tag', 'unknown-attribute', 'markdown-figure']</code>.</td>
 </tr>
 <tr>
 <td><code>validate</code></td>
@@ -4801,7 +4862,37 @@
 </tr>
 </tbody>
 </table>
-<p><code>systemPrompt</code>, <code>dictionaryText</code>, <code>extractHtml</code> and <code>correctionMessage</code> are exported too, to build your own loop from the same parts.</p>
+<p>The parts of the loop are exported too, to build your own from them:</p>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>systemPrompt({ instructions, reference, dictionary })</code></td>
+<td>The system prompt: the instructions (<code>DEFAULT_INSTRUCTIONS</code>), the reference of the tags (<code>componentsReference(MANIFEST)</code> by default) and the dictionary, as text.</td>
+</tr>
+<tr>
+<td><code>dictionaryText({ measures, capabilities, dictionary })</code></td>
+<td>The data dictionary as text, from one of the three.</td>
+</tr>
+<tr>
+<td><code>extractHtml(text)</code></td>
+<td><code>{ html, reply }</code>: the last <code>```html</code> block of an answer (or the answer itself when it is only HTML), and the text around it. <code>html</code> is <code>null</code> when there is none.</td>
+</tr>
+<tr>
+<td><code>correctionMessage(problems)</code></td>
+<td>The message that sends problems back: validator problems (<code>{ line, message }</code>) or texts (a refused query, a runtime error).</td>
+</tr>
+<tr>
+<td><code>DEFAULT_INSTRUCTIONS</code>, <code>MODEL_WARNINGS</code></td>
+<td>The instructions of the prompt, and the warnings that are mistakes when a model writes the page. From <code>bi-components/conversation</code> only.</td>
+</tr>
+</tbody>
+</table>
 <h3 id="events">Events<a class="headerlink" href="#events" title="Permanent link">¶</a></h3>
 <p>With <code>onEvent</code>, as for <a href="../evals/#observability">embedDashboard</a>:</p>
 <table>
@@ -4835,90 +4926,62 @@
 </tbody>
 </table>
 <p>With the <code>query</code> events of the dashboard that shows the answer, an <code>answer</code> is what an <a href="../evals/#from-a-logged-question-to-an-evaluation-case">evaluation case</a> needs.</p>
-<h3 id="in-python">In Python<a class="headerlink" href="#in-python" title="Permanent link">¶</a></h3>
-<p>In Python, the loop is the one of an MCP server: the model calls tools, <code>query_data</code> to read figures, <code>show_dashboard</code> to draw them frozen, <code>save_artifact</code> to keep a live dashboard, and reads their refusals to correct itself, as in Claude. The package has both: the tools (<code>create_mcp_server</code> of <a href="../python/conversation/#mcp"><code>bi_components.mcp</code></a>) and the loop (<a href="../python/conversation/#agent"><code>Agent</code></a> of <code>bi_components.agent</code>), which calls them for the model of your choice, through the in-memory client of FastMCP:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.agent</span><span class="w"> </span><span class="kn">import</span> <span class="n">Agent</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_mcp_server</span>
+<h2 id="createchat">The chat kit: <code>createChat</code><a class="headerlink" href="#createchat" title="Permanent link">¶</a></h2>
+<p><code>bi-components/chat</code> (<code>dist/bi-components-chat.js</code>, next to <code>bi-components-host.js</code>, with <code>chat.css</code>) is a starting point for a conversational app, to copy and adapt: a thread, a composer, the calls of the model folded under each answer, its visuals each in a sealed frame (<a href="../embed-dashboard/#mountvisualelement-part-options"><code>mountVisual</code></a>), and a panel for the dashboards it saves (<a href="../embed-dashboard/#mountartifactpanelelement-settings"><code>mountArtifactPanel</code></a>). It renders the <a href="../python/conversation/#agent">parts</a> of <code>bi_components.agent</code>, as they stream. The guide: <a href="../../guides/chat-kit/">A conversational app</a>.</p>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createChat</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'bi-components/chat'</span><span class="p">;</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">ask</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">system</span><span class="p">,</span> <span class="n">messages</span><span class="p">,</span> <span class="n">tools</span><span class="p">):</span>
-    <span class="c1"># messages: {"role": "user" | "assistant" | "tool", ...}; tools: name, description, input_schema, as tools/list gives them</span>
-    <span class="n">reply</span> <span class="o">=</span> <span class="n">my_client</span><span class="o">.</span><span class="n">complete</span><span class="p">(</span><span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">messages</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">)</span>   <span class="c1"># your provider</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="n">reply</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="s2">"tool_calls"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"id"</span><span class="p">:</span> <span class="o">...</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="o">...</span><span class="p">,</span> <span class="s2">"arguments"</span><span class="p">:</span> <span class="p">{</span><span class="o">...</span><span class="p">}}]}</span>
-
-<span class="n">agent</span> <span class="o">=</span> <span class="n">Agent</span><span class="p">(</span><span class="n">ask</span><span class="p">,</span> <span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="kc">None</span><span class="p">))</span>   <span class="c1"># rights: those of the user; None, every row</span>
-<span class="n">turn</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">turn_sync</span><span class="p">([</span><span class="o">*</span><span class="n">history</span><span class="p">,</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Revenue by country"</span><span class="p">}])</span>
-<span class="c1"># turn.parts: texts, tool calls, visuals (frozen HTML), artifacts (live HTML); turn.history: for the next question</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">chat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createChat</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">'chat'</span><span class="p">),</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">api</span><span class="o">:</span><span class="w"> </span><span class="s1">'/api'</span><span class="p">,</span><span class="w"> </span><span class="nx">newChatButton</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
-<p>The playground of the <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/server">example server</a> runs this loop (<code>agent.py</code> adds its viewer and its engine), and so does the <a href="../../guides/chat-kit/">chat kit</a>, served by <code>python -m bi_components chat</code>.</p>
-<p>The package gives the parts of a loop of your own, for a model that writes its HTML in its text, without tools: <a href="../python/conversation/#html-prompt"><code>HtmlPrompt</code></a> of <code>bi_components.prompt</code> (<code>HtmlPrompt.for_engine(engine).system()</code>, then <code>extract(reply)</code> and <code>correction(problems)</code>), and the validator, <a href="../python/artifacts/#check-a-dashboard-before-you-show-it"><code>Artifact(html=html).validate(engine)</code></a>, in Python: nothing else to install. (The loop with tools, above, tells its model the instructions of the MCP server.) The validator also checks each query of the dashboard as the engine of the file of measures would: a sort on a measure the chart does not ask for, a <code>limit</code> above the maximum, an attribute without its dimension.</p>
-<h3 id="in-streamlit">In Streamlit<a class="headerlink" href="#in-streamlit" title="Permanent link">¶</a></h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.streamlit</span><span class="w"> </span><span class="kn">import</span> <span class="n">dashboard</span><span class="p">,</span> <span class="n">visual</span>
-
-<span class="n">answer</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">turn_sync</span><span class="p">([</span><span class="o">*</span><span class="n">history</span><span class="p">,</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">question</span><span class="p">}])</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>   <span class="c1"># the Agent above</span>
-<span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">answer</span><span class="p">[</span><span class="s2">"parts"</span><span class="p">]:</span>
-    <span class="k">if</span> <span class="n">part</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"text"</span><span class="p">:</span>
-        <span class="n">st</span><span class="o">.</span><span class="n">markdown</span><span class="p">(</span><span class="n">part</span><span class="p">[</span><span class="s2">"text"</span><span class="p">])</span>
-    <span class="k">elif</span> <span class="n">part</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"visual"</span><span class="p">:</span>          <span class="c1"># show_dashboard: frozen figures, a frame of its own</span>
-        <span class="n">visual</span><span class="p">(</span><span class="n">part</span><span class="p">[</span><span class="s2">"html"</span><span class="p">],</span> <span class="n">title</span><span class="o">=</span><span class="n">part</span><span class="p">[</span><span class="s2">"title"</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="sa">f</span><span class="s2">"visual-</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="n">part</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"artifact"</span><span class="p">:</span>        <span class="c1"># save_artifact: a live dashboard, asked with the rights of the viewer</span>
-        <span class="n">dashboard</span><span class="p">(</span><span class="n">part</span><span class="p">[</span><span class="s2">"html"</span><span class="p">],</span> <span class="n">engine</span><span class="o">=</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="sa">f</span><span class="s2">"artifact-</span><span class="si">{</span><span class="n">part</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</code></pre></div>
-<p><code>visual</code> shows the HTML <code>show_dashboard</code> returned in a sandboxed frame of its own, with the look of the playground (<code>chat.css</code>): its figures are written in it, and it asks nothing. A dashboard saved with <code>save_artifact</code> is a <a href="../python/streamlit/#streamlit"><code>dashboard</code></a>, whose queries <code>engine</code> answers with <code>rights</code>, those of the viewer. The <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit">Streamlit example</a> is this conversation, with the tools and the loop of the example server, imported, and a toy model that needs no key.</p>
-<h3 id="in-a-chat-you-do-not-build">In a chat you do not build<a class="headerlink" href="#in-a-chat-you-do-not-build" title="Permanent link">¶</a></h3>
-<p>In an assistant such as Claude or ChatGPT, the loop is the conversation itself: an MCP server gives the model a tool that checks and shows the dashboard. See <a href="../mcp-server/">MCP server</a>. In <a href="../../examples/code/open-webui/">Open WebUI</a>, the open-source chat interface you host, with the model of your choice, a tool server does the same, in Python: its tool checks the dashboard with <code>Artifact.validate</code>, and its answer is the page Open WebUI shows in the conversation.</p>
-<p>Store the HTML of a dashboard, a few kilobytes, to show it again later or to another person: it runs with <em>their</em> rights.</p>
-<h2 id="check-before-you-show">Check before you show<a class="headerlink" href="#check-before-you-show" title="Permanent link">¶</a></h2>
-<p>Some mistakes of a model show nothing at all: a tag that does not exist (<code>&lt;scatter-plot&gt;</code>, for <code>&lt;scatter-chart&gt;</code>), a self-closed tag (<code>&lt;bar-chart ... /&gt;</code>, which swallows the rest of the page), an attribute that does not exist (<code>group-by</code>). <code>validateDashboard</code> reads the HTML and finds them before anyone sees the dashboard. Each problem says where, what and how to fix it.</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">validateDashboard</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'https://unytics.io/bi-components/dist/bi-components-host.js'</span><span class="p">;</span>
-
-<span class="kd">const</span><span class="w"> </span><span class="nx">dictionary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">measures</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'revenue'</span><span class="p">,</span><span class="w"> </span><span class="s1">'orders'</span><span class="p">],</span><span class="w"> </span><span class="nx">dimensions</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'country'</span><span class="p">,</span><span class="w"> </span><span class="s1">'channel'</span><span class="p">],</span><span class="w"> </span><span class="nx">attributes</span><span class="o">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">};</span>
-<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">errors</span><span class="p">,</span><span class="w"> </span><span class="nx">warnings</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">validateDashboard</span><span class="p">(</span><span class="nx">html</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">setup</span><span class="o">:</span><span class="w"> </span><span class="s1">'sandbox'</span><span class="p">,</span><span class="w"> </span><span class="nx">dictionary</span><span class="w"> </span><span class="p">});</span>
-<span class="c1">// The model has no elements or attributes of its own: for it, these are mistakes</span>
-<span class="kd">const</span><span class="w"> </span><span class="nx">problems</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="nx">errors</span><span class="p">,</span><span class="w"> </span><span class="p">...</span><span class="nx">warnings</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">warning</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">[</span><span class="s1">'unknown-tag'</span><span class="p">,</span><span class="w"> </span><span class="s1">'unknown-attribute'</span><span class="p">].</span><span class="nx">includes</span><span class="p">(</span><span class="nx">warning</span><span class="p">.</span><span class="nx">code</span><span class="p">))];</span>
-<span class="kd">const</span><span class="w"> </span><span class="nx">report</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">problems</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">problem</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="sb">`line </span><span class="si">${</span><span class="nx">problem</span><span class="p">.</span><span class="nx">line</span><span class="si">}</span><span class="sb">: </span><span class="si">${</span><span class="nx">problem</span><span class="p">.</span><span class="nx">message</span><span class="si">}</span><span class="sb">`</span><span class="p">).</span><span class="nx">join</span><span class="p">(</span><span class="s1">'\n'</span><span class="p">);</span><span class="w">   </span><span class="c1">// for the model</span>
-</code></pre></div>
-<p>An unknown element (<code>&lt;my-widget&gt;</code>) and an attribute that looks like one of the component (<code>group-by</code>) are warnings, since a page may have its own; the conversation loop treats both as problems. With <code>dictionary</code> (a <a href="../../guides/measures-and-sql/#the-validator">file of measures</a> gives it), an unknown measure is an error, with the names it knows and its synonyms: <code>measure="turnover"</code> gets <code>Did you mean "revenue"?</code>. With <code>setup: 'sandbox'</code>, so is what a sandboxed frame refuses. The validator reads text and runs nothing: your application still checks every query. Every code and option: <a href="../window-dashboard/#validatedashboardhtml-options">JavaScript API</a>.</p>
-<p>On a server, or in a test, the same check is a command. It exits with 1 when the dashboard has an error:</p>
-<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>bi-components<span class="w"> </span>validate<span class="w"> </span>dashboard.html<span class="w"> </span>--setup<span class="w"> </span>sandbox<span class="w"> </span>--dictionary<span class="w"> </span>dictionary.json
-npx<span class="w"> </span>bi-components<span class="w"> </span>validate<span class="w"> </span>dashboard.html<span class="w"> </span>--setup<span class="w"> </span>sandbox<span class="w"> </span>--measures<span class="w"> </span>measures.json<span class="w">   </span><span class="c1"># a file of measures, in JSON</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code>dashboard.html:12  error  missing-attribute  &lt;bar-chart&gt; needs one of these attributes: measure, measures. "metric" is not "measure". As in &lt;bar-chart measure="revenue" by="region" breakdown-by="channel" stacked sort-by="revenue desc" limit="10"&gt;&lt;/bar-chart&gt;
-</code></pre></div>
-<p>Which model, which prompt? <a href="../evals/">Evaluations</a> measure it on a set of questions: how many dashboards pass the validator, how many send the queries a right answer sends, and what the prompt costs.</p>
-<h2 id="json-instead-of-html">JSON instead of HTML<a class="headerlink" href="#json-instead-of-html" title="Permanent link">¶</a></h2>
-<p>A tool takes JSON, and so do A2UI and structured outputs. The same dashboard has a JSON form, one to one with the HTML:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"dashboard"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"tag"</span><span class="p">:</span><span class="w"> </span><span class="s2">"div"</span><span class="p">,</span><span class="w"> </span><span class="nt">"class"</span><span class="p">:</span><span class="w"> </span><span class="s2">"grid grid-cols-2 gap-4"</span><span class="p">,</span><span class="w"> </span><span class="nt">"children"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"tag"</span><span class="p">:</span><span class="w"> </span><span class="s2">"score-card"</span><span class="p">,</span><span class="w"> </span><span class="nt">"measure"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue"</span><span class="p">,</span><span class="w"> </span><span class="nt">"compare"</span><span class="p">:</span><span class="w"> </span><span class="s2">"year"</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"tag"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bar-chart"</span><span class="p">,</span><span class="w"> </span><span class="nt">"measure"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue"</span><span class="p">,</span><span class="w"> </span><span class="nt">"by"</span><span class="p">:</span><span class="w"> </span><span class="s2">"country"</span><span class="p">,</span><span class="w"> </span><span class="nt">"horizontal"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
-<span class="w">  </span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
-<span class="p">]</span><span class="w"> </span><span class="p">}</span>
-</code></pre></div>
-<p>Give the model <code>dashboardJsonSchema({ descriptions: false })</code> as the input of a tool, and the <a href="#the-system-prompt">reference</a> in its prompt. Check what it wrote with <code>validateDashboardJson</code>: each error has the path of its node (<code>dashboard[0].children[1]</code>), which the model finds more easily than a line. Show it with <code>embedDashboard(container, { json, resolveQuery })</code>. See the <a href="../window-dashboard/#the-json-form">JavaScript API</a>.</p>
-<p>The <a href="../../examples/code/ai-sdk/"><strong>Vercel AI SDK</strong> example</a> draws a dashboard as the result of a tool, in a React app: the tool <code>showDashboard</code> takes the JSON form; the page draws the input of each call that passed the validator.</p>
-<p>On <strong>CopilotKit</strong>, the same tool is a frontend tool that takes the HTML. Its handler answers the model with the errors, its render draws a dashboard that passed. <code>validateDashboard</code> comes from <code>bi-components/validate</code>, and <code>Dashboard</code> calls <code>embedDashboard</code>, as in the AI SDK example:</p>
-<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">check</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">html</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span>
-<span class="w">  </span><span class="nx">validateDashboard</span><span class="p">(</span><span class="nx">html</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">setup</span><span class="o">:</span><span class="w"> </span><span class="s1">'sandbox'</span><span class="p">,</span><span class="w"> </span><span class="nx">capabilities</span><span class="w"> </span><span class="p">});</span>
-
-<span class="nx">useFrontendTool</span><span class="p">({</span>
-<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'show_dashboard'</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">description</span><span class="o">:</span><span class="w"> </span><span class="s1">'Shows a dashboard. html: BI Components tags. Fix its errors.'</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">parameters</span><span class="o">:</span><span class="w"> </span><span class="kt">z.object</span><span class="p">({</span><span class="w"> </span><span class="nx">html</span><span class="o">:</span><span class="w"> </span><span class="kt">z.string</span><span class="p">()</span><span class="w"> </span><span class="p">}),</span>
-<span class="w">  </span><span class="nx">handler</span><span class="o">:</span><span class="w"> </span><span class="kt">async</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">html</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ok</span><span class="p">,</span><span class="w"> </span><span class="nx">errors</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">check</span><span class="p">(</span><span class="nx">html</span><span class="p">);</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s1">'Shown.'</span><span class="p">;</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="sb">`line </span><span class="si">${</span><span class="nx">e</span><span class="p">.</span><span class="nx">line</span><span class="si">}</span><span class="sb">: </span><span class="si">${</span><span class="nx">e</span><span class="p">.</span><span class="nx">message</span><span class="si">}</span><span class="sb">`</span><span class="p">).</span><span class="nx">join</span><span class="p">(</span><span class="s1">'\n'</span><span class="p">);</span>
-<span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nx">render</span><span class="o">:</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">args</span><span class="p">,</span><span class="w"> </span><span class="nx">status</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span>
-<span class="w">    </span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'complete'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">check</span><span class="p">(</span><span class="nx">args</span><span class="p">.</span><span class="nx">html</span><span class="p">).</span><span class="nx">ok</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">Dashboard</span><span class="w"> </span><span class="na">html</span><span class="o">=</span><span class="p">{</span><span class="nx">args</span><span class="p">.</span><span class="nx">html</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<span class="p">});</span>
-</code></pre></div>
-<p>An agent built on A2UI or json-render places components from a catalog instead: BI Components ships one for each, <code>bi-components/a2ui</code> and <code>bi-components/json-render</code>, with your measures in their instructions and the validator on what the agent wrote. <code>bi-components/markdoc</code> gives the tags as Markdoc tags, for an agent or a site that writes Markdoc. See <a href="../generative-ui-catalogs/">A2UI, json-render and Markdoc catalogs</a>, and <a href="../../examples/generative-ui/">the same conversation in the three formats</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>api</code></td>
+<td>The address of the endpoints: <code>POST &lt;api&gt;/ask</code> (<code>{ question, history }</code>, answered with the events of <code>Agent.stream</code> or JSON) and <code>POST &lt;api&gt;/queries</code>, one per query of the panel. <code>python -m bi_components chat</code> serves both.</td>
+</tr>
+<tr>
+<td><code>ask(request, { onEvent, signal })</code>, <code>resolveQuery(spec)</code></td>
+<td>Or your own: <code>onEvent(event)</code> for each event as it streams, <code>signal</code> aborts it (the Stop button). <code>readAnswer(response, onEvent)</code> reads an answer of either kind.</td>
+</tr>
+<tr>
+<td><code>body()</code></td>
+<td>What goes with each question and each query (who is looking, the engine...).</td>
+</tr>
+<tr>
+<td><code>conversation</code></td>
+<td>The one shown first, <code>{ id, title, messages, history }</code>; a new one by default.</td>
+</tr>
+<tr>
+<td><code>visual</code>, <code>dashboard</code>, <code>state(artifact, current)</code></td>
+<td>The options of <code>mountVisual</code>; those of the <code>embedDashboard</code> of the panel; the state a dashboard opens with.</td>
+</tr>
+<tr>
+<td><code>texts</code>, <code>status</code>, <code>note</code>, <code>connected</code></td>
+<td>The words of the interface; the line of the composer and the line under it (HTML); the dot of the status in green.</td>
+</tr>
+<tr>
+<td><code>newChatButton</code></td>
+<td><code>true</code> for a <strong>New chat</strong> button (+) in the composer, for a page with no list of conversations of its own.</td>
+</tr>
+<tr>
+<td><code>onSubmit(question)</code>, <code>onNewChat()</code>, <code>onRetry(message)</code>, <code>onAnswer(conversation)</code>, <code>onWide(wide)</code>, <code>onOpen(conversation)</code></td>
+<td>Your hooks; <code>onSubmit</code> returns <code>false</code> to keep the question.</td>
+</tr>
+</tbody>
+</table>
+<p>It returns the chat: <code>root</code>, <code>main</code>, <code>header</code>, <code>title</code>, <code>thread</code>, <code>composer</code>, <code>panel</code>, <code>conversation</code>, and <code>open(conversation)</code>, <code>send(question)</code>, <code>showArtifact(id, version)</code>, <code>setTheme(mode)</code>, <code>toast(text)</code>, <code>render()</code>, <code>destroy()</code>. Its other exports (<code>icon</code>, <code>escapeHtml</code>, <code>textHtml</code>...) may change.</p>
 <h2 id="named-measures-or-sql-expressions">Named measures, or SQL expressions<a class="headerlink" href="#named-measures-or-sql-expressions" title="Permanent link">¶</a></h2>
 <p>Both work, with the same components and the same sandbox, and one application can accept both. The model writes names of your dictionary (<code>measure="revenue" by="country"</code>), for one governed definition of each figure, or SQL expressions on the tables you expose (<code>table="orders" measure="sum(revenue)"</code>), to ask any question without defining measures first. It never sends a full SQL statement: your engine builds the query. The playground uses named measures; the <a href="../../examples/sandbox-direct-queries/">direct SQL example</a> shows the other way, with the SQL that was run. When to choose which, and what your engine checks: <a href="../../guides/measures-and-sql/">Measures and SQL</a>.</p>
 <p>A generated dashboard runs with the rights of its <strong>viewer</strong>, not of its author: see the <a href="../../guides/security/">security model</a>.</p>
 <h2 id="want-this-on-your-data">Want this on your data?<a class="headerlink" href="#want-this-on-your-data" title="Permanent link">¶</a></h2>
 <p>The playground runs on sample data. Setting it up in a company means plugging your measures (a semantic layer, <a href="../semantic-layers/#metricflow">dbt metrics</a>, or plain SQL views) behind the Host, and connecting the model of your choice. <a href="https://www.linkedin.com/in/paul-marcombes">Contact me on LinkedIn</a> or <a href="https://github.com/unytics/bi-components/issues">open an issue</a>.</p>
+<h2 id="moved">Former sections of this page<a class="headerlink" href="#moved" title="Permanent link">¶</a></h2>
+<p><a class="moved" href="../python/conversation/#agent" id="in-python">In Python</a>, <a class="moved" href="../python/streamlit/#visual" id="in-streamlit">In Streamlit</a>, <a class="moved" href="../mcp-server/" id="in-a-chat-you-do-not-build">In a chat you do not build</a>, <a class="moved" href="../validate/#validatedashboardhtml-options" id="check-before-you-show">Check before you show</a>, <a class="moved" href="../validate/#json-instead-of-html" id="json-instead-of-html">JSON instead of HTML</a>.</p><script>(function(){var a=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(a&&a.tagName==="A"&&a.classList.contains("moved"))location.replace(a.href)})()</script>
 
 
 

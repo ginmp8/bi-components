@@ -3447,7 +3447,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3475,7 +3475,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3503,7 +3531,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4134,6 +4162,34 @@
     
   
     Evaluations and observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
   
 
     
@@ -4898,7 +4954,7 @@
 <ul>
 <li><strong>A currency</strong> is any code of ISO 4217, in lower or upper case: <code>usd</code>, <code>GBP</code>, <code>chf</code>. <code>currency:USD</code> says the same thing, longer. Amounts from 1,000 on have no cents; below, the digits of the currency (none for <code>jpy</code>). Charts write their axes short: $1.2M.</li>
 <li><strong>The symbol and its place</strong> follow the language of the page, not the currency: <code>usd</code> is <code>$1,234</code> in English and <code>1 234 $US</code> in French.</li>
-<li><strong>A wrong code</strong> (<code>currency:XYZ</code>) is reported by the <a href="../../reference/window-dashboard/#validatedashboardhtml-options">validator</a>, and the number is written without a currency.</li>
+<li><strong>A wrong code</strong> (<code>currency:XYZ</code>) is reported by the <a href="../../reference/validate/#validatedashboardhtml-options">validator</a>, and the number is written without a currency.</li>
 <li><strong>The Excel file</strong> of a download keeps the currency: <code>#,##0.00 "$"</code>.</li>
 </ul>
 <p>A score card also takes a spreadsheet pattern: <code>format="#,##0.0"</code>. Its separators are those of the language of the page: <code>1 234,5</code> in French.</p>
@@ -4935,7 +4991,7 @@
 <span class="p">});</span>
 </code></pre></div>
 <p><code>dashboard.setState({ variables: { messages } })</code> changes them later. A text is written as text, never as HTML. <code>{name}</code> in a text is replaced by a value: <code>'period.days': 'Last {n} days'</code>.</p>
-<p>The errors written by your server or your database are shown as they are: write them in the language of the viewer. The errors of an author (a wrong attribute) stay in English: the <a href="../../reference/window-dashboard/#validatedashboardhtml-options">validator</a> reports them before any viewer sees them.</p>
+<p>The errors written by your server or your database are shown as they are: write them in the language of the viewer. The errors of an author (a wrong attribute) stay in English: the <a href="../../reference/validate/#validatedashboardhtml-options">validator</a> reports them before any viewer sees them.</p>
 <h2 id="accessibility">Accessibility<a class="headerlink" href="#accessibility" title="Permanent link">¶</a></h2>
 <ul>
 <li><strong>Charts</strong> are images for a screen reader, with a text made from their answer: the type of chart, its title, the measures and the dimension, the number of points, the lowest and highest values, the total of bars and slices, the first and last values of a time series. For instance: "Bar chart: Revenue by country, revenue by country. 5 points. revenue: lowest €160,229 (Belgium), highest €297,618 (France), total €1,121,103." It is in the language of the chart, and written again with each answer.</li>
@@ -5017,7 +5073,7 @@
 </tr>
 </tbody>
 </table>
-<p>All the options of <code>embedDashboard</code>: <a href="../../reference/embed-dashboard/#options">JavaScript API</a>.</p>
+<p>All the options of <code>embedDashboard</code>: <a href="../../reference/embed-dashboard/#options">Host library</a>.</p>
 <h3 id="a-css-framework-for-generated-dashboards">A CSS framework for generated dashboards<a class="headerlink" href="#a-css-framework-for-generated-dashboards" title="Permanent link">¶</a></h3>
 <p>A framework the model already knows is an option too: it writes class names only. A Host can give its frames <a href="https://daisyui.com/">daisyUI</a> and the <a href="https://tailwindcss.com/docs/installation/play-cdn">Tailwind browser runtime</a>, with <code>layout: false</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nx">embedDashboard</span><span class="p">(</span><span class="nx">element</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>

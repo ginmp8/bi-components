@@ -3268,7 +3268,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3296,7 +3296,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3324,7 +3352,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4046,6 +4074,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../security-controls/" class="md-nav__link">
         
   
@@ -4548,14 +4604,19 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">answers</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">link</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">link_hosts</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">allow_errors</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
                <span class="n">today</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">lang</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RenderResult</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RenderResult</span><span class="p">:</span>
-    <span class="n">ok</span><span class="p">:</span> <span class="nb">bool</span><span class="p">;</span> <span class="n">files</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">File</span><span class="p">];</span> <span class="n">report</span><span class="p">:</span> <span class="nb">dict</span>
+    <span class="n">ok</span><span class="p">:</span> <span class="nb">bool</span><span class="p">;</span> <span class="n">files</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">File</span><span class="p">];</span> <span class="n">report</span><span class="p">:</span> <span class="nb">dict</span><span class="p">;</span> <span class="n">outputs</span><span class="p">:</span> <span class="nb">dict</span>
     <span class="n">query_errors</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="ne">Exception</span><span class="p">]</span>  <span class="c1"># Artifact.render: each failed query, for the host</span>
     <span class="n">email</span><span class="p">,</span> <span class="n">teams</span><span class="p">,</span> <span class="n">slack</span><span class="p">,</span> <span class="n">google_chat</span><span class="p">,</span> <span class="n">messages</span>  <span class="c1"># by name</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">File</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">deliveries</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">DeliveryResult</span><span class="p">]</span>
+<span class="n">Query</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">components</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">plan</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">plan</span><span class="p">(</span><span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="s2">"Europe/Paris"</span><span class="p">)</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">plan</span><span class="o">.</span><span class="n">answers</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">))</span>
+<span class="n">answers</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">answers</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">)</span>   <span class="c1"># or plan.answers_from(run), or plan.answers_from_results({key: result}, errors={key: message})</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">answers</span><span class="p">,</span> <span class="n">link</span><span class="o">=</span><span class="s2">"https://example.com/dashboards/sales"</span><span class="p">)</span>
+<span class="n">smtp</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">email</span><span class="o">.</span><span class="n">to_mime</span><span class="p">(</span><span class="n">sender</span><span class="o">=</span><span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"team@example.com"</span><span class="p">]))</span>
+<span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">teams_workflow_url</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">teams</span><span class="o">.</span><span class="n">payload</span><span class="p">)</span>
 </code></pre></div>
 <div class="py-sig">
 <table>
@@ -4568,32 +4629,48 @@
 <tbody>
 <tr>
 <td><code>artifact.plan(*, outputs=None, today=None, timezone=None)</code></td>
-<td>A <code>Plan</code>: the queries of the outputs (all, or those named in <code>outputs</code>) and the frozen selection.</td>
+<td>A <code>Plan</code> (the outputs named in <code>outputs</code>, or all): <code>as_of</code>, <code>timezone</code>, <code>state</code> (the selection frozen at its defaults), <code>queries</code> (each a <code>Query(key, spec, components)</code>, the <a href="../../outputs/#the-answers-file">key</a> of its spec and the ids of the components that ask it), <code>outputs</code>.</td>
 </tr>
 <tr>
-<td><code>plan.answers(engine, *, rights)</code></td>
-<td>The answers file. <code>plan.answers_from(run)</code>: from your function <code>run(spec)</code>; <code>plan.answers_from_results(results, errors=...)</code>: from your own results by key. A query that fails is written "Query failed" (what the outputs show); the exception goes to the log.</td>
+<td><code>plan.answers(engine, *, rights, frozen_by=None, computed_at=None)</code></td>
+<td>The <a href="../../outputs/#the-answers-file">answers file</a>, each query answered by <code>engine.query(spec, rights=rights)</code>. <code>plan.answers_from(run)</code>: from your function <code>run(spec) -&gt; {"rows", "meta"}</code>, which applies the rights itself; <code>plan.answers_from_results(results, errors=...)</code>: from your own results by key, and your own <code>errors</code> by key (messages a reader may see). A query that fails is written "Query failed" (what the outputs show); the exception goes to the log (logger <code>bi_components</code>).</td>
 </tr>
 <tr>
-<td><code>plan.render(answers, *, outputs=None, ...)</code></td>
-<td><code>RenderResult</code>: <code>ok</code>, <code>files</code>, <code>report</code>, <code>messages</code>, and <code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code> by name; <code>send(deliveries)</code>.</td>
+<td><code>plan.render(answers, *, outputs=None, link=None, link_hosts=None, allow_errors=False, today=None, timezone=None, lang=None, now=None)</code></td>
+<td>The <code>RenderResult</code>, with the options of <a href="../../cli/#render"><code>bi-components render</code></a>.</td>
+</tr>
+<tr>
+<td><code>RenderResult</code></td>
+<td><code>ok</code>, <code>files</code> (each a <code>File(name, type, data)</code>), <code>report</code> (the verdicts of each output), <code>outputs</code> and <code>messages</code>; <code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code>, the output of that kind or <code>None</code>; <code>file(name)</code>; <code>write(folder)</code> writes every file; <code>send(deliveries)</code> sends them (<a href="#channels">channels</a>).</td>
 </tr>
 <tr>
 <td><code>artifact.render(engine, *, rights, outputs=None, ...)</code></td>
 <td>Plan, answer with the engine and <code>rights</code> (those of whoever the output is for; see <a href="../#rights">Rights</a>), and render. The outputs say "Query failed"; <code>result.query_errors</code> gives the host each exception, by query key. <code>artifact.outputs</code> lists the outputs a dashboard declares.</td>
 </tr>
 <tr>
-<td><code>result.email</code></td>
-<td><code>to_mime(...)</code> (an <code>EmailMessage</code> for <code>smtplib</code>), <code>to_eml(...)</code>, <code>to_graph_message(...)</code> (Microsoft Graph <code>sendMail</code>).</td>
+<td><code>EmailOutput</code></td>
+<td><code>result.email</code>: <code>name</code>, <code>subject</code>, <code>preheader</code>, <code>html</code>, <code>text</code>, <code>images</code>, <code>attachments</code>, <code>eml</code>; <code>to_mime(sender=, to=, cc=, reply_to=)</code> (an <code>email.message.EmailMessage</code> for <code>smtplib</code>), <code>to_eml(...)</code> (its bytes, with those addresses), <code>to_graph_message(to=, cc=, save_to_sent_items=True)</code> (the JSON of Microsoft Graph <code>sendMail</code>).</td>
+</tr>
+<tr>
+<td><code>CardOutput</code></td>
+<td><code>result.teams</code>, <code>slack</code>, <code>google_chat</code>: <code>name</code>, <code>kind</code>, <code>card</code>, <code>payload</code> (what to post), <code>size</code>; <code>to_json()</code>.</td>
+</tr>
+<tr>
+<td><code>XlsxOutput</code>, <code>PngOutput</code></td>
+<td><code>name</code>, <code>filename</code>, <code>data</code> (the bytes of the workbook), <code>sheets</code>; <code>name</code>, <code>images</code>.</td>
+</tr>
+<tr>
+<td><code>Image</code>, <code>Attachment</code></td>
+<td>The values of an output: <code>Image(filename, data, alt, width, height, content_id)</code> (an image of an email carries its <code>content_id</code>); <code>Attachment(filename, type, data)</code>.</td>
 </tr>
 <tr>
 <td><code>python -m bi_components render</code></td>
-<td>The command line of <code>bi-components render</code>, with the same arguments.</td>
+<td>The <a href="../../cli/#python-render">command line</a> of <code>bi-components render</code>, with the same arguments.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The render runs a small renderer: a wheel of your platform (Linux x64 and arm64, macOS, Windows) carries it as one executable, so there is no Node to install; the pure wheel uses the system's <code>node</code> (18 or later), and <code>BIC_RENDER_BIN</code> names one of your own. Each call starts it and waits for it to exit. Every argument, every class: <a href="../../outputs/#python">Outputs, Python</a>. An example host: <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py"><code>render.py</code></a>.</p>
+<p>The render runs a small renderer: a wheel of your platform (Linux x64 and arm64, macOS, Windows) carries it as one executable, so there is no Node to install; the pure wheel uses the system's <code>node</code> (18 or later), and <code>BIC_RENDER_BIN</code> names one of your own. Each call starts it and waits for it to exit. The tags, the verdict of each channel and the limits: <a href="../../outputs/">Outputs</a>. An example host: <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/outputs/render.py"><code>render.py</code></a>.</p>
 <h2 id="channels">Send them: channels<a class="headerlink" href="#channels" title="Permanent link">¶</a></h2>
 <p><code>bi_components.channels</code> is an optional brick, on your server: stateless, no scheduling. A channel is a destination, made once with its address, its key or its recipients, and <code>send(output)</code> answers <code>SendResult(ok, message)</code>. The message is written for a person, in the channel's own words when it refuses, and never holds the address, the key or the recipients. Nothing is logged. No dependency: <code>urllib</code> and <code>smtplib</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components.channels</span>

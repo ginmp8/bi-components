@@ -3427,7 +3427,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3455,7 +3455,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3483,7 +3511,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4114,6 +4142,34 @@
     
   
     Evaluations and observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
   
 
     
@@ -5152,58 +5208,7 @@ bi-components<span class="w"> </span>render<span class="w"> </span>plan<span cla
 <span class="c1"># 3. The outputs</span>
 bi-components<span class="w"> </span>render<span class="w"> </span>page.html<span class="w"> </span>--answers<span class="w"> </span>answers.json<span class="w"> </span>--link<span class="w"> </span>https://example.com/dashboards/sales<span class="w"> </span>--out<span class="w"> </span>outputs/
 </code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--today YYYY-MM-DD</code></td>
-<td>The day the periods are computed from: today in <code>--timezone</code> for <code>plan</code>, <code>as_of</code> of the answers for a render.</td>
-</tr>
-<tr>
-<td><code>--timezone zone</code></td>
-<td>The IANA time zone of today and of "Data at" (<code>UTC</code>).</td>
-</tr>
-<tr>
-<td><code>--output id\|kind</code></td>
-<td>Only this output (repeat it); all by default.</td>
-</tr>
-<tr>
-<td><code>--answers file.json</code></td>
-<td>The answers of the plan.</td>
-</tr>
-<tr>
-<td><code>--link https://...</code></td>
-<td>The address of "Open the dashboard" (wins over the <code>link</code> attribute).</td>
-</tr>
-<tr>
-<td><code>--link-host host</code></td>
-<td>Links only to this host (repeat it).</td>
-</tr>
-<tr>
-<td><code>--allow-errors</code></td>
-<td>Render an output whose queries failed, with "Not available" in their place.</td>
-</tr>
-<tr>
-<td><code>--out dir</code></td>
-<td>Where the files go (<code>.</code>).</td>
-</tr>
-<tr>
-<td><code>--json</code></td>
-<td>Print <code>{ ok, report, files }</code> (files base64-encoded) instead of writing files.</td>
-</tr>
-<tr>
-<td><code>--stdin</code></td>
-<td>One request <code>{ "command": "plan" \| "render", "html", "answers", "options" }</code> on stdin, one JSON result on stdout.</td>
-</tr>
-</tbody>
-</table>
-<p>Exit code: 0; 1 when an asked output has an error (nothing incomplete is sent by default); 2 for a wrong usage. <code>report.json</code> holds the verdicts of each output, its size and its messages.</p>
-<p>The plan: <code>{ version, as_of, timezone, state, selection, queries: [{ key, spec, components }], outputs: [{ id, kind, queries }] }</code>. A query the outputs share is in it once.</p>
+<p>Every option, the plan it prints and the files it writes: <a href="../cli/#render"><code>bi-components render</code></a>. Exit code: 1 when an asked output has an error, so nothing incomplete is sent by default.</p>
 <h2 id="the-answers-file">The answers file<a class="headerlink" href="#the-answers-file" title="Permanent link">¶</a></h2>
 <p>The frozen block of a dashboard: the answer of each query by its key. JSON Schema: <a href="https://unytics.io/bi-components/schema/answers.schema.json">answers.schema.json</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1"</span><span class="p">,</span>
@@ -5225,56 +5230,55 @@ bi-components<span class="w"> </span>render<span class="w"> </span>page.html<spa
 <span class="c1">// ... your engine answers plan.queries, into answers</span>
 <span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ok</span><span class="p">,</span><span class="w"> </span><span class="nx">files</span><span class="p">,</span><span class="w"> </span><span class="nx">report</span><span class="p">,</span><span class="w"> </span><span class="nx">results</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">renderOutputs</span><span class="p">(</span><span class="nx">html</span><span class="p">,</span><span class="w"> </span><span class="nx">answers</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">link</span><span class="o">:</span><span class="w"> </span><span class="s1">'https://example.com/dashboards/sales'</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
-<p><code>files</code>: <code>[{ name, type, bytes }]</code>. <code>results</code>: each output by name, as data (the card, the HTML of the email and its images). Also <code>checkOutputs</code>, <code>queryKey</code>, <code>toEml</code>, <code>verdictTable</code>. Charts as images need <code>echarts</code> and <code>@resvg/resvg-wasm</code>, optional dependencies of the npm package; cards and Excel files need neither.</p>
-<h2 id="python">Python<a class="headerlink" href="#python" title="Permanent link">¶</a></h2>
-<p><code>bi_components.outputs</code>, with no Node to install: a wheel of your platform carries the renderer as one executable (Linux x64 and arm64, macOS, Windows). The pure wheel runs it with the system's <code>node</code> (18 or later). <code>BIC_RENDER_BIN</code> names a renderer of your own.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span>
-
-<span class="n">result</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="s2">"Europe/Paris"</span><span class="p">,</span>
-                                    <span class="n">rights</span><span class="o">=</span><span class="p">{</span><span class="s2">"store"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"M001"</span><span class="p">,</span> <span class="s2">"M002"</span><span class="p">]},</span> <span class="n">link</span><span class="o">=</span><span class="s2">"https://example.com/dashboards/sales"</span><span class="p">)</span>
-<span class="n">smtp</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">email</span><span class="o">.</span><span class="n">to_mime</span><span class="p">(</span><span class="n">sender</span><span class="o">=</span><span class="s2">"reports@example.com"</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="p">[</span><span class="s2">"team@example.com"</span><span class="p">]))</span>
-<span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">teams_workflow_url</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">teams</span><span class="o">.</span><span class="n">payload</span><span class="p">)</span>
-</code></pre></div>
-<p>The steps one by one, for a host that runs the queries itself:</p>
-<div class="highlight"><pre><span></span><code><span class="n">plan</span> <span class="o">=</span> <span class="n">Artifact</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">plan</span><span class="p">(</span><span class="n">today</span><span class="o">=</span><span class="s2">"2026-12-14"</span><span class="p">,</span> <span class="n">timezone</span><span class="o">=</span><span class="s2">"Europe/Paris"</span><span class="p">)</span>
-<span class="n">answers</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">answers</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">)</span>        <span class="c1"># or plan.answers_from(run), or plan.answers_from_results({key: result}, errors={key: message})</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">answers</span><span class="p">,</span> <span class="n">link</span><span class="o">=</span><span class="s2">"https://example.com/dashboards/sales"</span><span class="p">)</span>
-</code></pre></div>
+<p>Charts as images need <code>echarts</code> and <code>@resvg/resvg-wasm</code>, optional dependencies of the npm package; cards and Excel files need neither.</p>
 <table>
 <thead>
 <tr>
-<th>Method</th>
+<th>Export</th>
 <th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>artifact.plan(*, outputs=None, today=None, timezone=None)</code></td>
-<td>The <code>Plan</code> (the outputs named in <code>outputs</code>, or all): <code>as_of</code>, <code>state</code>, <code>queries</code> (<code>Query(key, spec, components)</code>), <code>outputs</code>.</td>
+<td><code>planOutputs(html, { today, timezone, outputs })</code></td>
+<td>The plan: <code>{ version, as_of, today, timezone, state, selection, queries: [{ key, spec, components }], outputs }</code>.</td>
 </tr>
 <tr>
-<td><code>plan.answers(engine, *, rights, frozen_by=None, computed_at=None)</code></td>
-<td>The answers file, each query answered by <code>engine.query(spec, rights=rights)</code>. A query that raises is written in <code>errors</code> as "Query failed", what a reader of the output may see; the exception goes to the log (logger <code>bi_components</code>).</td>
+<td><code>renderOutputs(html, answers, { today, timezone, outputs, link, linkHosts, allowErrors, lang, now })</code></td>
+<td>Resolves to <code>{ ok, files, report, results }</code>. <code>files</code>: <code>[{ name, type, bytes }]</code>. <code>results</code>: each output by name, as data (the card, the HTML of the email and its images).</td>
 </tr>
 <tr>
-<td><code>plan.answers_from(run, *, frozen_by=None, computed_at=None)</code></td>
-<td>The same from your function <code>run(spec) -&gt; {"rows", "meta"}</code>, which applies the rights itself.</td>
+<td><code>checkOutputs(root)</code></td>
+<td>The problems of the output tags of a tree, as the <a href="#the-validator">validator</a> reports them.</td>
 </tr>
 <tr>
-<td><code>plan.answers_from_results(results, *, errors=None, frozen_by=None, computed_at=None)</code></td>
-<td>The same from your own results by key, and your own <code>errors</code> by key: write messages a reader may see.</td>
+<td><code>parseTree(html)</code></td>
+<td>The tree the outputs read: <code>{ tag, attrs, children, offset }</code>, without a DOM.</td>
 </tr>
 <tr>
-<td><code>plan.render(answers, *, outputs=None, link, link_hosts, allow_errors, today, timezone, lang, now)</code></td>
-<td>The <code>RenderResult</code>: <code>ok</code>, <code>files</code>, <code>report</code>, <code>messages</code>, <code>outputs</code>, and <code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code>. <code>write(folder)</code> writes every file; <code>send(deliveries)</code> sends them (<a href="../python/outputs/#channels">channels</a>).</td>
+<td><code>toEml(email, { date })</code></td>
+<td>The bytes of an <code>.eml</code> from the email of <code>results</code>.</td>
 </tr>
 <tr>
-<td><code>Artifact(html=html).render(engine, *, rights, outputs=None, ...)</code></td>
-<td>Plan, answer with the engine and render. <code>rights</code> is required (<a href="../python/#rights">Rights</a>: <code>rights=None</code> reads every row). Each query takes the path of a query of a page: <code>engine.query(spec, rights=rights)</code>, which checks it (<code>sanitize_spec</code>) and applies <code>rights</code> (<code>restrict_filters</code>). The outputs say "Query failed" for a query that failed; <code>result.query_errors</code> gives the host the exception of each, by query key. <code>artifact.outputs</code> lists the outputs it declares.</td>
+<td><code>queryKey(spec)</code>, <code>canonicalJson(spec)</code></td>
+<td>The <a href="#the-answers-file">key</a> of a query, and the canonical JSON it hashes.</td>
+</tr>
+<tr>
+<td><code>verdictTable()</code></td>
+<td>The <a href="#what-each-channel-does-with-each-component">table of verdicts</a>, as data.</td>
+</tr>
+<tr>
+<td><code>KINDS</code>, <code>LIMITS</code>, <code>DEFAULT_ROWS</code></td>
+<td>The kinds of output in the order of the tab bar, the <a href="#limits">limits</a> of each channel, the rows of a <code>&lt;data-table&gt;</code> per output.</td>
+</tr>
+<tr>
+<td><code>handleRequest(request)</code>, <code>PROTOCOL_VERSION</code></td>
+<td>The JSON protocol of <code>render --stdin</code> and of the renderer of the Python package: one request in, one result out, files base64-encoded. It never throws.</td>
 </tr>
 </tbody>
 </table>
-<p><code>EmailOutput</code>: <code>subject</code>, <code>html</code>, <code>text</code>, <code>images</code> (with their <code>content_id</code>), <code>attachments</code>, <code>eml</code>; <code>to_mime(sender=, to=, cc=, reply_to=)</code> (an <code>email.message.EmailMessage</code> for <code>smtplib</code>), <code>to_eml(...)</code>, <code>to_graph_message(to=, cc=)</code> (the JSON of Microsoft Graph <code>sendMail</code>). <code>CardOutput</code>: <code>card</code>, <code>payload</code> (what to post), <code>size</code>. <code>XlsxOutput</code>: <code>filename</code>, <code>data</code>, <code>sheets</code>. <code>PngOutput</code>: <code>images</code>.</p>
+<h2 id="python">Python<a class="headerlink" href="#python" title="Permanent link">¶</a></h2>
+<p><code>bi_components.outputs</code>, with no Node to install: <a href="../python/outputs/#outputs">Outputs and channels</a>.</p>
 <h2 id="security">Security<a class="headerlink" href="#security" title="Permanent link">¶</a></h2>
 <p>A value of the data, a label or a title becomes inert text in every channel; each channel has its own markup, so its own escaping:</p>
 <ul>

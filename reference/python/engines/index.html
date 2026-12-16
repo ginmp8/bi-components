@@ -3268,7 +3268,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3296,7 +3296,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3324,7 +3352,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4112,6 +4140,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../security-controls/" class="md-nav__link">
         
   
@@ -4795,7 +4851,7 @@
 </tbody>
 </table>
 <p>Other arguments of <code>sanitize_spec</code>: <code>comparisons</code> (the values of <code>compare</code> you know), <code>time_column</code> (the name of the time column of a time series, <code>"date"</code>), <code>values_measure</code> (a measure to add when a filter asks for the values of a dimension), and <code>sanitize_params</code>, a function that gets the <a href="../../query-contract/#your-own-parameters"><code>param-*</code> attributes</a> and returns those to keep. Without it they are dropped.</p>
-<p><code>answer</code> also answers <code>{"mode": "capabilities"}</code> with <code>capabilities()</code>, what your engine accepts, built by <code>bi_components.contract.build_capabilities(modes=[...], comparisons=[...], dictionary=...)</code>: see <a href="../../query-contract/#capabilities">The contract</a>. The JSON Schemas of the contract are in the package: <code>Engine.schema("query-spec")</code>, <code>Engine.schema("answer")</code> and <code>Engine.schema("answers")</code>.</p>
+<p><code>answer</code> also answers <code>{"mode": "capabilities"}</code> with <code>capabilities()</code>, what your engine accepts, built by <code>bi_components.contract.build_capabilities(modes=[...], comparisons=[...], dictionary=..., tables=..., params=...)</code>, which checks the shape and adds <code>contract</code>, the version of the contract (<code>CONTRACT</code>, <code>"1"</code>): see <a href="../../query-contract/#capabilities">The contract</a>. <code>bi_components.comparisons</code> has the four comparison methods of the library, <code>COMPARISON_METHODS</code> (each with its label), and <code>comparison_range(method, (start, end))</code>, the period a period compares with: see <a href="../../query-contract/#comparison-methods">Comparison methods</a>. The JSON Schemas of the contract are in the package: <code>Engine.schema("query-spec")</code>, <code>Engine.schema("answer")</code> and <code>Engine.schema("answers")</code>.</p>
 <p>The parts of these functions are public in their modules: <code>sanitize_spec</code> and <code>restrict_filters</code> in <code>bi_components.spec</code>; <code>compile_sql</code>, <code>check_table_spec(spec, tables=None)</code> and <code>check_expression(expression, columns=None)</code> in <code>bi_components.sql</code>. Without <code>tables</code> or <code>columns</code>, the two <code>check_*</code> check only the shape of the query or the words of the expression; with them, the names too.</p>
 <p><code>check="ast"</code> and <code>dialect</code> need <a href="https://github.com/tobymao/sqlglot">sqlglot</a>: <code>pip install "bi-components[sqlglot]"</code>. Without it the word check works as before, and either option raises an <code>ImportError</code> that says what to install. Use <code>check="ast"</code> whenever your engine runs SQL expressions sent by a page.</p>
 <h3 id="another-database-than-duckdb">Another database than DuckDB<a class="headerlink" href="#another-database-than-duckdb" title="Permanent link">¶</a></h3>

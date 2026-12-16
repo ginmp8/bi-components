@@ -27,7 +27,7 @@
     
     
       
-        <title>JavaScript API - BI Components</title>
+        <title>window.dashboard and frames - BI Components</title>
       
     
     
@@ -69,14 +69,14 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BI Components">
-  <meta property="og:title" content="JavaScript API · BI Components">
+  <meta property="og:title" content="window.dashboard and frames · BI Components">
   <meta property="og:description" content="Dashboards as code. Any client writes them, any engine answers them: open-source HTML tags read in a page, an app, Claude, an email, Teams or Slack, answered by your own engine.">
   <meta property="og:url" content="https://unytics.io/bi-components/reference/window-dashboard/">
   <meta property="og:image" content="https://unytics.io/bi-components/assets/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="JavaScript API · BI Components">
+  <meta name="twitter:title" content="window.dashboard and frames · BI Components">
   <meta name="twitter:description" content="Dashboards as code. Any client writes them, any engine answers them: open-source HTML tags read in a page, an app, Claude, an email, Teams or Slack, answered by your own engine.">
   <meta name="twitter:image" content="https://unytics.io/bi-components/assets/social.png">
 
@@ -103,7 +103,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#javascript-api" class="md-skip">
+        <a href="#windowdashboard-and-frames" class="md-skip">
           Skip to content
         </a>
       
@@ -138,7 +138,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              JavaScript API
+              window.dashboard and frames
             
           </span>
         </div>
@@ -3279,7 +3279,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3297,7 +3297,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3345,87 +3345,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-query" class="md-nav__link">
+  <a href="#bicomponents" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The query
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#source-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        &lt;source-api&gt;
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#embeddashboard" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        embedDashboard
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#describeviewstate-answers-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        describeView(state, answers, options)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#showmcpdashboardelement-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        showMcpDashboard(element, options)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#createconversationoptions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        createConversation(options)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-json-form" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The JSON form
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#validatedashboardhtml-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        validateDashboard(html, options)
+        The global BIComponents
       
     </span>
   </a>
@@ -3447,7 +3370,18 @@
   <a href="#another-engine-your-own-connector" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Another engine: your own connector
+        Your own connector: createDashboard, installDashboard
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#moved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Former sections of this page
       
     </span>
   </a>
@@ -3477,7 +3411,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3505,7 +3467,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4156,6 +4118,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../security-controls/" class="md-nav__link">
         
   
@@ -4542,87 +4532,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-query" class="md-nav__link">
+  <a href="#bicomponents" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The query
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#source-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        &lt;source-api&gt;
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#embeddashboard" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        embedDashboard
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#describeviewstate-answers-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        describeView(state, answers, options)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#showmcpdashboardelement-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        showMcpDashboard(element, options)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#createconversationoptions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        createConversation(options)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-json-form" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The JSON form
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#validatedashboardhtml-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        validateDashboard(html, options)
+        The global BIComponents
       
     </span>
   </a>
@@ -4644,7 +4557,18 @@
   <a href="#another-engine-your-own-connector" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Another engine: your own connector
+        Your own connector: createDashboard, installDashboard
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#moved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Former sections of this page
       
     </span>
   </a>
@@ -4671,8 +4595,8 @@
   
 
 
-<h1 id="javascript-api">JavaScript API<a class="headerlink" href="#javascript-api" title="Permanent link">¶</a></h1>
-<p>The reference of what scripts can call: <code>window.dashboard</code> in a dashboard, <code>&lt;source-api&gt;</code> in a page of your own, <code>embedDashboard</code> in a Host. The tags and their attributes are in <a href="../components/">Components</a>.</p>
+<h1 id="windowdashboard-and-frames"><code>window.dashboard</code> and frames<a class="headerlink" href="#windowdashboard-and-frames" title="Permanent link">¶</a></h1>
+<p>What the scripts of a dashboard can call: <code>window.dashboard</code>, the same in every setup, the global <code>BIComponents</code>, and the messages a sandboxed frame exchanges with its Host. The tags and their attributes are in <a href="../components/">Components</a>; the queries and their answers in the <a href="../query-contract/">Query contract</a>; the Host page in the <a href="../embed-dashboard/">Host library</a>.</p>
 <h2 id="how-the-pieces-fit">How the pieces fit<a class="headerlink" href="#how-the-pieces-fit" title="Permanent link">¶</a></h2>
 <p>BI Components are <strong>decoupled from the way queries are executed</strong>. A component only knows one thing: <code>window.dashboard</code>. A <em>connector</em> installs it, and each <a href="../../guides/">setup</a> has its own.</p>
 <div class="highlight"><pre><span></span><code> &lt;score-card&gt;  &lt;bar-chart&gt;  &lt;line-chart&gt;  &lt;data-table&gt;  &lt;value-filter&gt;   custom scripts
@@ -4729,7 +4653,7 @@
 <tbody>
 <tr>
 <td><code>query(specOrName, { timeoutMs = 30000 })</code></td>
-<td>Returns <code>Promise&lt;{ rows, meta }&gt;</code>. Takes a <a href="#the-query">query</a> object, or the name (string) of a named query: a <code>&lt;source-view&gt;</code> of a static page, or a query your server or Host defines (<code>'region_profile'</code> is short for <code>{ mode: 'named', name: 'region_profile' }</code>). When <code>filters</code> / <code>date_range</code> are omitted, the current selection is used.</td>
+<td>Returns <code>Promise&lt;{ rows, meta }&gt;</code>. Takes a <a href="../query-contract/#from-a-tag-to-a-query">query</a> object, or the name (string) of a named query: a <code>&lt;source-view&gt;</code> of a static page, or a query your server or Host defines (<code>'region_profile'</code> is short for <code>{ mode: 'named', name: 'region_profile' }</code>). When <code>filters</code> / <code>date_range</code> are omitted, the current selection is used.</td>
 </tr>
 <tr>
 <td><code>filters.get(dimension)</code> / <code>filters.getAll()</code></td>
@@ -4794,339 +4718,30 @@
 </tbody>
 </table>
 <p>The page dispatches <code>dashboard-ready</code> on <code>document</code> each time a connector installs <code>window.dashboard</code>. With <code>&lt;source-api&gt;</code>, it also dispatches <code>bic:event</code> for each query answered or refused, the first figure and the first render: see <a href="../evals/#on-a-page-with-source-api">Observability</a>.</p>
-<h2 id="the-query">The query<a class="headerlink" href="#the-query" title="Permanent link">¶</a></h2>
-<p>What a component sends, and what <code>query()</code> takes. The presence of the <code>table</code> attribute decides its mode.</p>
-<h3 id="named-measures-no-table">Named measures: no <code>table</code><a class="headerlink" href="#named-measures-no-table" title="Permanent link">¶</a></h3>
-<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">bar-chart</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">by</span><span class="o">=</span><span class="s">"region"</span> <span class="na">compare</span><span class="o">=</span><span class="s">"year"</span><span class="p">&gt;</span>
-</code></pre></div>
-<p>sends <code>{ "mode": "semantic", "measures": ["revenue"], "dimensions": ["region"], "period_comparison_method": "yoy", ... }</code>, with the filters and the period of the page. Each field, the attribute it comes from, and what your code answers: <a href="../query-contract/#from-a-tag-to-a-query">Your measures engine: from a tag to a query</a>.</p>
-<h3 id="sql-expressions-table">SQL expressions: <code>table="..."</code><a class="headerlink" href="#sql-expressions-table" title="Permanent link">¶</a></h3>
-<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">bar-chart</span> <span class="na">table</span><span class="o">=</span><span class="s">"stocks"</span> <span class="na">measure</span><span class="o">=</span><span class="s">"avg(stock_value)"</span> <span class="na">by</span><span class="o">=</span><span class="s">"company"</span> <span class="na">breakdown-by</span><span class="o">=</span><span class="s">"sector"</span> <span class="na">sort-by</span><span class="o">=</span><span class="s">"avg(stock_value) desc"</span> <span class="na">limit</span><span class="o">=</span><span class="s">"20"</span><span class="p">&gt;</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"table"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stocks"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"avg(stock_value)"</span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"dimensions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"company"</span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"breakdown"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sector"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"breakdown_limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"attributes"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
-<span class="w">  </span><span class="nt">"filters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"country"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"US"</span><span class="p">,</span><span class="w"> </span><span class="s2">"FR"</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"date_range"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2026-01-01"</span><span class="p">,</span><span class="w"> </span><span class="s2">"2026-11-30"</span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"sort_by"</span><span class="p">:</span><span class="w"> </span><span class="s2">"avg(stock_value)"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"sort_ascending"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>Measures and dimensions are SQL expressions; a trailing alias (<code>measure="sum(ca) as ca"</code>) is used as the displayed name. The SQL itself is only written by the connector (<a href="https://github.com/unytics/bi-components/blob/main/src/connectors/sql_compiler.js"><code>sql_compiler.js</code></a>): <code>WHERE</code> (with <code>IN (...)</code> for multi-selections and the period when the table has a <code>date-column</code>), <code>GROUP BY</code>, <code>ORDER BY</code>, <code>LIMIT</code>. Result rows are keyed by the exact strings of the query (<code>row["avg(stock_value)"]</code>).</p>
-<p>Optional fields: <code>where</code> (a condition, refused from a sandboxed frame), <code>date_column</code>, <code>date_granularity</code> (from <code>time</code>: the rows are grouped by period of the date column), <code>normalized</code> (shares of the total instead of values).</p>
-<h3 id="params"><code>params</code><a class="headerlink" href="#params" title="Permanent link">¶</a></h3>
-<p><code>param-*</code> attributes travel as they are, in both modes:</p>
-<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">score-card</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">param-scope</span><span class="o">=</span><span class="s">"like_for_like"</span> <span class="na">param-with-tax</span><span class="p">&gt;</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"semantic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"like_for_like"</span><span class="p">,</span><span class="w"> </span><span class="nt">"with_tax"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
-</code></pre></div>
-<p>The library carries <code>params</code> without interpreting them (they also keep two score cards apart when batching). A Host <strong>drops them unless it validates them</strong>, with <code>sanitizeParams</code>.</p>
-<h3 id="meta"><code>meta</code><a class="headerlink" href="#meta" title="Permanent link">¶</a></h3>
-<p>Optional help for the display, in the answer <code>{ rows, meta }</code>: <code>formats</code>, <code>labels</code>, <code>time_col</code>, <code>comparisons</code>. See <a href="../query-contract/#the-answer">Query contract: the answer</a>. In a static page, <code>meta.sql</code> holds the SQL that was run.</p>
-<h2 id="source-api"><code>&lt;source-api&gt;</code><a class="headerlink" href="#source-api" title="Permanent link">¶</a></h2>
-<p>Sends the queries of a page to your server: <a href="../../guides/your-server/">Your server</a>.</p>
-<div class="highlight"><pre><span></span><code>POST &lt;url&gt;   { ...body, "queries": { "q1": query, "q2": query } }
-         -&gt;  { "answers": { "q1": { "rows": [...], "meta": {...} }, "q2": { "error": "Unknown measures: margin" } } }
-</code></pre></div>
+<h2 id="bicomponents">The global <code>BIComponents</code><a class="headerlink" href="#bicomponents" title="Permanent link">¶</a></h2>
+<p><code>bi-components.js</code> defines <code>window.BIComponents</code> in every page it runs in:</p>
 <table>
 <thead>
 <tr>
-<th></th>
+<th>Member</th>
 <th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>url</code> attribute</td>
-<td>Where the queries go, relative to the page.</td>
+<td><code>setMessages(lang, texts)</code></td>
+<td>Adds or replaces texts of the interface for a language: <code>BIComponents.setMessages('fr', { 'table.search': 'Chercher' })</code>. See <a href="../../guides/customization/#the-dictionary">the dictionary</a>.</td>
 </tr>
 <tr>
-<td><code>body</code> attribute</td>
-<td>A JSON object added to every request: <code>body='{"profile": "global_hq"}'</code>.</td>
+<td><code>messages</code></td>
+<td>The shipped texts, by language (<code>en</code>, <code>fr</code>): <code>BIComponents.messages.en['table.search']</code>.</td>
 </tr>
 <tr>
-<td><code>credentials</code> attribute</td>
-<td><code>same-origin</code> by default: a request to the same site carries its cookies. <code>include</code> for an API on another site, which must then allow it with CORS.</td>
-</tr>
-<tr>
-<td><code>body</code> and <code>headers</code> properties</td>
-<td>An object, or a function of the dashboard called for each request: <code>api.headers = () =&gt; ({ authorization: `Bearer ${getToken()}` })</code>. A <code>body</code> property replaces the attribute.</td>
-</tr>
-<tr>
-<td><code>dashboard</code> property</td>
-<td>The dashboard it installed.</td>
-</tr>
-<tr>
-<td><code>refresh()</code></td>
-<td>Every component asks again. Changing an attribute or a property does it too.</td>
+<td><code>librariesFolder(folder)</code></td>
+<td>The folder <code>echarts.js</code> and <code>ssf.js</code> are loaded from, set before the first chart; with no argument, the folder in use (<code>null</code> for jsDelivr). See <a href="../install/#where-echartsjs-and-ssfjs-come-from">Where <code>echarts.js</code> and <code>ssf.js</code> come from</a>.</td>
 </tr>
 </tbody>
 </table>
-<ul>
-<li>The queries a render asks within 10 ms leave together, as one request. A batch of more than 100 queries is split.</li>
-<li>An error of one query goes to the component that asked; a refused request (HTTP 4xx / 5xx) to every query it held, with the <code>detail</code> or <code>error</code> of its body.</li>
-<li>A new query of a component replaces its previous one, whose answer is ignored. A query times out after 30 s.</li>
-<li>Each <code>&lt;source-api&gt;</code> added to the page installs a new <code>window.dashboard</code>, with a fresh selection; the components move to it, wherever the element is in the page.</li>
-</ul>
-<h2 id="embeddashboard"><code>embedDashboard</code><a class="headerlink" href="#embeddashboard" title="Permanent link">¶</a></h2>
-<p>Shows a dashboard written by someone else in a sandboxed frame: every option, the handle, <code>createDuckDBEngine</code>, <code>restrictFilters</code>, <code>validateTableSpec</code>, <code>readUrlState</code>: <a href="../embed-dashboard/"><code>embedDashboard</code> options</a>.</p>
-<h2 id="describeviewstate-answers-options"><code>describeView(state, answers, options)</code><a class="headerlink" href="#describeviewstate-answers-options" title="Permanent link">¶</a></h2>
-<p>What the viewer sees, as a short text for a model: the filters, the period and the options, then for each answer its measures and dimensions and its first rows. Pure, in a browser or in Node; exported by <code>bi-components-host.js</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">embedDashboard</span><span class="p">,</span><span class="w"> </span><span class="nx">describeView</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'https://unytics.io/bi-components/dist/bi-components-host.js'</span><span class="p">;</span>
-
-<span class="kd">const</span><span class="w"> </span><span class="nx">answers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Map</span><span class="p">();</span><span class="w">  </span><span class="c1">// the latest answer of each query</span>
-<span class="kd">const</span><span class="w"> </span><span class="nx">dashboard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">embedDashboard</span><span class="p">(</span><span class="nx">container</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">html</span><span class="p">,</span>
-<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="nx">resolveQuery</span><span class="p">(</span><span class="nx">query</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">yourEngine</span><span class="p">(</span><span class="nx">query</span><span class="p">);</span>
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">filters</span><span class="p">,</span><span class="w"> </span><span class="nx">date_range</span><span class="p">,</span><span class="w"> </span><span class="p">...</span><span class="nx">same</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">query</span><span class="p">;</span><span class="w">  </span><span class="c1">// the same chart with another selection replaces its answer</span>
-<span class="w">    </span><span class="nx">answers</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">same</span><span class="p">),</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">spec</span><span class="o">:</span><span class="w"> </span><span class="nx">query</span><span class="p">,</span><span class="w"> </span><span class="nx">rows</span><span class="o">:</span><span class="w"> </span><span class="nx">answer</span><span class="p">.</span><span class="nx">rows</span><span class="w"> </span><span class="p">});</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">answer</span><span class="p">;</span>
-<span class="w">  </span><span class="p">},</span>
-<span class="p">});</span>
-<span class="c1">// For your own agent: "what did I just click?"</span>
-<span class="kd">const</span><span class="w"> </span><span class="nx">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">describeView</span><span class="p">(</span><span class="nx">dashboard</span><span class="p">.</span><span class="nx">state</span><span class="p">,</span><span class="w"> </span><span class="nx">answers</span><span class="p">);</span>
-</code></pre></div>
-<p><code>answers</code> is a list or a <code>Map</code> of <code>{ spec, rows }</code>. <code>options</code>: <code>maxRows</code> per answer (10), <code>maxLength</code> of the text (4,000 characters). Each value is put on one line and clipped to 80 characters. Build it from what your Host holds, never from text the frame sends: then a script of the dashboard cannot write in the context of your model. The values come from your database: text in the data reaches the model.</p>
-<h2 id="showmcpdashboardelement-options"><code>showMcpDashboard(element, options)</code><a class="headerlink" href="#showmcpdashboardelement-options" title="Permanent link">¶</a></h2>
-<p>The interface of an <a href="../../guides/claude-chatgpt/">MCP App</a>: a dashboard in the conversation of an assistant. Exported by <code>bi-components-host.js</code>. The server writes the <code>ui://</code> resource whose page calls it: in Python, <code>create_mcp_server(engine, script=...)</code> of <code>bi_components.mcp</code> serves it, with the origins of its policy.</p>
-<p>The page of that resource calls <code>showMcpDashboard(element, { resources, css, lang, hostStyles })</code>. By default the dashboard takes the colours and the font of the client (<code>hostContext.styles.variables</code>); <code>hostStyles: false</code> keeps the look of the library and of your <code>resources</code> (the MCP App of <code>create_mcp_server</code> does). The theme of the client, light or dark, applies either way. It speaks the protocol of MCP Apps to the client, with no SDK, and shows in <code>embedDashboard</code> the <code>structuredContent.html</code> of each result of the tool, never its arguments. It shows frozen figures only: a tag whose <code>table</code> names an entry of state in the page (<code>table="q_..."</code>, a <code>&lt;script type="application/json" data-bi-state&gt;</code> written by the server) reads its rows; a tag that cites no result says that the conversation shows results of <code>query_data</code> only. No query leaves, no tool is called. A result whose <code>structuredContent.version</code> is another version than <code>version</code> (the version of the library the server serves) is shown with that version, from jsDelivr, or with the files of the server when jsDelivr cannot give it. Other options: <code>version</code>, <code>timeoutMs</code> (30,000), <code>onError(error)</code>.</p>
-<h2 id="createconversationoptions"><code>createConversation(options)</code><a class="headerlink" href="#createconversationoptions" title="Permanent link">¶</a></h2>
-<p>The conversation loop: <code>createConversation({ model, measures }).ask(question)</code> sends the question to your model, validates the dashboard it writes, sends the problems back at most twice, and returns <code>{ ok, html, reply, problems, warnings, corrections, attempts, history, id }</code>. Also <code>import { createConversation } from 'bi-components/conversation'</code>. The options, the events and the Python and Streamlit versions are in <a href="../generative-ai/#the-conversation-loop">The conversation loop</a>.</p>
-<h2 id="the-json-form">The JSON form<a class="headerlink" href="#the-json-form" title="Permanent link">¶</a></h2>
-<p>The same tags as JSON, one to one with the HTML, for what speaks JSON: the input or the result of a tool, a catalog of A2UI, a structured output. Exported by <code>bi-components-host.js</code>, and by <code>src/dashboard_json.js</code>, which runs in Node.</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">dashboardToHtml</span><span class="p">,</span><span class="w"> </span><span class="nx">dashboardFromHtml</span><span class="p">,</span><span class="w"> </span><span class="nx">validateDashboardJson</span><span class="p">,</span><span class="w"> </span><span class="nx">dashboardJsonSchema</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'https://unytics.io/bi-components/dist/bi-components-host.js'</span><span class="p">;</span>
-
-<span class="nx">dashboardToHtml</span><span class="p">([{</span><span class="w"> </span><span class="nx">tag</span><span class="o">:</span><span class="w"> </span><span class="s1">'bar-chart'</span><span class="p">,</span><span class="w"> </span><span class="nx">measure</span><span class="o">:</span><span class="w"> </span><span class="s1">'revenue'</span><span class="p">,</span><span class="w"> </span><span class="nx">by</span><span class="o">:</span><span class="w"> </span><span class="s1">'country'</span><span class="p">,</span><span class="w"> </span><span class="nx">horizontal</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}]);</span>
-<span class="c1">// -&gt; '&lt;bar-chart measure="revenue" by="country" horizontal&gt;&lt;/bar-chart&gt;'</span>
-</code></pre></div>
-<p>A dashboard is a list of nodes, or <code>{ "dashboard": [nodes] }</code>. A node is a text, or an object: <code>tag</code>, its attributes, and the nodes it holds in <code>children</code>. An attribute is a text, a number, or <code>true</code> for an attribute written without a value; <code>false</code> and <code>null</code> leave it out. The key is <code>tag</code> and not <code>type</code>, since <code>&lt;value-filter&gt;</code> has an attribute named <code>type</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Function</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>dashboardToHtml(json)</code></td>
-<td>The HTML, one element per line. Throws a <code>DashboardJsonError</code> whose <code>errors</code> are <code>{ path, message }</code>: <code>dashboard[1].children[0].measure: an attribute is a text, a number or true, not a list</code>. It checks the shape only: what the tags mean is the job of the validator.</td>
-</tr>
-<tr>
-<td><code>dashboardFromHtml(html)</code></td>
-<td>The JSON of the HTML: integers as numbers, an attribute without a value as <code>true</code>, comments and blank text left out. <code>dashboardToHtml(dashboardFromHtml(html))</code> gives the same dashboard.</td>
-</tr>
-<tr>
-<td><code>validateDashboardJson(json, options)</code></td>
-<td><a href="#validatedashboardhtml-options"><code>validateDashboard</code></a> on its HTML, with the same options: <code>{ ok, errors, warnings, html }</code>, and each problem has the <code>path</code> of its node. A problem of shape is an error of code <code>json</code>.</td>
-</tr>
-<tr>
-<td><code>dashboardJsonSchema(options)</code></td>
-<td>The JSON Schema (2020-12) of <code>{ "dashboard": [nodes] }</code>, written from the manifest: one definition per tag, with its attributes, the values of each enum and the attributes it requires, and the elements of the layout (<code>div</code>, <code>h2</code>, <code>p</code>...) with <code>class</code>. <code>{ descriptions: false }</code> leaves out the descriptions of the attributes: about 20 kB instead of 70, for the input of a tool whose model reads the <a href="../generative-ai/#the-system-prompt">reference</a> in its prompt.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="validatedashboardhtml-options"><code>validateDashboard(html, options)</code><a class="headerlink" href="#validatedashboardhtml-options" title="Permanent link">¶</a></h2>
-<p>Checks the HTML of a dashboard before it is shown: what a browser would ignore without any error. It reads text and runs nothing, in a browser or in Node. The code of <code>&lt;script&gt;</code> blocks is not checked.</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">validateDashboard</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'bi-components/validate'</span><span class="p">;</span><span class="w">  </span><span class="c1">// also exported by bi-components-host.js</span>
-
-<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ok</span><span class="p">,</span><span class="w"> </span><span class="nx">errors</span><span class="p">,</span><span class="w"> </span><span class="nx">warnings</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">validateDashboard</span><span class="p">(</span><span class="nx">html</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">setup</span><span class="o">:</span><span class="w"> </span><span class="s1">'sandbox'</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">dictionary</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">measures</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'revenue'</span><span class="p">],</span><span class="w"> </span><span class="nx">dimensions</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'region'</span><span class="p">],</span><span class="w"> </span><span class="nx">attributes</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'city'</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
-<span class="w">  </span><span class="nx">tables</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">sales</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'date'</span><span class="p">,</span><span class="w"> </span><span class="s1">'region'</span><span class="p">,</span><span class="w"> </span><span class="s1">'revenue'</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
-<span class="p">});</span>
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>setup</code></td>
-<td><code>'page'</code>, <code>'backend'</code> or <code>'sandbox'</code>. With <code>'sandbox'</code>, what a sandboxed frame refuses is reported.</td>
-</tr>
-<tr>
-<td><code>dictionary</code></td>
-<td><code>{ measures, dimensions, attributes }</code>, each a list of names. The names used by the components without <code>table</code> are checked against it. <code>synonyms</code>, <code>{ turnover: "revenue" }</code>, is optional: a word of it gets its name suggested (<code>Did you mean "revenue"?</code>) before the closest spelling. <code>measuresDictionary(model)</code> of <code>src/measures.js</code> builds the whole dictionary from a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>.</td>
-</tr>
-<tr>
-<td><code>tables</code></td>
-<td><code>{ table: [columns] }</code>. The expressions of the components with <code>table</code> are checked against it, as <a href="../embed-dashboard/#validatetablespecquery-tables"><code>validateTableSpec</code></a> does. So is a date column that comes from a <code>&lt;source-table&gt;</code> or from <code>dateColumns</code>.</td>
-</tr>
-<tr>
-<td><code>dateColumns</code></td>
-<td><code>{ table: column }</code>, as <code>compileSQL</code> takes it: the date column of the tables the page does not declare (a Host, a backend).</td>
-</tr>
-<tr>
-<td><code>capabilities</code></td>
-<td>What the engine answered to <code>{ mode: 'capabilities' }</code>, from <a href="../query-contract/#reading-it"><code>fetchCapabilities</code></a>: the modes, comparisons and params it accepts are checked, and its dictionary and tables are used when <code>dictionary</code> and <code>tables</code> are not given. <code>null</code> (an engine that does not answer): nothing more is checked.</td>
-</tr>
-<tr>
-<td><code>frozenOnly</code></td>
-<td><code>true</code> for a visual of the conversation (the result of <code>show_dashboard</code>): every component that shows data reads a result of <code>query_data</code> (<code>table="q_..."</code>), and the page has no filter (<code>not-frozen</code>, <code>frozen-filter</code>). In Python: <code>frozen_only=True</code>.</td>
-</tr>
-<tr>
-<td><code>figures</code></td>
-<td><code>true</code> for a page a model wrote: a number typed in the text of a <code>&lt;bi-markdown&gt;</code> is a warning (<code>markdown-figure</code>), since a <code>&lt;bi-value&gt;</code> would ask the engine. In Python: <code>figures=True</code>. A page written by hand is not warned.</td>
-</tr>
-</tbody>
-</table>
-<p>Every option is optional: the checks that need one are skipped without it. A <code>dictionary</code>, <code>tables</code>, <code>dateColumns</code> or <code>capabilities</code> of another shape throws, and so does an unknown <code>setup</code>: a check is never skipped without a word. <code>ok</code> is <code>false</code> when there is an error. Each error and warning is an object a model can act on:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"missing-attribute"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"line"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"tag"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bar-chart"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"attribute"</span><span class="p">:</span><span class="w"> </span><span class="s2">"measure"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;bar-chart&gt; needs a \"measure\" attribute. \"measure\" is not \"measure\". As in &lt;bar-chart measure=\"revenue, margin_rate\" by=\"region\" format=\"revenue:eur, margin_rate:pct:line:right\" sort-by=\"revenue desc\" limit=\"10\"&gt;&lt;/bar-chart&gt;"</span>
-<span class="p">}</span>
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>self-closed-tag</code></td>
-<td><code>&lt;bar-chart ... /&gt;</code>: HTML does not close a custom element this way.</td>
-</tr>
-<tr>
-<td><code>unclosed-tag</code></td>
-<td>A component, or another custom element, without its closing tag.</td>
-</tr>
-<tr>
-<td><code>invalid-value</code></td>
-<td>A value that is not one of the choices of the attribute, not a whole number, or not JSON.</td>
-</tr>
-<tr>
-<td><code>missing-attribute</code></td>
-<td>A tag without an attribute it needs: <code>measure</code> on a chart, <code>dimension</code> on a <code>&lt;value-filter&gt;</code>, <code>option</code> on an <code>&lt;option-filter&gt;</code>. When an unknown attribute looks like it (<code>metric</code>), the message says so.</td>
-</tr>
-<tr>
-<td><code>several-measures</code></td>
-<td>Several measures on a component that shows one, or not two on a <code>&lt;scatter-chart&gt;</code>, or one on a <code>&lt;funnel-chart&gt;</code> or a <code>&lt;waterfall-chart&gt;</code> without <code>by</code>.</td>
-</tr>
-<tr>
-<td><code>conflicting-attributes</code></td>
-<td><code>repeat-by</code> with <code>breakdown-by</code>, or with several measures.</td>
-</tr>
-<tr>
-<td><code>wrong-mode</code></td>
-<td>An attribute for SQL expressions (<code>where</code>, <code>date-column</code>...) without <code>table</code>, or an attribute for named measures (<code>compare</code> on a chart) with <code>table</code>.</td>
-</tr>
-<tr>
-<td><code>renamed</code></td>
-<td>A tag, an attribute or a value of an earlier version, which no component reads any more: <code>measures</code>, <code>&lt;ui-filter&gt;</code>, <code>value</code>, <code>order_by</code>, <code>&lt;table-chart&gt;</code>, <code>&lt;inline-value&gt;</code>, <code>time="auto"</code>, <code>class="bic-row"</code>... The message gives what to write.</td>
-</tr>
-<tr>
-<td><code>unknown-measure</code>, <code>unknown-dimension</code></td>
-<td>With <code>dictionary</code>, or the dictionary of <code>capabilities</code>: a name that is not in it.</td>
-</tr>
-<tr>
-<td><code>mode-not-accepted</code></td>
-<td>With <code>capabilities</code>: a tag with <code>table</code> for an engine that does not accept SQL expressions, or a measure (or a <code>&lt;value-filter&gt;</code> without <code>choices</code>) for one that does not accept named measures.</td>
-</tr>
-<tr>
-<td><code>frozen-filter</code></td>
-<td>A <code>&lt;period-filter&gt;</code>, <code>&lt;value-filter&gt;</code> or <code>&lt;option-filter&gt;</code> in a dashboard with a component that reads a result of <code>query_data</code> (<code>table="q_..."</code>), or in any dashboard with <code>frozenOnly</code>: frozen figures are never filtered.</td>
-</tr>
-<tr>
-<td><code>not-frozen</code></td>
-<td>With <code>frozenOnly</code> (a visual of the conversation, <code>show_dashboard</code>): a component that shows data and reads no result of <code>query_data</code>. A live dashboard is an artifact.</td>
-</tr>
-<tr>
-<td><code>comparison-not-accepted</code></td>
-<td>With <code>capabilities</code>: a <code>compare</code>, or a choice of <code>&lt;option-filter option="period_comparison_method"&gt;</code>, that is not one of its comparisons.</td>
-</tr>
-<tr>
-<td><code>unknown-param</code></td>
-<td>With <code>capabilities</code>: a <code>param-*</code> attribute it does not read.</td>
-</tr>
-<tr>
-<td><code>invalid-table-query</code></td>
-<td>With <code>table</code>: an expression a Host refuses (a statement, a sub-query, an unsafe function), or with <code>tables</code>, an unknown table or column. Without <code>tables</code>, skipped with <code>setup: 'page'</code>, where the SQL is yours.</td>
-</tr>
-<tr>
-<td><code>not-allowed-in-sandbox</code></td>
-<td>With <code>setup: 'sandbox'</code>: a <code>where</code> attribute, <code>&lt;source-table&gt;</code>, <code>&lt;source-api&gt;</code>, and <code>&lt;source-view&gt;</code> unless the engine takes <a href="../../guides/measures-and-sql/#views-written-by-the-model">views</a> (<code>views</code> in its capabilities).</td>
-</tr>
-<tr>
-<td><code>view-name</code>, <code>view-too-long</code>, <code>view-limit</code>, <code>view-date-column</code></td>
-<td>With an engine that takes views: a <code>&lt;source-view&gt;</code> without a plain name, or with the name of a table, a name given twice, more than 20,000 characters, more views than its <code>max_views</code>, or a <code>date-column</code> that is not a column of the view.</td>
-</tr>
-<tr>
-<td><code>view-syntax</code>, <code>view-not-select</code>, <code>view-table</code>, <code>view-table-function</code>, <code>view-function</code></td>
-<td>The same, read by the server (Python <code>Artifact(html=html).validate(engine)</code>, an engine with views): SQL that does not parse, not one SELECT (a <code>DELETE</code>, two statements), a table outside its list, a table function (<code>read_csv</code>), a function a view may not call. The browser checks the shape only: the server reads the SQL.</td>
-</tr>
-<tr>
-<td><code>missing-date-column</code></td>
-<td>With <code>table</code>: <code>time</code> on a chart or a <code>&lt;bar-chart-grid&gt;</code>, <code>sparkline</code> or <code>compare</code> on a <code>&lt;score-card&gt;</code>, or a <code>sparkline</code> column in the <code>format</code> of a <code>&lt;data-table&gt;</code>, on a table with no date column. The date column is the <code>date-column</code> of the component, else of the <code>&lt;source-table&gt;</code> or <code>&lt;source-view&gt;</code> of that name, else of <code>dateColumns</code>. A table the page does not declare is checked only with <code>dateColumns</code>.</td>
-</tr>
-<tr>
-<td><code>markdown-placement</code>, <code>markdown-tag</code>, <code>markdown-link</code>, <code>markdown-size</code>, <code>markdown-values</code></td>
-<td>A <a href="../components/#text"><code>&lt;bi-markdown&gt;</code></a> inside a paragraph, a heading or a component; an element other than <code>&lt;bi-value&gt;</code> in its text (its text is shown as text, a <code>&lt;script&gt;</code> is not shown); a link to an address other than <code>https:</code>, <code>http:</code> or <code>mailto:</code> (shown as text); more than 20,000 characters; more than 100 <code>&lt;bi-value&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-<table>
-<thead>
-<tr>
-<th>Warning</th>
-<th>Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>external-resource</code></td>
-<td>With <code>setup: 'sandbox'</code>: a <code>&lt;script src&gt;</code>, <code>&lt;link href&gt;</code>, <code>&lt;img src&gt;</code> or <code>&lt;iframe src&gt;</code> with an address, which the frame cannot load.</td>
-</tr>
-<tr>
-<td><code>ignored-in-sandbox</code></td>
-<td>With <code>setup: 'sandbox'</code>: a <code>&lt;url-state&gt;</code>, which does nothing in a frame. The app keeps the selection in its address with <code>readUrlState</code> and <code>writeUrlState</code>.</td>
-</tr>
-<tr>
-<td><code>period-ignored</code></td>
-<td>A <code>&lt;period-filter&gt;</code> in the page, and a component with <code>table</code> whose table has no date column (same rule as <code>missing-date-column</code>): the period does not filter it.</td>
-</tr>
-<tr>
-<td><code>unknown-attribute</code></td>
-<td>An attribute the tag does not have, close to one it has (<code>group-by</code> for <code>by</code>, <code>granularty</code>): it is read by nobody. Any other attribute is accepted without a word (<code>onclick</code>, <code>x-data</code>, <code>hx-get</code>): the page may use it.</td>
-</tr>
-<tr>
-<td><code>row-children</code></td>
-<td>A <code>&lt;bi-row&gt;</code> with fewer than two elements: a row of one is a column.</td>
-</tr>
-<tr>
-<td><code>unknown-tag</code></td>
-<td>A custom element that is not a component. A page may define its own, so it is accepted and its attributes are not checked. The message names the closest component, in case it was a mistake.</td>
-</tr>
-<tr>
-<td><code>no-component</code></td>
-<td>The document has no component at all.</td>
-</tr>
-<tr>
-<td><code>markdown-table</code>, <code>markdown-image</code>, <code>markdown-entity</code>, <code>markdown-empty</code>, <code>markdown-values</code></td>
-<td>In a <code>&lt;bi-markdown&gt;</code>: a Markdown table or an image (shown as text, nothing loaded), a named entity the outputs do not read (<code>&amp;copy;</code>: write the character), no text, more than 20 <code>&lt;bi-value&gt;</code>; <code>value-placement</code>: a <code>&lt;bi-value&gt;</code> alone in a block, outside a sentence. With <code>figures</code>, <code>markdown-figure</code>: a number typed by hand.</td>
-</tr>
-</tbody>
-</table>
-<p><code>extractViews(html)</code> (exported by <code>bi-components-host.js</code>) gives <code>{ html, views }</code>: the dashboard without its <code>&lt;source-view&gt;</code> elements, and each view as <code>{ name, sql, date_column, line }</code>. <code>embedDashboard</code> uses it: a view never reaches the frame. Your server checks the views themselves: see <a href="../../guides/measures-and-sql/#views-written-by-the-model">Views written by the model</a>.</p>
-<p>The rules come from the <a href="../generative-ai/#the-system-prompt">manifest</a> of the library, so they follow each release. The same check as a command, for a server in another language or a test:</p>
-<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>bi-components<span class="w"> </span>validate<span class="w"> </span>dashboard.html<span class="w"> </span>--setup<span class="w"> </span>sandbox<span class="w"> </span>--dictionary<span class="w"> </span>dictionary.json<span class="w"> </span>--tables<span class="w"> </span>tables.json<span class="w"> </span>--json
-</code></pre></div>
-<p><code>--date-columns orders=date,returns=day</code> gives <code>dateColumns</code>, or a JSON file of it (<code>--date-columns dates.json</code>) for a date column written with a comma. <code>--measures measures.json</code> takes the dictionary from a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a> in JSON, instead of <code>--dictionary</code>. <code>--capabilities capabilities.json</code> gives the <a href="../query-contract/#capabilities">capabilities</a> of the engine (its answer, or what it holds). <code>-</code> instead of the file reads the standard input. Without <code>--json</code>, it prints one line per problem. It exits with 0 when the dashboard has no error, 1 when it has one, 2 for a wrong usage.</p>
 <h2 id="messages-between-a-frame-and-its-host">Messages between a frame and its Host<a class="headerlink" href="#messages-between-a-frame-and-its-host" title="Permanent link">¶</a></h2>
 <p>A sandboxed frame has no network. <code>iframe-bridge.js</code> implements <code>window.dashboard</code> with serialized <code>postMessage</code> messages only:</p>
 <table>
@@ -5201,8 +4816,35 @@
 <li><strong>No flicker</strong>: theme or filter changes are pushed with <code>STATE_SYNC</code>; the frame is never reloaded.</li>
 </ul>
 <p>What the Host checks in each message, and how the document of the frame is written: <a href="../security-controls/#what-the-browser-checks-a-first-line">Security model</a>.</p>
-<h2 id="another-engine-your-own-connector">Another engine: your own connector<a class="headerlink" href="#another-engine-your-own-connector" title="Permanent link">¶</a></h2>
-<p><code>createDashboard({ query })</code> and <code>installDashboard(dashboard)</code>, from <code>src/dashboard.js</code>, install a <code>window.dashboard</code> that answers queries with a function of yours: an engine reached another way than DuckDB-WASM, <code>&lt;source-api&gt;</code> or a Host. See <a href="../../guides/write-a-connector/#a-connector-in-the-browser">Write a connector: a connector in the browser</a>.</p>
+<h2 id="another-engine-your-own-connector">Your own connector: <code>createDashboard</code>, <code>installDashboard</code><a class="headerlink" href="#another-engine-your-own-connector" title="Permanent link">¶</a></h2>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createDashboard</span><span class="p">,</span><span class="w"> </span><span class="nx">installDashboard</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'bi-components/src/dashboard.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">dashboard</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createDashboard</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">query</span><span class="o">:</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">spec</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">timeoutMs</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">rows</span><span class="o">:</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">askMyEngine</span><span class="p">(</span><span class="nx">spec</span><span class="p">),</span><span class="w"> </span><span class="nx">meta</span><span class="o">:</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">}),</span>
+<span class="p">});</span>
+<span class="nx">installDashboard</span><span class="p">(</span><span class="nx">dashboard</span><span class="p">);</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>createDashboard(engine, initialState)</code></td>
+<td>A <code>window.dashboard</code> whose queries <code>engine.query(spec, { timeoutMs })</code> answers; <code>engine.download(file)</code>, optional, gives the <code>download</code> member. It holds the filters, the period, the options, the variables, the theme and the subscriptions, and never touches the network. <code>initialState</code>: <code>{ filters, dateRange, options, variables, theme }</code>. Returns <code>{ dashboard, sync, emit }</code>.</td>
+</tr>
+<tr>
+<td><code>installDashboard(dashboard, win, { address })</code></td>
+<td>Publishes it as <code>win.dashboard</code>, reads the selection of a <code>&lt;url-state&gt;</code> (unless <code>address: false</code>, as in a frame) and the required filters, then dispatches <code>dashboard-ready</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>An engine reached another way than DuckDB-WASM, <code>&lt;source-api&gt;</code> or a Host: see <a href="../../guides/write-a-connector/#a-connector-in-the-browser">Write a connector: a connector in the browser</a>.</p>
+<h2 id="moved">Former sections of this page<a class="headerlink" href="#moved" title="Permanent link">¶</a></h2>
+<p>This page held the whole JavaScript reference. Each name now has one entry, on the page of its surface, and the former addresses lead there: <a class="moved" href="../query-contract/#from-a-tag-to-a-query" id="the-query">The query</a>, <a class="moved" href="../query-contract/#from-a-tag-to-a-query" id="named-measures-no-table">Named measures</a>, <a class="moved" href="../query-contract/#three-kinds-of-queries" id="sql-expressions-table">SQL expressions</a>, <a class="moved" href="../query-contract/#your-own-parameters" id="params"><code>params</code></a>, <a class="moved" href="../query-contract/#the-answer" id="meta"><code>meta</code></a>, <a class="moved" href="../query-contract/#source-api" id="source-api"><code>&lt;source-api&gt;</code></a>, <a class="moved" href="../embed-dashboard/" id="embeddashboard"><code>embedDashboard</code></a>, <a class="moved" href="../embed-dashboard/#describeview" id="describeviewstate-answers-options"><code>describeView</code></a>, <a class="moved" href="../embed-dashboard/#showmcpdashboard" id="showmcpdashboardelement-options"><code>showMcpDashboard</code></a>, <a class="moved" href="../generative-ai/#the-conversation-loop" id="createconversationoptions"><code>createConversation</code></a>, <a class="moved" href="../validate/#the-json-form" id="the-json-form">The JSON form</a>, <a class="moved" href="../validate/#validatedashboardhtml-options" id="validatedashboardhtml-options"><code>validateDashboard</code></a>.</p><script>(function(){var a=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(a&&a.tagName==="A"&&a.classList.contains("moved"))location.replace(a.href)})()</script>
 
 
 

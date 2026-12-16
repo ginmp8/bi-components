@@ -3268,7 +3268,7 @@
   <span class="md-ellipsis">
     
   
-    JavaScript API
+    window.dashboard and frames
   
 
     
@@ -3296,7 +3296,35 @@
   <span class="md-ellipsis">
     
   
-    embedDashboard options
+    Host library: embedDashboard, engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validator and JSON form
   
 
     
@@ -3324,7 +3352,7 @@
   <span class="md-ellipsis">
     
   
-    Dashboards written by a model
+    Prompt, conversation loop, chat kit
   
 
     
@@ -4189,6 +4217,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../security-controls/" class="md-nav__link">
         
   
@@ -4999,7 +5055,7 @@
 </tr>
 </tbody>
 </table>
-<p>Giving formats and labels from the server keeps them out of every dashboard, which matters most when a model writes them.</p>
+<p>In a static page, <code>meta.sql</code> holds the SQL that was run. Giving formats and labels from the server keeps them out of every dashboard, which matters most when a model writes them.</p>
 <p>To refuse a query, answer <code>{ "error": "Unknown measures: margin" }</code> to <code>&lt;source-api&gt;</code>, or throw an <code>Error</code> in <code>resolveQuery</code>. The message is shown in the component that asked.</p>
 <h2 id="what-each-component-expects">What each component expects<a class="headerlink" href="#what-each-component-expects" title="Permanent link">¶</a></h2>
 <h3 id="a-key-figure">A key figure<a class="headerlink" href="#a-key-figure" title="Permanent link">¶</a></h3>
@@ -5084,7 +5140,7 @@
 <span class="w">  </span><span class="nt">"filters"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="nt">"date_range"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"sort_by"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sum(revenue)"</span><span class="p">,</span><span class="w"> </span><span class="nt">"sort_ascending"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Rows are keyed by the exact strings of the query: <code>row["sum(revenue)"]</code>. A tag with <code>time</code> adds <code>date_granularity</code>: the rows are then grouped by the first day of each period of the date column, in a column named after it, and sorted by it. In the sandbox, <code>embedDashboard</code> has already refused statements, sub-queries and unsafe functions; a page with <code>&lt;source-api&gt;</code> sends the expressions as written, so your server is their only check: <code>compileSQL(spec, { tables, dateColumns })</code>, in Python <code>compile_sql(spec, tables=..., date_columns=...)</code>, checks them and writes the SQL.</p>
+<p>Measures and dimensions are SQL expressions; a trailing alias (<code>measure="sum(ca) as ca"</code>) is the displayed name. <code>breakdown-by</code> adds <code>breakdown</code> and <code>breakdown_limit</code> (6). Optional fields: <code>where</code> (a condition, refused from a sandboxed frame), <code>date_column</code>, <code>normalized</code> (shares of the total instead of values). Rows are keyed by the exact strings of the query: <code>row["sum(revenue)"]</code>. A tag with <code>time</code> adds <code>date_granularity</code>: the rows are then grouped by the first day of each period of the date column, in a column named after it, and sorted by it. In the sandbox, <code>embedDashboard</code> has already refused statements, sub-queries and unsafe functions; a page with <code>&lt;source-api&gt;</code> sends the expressions as written, so your server is their only check: <code>compileSQL(spec, { tables, dateColumns })</code>, in Python <code>compile_sql(spec, tables=..., date_columns=...)</code>, checks them and writes the SQL.</p>
 <p><strong><code>"named"</code>: a query by its name.</strong> A script calls <code>dashboard.query('category_mix')</code>, and your code receives <code>{ "mode": "named", "name": "category_mix", "filters": ..., "date_range": ... }</code> with the selection of the page. The definition stays on your side; answer <code>{ rows, meta }</code> of any shape, and refuse a name you do not know.</p>
 <h2 id="your-own-parameters">Your own parameters<a class="headerlink" href="#your-own-parameters" title="Permanent link">¶</a></h2>
 <p>Anything the standard fields do not cover travels in <code>params</code>, from <code>param-*</code> attributes:</p>
@@ -5282,6 +5338,37 @@
 <li><strong>The latest query of a component wins.</strong> A new query replaces the previous one, whose answer is ignored.</li>
 <li><strong>A query times out</strong> after 30 seconds, with an error in its component.</li>
 </ul>
+<h3 id="source-api"><code>&lt;source-api&gt;</code><a class="headerlink" href="#source-api" title="Permanent link">¶</a></h3>
+<p>The tag that sends the queries of a page to your server (<a href="../../guides/your-server/">Your server</a>); its attributes are in <a href="../components/#source-api">Components</a>.</p>
+<div class="highlight"><pre><span></span><code>POST &lt;url&gt;   { ...body, "queries": { "q1": query, "q2": query } }
+         -&gt;  { "answers": { "q1": { "rows": [...], "meta": {...} }, "q2": { "error": "Unknown measures: margin" } } }
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Property or method</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>body</code> and <code>headers</code> properties</td>
+<td>An object, or a function of the dashboard called for each request: <code>api.headers = () =&gt; ({ authorization: `Bearer ${getToken()}` })</code>. A <code>body</code> property replaces the attribute.</td>
+</tr>
+<tr>
+<td><code>dashboard</code> property</td>
+<td>The dashboard it installed.</td>
+</tr>
+<tr>
+<td><code>refresh()</code></td>
+<td>Every component asks again. Changing an attribute or a property does it too.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>An error of one query goes to the component that asked; a refused request (HTTP 4xx / 5xx) to every query it held, with the <code>detail</code> or <code>error</code> of its body.</li>
+<li>Each <code>&lt;source-api&gt;</code> added to the page installs a new <code>window.dashboard</code>, with a fresh selection; the components move to it, wherever the element is in the page.</li>
+</ul>
 <h2 id="what-your-server-must-check">What your server must check<a class="headerlink" href="#what-your-server-must-check" title="Permanent link">¶</a></h2>
 <p>The page, and the Host of a sandbox, run in the viewer's browser. Whatever they check, anyone can call your endpoint with any query. Treat it as any public API:</p>
 <ul>
@@ -5458,7 +5545,7 @@
 <li><code>unknown-param</code>: a <code>param-*</code> the engine does not read;</li>
 <li><code>unknown-measure</code>, <code>unknown-dimension</code>: a name outside its dictionary, as with the <code>dictionary</code> option. A <code>dictionary</code> or <code>tables</code> given next to <code>capabilities</code> wins.</li>
 </ul>
-<p>Named queries come from scripts, which the validator does not read. From the command line, save the answer in a file: <code>npx bi-components validate dashboard.html --capabilities capabilities.json</code>.</p>
+<p>Named queries come from scripts, which the validator does not read. From the command line, save the answer in a file: <a href="../cli/#validate"><code>npx bi-components validate dashboard.html --capabilities capabilities.json</code></a>.</p>
 <p>Give the same capabilities to the prompt of a model, so it is never told about a mode or a comparison the engine refuses: the dictionary with labels and descriptions is what <a href="../../guides/measures-and-sql/#the-text-for-a-model"><code>measuresText</code></a> writes for a file of measures.</p>
 <h2 id="comparison-methods">Comparison methods<a class="headerlink" href="#comparison-methods" title="Permanent link">¶</a></h2>
 <p>Four methods have one definition, in JavaScript (<a href="https://github.com/unytics/bi-components/blob/main/src/connectors/comparisons.js"><code>src/connectors/comparisons.js</code></a>, <code>comparisonRange</code>) and in Python (<code>bi_components.comparisons.comparison_range</code>), checked on the same cases (<a href="https://github.com/unytics/bi-components/blob/main/tests/fixtures/comparison_ranges.json"><code>tests/fixtures/comparison_ranges.json</code></a>). <code>&lt;source-cube&gt;</code>, <code>&lt;source-supabase&gt;</code>, the Cube, MetricFlow and dbt Semantic Layer engines of the package use them, through <a href="../../guides/write-a-connector/">the layer of the engines</a>; your engine may too.</p>
@@ -5522,44 +5609,7 @@ pass  failing-query-in-batch  one answer with rows, one { "error" }
 http://localhost:8000/api/queries: 10 passed, 1 failed, 0 skipped
 </code></pre></div>
 <p>The command sends the queries the components send, to the address of your <code>&lt;source-api&gt;</code> endpoint, one <code>POST</code> per case: <code>{ "queries": { id: query } }</code>. It checks each answer against the schemas, and against what must hold on any data. It never expects a value: run it on your own data, in development or against a staging server. The exit code is 1 when a case fails: put it in your continuous integration. Node 18 or later, no install: <code>npx</code> takes the command from the npm package.</p>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--header "Authorization: Bearer ..."</code></td>
-<td>A header of every request. Repeat it for several.</td>
-</tr>
-<tr>
-<td><code>--body '{"profile": "manager"}'</code></td>
-<td>Fields sent next to <code>queries</code>, as the <code>body</code> attribute of <code>&lt;source-api&gt;</code> does. JSON, or <code>@file.json</code>.</td>
-</tr>
-<tr>
-<td><code>--capabilities capabilities.json</code></td>
-<td>For an engine that does not answer <code>{ "mode": "capabilities" }</code>: what it accepts, written by hand.</td>
-</tr>
-<tr>
-<td><code>--measure margin</code>, <code>--dimension store</code></td>
-<td>The names of the cases, instead of the first measure and the first dimension of the capabilities.</td>
-</tr>
-<tr>
-<td><code>--comparison yoy</code></td>
-<td>The comparison of the case <code>comparison</code>, instead of <code>prev_period</code>, <code>yoy</code> or <code>mom</code>, in this order.</td>
-</tr>
-<tr>
-<td><code>--timeout 60</code></td>
-<td>Seconds to wait for each request (30).</td>
-</tr>
-<tr>
-<td><code>--json</code></td>
-<td><code>{ ok, url, capabilities, names, results: [{ id, title, status, reason }] }</code>, for a script.</td>
-</tr>
-</tbody>
-</table>
+<p>Its options (headers, a body, capabilities written by hand, the names of the cases): <a href="../cli/#test-engine"><code>bi-components test-engine</code></a>.</p>
 <p><strong>Names.</strong> The first query asks for the <a href="#capabilities">capabilities</a>. The cases take their names from the answer: the first measure of <code>dictionary.measures</code>, a second one for the totals, the first dimension that is not an attribute. A measure whose sum makes sense and a dimension with a few values give the clearest results.</p>
 <p><strong>What is skipped.</strong> A case that needs what your engine does not claim is skipped, with the reason, and a skipped case is not a failure:</p>
 <ul>
