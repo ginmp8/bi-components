@@ -27,7 +27,7 @@
     
     
       
-        <title>BI tools - BI Components</title>
+        <title>BI tools, and Streamlit - BI Components</title>
       
     
     
@@ -69,14 +69,14 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BI Components">
-  <meta property="og:title" content="BI tools · BI Components">
+  <meta property="og:title" content="BI tools, and Streamlit · BI Components">
   <meta property="og:description" content="Dashboards as code. Any client writes them, any engine answers them: open-source HTML tags read in a page, an app, Claude, an email, Teams or Slack, answered by your own engine.">
   <meta property="og:url" content="https://unytics.io/bi-components/compare/bi-tools/">
   <meta property="og:image" content="https://unytics.io/bi-components/assets/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="BI tools · BI Components">
+  <meta name="twitter:title" content="BI tools, and Streamlit · BI Components">
   <meta name="twitter:description" content="Dashboards as code. Any client writes them, any engine answers them: open-source HTML tags read in a page, an app, Claude, an email, Teams or Slack, answered by your own engine.">
   <meta name="twitter:image" content="https://unytics.io/bi-components/assets/social.png">
 
@@ -103,7 +103,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#bi-tools" class="md-skip">
+        <a href="#bi-tools-and-streamlit" class="md-skip">
           Skip to content
         </a>
       
@@ -138,7 +138,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              BI tools
+              BI tools, and Streamlit
             
           </span>
         </div>
@@ -3189,6 +3189,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3790,6 +3818,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/semantic-layers/" class="md-nav__link">
         
   
@@ -4052,34 +4108,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../reference/install/" class="md-nav__link">
         
   
@@ -4298,7 +4326,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4316,7 +4344,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4357,6 +4385,17 @@
     <span class="md-ellipsis">
       
         Rill
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#streamlit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Streamlit
       
     </span>
   </a>
@@ -4495,6 +4534,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#streamlit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Streamlit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-to-use-which" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4525,7 +4575,7 @@
   
 
 
-<h1 id="bi-tools">BI tools<a class="headerlink" href="#bi-tools" title="Permanent link">¶</a></h1>
+<h1 id="bi-tools-and-streamlit">BI tools, and Streamlit<a class="headerlink" href="#bi-tools-and-streamlit" title="Permanent link">¶</a></h1>
 <p><a href="https://www.lightdash.com">Lightdash</a> and <a href="https://www.rilldata.com">Rill</a> are BI tools built on a semantic layer. They share an idea with BI Components: a figure is defined once and asked for by name (<code>revenue</code>, not a SQL statement), and a dashboard is a text file a person or a model can write. They are not the same kind of thing:</p>
 <ul>
 <li><strong>A BI tool is a platform.</strong> A server, users and roles, connected to your warehouse. Dashboards live in it; your product can show them in an iframe or an SDK, usually as a paid add-on.</li>
@@ -4635,6 +4685,13 @@
 </div>
 <p><strong>Where Rill wins.</strong> Speed: hundreds of millions of rows, sub-second answers, queries routed to pre-aggregated rollups. BI Components sends queries; something else must be fast. One place for measures: the same <code>revenue</code> answers in dashboards, custom APIs, the chat and, through its <a href="https://docs.rilldata.com/guide/ai/mcp">MCP server</a>, in Claude and ChatGPT, with the same policies, and draws charts in clients of MCP Apps; BI Components only uses the dictionary your server has. Leaderboards, filters on a measure, a time syntax ("as of" the latest data, grains of minutes, time zones), a period per widget, 32 more chart types and raw Vega-Lite, maps. Scheduled reports, alerts, bookmarks, public links with a password.</p>
 <p><strong>Where BI Components wins.</strong> It lives in your page, with no Rill Cloud to deploy. The viewer is your user: no service token, no attributes copied, rights in one place instead of two. Any engine answers: a query is a small description, not SQL. The whole dashboard can be untrusted, and written by your own agent in your own chat. A <a href="../../guides/custom-charts/">custom chart</a> is a few lines of JavaScript. Embedding is free.</p>
+<h2 id="streamlit">Streamlit<a class="headerlink" href="#streamlit" title="Permanent link">¶</a></h2>
+<p>BI Components is most often used inside <a href="https://streamlit.io">Streamlit</a>, not instead of it: the first application in production is a Streamlit app, where Streamlit draws the app and the chat, and BI Components shows the dashboards the model writes. They build pages from opposite ends. In Streamlit a Python script runs on the server at each interaction and sends what to draw; with BI Components the dashboard is HTML, each tag asks for its data, and a server in any language only answers queries.</p>
+<ul>
+<li><strong>Streamlit alone</strong> when your team writes Python and nobody wants a frontend; when the application computes (a forecast that reruns with a slider, a model scored on an uploaded file, an approval written back); when you need a chart Altair, Plotly or deck.gl draws; or for an app in Snowflake for colleagues. Forms, file upload, pages, sign-in and a theme come with it.</li>
+<li><strong>BI Components</strong> for the dashboards a model or a user writes: in Streamlit they would be Python run on your server with the rights of the application, here they are HTML in a sandbox that can only ask for what the viewer may see. Also when the dashboards go in a product that is not a Streamlit app (Streamlit enters another site as an iframe on the whole application), when many people read the same dashboard (a Streamlit server keeps a session per open tab; a page of tags and a stateless endpoint scale like any API), or when a click must filter the page at once, with no run of the script.</li>
+</ul>
+<p>Written in December 2026, from Streamlit 1.67.</p>
 <h2 id="when-to-use-which">When to use which<a class="headerlink" href="#when-to-use-which" title="Permanent link">¶</a></h2>
 <ul>
 <li><strong>Your company needs a BI tool, and your data team works in dbt.</strong> Use Lightdash.</li>

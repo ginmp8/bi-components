@@ -3207,7 +3207,7 @@ In an artifact, your server answers every query: `<source-table>` does not load 
 | The tools, the resource and their limits | [How it works](../reference/mcp-server.md#how-it-works) |
 | The artifact: capability, errors, saved pages | [Claude artifacts](../reference/claude-artifacts.md) |
 | What depends on the client, and what is tested | [What was tested](../reference/mcp-server.md#what-was-tested) |
-| The same server in your own page: the playground | [In your own chat](../reference/mcp-server.md#in-your-own-chat) |
+| The same tools in your own chat: the playground | [A conversational app](chat-kit.md) |
 | Run the example server, swap its engine or its model | [Playground · 2 · B](../examples/code/server.md) |
 | Saved dashboards, published as a gallery | [Open Data Analytics](https://opendata.unytics.io) |
 
@@ -3535,6 +3535,13 @@ Your measures are already defined in a semantic layer or a database. The tags as
 
 The engines answer the same queries as a file of measures and refuse the same ones: a dashboard does not change when you switch.
 
+- **MetricFlow**, in your server: no dependency on a hosted service, and it runs on DuckDB too. The cost is your warehouse's.
+- **The dbt Semantic Layer**: your project already runs in dbt Cloud, with its credentials and caching. dbt bills each metric queried.
+- **Cube**: your measures are already in Cube, or you want its caching, pre-aggregations and access policies.
+- **Supabase**: the rights are already in Postgres, and each measure is one aggregate, or a ratio of two.
+
+What each one needs and accepts: [The three engines](../reference/semantic-layers.md#which-one), [Supabase](../reference/supabase.md).
+
 ## MetricFlow and the dbt Semantic Layer
 
 Your server answers with the Python package. MetricFlow writes the SQL and your connection runs it; the dbt Semantic Layer runs it in dbt's servers, on your warehouse. The rights are yours to add, on every query:
@@ -3582,7 +3589,7 @@ Your users sign in with Supabase Auth. The page sends names to one Postgres func
 <score-card measure="revenue" compare="year"></score-card>
 ```
 
-Use it when the rights are already in Postgres and each measure is one aggregate, or a ratio of two. Install in five steps, the keys, the audit and the limits: [Supabase](../reference/supabase.md).
+Install in five steps, the keys, the audit and the limits: [Supabase](../reference/supabase.md).
 
 <div class="ex-card" markdown>
 [![Supabase](../assets/examples/supabase.jpg#only-light){ loading=lazy }![Supabase](../assets/examples/supabase-dark.jpg#only-dark){ loading=lazy }](https://unytics.io/bi-components/examples/supabase/)
@@ -3645,80 +3652,25 @@ It is a starter engine, not a replacement for yours. If your company already has
 
 ### The file
 
-YAML or JSON, with the same structure. One file is one model: one table, its dimensions, its measures and its params.
+One file is one model: one table (or a `select` with its joins), its date column, its dimensions, its measures and its params. A measure is an aggregate, `sum(revenue)`, or a formula on other measures, `{revenue} / nullif({orders}, 0)`, computed on the whole group; each has its label, format, description and synonyms:
 
 ``` yaml
 # measures.yaml
 version: 1
-table: orders              # or sql: select ... from ... (joins go there)
+table: orders
 time_column: date
 dimensions:
   - name: country
-    label: Country
     synonyms: [nation, market]
-  - name: channel
-    description: "Where the order was placed: Web, Store or Marketplace."
-  - name: store
-  - name: city
-    attribute_of: store    # an attribute: shown next to a store, not grouped by alone
 measures:
   - name: revenue
     sql: sum(revenue)
     label: Revenue
     format: eur
-    description: Revenue of the orders, tax included, before discounts.
     synonyms: [sales, turnover]
-  - name: web_revenue
-    sql: sum(revenue)
-    filter: channel = 'Web'
-    format: eur
-  - name: orders
-    sql: count(*)
-    format: int
-  - name: avg_order_value
-    sql: "{revenue} / nullif({orders}, 0)"
-    label: Average order value
-    format: eur
-params:
-  exclude_discounts:
-    type: boolean
-    where: discount = 0
 ```
 
-In YAML, quote a text holding `: ` or starting with `{`, as above.
-
-| Key | |
-|---|---|
-| `version` | `1`. |
-| `table` or `sql` | The name of a table (`schema.table` is fine), or a `select`. One of the two. |
-| `time_column` | The date column: the period of the page, time series and comparisons use it. Without it, a query with a period is refused. |
-| `dimensions` | What to group and filter by: `name`, `sql` (by default the column of that name), `label`, `description`, `synonyms`, `attribute_of`. |
-| `measures` | `name`, `sql`, `filter`, `label`, `format`, `description`, `synonyms`. |
-| `params` | The `param-*` and options a server understands: `{ name: { type, where, label, description } }`. |
-
-**A measure** is an aggregate (`sum(revenue)`), or a formula on other measures of the file (`{revenue} / nullif({orders}, 0)`). A formula is written in place: `(sum(revenue)) / nullif((count(*)), 0)`, so a ratio is computed on the whole group, never added up. `filter` is a condition on the rows of one aggregate: `sum(revenue) filter (where channel = 'Web')`. A formula has no filter: put it on the measures it uses. `format` is `eur`, `pct`, `int`, `dec`, a currency (`usd`, `gbp`, any code of ISO 4217, or `currency:USD`), or a spreadsheet pattern such as `#,##0.00`.
-
-**An attribute** (`attribute_of`) describes a dimension: the city of a store. A query shows it next to its dimension (`<data-table by="store" attributes="city">`), and refuses it alone.
-
-**A param** has a `type`: `boolean`, `string`, `number`, or a list of values. Its `where` is added to the query when it is set: a boolean when it is true, the others with `{value}`, which becomes a query parameter (`where: amount >= {value}`). A param with no `where` is accepted and changes nothing in the SQL: your own code reads it.
-
-Names are letters, digits and `_`. Measures, dimensions, params and the time column share one list of names, as the columns of an answer do. Synonyms are names too, each of one measure or dimension.
-
-**The file is trusted.** Its SQL goes into the queries as written: keep it with your code, not where a page or a viewer can change it. What comes from a page never becomes SQL: names are looked up in the file, values are query parameters.
-
-`Measures.load` refuses a file with every problem at once: unknown keys, a name used twice, a reference to no measure, a cycle, a `filter` on a formula, a param of an unknown type, a format it does not know.
-
-```
-measures.yaml is refused:
-- measure ratio: {margin} is no measure of the file
-- measure a: a cycle, a -> b -> a
-- dimension city: attribute_of names no dimension (shop)
-```
-
-``` bash
-python -m bi_components measures measures.yaml          # the text a model reads, or the problems
-python -m bi_components measures measures.yaml --json   # the file as JSON, for JavaScript
-```
+The file is trusted: its SQL goes into the queries as written, so keep it with your code. What comes from a page never becomes SQL: names are looked up in the file, values are query parameters. A file with a mistake is refused with every problem at once, before it answers anything; `python -m bi_components measures measures.yaml` shows them. Every key, filters, attributes and params: [File of measures](../reference/measures-file.md).
 
 ### In the browser
 
@@ -3768,45 +3720,11 @@ For another database than DuckDB, write your engine (a subclass of `Engine`) wit
 
 ### The validator
 
-`measures.dictionary` is `{ measures, dimensions, attributes, synonyms }`, what `validateDashboard` takes. A name of the file under another word gets its name suggested:
-
-```
-"turnover" is not a measure the server knows. Did you mean "revenue"? The measures are: revenue, web_revenue, orders, avg_order_value.
-```
-
-``` bash
-python -m bi_components measures measures.yaml --json > measures.json
-npx bi-components validate dashboard.html --measures measures.json
-```
-
-In JavaScript, `measuresDictionary(model)` of `src/measures.js` builds the dictionary from the parsed JSON: `validateDashboard(html, { dictionary: measuresDictionary(model) })`.
+The validator knows the names of the file and their synonyms: a dashboard that asks for `turnover` gets `Did you mean "revenue"?`, so an author or a model corrects it before any viewer sees it. Give it the file as JSON: `bi-components validate dashboard.html --measures measures.json`, or `validateDashboard(html, { dictionary: measuresDictionary(model) })`. See [The dictionary of the validator](../reference/measures-file.md#the-dictionary-of-the-validator).
 
 ### The text for a model
 
-`model.prompt_text()` in Python, and `measuresText(model)` in JavaScript, write the same text: one line per measure, dimension, attribute and param, with its label, format, description and synonyms.
-
-```
-Measures:
-- revenue: Revenue, eur. Revenue of the orders, tax included, before discounts. Also: sales, turnover.
-- web_revenue: eur.
-- orders: int.
-- avg_order_value: Average order value, eur.
-
-Dimensions:
-- country: Country. Also: nation, market.
-- channel. Where the order was placed: Web, Store or Marketplace.
-- store.
-
-Attributes, shown next to their dimension:
-- city: describes store.
-
-Time column: date.
-
-Params:
-- exclude_discounts: true or false.
-```
-
-Put it in the system prompt, where the dictionary goes, or in the answer of a tool. The [playground](generative-ai.md) does the latter: `bi_components_reference`, a tool of its MCP server, ends with it, written from [its file of measures](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml).
+A model reads the file as text: one line per measure, dimension, attribute and param, with its label, format, description and synonyms, written by `Measures.load("measures.yaml").prompt_text()` in Python and `measuresText(model)` in JavaScript ([its format](../reference/measures-file.md#the-text-for-a-model)). Put it in the system prompt, where the dictionary goes, or in the answer of a tool. The [playground](generative-ai.md) does the latter: `bi_components_reference`, a tool of its MCP server, ends with it, written from [its file of measures](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml).
 
 ## Direct SQL
 
@@ -3846,47 +3764,14 @@ The browser checks expressions before they leave a sandboxed frame: no statement
 from bi_components.sql import compile_sql
 
 TABLES = {"orders": ["date", "country", "channel", "revenue"]}
-
-sql = compile_sql(spec, tables=TABLES, date_columns={"orders": "date"}, check="ast")
 sql = compile_sql(spec, tables=TABLES, date_columns={"orders": "date"}, check="ast", dialect="snowflake")
 ```
 
-`pip install "bi-components[sqlglot]"` first: the check uses [sqlglot](https://github.com/tobymao/sqlglot). Without it, `compile_sql` checks words, and `check="ast"` raises an `ImportError` that says what to install.
-
-The word check reads an expression as a list of words: each must be a column of the table or a safe word. The check on the syntax tree reads it as the database does, and allows only:
-
-- the columns of the table of the query, with no table before them (`revenue`, `"revenue"`; not `other.revenue`);
-- literals and operators: numbers, strings, `date '2026-01-01'`, `interval 1 day`, arithmetic, comparisons, `and`, `or`, `in (...)`, `between`, `like`, `||`, `case`, a cast to a plain type;
-- the functions the word check allows: `sum`, `count`, `round`, `coalesce`, `date_trunc`, `strftime`, `lower`... One list for both checks.
-
-Anything else is refused, however it is written or nested. Most hostile expressions are already refused by their words (`select`, `read_csv`, a comment). The tree also sees what words cannot:
-
-| Expression, on a table with the columns `revenue`, `country`, `getvariable` | Refused with |
-|---|---|
-| `getvariable('key')`: a column name, called | `Forbidden function "getvariable" in expression: …` |
-| `revenue::int[]` | `Forbidden type "INT[]" in expression: …` |
-| `revenue[1]`, `[revenue, country]` | `Lists, structs and indexes are not allowed in expression: …` |
-| `revenue -> 'key'` | `JSON operators (->, ->>) are not allowed in expression: …` |
-| `revenue.country` | `Only the columns of the table are allowed, not "revenue.country", in expression: …` |
-| `revenue country` | `An alias is only allowed at the end, as in "sum(revenue) as total" in expression: …` |
-
-The messages are written for the author of the dashboard: a model that gets one back corrects its expression.
-
-`compile_sql` runs the check on the syntax tree after the word check, never instead of it: a query passes both. The two read the text in different ways, so an expression one of them misreads is refused by the other. Then `compile_sql` reads the whole statement again, and refuses it if it reads another table than the one of the query. `validate_expression_tree(expression, columns)` checks one expression on its tree alone, for an engine that builds its SQL itself.
+`pip install "bi-components[sqlglot]"` first. The word check reads an expression as a list of words: each must be a column of the table or a safe word. The check on the syntax tree reads it as the database does, and allows only the columns of the table of the query, literals, operators and the safe functions, however an expression is written or nested: `getvariable('key')`, `revenue::int[]` or `revenue -> 'key'` are refused, with a message a model can correct its expression from. It runs after the word check, never instead of it. What it allows and refuses, message by message: [The check on the syntax tree](../reference/python/engines.md#the-check-on-the-syntax-tree).
 
 ### Another dialect
 
-`dialect="snowflake"` (or `"bigquery"`, `"postgres"`, any dialect of sqlglot) writes the statement for that database. The expressions are still read as DuckDB, the language of the library, so a dashboard does not change with the database:
-
-``` python
-compile_sql(
-    {"mode": "table", "table": "orders", "measures": ["sum(revenue)"], "dimensions": ["strftime(date, '%Y')"]},
-    tables=TABLES, check="ast", dialect="bigquery",
-)
-# SELECT FORMAT_DATE('%Y', date) AS `strftime(date, '%Y')`, SUM(revenue) AS `sum(revenue)` FROM orders GROUP BY 1
-```
-
-With `check="ast"`, the SQL your database runs is written from the tree that was checked. An engine that runs on several databases keeps one set of dashboards.
+`dialect="snowflake"` (or `"bigquery"`, `"postgres"`, any dialect of sqlglot) writes the statement for that database. The expressions are still read as DuckDB, the language of the library, so a dashboard does not change with the database, and an engine that runs on several databases keeps one set of dashboards: [Another database than DuckDB](../reference/python/engines.md#another-database-than-duckdb).
 
 ## In a sandbox
 
@@ -3935,7 +3820,7 @@ engine.query(query, rights=rights, options={"views": token})
 
 The engine declares `views` in its capabilities (`{dialect, tables, max_views}`): the reference of the components given to a model then lists `<source-view>`, and the validator accepts it in the sandbox. Without it, `<source-view>` stays `not-allowed-in-sandbox`.
 
-The answers of a view carry `meta.certified: false`, and its components show an "Exploratory" badge (the `badge` [part](customization.md#parts)): a quick answer, not a measure your team checked. When a view keeps being useful, make it a measure.
+The answers of a view carry `meta.certified: false`, and its components show an "Exploratory" badge (the `badge` [part](../reference/theme.md#parts)): a quick answer, not a measure your team checked. When a view keeps being useful, make it a measure.
 
 Today the views run in DuckDB; running and materializing them on a warehouse (BigQuery, Snowflake) is planned. The rules: [Views written by the model](../reference/security-controls.md#views-written-by-the-model). To try it: the "Exploration (views)" engine of the [playground](https://unytics.io/bi-components/examples/playground/).
 
@@ -4016,47 +3901,17 @@ What `run` gets. A subset of the [QuerySpec](../reference/query-contract.md#the-
 }
 ```
 
-| Field | |
-|---|---|
-| `role` | Why the layer asks it: `rows` (the period of the page), `compared` (the period compared with), `first_day` or `last_day`. |
-| `measures` | Measures, by their names. When the layer adds up again, the parts of a ratio (`revenue`, `orders` for `avg_order_value`). Empty for the values of a dimension. |
-| `dimensions` | Dimensions to group by. |
-| `date_granularity` | `null`, or one grain: `day`, `week`, `month`, `quarter`, `year`. |
-| `date_range` | `null`, or two days, both included. |
-| `filters`, `params` | As your check left them, the rights of the viewer applied. |
-| `order` | `[[column, "asc" \| "desc"]]`, by the names of the components; the time column by its name. `[]`: any order. |
-| `limit` | A number, or `null`. |
-
-No comparison, no bins: those are the layer's. The [Supabase connector](../reference/supabase.md) sends each simple query as it is to a Postgres function, `bi.bi_query(spec jsonb)`, which builds the SQL from these fields: a small engine to read, in [`sql/supabase/install.sql`](https://github.com/unytics/bi-components/blob/main/sql/supabase/install.sql). `first_day` and `last_day` have no dimension, `order` on the time column and `limit` 1: write them another way if your engine has a cheaper one, as long as the answer is one row with the day in the time column.
+No comparison, no bins: those are the layer's. Each field: [A simple query](../reference/python/engines.md#a-simple-query). The [Supabase connector](../reference/supabase.md) sends each simple query as it is to a Postgres function, `bi.bi_query(spec jsonb)`, which builds the SQL from these fields: a small engine to read, in [`sql/supabase/install.sql`](https://github.com/unytics/bi-components/blob/main/sql/supabase/install.sql). `first_day` and `last_day` have no dimension, `order` on the time column and `limit` 1: write them another way if your engine has a cheaper one, as long as the answer is one row with the day in the time column.
 
 The rows of `run` are named as the components name them: the time column (the first day of the period, as a date or text that starts with `YYYY-MM-DD`), the dimensions, the measures. Numbers are numbers: an engine that writes them as text converts them first.
 
 ## The engine
 
-What the layer needs to know, in a dict (Python) or an object (JavaScript, in camelCase):
-
-| Key | |
-|---|---|
-| `name` | In the messages: `My engine cannot answer a histogram (bins) with customers: ...`. |
-| `time_column` | The name of the time column, `"date"`. |
-| `measures` | `{name: {parts, label, format}}`. `parts` says how a measure is added up again from smaller groups: `{"add": "sum"}` (sums and counts), `{"add": "min"}`, `{"add": "max"}`, or `{"ratio": [numerator, denominator]}`, two measures added up first. `null` when it cannot be: distinct counts, averages, percentiles, cumulative measures. |
-| `dimensions` | `{name: {label}}`. |
-| `row_limit` | The most rows of one query the layer adds up again (`null`: no limit). A query that reaches it is refused, never cut. |
-| `ratio_hint` | Text added to the refusal, where your engine says how to declare a ratio: `" (meta.ratio)"` for Cube, `" (parts in measures=)"` for the dbt Semantic Layer. |
-| `native` | What your engine does itself. `{"comparisons": ["retail_445"]}`: those comparisons are sent in the simple query (`period_comparison_method`), and its rows give `<measure>_prev`; the layer adds `<measure>_variation` when it is missing. `{"bins": true}`: `bins` is sent, and the rows hold the start of each bin. |
-| `values_measure` | For an engine that cannot group without a measure: the measure asked for the values of a dimension, then dropped. |
-
-`label` and `format` go to `meta.labels` and `meta.formats`.
+What the layer needs to know about your engine, in a dict (Python) or an object (JavaScript, in camelCase): its name, its time column, its measures and dimensions with their labels and formats. Each key, with `parts`, which says how a measure is added up again from smaller groups (a sum, a minimum or maximum, a ratio of two measures, or nothing for a distinct count), and `native`, what your engine does itself: [The engine](../reference/python/engines.md#the-engine-of-the-layer).
 
 ## What the layer does
 
-- **A comparison** (`compare="year"`): a second query on the period compared with, as the [comparison methods](../reference/query-contract.md#comparison-methods) define it (`yoy`, `mom`, `prev_period`, `yoy_364`). Its rows are moved onto the current period and joined on the columns: `revenue_prev`, `revenue_variation`.
-- **A comparison whose periods do not match**: a week a year before does not start on a Monday, a month before a quarter is not a quarter. The period compared with is asked by day, and its days are added up again into the periods of the query, from `parts`. A measure without `parts` is refused, before any query.
-- **Several days compared with one day**: by day, `mom` moves 30 and 31 March both onto 30 April, and `yoy` moves 28 and 29 February 2024 both onto 28 February 2025. The rows of those days are added up again from `parts`, as the measures engine does: their sum, their minimum or maximum, a ratio of their summed parts. A measure without `parts` (a distinct count) cannot be added up: the layer asks it again for those days together, one more `compared` query for each such day (no `date_granularity`, a `date_range` of two to four days), and gives that value. It is the number the measures engine computes: 4 customers over 30 and 31 March, not 2 + 3 when one customer bought on both days. The value of one of the days, or of the last one, would be a number no engine gives; an empty value would hide a day the engine can answer. Mom by day finds about five such days a year, yoy one each leap year; beyond 31 in one query, the query is refused, before any query: ask for a shorter period.
-- **A comparison without a period**: the first and last days of the data first (with the filters), then the whole data and the period before it.
-- **A histogram** (`bins`): the values of the dimension, cut into bins and added up again.
-- **The order** of the [measures engine](measures-and-sql.md#a-file-of-measures): by `sort_by`, else the time, else the first dimension, then by the other columns, missing values last. Then the limit.
-- **`meta`**: formats, labels, `time_col`, `comparisons`, `bins`.
+In short: a comparison is a second query, moved onto the current period; periods that do not match are asked by day and added up again from `parts`; a measure that cannot be added up is refused, or asked again for the days that need it; a histogram is cut into bins; and the order and the limit are those of the measures engine. Each rule, case by case: [What the layer does](../reference/python/engines.md#what-the-layer-does).
 
 Why not the comparison of the engine itself, such as Cube's `compareDateRange`? It gives the rows of two periods in one request, but by day where the periods do not match, and with the order and the limit of the first period applied to both. Two plain queries give the answer of the measures engine.
 
@@ -4457,11 +4312,11 @@ npx bi-components eval evals/public --command "./ask-my-model.sh" --model my-mod
 
 For each question, the runner gives the model the system prompt of the set, validates its answer, renders it in a sandboxed frame whose queries DuckDB answers, and compares the queries it sends with those a right answer sends. A case is checked on its queries, never on its HTML: two dashboards that ask the engine the same thing are the same answer.
 
-The table gives, per model: **valid** (the validator found no error), **correctness** (the share of the expected queries sent, from 0 to 1), **rendered with no error**, and the cost in characters and tokens. `evals/public` holds 56 questions in English and French, on the sample orders.
+The table scores each model on whether its dashboards are valid, how many of the expected queries they send, whether they render with no error, and what they cost: [the figures](../reference/evals.md#evaluations). `evals/public` holds 60 questions in English and French, on the sample orders.
 
 ## 2. Plug your model
 
-No provider is built in. `--command` runs a shell command per case, the prompt on its standard input; `--hook ask.mjs` calls your function `({ system, question, model }) => answer`; `--answers <dir>` scores answers recorded earlier, without the model. `--save-answers` keeps them, so a change of the grammar or of the validator can be scored again for free. `--baseline` fails when a case that was valid is not anymore. Every option, and the format of a set: [Evaluations](../reference/evals.md#evaluations).
+No provider is built in, and the library needs no key. The runner calls your model the way your application does: a shell command per case, or a function of yours. It can also score answers recorded earlier, with no model at all: keep the answers of a run, and a change of the prompt or of the validator is scored again for free. In CI, a baseline fails the run when a case that was valid is not anymore. The three ways to plug a model: [Plug your model](../reference/evals.md#plug-your-model); every option: [`bi-components eval`](../reference/cli.md#eval).
 
 ## 3. Log what happens
 
@@ -4482,7 +4337,7 @@ A question whose dashboard worked (no refused query, no runtime error) becomes a
 | To | See |
 |---|---|
 | Write a set of your own | [A set of cases](../reference/evals.md#a-set-of-cases) |
-| The 52 public questions | [The public set](../reference/evals.md#the-public-set) |
+| The 60 public questions | [The public set](../reference/evals.md#the-public-set) |
 | What the model is given | [The system prompt](../reference/generative-ai.md#the-system-prompt) |
 
 ---
@@ -4614,7 +4469,7 @@ Address: https://unytics.io/bi-components/guides/customization/
 
 # Theme, layout, formats, language
 
-Components take their look from the page around them. A few CSS variables, kept in one theme file, cover most needs, in every setup. An optional stylesheet, `layout.css`, lays out the page around them.
+Components take their look from the page around them. A few CSS variables, kept in one theme file, cover most needs, in every setup. An optional stylesheet, `layout.css`, lays out the page around them. This guide goes through each, in a page of your own and from a Host; every variable, part, format and text is in the reference: [Theme, layout and language](../reference/theme.md).
 
 ## The theme file
 
@@ -4630,7 +4485,7 @@ And in each sandboxed frame, with the `resources` of the Host:
 embedDashboard(container, { html, resolveQuery, resources: ['/brand/bi-components-theme.css'] });
 ```
 
-The same file gives the same look to a page of your own and to a dashboard written by a model. A team that ships several apps keeps it in one place, next to its design system: see [Many apps, one engine](../reference/platform.md#one-theme).
+The same file gives the same look to a page of your own and to a dashboard written by a model. A team that ships several apps keeps it in one place, next to its design system: see [Many apps, one engine](platform.md#one-theme-file).
 
 ``` css title="bi-components-theme.css"
 :root {
@@ -4641,112 +4496,19 @@ The same file gives the same look to a page of your own and to a dashboard writt
 }
 ```
 
-A variable you leave out keeps its default. The file can come before or after `bi-components.js`. The defaults are in the cascade layer `bic`, so any rule of yours wins, whatever its order or specificity.
+Start with `--bic-primary`, the palette and the font: they carry the brand. `light-dark()` gives one value for a light page and one for a dark one. The surfaces, the text and the colours of a rise or a fall have their own variables, as do the corners and the gap: [Colors](../reference/theme.md#colors), [Font and spacing](../reference/theme.md#font-and-spacing). With daisyUI or another CSS framework, map its colours to these variables once: they do not read the framework's own.
 
-The look of each component (text, colours, tables, score cards, filters, the colours of the charts) is in the component itself, and reads these variables. The page around the components (the grid, the card around each chart) is in an optional file, `layout.css`: see [Layout](#layout).
-
-## Colors
-
-Components read these CSS variables. Define them on `:root` (or on any parent element) to match your product:
-
-``` css
-:root {
-  --bic-bg: light-dark(#ffffff, #11162a);       /* surface: cards, tables, tooltips, lists */
-  --bic-fg: light-dark(#141413, #e9ecf5);       /* text */
-  --bic-muted: light-dark(#73726c, #a2aac0);    /* labels, axes, notes */
-  --bic-border: light-dark(#e3e0d5, #2f3846);   /* fine rules: borders and grid lines */
-  --bic-ground: light-dark(#faf9f5, #151a22);   /* the page around the cards (layout.css) */
-  --bic-primary: light-dark(#0e7490, #22d3ee);  /* selection, links, active filter and tab */
-  --bic-accent: light-dark(#e63e0c, #ff7a4d);   /* what matters: reference lines and targets */
-  --bic-success: light-dark(#0b7a3e, #4fd08a);  /* a rise of a score card, good rules */
-  --bic-error: light-dark(#c62a1f, #ff7b6e);    /* a fall, bad rules, error messages */
-  --bic-warning: light-dark(#9a5b00, #f2b347);  /* the warn rules of a table or a score card */
-}
-```
-
-These are the defaults. `light-dark(light, dark)` gives the first value on a light page and the second on a dark one. A plain colour is the same in both modes.
-
-The variables do not fall back to the ones of a CSS framework. With [daisyUI](https://daisyui.com/), map its theme once:
-
-``` css
-:root { --bic-bg: var(--color-base-100); --bic-fg: var(--color-base-content); --bic-border: var(--color-base-300);
-        --bic-ground: var(--color-base-200); --bic-primary: var(--color-primary); --bic-success: var(--color-success);
-        --bic-error: var(--color-error); --bic-warning: var(--color-warning); }
-```
-
-## Chart palette
-
-The colors of the series are a list, in CSS:
-
-``` css
-:root {
-  --bic-palette: #0891b2, #94a3b8, #10b981, #f59e0b, #ef4444;
-}
-```
-
-Any CSS color works, `var(--brand-blue)` and `light-dark()` too. A word that is not a color is left out. Charts read it when they are drawn, so the palette follows the mode. The default palette leads with one strong colour and a quiet second one, for a comparison.
-
-Or in JavaScript, in one line:
-
-``` js
-window.dashboard.sync({ theme: { palette: ['#0891b2', '#94a3b8', '#10b981', '#f59e0b', '#ef4444'] } });
-```
-
-Charts already on screen are redrawn. Run this in a `<script type="module">`, which runs after `bi-components.js`. A palette given in JavaScript (or in the `state` of a Host) wins over `--bic-palette`.
-
-## Font and spacing
-
-| Variable | Default | |
-|---|---|---|
-| `--bic-font` | The font of the page | The font of the components and of the text of the charts. Without it, charts take the font of the page too. |
-| `--bic-radius` | `.25rem` | The corners of cards, buttons, inputs, lists, loading placeholders and error boxes. |
-| `--bic-gap` | `1rem` | The space between the cards of `layout.css`, and between the small charts of `repeat-by` and `<bar-chart-grid>`. |
-
-The size of the text is the one of the page: components are sized in `em`. Set `font-size` on a parent element to make them larger. Numbers use tabular figures, so they line up in columns.
-
-## Parts
-
-Each component shows some of its inner elements as parts, for the rules the variables do not cover:
-
-``` css
-bar-chart::part(title) { text-transform: uppercase; letter-spacing: .04em; }
-score-card::part(value) { font-weight: 700; }
-tab-group::part(tab) { font-size: .875rem; }
-```
-
-| Component | Parts |
-|---|---|
-| Charts and tables | `title`, `body`, `content`, `overlay`, `download-button`, `badges`, `badge` (the "Exploratory" badge of an answer from a [view](measures-and-sql.md#views-written-by-the-model)) |
-| `<score-card>` | `card`, `label`, `value`, `sparkline` |
-| `<tab-group>` | `tablist`, `tab` |
+When a variable is not enough, a component shows some of its inner elements as [parts](../reference/theme.md#parts): `bar-chart::part(title)`, `score-card::part(value)`.
 
 ## Light and dark
 
-`data-theme="dark"` on `<html>` starts the page in dark mode, and `data-theme="light"` keeps it light. Without it, a page with `layout.css` follows the system. A page that sets its own `color-scheme` gets the colours of that scheme. To switch while the page is open:
-
-``` js
-window.dashboard.sync({ theme: { mode: 'dark' } });   // or 'light'
-```
-
-Nothing is reloaded and no query is sent again. A print is always light.
+`data-theme="dark"` on `<html>` starts the page in dark mode, `data-theme="light"` keeps it light, and without either a page with `layout.css` follows the system. A toggle in your app calls `window.dashboard.sync({ theme: { mode: 'dark' } })`: nothing is reloaded, and no query is sent again. A print is always light.
 
 ## Layout
 
-Each component carries its own look in its shadow DOM, so a page with only `bi-components.js` already looks right. `layout.css` only arranges the page around the components, in the light DOM: the grid of the page, the score cards in one row, the card around each chart and table, the headings and paragraphs. A dashboard written as tags in reading order, with no CSS and no class, looks finished with it. A Host or an app with its own design system, which puts charts in its own cards, leaves it out and gets no double frame.
+Each component carries its own look in its shadow DOM, so a page with only `bi-components.js` already looks right. `layout.css` only arranges the page around the components: the grid of the page, the score cards in one row, the card around each chart and table, the headings and paragraphs. A dashboard written as tags in reading order, with no CSS and no class, looks finished with it. A Host or an app with its own design system, which puts charts in its own cards, leaves it out and gets no double frame.
 
-- The page is a column of blocks with one gap between them, on a grid of 12 columns.
-- Consecutive `<score-card>`s share one row, in equal columns: up to four in a row, two on a tablet, and the value shrinks to fit. Consecutive filters share one row too.
-- Each chart, table and score card sits in a card: the surface colour, a fine edge, no shadow.
-- Headings, paragraphs and `<tab-group>` take the whole width. A paragraph stops at 72 characters.
-- Below 600 px wide, everything stacks in one column. The page does not scroll sideways.
-- A print has no background, and charts and cards are not cut across two sheets.
-
-Two tags, for what the order of the tags cannot say. They have no attribute and no script: `layout.css` styles them, nothing else.
-
-| Tag | |
-|---|---|
-| `<bi-row>` | Its children side by side, in equal columns that end together, stacked below 600 px. |
-| `<bi-dashboard>` | In a page of your own: its children get the layout above. A page that links `layout.css`, and a frame of `embedDashboard`, get it on `<body>`. |
+Two tags say what the order of the tags cannot: `<bi-row>` puts its children side by side, and `<bi-dashboard>` gives the layout to its children in a page of your own. Tabs are a component, [`<tab-group>`](../reference/components.md#tabs), because they need behaviour.
 
 ``` html
 <h1>Sales</h1>
@@ -4761,145 +4523,40 @@ Two tags, for what the order of the tags cannot say. They have no attribute and 
 <data-table by="country" measure="revenue, orders" title="Countries"></data-table>
 ```
 
-Tabs are a component, [`<tab-group>`](../reference/components.md#tabs): they need behaviour (keys, roles for a screen reader, a print that shows every tab).
+Every rule, and the two tags: [Layout](../reference/theme.md#layout).
 
 ### Use it
 
-**A page of your own** that loads the components as a module or in a bundle, one line, before or after the script (a classic `<script>` adds it itself, below):
+- **A plain HTML page** that loads `bi-components.js` with a classic `<script>`, served or opened from disk, or a Claude artifact: nothing to do, the script adds `layout.css` and the font Inter from its own folder.
+- **A page of your own** that loads the components as a module or in a bundle: one `<link>` to `layout.css`, before or after the script.
+- **A Host** gives it to every frame; `layout: false` leaves it out.
+- **A model**: one line of the system prompt is enough: *the tags in reading order, no CSS and no class: the frame lays them out. `<bi-row>` puts its children side by side; `<tab-group>` holds `<section>`s, one tab each, named by their first `<h2>`.* The reference of the components (`componentsReference`) carries the same line.
 
-``` html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bi-components@1.18.0/dist/layout.css">
-```
-
-It is `dist/layout.css` in the npm package (`bi-components/layout.css`), next to `bi-components.js` on this site, and in the static files of the Python package. Without `data-theme` on `<html>`, the page follows the light or dark mode of the system.
-
-**A page of its own** that loads `bi-components.js` with a classic `<script>` (a plain HTML page, served or opened from disk at a `file://` address, a Claude artifact) gets `layout.css` and the font Inter (`inter.woff2`) from the folder of that script, unless it links a `layout.css` itself: the same tags look as in a frame. `<script src=".../bi-components.js" data-layout="false">` leaves both out. A module, or a bundle of your application, adds nothing, nor a script at a `blob:` or `data:` address. Opened from disk, a browser may refuse the font (Firefox does): the page then uses the system font.
-
-**A Host** gives `layout.css` to every frame, from the folder of `bi-components.js`; `layout: false` leaves it out: see [In a sandboxed frame](#in-a-sandboxed-frame).
-
-**A model**: one line of the system prompt is enough. The reference of the playground's MCP server says: *the tags in reading order, no CSS and no class: the frame lays them out. `<bi-row>` puts its children side by side; `<tab-group>` holds `<section>`s, one tab each, named by their first `<h2>`.* The reference of the components (`componentsReference`) carries the same line.
+Where the file is in each case: [Layout](../reference/theme.md#layout).
 
 ### Make it yours
 
 Three levels, from the smallest change, in a page of your own or from a Host:
 
 1. **Set variables.** The colours, the font, the corners and the gap are the `--bic-*` variables of the [theme file](#the-theme-file): a `<link>` in a page, `resources` or `css` in a Host. The components, the charts and `layout.css` read the same ones.
-2. **Override a rule.** Every rule of `layout.css` is in the cascade layer `bic`, with selectors of no specificity (`:where()`). Any rule of yours wins, whatever its order or its selector:
-
-    ``` css
-    body { max-width: 1200px; margin-inline: auto; }
-    bar-chart, line-chart { border-radius: 0; box-shadow: 0 1px 2px #0002; }
-    ```
-
-    From a Host: `css: ':where(body) { max-width: 1200px; margin: auto; }'`.
-
+2. **Override a rule.** Every rule of `layout.css` is in the cascade layer `bic`, with selectors of no specificity, so any rule of yours wins: `body { max-width: 1200px; margin-inline: auto; }`. From a Host: `css: ':where(body) { max-width: 1200px; margin: auto; }'`.
 3. **Leave it out.** Do not link it, or `layout: false` in a Host, with your own stylesheet in `resources`; describe its classes in the prompt, or style `<bi-row>` yourself. The components keep their look; the page is yours.
-
-Inside a component, rules of the page do not reach: use the variables, or the [parts](#parts) it shows.
 
 ### Why tags with no script, not layout components
 
 The layout could have been components with a script (`<dashboard-row>`, `<dashboard-card>`). The order of the tags and two plain tags are better here: a model has nothing to learn but `<bi-row>`, which reads like the other tags, and the validator knows it; the page is laid out before any script runs, and in a print copy; a Host with its own design system drops one stylesheet instead of restyling each component; and any CSS rule overrides it, as for the rest of the page. Tabs need behaviour (keys, roles, a print that shows every tab), so they are a component: its tab list is in its shadow DOM, and the `<section>`s it holds stay in the page, where `layout.css` lays them out.
 
-## Number formats
+## Formats and language
 
-`format` (charts, score cards) and `formats` (tables, charts with several measures) accept four names and the currencies:
+With named measures, the format of each measure comes from your engine, in `meta`, and dashboards do not set it. Otherwise `format="usd"` on a score card, or `format="revenue:gbp, orders:int"` on a table, picks one of four names (`eur`, `pct`, `int`, `dec`) or any currency: [Number formats](../reference/theme.md#number-formats).
 
-| Format | Example (English) | Example (French) |
-|---|---|---|
-| `eur` | €1,234 | 1 234 € |
-| `usd`, `gbp`, `jpy`... | $1,234 | 1 234 $US |
-| `currency:USD` | $1,234 | 1 234 $US |
-| `pct` | 12.3% (the value is a ratio: `0.123`) | 12,3 % |
-| `int` | 1,234 | 1 234 |
-| `dec` | 1,234.50 | 1 234,50 |
+The language is the one of the page, `<html lang="fr">`, or of any parent element: the texts of the components, numbers and dates follow it. English and French are shipped. To change some texts, or add a language, give the keys of the dictionary you want to change, from the page or from the Host: [The dictionary](../reference/theme.md#the-dictionary). The errors your server writes are shown as they are: write them in the language of the viewer.
 
-``` html
-<score-card measure="sum(revenue)" format="usd"></score-card>
-<data-table by="country" measure="sum(revenue) as revenue, count(*) as orders" format="revenue:gbp, orders:int"></data-table>
-<bar-chart measure="sum(revenue) as revenue" by="country" format="revenue:currency:CHF"></bar-chart>
-```
-
-- **A currency** is any code of ISO 4217, in lower or upper case: `usd`, `GBP`, `chf`. `currency:USD` says the same thing, longer. Amounts from 1,000 on have no cents; below, the digits of the currency (none for `jpy`). Charts write their axes short: $1.2M.
-- **The symbol and its place** follow the language of the page, not the currency: `usd` is `$1,234` in English and `1 234 $US` in French.
-- **A wrong code** (`currency:XYZ`) is reported by the [validator](../reference/validate.md#validatedashboardhtml-options), and the number is written without a currency.
-- **The Excel file** of a download keeps the currency: `#,##0.00 "$"`.
-
-A score card also takes a spreadsheet pattern: `format="#,##0.0"`. Its separators are those of the language of the page: `1 234,5` in French.
-
-With named measures, your server gives the format and the label of each measure in [`meta`](../reference/query-contract.md#the-answer), so dashboards do not have to set them. A [file of measures](measures-and-sql.md) takes the same formats: `format: usd`.
-
-## Language
-
-The texts of the components are in English and in French. The language is the one of the page:
-
-``` html
-<html lang="fr">
-```
-
-Or of a part of it: `lang` on any parent element, as HTML has it. A page in English can hold a dashboard in French:
-
-``` html
-<div lang="fr">
-  <period-filter></period-filter>
-  <data-table by="country" measure="sum(revenue) as revenue" format="revenue:eur" search page-size="10"></data-table>
-</div>
-```
-
-Everything a viewer reads follows: the names of the months on a time axis, the presets of `<period-filter>`, "Total", "Previous period", "No data", the errors shown in a component, the download button and its menu, the search box and the pages of a table, the placeholders of the filters, and the labels read by screen readers. Numbers and dates follow the same language: `1 234,50 €` in French.
-
-A language without its own texts (`lang="de"`) gets the English ones, with German numbers. `fr-CA` gets the French ones. To format numbers in another locale than the language:
-
-``` js
-window.dashboard.sync({ variables: { locale: 'en-GB' } });
-```
-
-See the [live example](../reference/components.md#language).
-
-## The dictionary
-
-Every text comes from one dictionary, keyed by language. A key is the place of the text: `table.search`, `period.ytd`, `state.empty`. The whole list is in [`src/i18n.js`](https://github.com/unytics/bi-components/blob/main/src/i18n.js), or in the page:
-
-``` js
-console.log(BIComponents.messages.en);
-```
-
-**Change some texts, or add a language**, in a page of your own:
-
-``` js
-BIComponents.setMessages('fr', { 'table.search': 'Chercher', 'period.ytd': 'Depuis janvier' });
-BIComponents.setMessages('de', { 'state.empty': 'Keine Daten', 'table.search': 'Suchen' });
-```
-
-Run it in a `<script type="module">`, which runs after `bi-components.js`. The components already drawn write their texts again. A key you do not give keeps its text: from `fr-CA`, then `fr`, then English.
-
-**From a Host**, which cannot run a script in a sandboxed frame, give the texts with the variables:
-
-``` js
-embedDashboard(container, {
-  lang: 'de',
-  state: { variables: { messages: { de: { 'state.empty': 'Keine Daten' } } } },
-  resolveQuery,
-});
-```
-
-`dashboard.setState({ variables: { messages } })` changes them later. A text is written as text, never as HTML. `{name}` in a text is replaced by a value: `'period.days': 'Last {n} days'`.
-
-The errors written by your server or your database are shown as they are: write them in the language of the viewer. The errors of an author (a wrong attribute) stay in English: the [validator](../reference/validate.md#validatedashboardhtml-options) reports them before any viewer sees them.
-
-## Accessibility
-
-- **Charts** are images for a screen reader, with a text made from their answer: the type of chart, its title, the measures and the dimension, the number of points, the lowest and highest values, the total of bars and slices, the first and last values of a time series. For instance: "Bar chart: Revenue by country, revenue by country. 5 points. revenue: lowest €160,229 (Belgium), highest €297,618 (France), total €1,121,103." It is in the language of the chart, and written again with each answer.
-- **Tables** are used from the keyboard: each header that sorts is a button (`Tab`, then `Enter` or `Space`), and `aria-sort` says the order. The search box, the page buttons and the subtotal arrows have labels.
-- **Score cards** are a group named by their title. The badge of a comparison is read with what it compares: "+4.2% compared with the previous period", or with `compare-label`.
-- **Filters** have a label: `label`, else the dimension. A searchable filter is a combo box with a list, used with the arrows and `Enter`.
-- **While loading**, the placeholder says "Loading" to a screen reader; an error is announced (`role="alert"`).
-
-Give each chart a `title`: it is the first thing read.
+Charts are read by screen readers from their answer, and tables are used from the keyboard: give each chart a `title`, which is the first thing read. What each component says: [Accessibility](../reference/theme.md#accessibility).
 
 ## In a sandboxed frame
 
-The Host sets all of this from outside, for dashboards it did not write. A frame starts with the components and `layout.css`, from the folder of `bi-components.js`; the model writes no CSS and no class: `<bi-row>` puts components side by side.
+The Host sets all of this from outside, for dashboards it did not write. A frame starts with the components and `layout.css`, from the folder of `bi-components.js`; the model writes no CSS and no class.
 
 ``` js
 embedDashboard(element, {
@@ -4911,22 +4568,7 @@ embedDashboard(element, {
 });
 ```
 
-The rule behind every option: **the Host decides, the dashboard never does.** The list of files is in your code, and the policy of the frame is fixed before the first line of the dashboard is read. A dashboard cannot import a library by its address: one you want every dashboard to have goes in `resources`. Those files must be served with `Access-Control-Allow-Origin`, as jsDelivr and GitHub Pages do; `css` is written in each frame, with no request.
-
-| | In a page of your own | In a sandbox, from the Host |
-|---|---|---|
-| The theme file | `<link rel="stylesheet">` | The `resources` option: `resources: ['/brand/bi-components-theme.css']` |
-| Colors | CSS variables on `:root` | The `css` option: `css: ':root { --bic-primary: #4f46e5; }'` |
-| Palette | `--bic-palette`, or `window.dashboard.sync({ theme: { palette } })` | `--bic-palette` in a stylesheet, or `state: { theme: { mode, palette } }` |
-| Light and dark | `window.dashboard.sync({ theme: { mode } })` | The `theme` option, then `dashboard.setState({ theme: { mode } })` |
-| Language | `<html lang="fr">`, or `lang` on a parent element | The `lang` option |
-| Texts of the components | `BIComponents.setMessages(lang, texts)` | `state: { variables: { messages: { [lang]: texts } } }` |
-| Locale of numbers | `window.dashboard.sync({ variables: { locale } })` | `state: { variables: { locale } }` |
-| The page around the components | `<link rel="stylesheet" href=".../layout.css">` | Included by default; `layout: false` leaves it out |
-| A CSS framework | Your page loads what it wants | The `resources` option (below) |
-| The title read by screen readers | The page's own | The `title` option |
-
-All the options of `embedDashboard`: [Host library](../reference/embed-dashboard.md#options).
+The rule behind every option: **the Host decides, the dashboard never does.** The list of files is in your code, and the policy of the frame is fixed before the first line of the dashboard is read. A dashboard cannot import a library by its address: one you want every dashboard to have goes in `resources`, served with `Access-Control-Allow-Origin`. Each setting of a page, and its option in a Host: [In a page, and from a Host](../reference/theme.md#in-a-sandboxed-frame).
 
 ### A CSS framework for generated dashboards
 
@@ -4944,8 +4586,12 @@ embedDashboard(element, {
 ```
 
 - Both are a single file with no dependency, and work in the sandbox as they are.
-- Map the daisyUI colours to the `--bic-*` variables once, as above: see [Colors](#colors).
+- Map the daisyUI colours to the `--bic-*` variables once, as above: see [Colors](../reference/theme.md#colors).
 - The prompt then names the framework and a few patterns (a card, a grid), and tells the model to never write CSS: see [the system prompt](../reference/generative-ai.md#the-system-prompt). It costs more characters than the one line on `layout.css`, and the Tailwind runtime is a script that compiles classes in each frame.
+
+## Former sections of this page { #moved }
+
+The tables of this guide are now in the reference, and their former addresses lead there: [Colors](../reference/theme.md#colors){ #colors .moved }, [Chart palette](../reference/theme.md#chart-palette){ #chart-palette .moved }, [Font and spacing](../reference/theme.md#font-and-spacing){ #font-and-spacing .moved }, [Parts](../reference/theme.md#parts){ #parts .moved }, [Number formats](../reference/theme.md#number-formats){ #number-formats .moved }, [Language](../reference/theme.md#language){ #language .moved }, [The dictionary](../reference/theme.md#the-dictionary){ #the-dictionary .moved }, [Accessibility](../reference/theme.md#accessibility){ #accessibility .moved }.
 
 ---
 
@@ -5063,7 +4709,7 @@ In the copy a sandboxed dashboard [prints](../reference/embed-dashboard.md#print
 
 The same script, with two differences:
 
-- **Nothing can be imported.** The frame cannot download a module by its address. ECharts is there for any dashboard that mentions `echarts`, before its scripts run; a library you want every dashboard to have goes in the [`resources`](customization.md#in-a-sandboxed-frame) of the Host, as a classic script.
+- **Nothing can be imported.** The frame cannot download a module by its address. ECharts is there for any dashboard that mentions `echarts`, before its scripts run; a library you want every dashboard to have goes in the [`resources`](../reference/theme.md#in-a-sandboxed-frame) of the Host, as a classic script.
 - **A failure is reported to the Host**, through `onRuntimeError`, which is how a generated script gets corrected.
 
 See [Generative AI](../reference/generative-ai.md#the-system-prompt) to teach a model these few lines. Every member of `window.dashboard` is listed in the [`window.dashboard` reference](../reference/window-dashboard.md#windowdashboard).
@@ -5143,14 +4789,7 @@ Give an `id` to what an output takes, then add the tags after the content:
 - The filters are frozen at their defaults: an output shows `last_month` as it is on the day of the render. `{period}` writes it in a subject.
 - Each channel gets its own form: native charts in Teams and Slack, text bars in Google Chat, PNG images in the email, values in Excel. What a channel cannot draw is an error of the validator, with what to use instead.
 
-| | Key figures | Charts | Tables |
-|---|---|---|---|
-| Email | table | images | 25 rows |
-| Teams | columns | native | 10 rows |
-| Slack | fields | native, experimental | 20 rows |
-| Google Chat | text | text bars | 10 rows |
-| Excel | sheet | values | every row |
-| PNG | no | images | no |
+What each channel does with each component, and its limits: [the table of the reference](../reference/outputs.md#what-each-channel-does-with-each-component), checked by the tests.
 
 A [`<bi-markdown>`](../reference/components.md#text) goes into every message as text, its `<bi-value>` computed at the render; Excel takes the values only.
 
@@ -5648,16 +5287,7 @@ An email, a card or a file shows what its queries returned, to everyone who rece
 
 ## What your application must do
 
-- **Keep what comes from the frame private to the viewer.** Filter values, errors and events can carry the viewer's data.
-- **Put nothing secret in `variables`.** The dashboard reads them.
-- **Check `event.source` in your other `message` listeners.** The dashboard can post to any window above it.
-- **Say who wrote the dashboard**, outside the frame.
-
-All seven: [What your application must do](../reference/security-controls.md#what-your-application-must-do).
-
-## Report a vulnerability
-
-Found a way out of the sandbox? Tell us privately: [SECURITY.md](https://github.com/unytics/bi-components/blob/main/SECURITY.md). Every control, message by message: [Security controls](../reference/security-controls.md).
+The frame cannot reach your data, but what it sends your page can still carry the viewer's data, and what it draws is the model's: keep its messages private to the viewer, put nothing secret where it reads, and say who wrote the dashboard, outside the frame. The seven obligations: [What your application must do](../reference/security-controls.md#what-your-application-must-do). Every control, message by message, and how to report a vulnerability privately: [Security controls](../reference/security-controls.md).
 
 ---
 
@@ -5734,47 +5364,68 @@ When several teams want dashboards in their apps, a store app, a back office, an
 | The version of BI Components, and when to upgrade | Its own pinned version, upgraded when ready |
 | The checks: the contract, the validator | The validator in its CI |
 
-## 1. One endpoint for every app
+## A new app in a day
 
-Every app sends its queries to the same address, with the user's session or token:
+The steps an app team follows, from nothing to a dashboard on the shared engine.
 
-``` html
-<source-api url="https://measures.example.com/api/queries" credentials="include"></source-api>
-```
+1. **Install, at the version you publish.**
 
-One endpoint means one place for the rules. The engine reads who is looking from the session, never from the page; it applies row-level rules from the user, and an app can narrow them, never widen them. Named measures only is the safest mode for apps written by other teams: no SQL leaves the browser. An app that shows dashboards written by a model calls the same endpoint from its `resolveQuery`, so its model knows the same names. Apps on another domain need their origin in the CORS list: [One endpoint for every app](../reference/platform.md#one-endpoint-for-every-app).
+    ``` bash
+    npm install --save-exact bi-components@1.18.0
+    ```
 
-## 2. A measure is defined once
+2. **Load the theme** your team publishes, in `index.html` or the root layout: `<link rel="stylesheet" href="https://design.example.com/bi-components-theme.css">`. A sandboxed dashboard gets it with the `resources` option of the Host.
 
-A measure exists in the engine, and every reader gets it from there: the components from each answer (`meta.formats`, `meta.labels`), the validator and a model from the capabilities, people from the list you publish. Adding one is a change in the engine, and no app is deployed again. Removing one takes two steps: stop offering it, then remove it once no saved dashboard asks for it. [How a measure becomes visible](../reference/platform.md#how-a-measure-becomes-visible).
+3. **Write the page**, with the [React or Vue components](../reference/frameworks.md#react-and-vue-components), or the tags in any framework. Every app sends its queries to the same endpoint, with the user's session or token, and its events to one place of yours:
 
-## 3. One theme file
+    ``` jsx
+    import { Dashboard, SourceApi, PeriodFilter, ScoreCard, BarChart } from 'bi-components/react';
 
-Copy [`theme.css`](https://github.com/unytics/bi-components/blob/main/src/theme.css), set the values of your design system, and publish it where every app can load it:
+    export function StorePerformance() {
+      return (
+        <Dashboard onEvent={(event) => navigator.sendBeacon('/api/events', JSON.stringify({ ...event, app: 'store-app' }))}>
+          <SourceApi url="https://measures.example.com/api/queries" credentials="include" />
+          <PeriodFilter presets="30d,90d,ytd" default="30d" />
+          <ScoreCard title="Revenue" measure="revenue" compare="year" />
+          <BarChart measure="revenue" by="region" />
+        </Dashboard>
+      );
+    }
+    ```
 
-``` css title="bi-components-theme.css"
-:root {
-  --bic-primary: #4f46e5;
-  --bic-palette: #4f46e5, #f59e0b, #10b981, #ef4444, #8b5cf6, #06b6d4;
-  --bic-font: Inter, system-ui, sans-serif;
-}
-```
+4. **Check it in CI**, against the names the engine knows. The validator reads HTML: for JSX, keep the tags of a page in an `.html` file the component imports.
 
-A page loads it with a `<link>`, a sandboxed dashboard with the `resources` option. A change reaches every app at its next load, with no release: [One theme](../reference/platform.md#one-theme).
+    ``` bash
+    curl -s -X POST https://measures.example.com/api/queries -H 'content-type: application/json' \
+      -d '{"queries": {"c": {"mode": "capabilities"}}}' | jq '.answers.c' > capabilities.json
+    npx bi-components validate src/pages/store-performance.html --setup backend --capabilities capabilities.json
+    ```
 
-## 4. Versions, and the checks
+5. **Ask for access**: the app's origin added to the CORS list of the endpoint, and the roles of its users mapped to rights in the engine.
 
-Each app pins its version of BI Components; the engine follows the version of the contract, so apps on different versions talk to the same engine and move when they are ready. For each new version, your team reads the changelog, runs the validator on the dashboards apps saved, and runs the conformance suite against the engine:
+Nothing else is needed from your team. What follows is what your team sets up once, so that these steps work.
 
-``` bash
-npx bi-components test-engine https://measures.example.com/api/queries
-```
+## One endpoint, one place for the rules
 
-Each app runs the validator in its CI, against the capabilities of the engine, and sends its events to one place of yours: the queries the engine refused, by app, are where to start each week. [Upgrading](../reference/platform.md#upgrading), [Checks](../reference/platform.md#checks).
+The engine reads who is looking from the session or the token, never from the page ([Who is looking](your-server.md#3-who-is-looking)); it applies row-level rules from the user, and an app can narrow them with `body`, never widen them. Named measures only is the safest mode for apps written by other teams: no SQL leaves the browser ([What your server must check](../reference/query-contract.md#what-your-server-must-check)). An app that shows dashboards written by a model calls the same endpoint from its `resolveQuery`, so its model knows the same names.
+
+## A measure is defined once
+
+A measure exists in the engine, and every reader gets it from there: the components from each answer (`meta.formats`, `meta.labels`), the validator and a model from the [capabilities](../reference/query-contract.md#capabilities), people from the list you publish (`python -m bi_components measures` writes it from a [file of measures](measures-and-sql.md#a-file-of-measures)). Adding one is a change in the engine, and no app is deployed again. Removing one takes two steps: stop offering it in the capabilities while still answering it, then remove it once the [events](../reference/evals.md#observability) show no dashboard asks for it.
+
+## One theme file
+
+Copy [`theme.css`](https://github.com/unytics/bi-components/blob/main/src/theme.css), set the values of your design system, and publish it where every app can load it: your CDN, or a small package of your design system. Its server must send `Access-Control-Allow-Origin` for sandboxed frames. A change reaches every app at its next load, with no release; to try one on a single app first, publish it under a new name. Every variable: [Theme, layout and language](../reference/theme.md).
+
+## Versions and checks
+
+Each app pins its version of BI Components; the engine follows the version of the contract, so apps on different versions talk to the same engine and move when they are ready. Publish the version you support in the README of the engine, "BI Components 1.18.0, contract 1": a new app starts there. For each new version, your team follows [Upgrading](../reference/install.md#upgrading): the changelog, the validator on the dashboards apps saved, the conformance suite against the engine.
+
+The checks, and who runs them: your team runs [`test-engine`](../reference/cli.md#test-engine) in the CI of the engine; each app runs [`validate`](../reference/cli.md#validate) in its CI, and a Host before it shows a generated dashboard; every app sends its [events](../reference/evals.md#observability) to one place, with its name. The queries the engine refused, by app, are where to start each week.
 
 ## What to give an app team
 
-A short page in your own docs: the endpoint and how to get access, the theme file, the version to pin, the list of measures, the validator command and where to send the events. The steps an app team follows, from nothing to a dashboard: [A new app in a day](../reference/platform.md#a-new-app-in-a-day).
+A short page in your own docs, with what the steps above need: the endpoint and how to get access, the theme file, the version to pin, the list of measures, the validator command and where to send the events.
 
 ---
 
@@ -6838,7 +6489,7 @@ The text may be indented as the page around it: the indentation of its first lin
 
 ## Layout
 
-A dashboard is its tags in reading order. With [layout.css](../guides/customization.md#layout), the page lays them out: consecutive score cards in one row, each chart and table in a card, and `<bi-row>` for components side by side. No CSS and no class.
+A dashboard is its tags in reading order. With [layout.css](theme.md#layout), the page lays them out: consecutive score cards in one row, each chart and table in a card, and `<bi-row>` for components side by side. No CSS and no class.
 
 ### Side by side
 
@@ -6849,7 +6500,7 @@ A dashboard is its tags in reading order. With [layout.css](../guides/customizat
 </bi-row>
 ```
 
-`<bi-row>` puts its children side by side, in equal columns that end together, and stacks them below 600 px. It has no attribute and no script: `layout.css` styles it. A row of one element is a column, so the validator warns about a `<bi-row>` with fewer than two. It replaced `<div class="bic-row">` in 1.12.0. In a page of your own, `<bi-dashboard>` gives its children the layout of a dashboard (a frame gets it on `<body>`): see [Layout](../guides/customization.md#layout).
+`<bi-row>` puts its children side by side, in equal columns that end together, and stacks them below 600 px. It has no attribute and no script: `layout.css` styles it. A row of one element is a column, so the validator warns about a `<bi-row>` with fewer than two. It replaced `<div class="bic-row">` in 1.12.0. In a page of your own, `<bi-dashboard>` gives its children the layout of a dashboard (a frame gets it on `<body>`): see [Layout](theme.md#layout).
 
 ### Tabs
 
@@ -6928,7 +6579,7 @@ Loads a file, or records given by a script, into the database of the browser: th
     | `columns` | The columns to keep or compute, as in a SQL `select`. `*` by default. |
     | `date-column` | The column the period of the page applies to. |
     | `format` | `parquet`, `csv`, `tsv` or `json`, when the address does not end with it. |
-    | `measures-file` | A [file of measures](../guides/measures-and-sql.md#a-file-of-measures) in JSON, for this table. Components without `table` then ask for its measures and dimensions by name: `<bar-chart measure="revenue" by="country">`, as they would a backend. The file needs no `table`: it is the table of this element. Without `time_column`, it takes `date-column`. |
+    | `measures-file` | A [file of measures](measures-file.md) in JSON, for this table. Components without `table` then ask for its measures and dimensions by name: `<bar-chart measure="revenue" by="country">`, as they would a backend. The file needs no `table`: it is the table of this element. Without `time_column`, it takes `date-column`. |
 
     Without `url`: set `element.data = records`, then call `element.load(true)`; `element.measures = { ... }` gives a file of measures as an object. It emits `data-loaded` when its data is ready.
 
@@ -7168,20 +6819,31 @@ The same page can also be sent: as an email, a Microsoft Teams card, a Slack mes
 <output-google-chat include="#kpis, #countries"></output-google-chat>
 ```
 
-??? info "Attributes of the output tags"
-    | Attribute | Tags | |
-    |---|---|---|
-    | `include` | all | What the output takes: selectors separated by commas (a tag, `#id`, `.class`, `[attr]`, and descendants), in the order of the page. Without it, the whole page. |
-    | `title` | all | The heading of the card or mail, the name of a file: the first `<h1>` by default. |
-    | `link` | all | The https address of "Open the dashboard". |
-    | `max-rows` | all | Rows of each `<data-table>`: email 25, Teams 10, Slack 20, Google Chat 10 by default. |
-    | `lang`, `timezone` | all | The language of the texts, and the IANA zone of "today", of the period and of "Data at". |
-    | `subject`, `preheader`, `attach` | `<output-email>` | The subject, the text shown after it, and the `#id`s of `<output-xlsx>` and `<output-png>` to attach. |
-    | `text` | `<output-slack>` | The notification text. |
-    | `file-name` | `<output-xlsx>`, `<output-png>` | The name of the file, without extension. |
-    | `width` | `<output-png>` | The width of each image, 300 to 2000 pixels (1200). |
+### Attributes of the output tags { #output-attributes }
 
-    In `subject`, `title`, `text`, `file-name` and `preheader`, `{period}`, `{as_of}` and `{title}` are replaced when the output is rendered. `for="xlsx"` (or `dashboard`, `email`, `teams`, `slack`, `google_chat`, `png`, the `#id` of an output) on any element keeps it to those outputs. Filters are frozen at their default. Every attribute, the validator's messages and the limits of each channel: [Outputs reference](outputs.md).
+One `<output-email>`, `<output-teams>`, `<output-slack>` and `<output-google-chat>` per page; as many `<output-xlsx>` and `<output-png>` as you like, each with its `id`. An output tag is a direct child of the page (or of `<bi-dashboard>`), after the content, and has no content.
+
+| Attribute | Tags | |
+|---|---|---|
+| `include` | all | What the output takes: selectors separated by commas, in the order of the page. A tag (`bar-chart`), `#id`, `.class`, `[attr]`, `[attr="value"]`, compounds (`section.kpi`), and descendants (`#detail bar-chart`). No `>`, `+`, `~`, `*` nor pseudo-classes. Without it, the whole page. A selector that matches nothing is an error. |
+| `title` | all | The heading of the card or mail, the name of the file: the first `<h1>` by default. |
+| `link` | all | The https address of "Open the dashboard". No button without it; `--link` of the render wins over it. |
+| `max-rows` | all | The rows of each `<data-table>`: email 25, Teams 10, Slack 20, Google Chat 10 by default, at most 500, 50, 100 and 50. The Excel file takes every row. |
+| `lang` | all | The language of its texts and formats (`en`, `fr`): the `lang` of the page by default. |
+| `timezone` | all | The IANA time zone of today, of the period and of "Data at" (`UTC` by default). |
+| `id` | all | Names the output in `attach`, `for` and `--output`; required when a page has two outputs of one kind. |
+| `subject` | `<output-email>` | The subject: the title by default. |
+| `preheader` | `<output-email>` | The text a mailbox shows after the subject: the selection by default. |
+| `attach` | `<output-email>` | The `#id`s of `<output-xlsx>` and `<output-png>` to attach: `attach="#data, #chart"`. |
+| `text` | `<output-slack>` | The text of the notification: the title and the first key figure by default. |
+| `file-name` | `<output-xlsx>`, `<output-png>` | The name of the file, without extension: the title by default (`-2`, `-3` after it for several images). |
+| `width` | `<output-png>` | The width of the images in pixels, 300 to 2000 (1200). |
+
+In `subject`, `preheader`, `title`, `text` and `file-name`, `{period}` (November 2026), `{as_of}` (1 December 2026) and `{title}` are replaced when the output is rendered. Never write a figure there: the validator warns (`output-literal-figure`), since it would not change with the data. Filters are frozen at their default.
+
+**`for`**, on any element, keeps it, and what it holds, to some outputs: the kinds (`email`, `teams`, `slack`, `google_chat`, `xlsx`, `png`), `dashboard` (the live page), or the `#id` of an output. An element with `for` and without `dashboard` is hidden in the dashboard. `<label for>` and `<output for>` keep their HTML meaning.
+
+The files each tag writes, what each channel does with each component, the codes of the validator and the limits of each channel: [Outputs](outputs.md).
 
 ## Attributes of every component
 
@@ -7196,7 +6858,7 @@ Shared by charts, key figures and tables. An alias gives the displayed name of a
     | `breakdown-by` | A second dimension: one series per value. | ✓ | ✓ |
     | `sort-by` | A measure or a dimension, with an optional direction: `sort-by="sum(revenue) desc"`. | ✓ | ✓ |
     | `limit` | The number of rows. | ✓ | ✓ |
-    | `format` | `eur`, `pct`, `int`, `dec`, or a currency: `usd`, `gbp`, any code of ISO 4217, or `currency:USD`. See [number formats](../guides/customization.md#number-formats). Charts and tables also take one per measure (`format="revenue:usd, margin_rate:pct"`). Numbers are written in the language of the page. With named measures, your server can give it. | ✓ | ✓ |
+    | `format` | `eur`, `pct`, `int`, `dec`, or a currency: `usd`, `gbp`, any code of ISO 4217, or `currency:USD`. See [number formats](theme.md#number-formats). Charts and tables also take one per measure (`format="revenue:usd, margin_rate:pct"`). Numbers are written in the language of the page. With named measures, your server can give it. | ✓ | ✓ |
     | `title` | A title above the component. | ✓ | ✓ |
     | `download` | A download button on the component: see [Download](#download). | ✓ | ✓ |
     | `where` | A SQL condition for this component only. Static page only. | ✓ | |
@@ -7312,7 +6974,7 @@ The components speak the language of the page, or of the element around them: `l
     </div>
     ```
 
-English and French are shipped; an app changes some texts or adds a language with `BIComponents.setMessages`. See [Language](../guides/customization.md#language) and [the dictionary](../guides/customization.md#the-dictionary).
+English and French are shipped; an app changes some texts or adds a language with `BIComponents.setMessages`. See [Language](theme.md#language) and [the dictionary](theme.md#the-dictionary).
 
 ## What every component does
 
@@ -7323,7 +6985,7 @@ English and French are shipped; an app changes some texts or adds a language wit
 - **Its legend filters too**, when it lists values of a dimension (a chart with `breakdown-by`, or a pie): a click on an item adds the value to the selection, a second click removes it. A chart with `breakdown-by` keeps showing every series, the selected ones in color and the others faded. A legend of measures, or of the comparison period, hides and shows the series.
 - **Frozen figures do neither.** A component whose `table` cites a result of `query_data` (`table="q_..."`, rows written in the page, see [MCP server](mcp-server.md#frozen-figures-in-the-conversation)) is not interactive: a click on a bar, a slice, a legend or a row filters nothing, nothing shows a pointer or a selection, and the filters of the page do not change it. Tooltips, sorting and scrolling stay. A `<period-filter>`, `<value-filter>` or `<option-filter>` in a page with frozen figures is an error of the validator (`frozen-filter`). To explore, make a live dashboard.
 - **It follows the theme** of the page: see [Theme, layout, formats, language](../guides/customization.md).
-- **It is read by screen readers**: a chart is an image whose text says what it shows (its measures, its extremes, its total); the headers of a table are buttons that sort from the keyboard. See [Accessibility](../guides/customization.md#accessibility).
+- **It is read by screen readers**: a chart is an image whose text says what it shows (its measures, its extremes, its total); the headers of a table are buttons that sort from the keyboard. See [Accessibility](theme.md#accessibility).
 
 When no component fits, write the chart yourself: [Custom charts and scripts](../guides/custom-charts.md).
 
@@ -7336,11 +6998,11 @@ Address: https://unytics.io/bi-components/reference/outputs/
 
 # Outputs
 
-The guide: [One dashboard, every output](../guides/outputs.md). This page holds the detail: every attribute, what each channel does with each component, the codes of the validator, the limits, the command line, the module and the Python API, the answers file, and how each channel escapes the data.
+The guide: [One dashboard, every output](../guides/outputs.md). This page holds the detail: the files of each tag, what each channel does with each component, the codes of the validator, the limits, the command line, the module and the Python API, the answers file, and how each channel escapes the data.
 
 ## The tags
 
-An output tag is a direct child of the page (or of `<bi-dashboard>`), after the content. It draws nothing in the dashboard and has no content. One `<output-email>`, `<output-teams>`, `<output-slack>` and `<output-google-chat>` per page; as many `<output-xlsx>` and `<output-png>` as you like, each with its `id`.
+An output tag draws nothing in the dashboard. Each gives one output, written by a render in these files:
 
 | Tag | Gives | Files of a render |
 |---|---|---|
@@ -7351,34 +7013,7 @@ An output tag is a direct child of the page (or of `<bi-dashboard>`), after the 
 | `<output-xlsx>` | An Excel file: a sheet per chart or table, with every row, the key figures, an About sheet. | `<file-name>.xlsx` |
 | `<output-png>` | A PNG image per chart. | `<name>.png` and `<name>.alt.txt` |
 
-### Attributes of every output tag
-
-| Attribute | |
-|---|---|
-| `include` | What the output takes: selectors separated by commas, in the order of the page. A tag (`bar-chart`), `#id`, `.class`, `[attr]`, `[attr="value"]`, compounds (`section.kpi`), and descendants (`#detail bar-chart`). No `>`, `+`, `~`, `*` nor pseudo-classes. Without it, the whole page. A selector that matches nothing is an error. |
-| `title` | The heading of the card or mail, the name of the file: the first `<h1>` by default. |
-| `link` | The https address of "Open the dashboard". No button without it; `--link` of the render wins over it. |
-| `max-rows` | The rows of each `<data-table>`: email 25, Teams 10, Slack 20, Google Chat 10 by default, at most 500, 50, 100 and 50. The Excel file takes every row. |
-| `lang` | The language of its texts and formats (`en`, `fr`): the `lang` of the page by default. |
-| `timezone` | The IANA time zone of today, of the period and of "Data at" (`UTC` by default). |
-| `id` | Names the output in `attach`, `for` and `--output`; required when a page has two outputs of one kind. |
-
-### Attributes of one tag
-
-| Tag | Attribute | |
-|---|---|---|
-| `<output-email>` | `subject` | The subject: the title by default. |
-| | `preheader` | The text a mailbox shows after the subject: the selection by default. |
-| | `attach` | The `#id`s of `<output-xlsx>` and `<output-png>` to attach: `attach="#data, #chart"`. |
-| `<output-slack>` | `text` | The text of the notification: the title and the first key figure by default. |
-| `<output-xlsx>`, `<output-png>` | `file-name` | The name of the file, without extension: the title by default (`-2`, `-3` after it for several images). |
-| `<output-png>` | `width` | The width of the images in pixels, 300 to 2000 (1200). |
-
-In `subject`, `preheader`, `title`, `text` and `file-name`, `{period}` (November 2026), `{as_of}` (1 December 2026) and `{title}` are replaced. Never write a figure there: the validator warns (`output-literal-figure`), since it would not change with the data.
-
-### `for`
-
-`for="xlsx"` on any element keeps it, and what it holds, to those outputs: the kinds (`email`, `teams`, `slack`, `google_chat`, `xlsx`, `png`), `dashboard` (the live page), or the `#id` of an output. An element with `for` and without `dashboard` is hidden in the dashboard. `<label for>` and `<output for>` keep their HTML meaning.
+Their attributes, `for` included: [Attributes of the output tags](components.md#output-attributes). Former addresses: [Attributes of every output tag](components.md#output-attributes){ #attributes-of-every-output-tag .moved }, [Attributes of one tag](components.md#output-attributes){ #attributes-of-one-tag .moved }, [`for`](components.md#output-attributes){ #for .moved }.
 
 ## What each channel does with each component
 
@@ -7545,6 +7180,216 @@ Rendering never touches the network; `bi_components.channels` is an optional sen
 
 ---
 
+Page: Theme, layout and language
+Address: https://unytics.io/bi-components/reference/theme/
+
+# Theme, layout and language
+
+Every CSS variable, part, layout tag, number format and text of the components, and how a Host sets each of them in a sandboxed frame. How to give dashboards the look of your product, step by step: the guide [Theme, layout, formats, language](../guides/customization.md).
+
+## The theme file
+
+[`src/theme.css`](https://github.com/unytics/bi-components/blob/main/src/theme.css), `bi-components/theme.css` in the npm package, lists every variable below with its default. Copy it, change its values, and load it after or before `bi-components.js`: the order does not matter. The defaults are in the cascade layer `bic`, so any rule of yours wins, whatever its order or specificity. A variable you leave out keeps its default. Define the variables on `:root`, or on any parent element of the components.
+
+The look of each component (text, colours, tables, score cards, filters, the colours of the charts) is in the component itself, and reads these variables. The page around the components is in [`layout.css`](#layout), which reads them too.
+
+## Colors
+
+``` css
+:root {
+  --bic-bg: light-dark(#ffffff, #11162a);       /* surface: cards, tables, tooltips, lists */
+  --bic-fg: light-dark(#141413, #e9ecf5);       /* text */
+  --bic-muted: light-dark(#73726c, #a2aac0);    /* labels, axes, notes */
+  --bic-border: light-dark(#e3e0d5, #2f3846);   /* fine rules: borders and grid lines */
+  --bic-ground: light-dark(#faf9f5, #151a22);   /* the page around the cards (layout.css) */
+  --bic-primary: light-dark(#0e7490, #22d3ee);  /* selection, links, active filter and tab */
+  --bic-accent: light-dark(#e63e0c, #ff7a4d);   /* what matters: reference lines and targets */
+  --bic-success: light-dark(#0b7a3e, #4fd08a);  /* a rise of a score card, good rules */
+  --bic-error: light-dark(#c62a1f, #ff7b6e);    /* a fall, bad rules, error messages */
+  --bic-warning: light-dark(#9a5b00, #f2b347);  /* the warn rules of a table or a score card */
+}
+```
+
+These are the defaults. `light-dark(light, dark)` gives the first value on a light page and the second on a dark one. A plain colour is the same in both modes.
+
+The variables do not fall back to the ones of a CSS framework. With [daisyUI](https://daisyui.com/), map its theme once:
+
+``` css
+:root { --bic-bg: var(--color-base-100); --bic-fg: var(--color-base-content); --bic-border: var(--color-base-300);
+        --bic-ground: var(--color-base-200); --bic-primary: var(--color-primary); --bic-success: var(--color-success);
+        --bic-error: var(--color-error); --bic-warning: var(--color-warning); }
+```
+
+## Chart palette
+
+The colors of the series are a list, in CSS:
+
+``` css
+:root {
+  --bic-palette: #0891b2, #94a3b8, #10b981, #f59e0b, #ef4444;
+}
+```
+
+Any CSS color works, `var(--brand-blue)` and `light-dark()` too. A word that is not a color is left out. Charts read it when they are drawn, so the palette follows the mode. The default palette leads with one strong colour and a quiet second one, for a comparison.
+
+Or in JavaScript, in a `<script type="module">`, which runs after `bi-components.js`:
+
+``` js
+window.dashboard.sync({ theme: { palette: ['#0891b2', '#94a3b8', '#10b981', '#f59e0b', '#ef4444'] } });
+```
+
+Charts already on screen are redrawn. A palette given in JavaScript (or in the `state` of a Host) wins over `--bic-palette`.
+
+## Font and spacing
+
+| Variable | Default | |
+|---|---|---|
+| `--bic-font` | The font of the page | The font of the components and of the text of the charts. Without it, charts take the font of the page too. |
+| `--bic-radius` | `.25rem` | The corners of cards, buttons, inputs, lists, loading placeholders and error boxes. |
+| `--bic-gap` | `1rem` | The space between the cards of `layout.css`, and between the small charts of `repeat-by` and `<bar-chart-grid>`. |
+
+The size of the text is the one of the page: components are sized in `em`. Set `font-size` on a parent element to make them larger. Numbers use tabular figures, so they line up in columns.
+
+## Parts
+
+Each component shows some of its inner elements as parts, for the rules the variables do not cover. Rules of the page do not reach inside a component otherwise.
+
+``` css
+bar-chart::part(title) { text-transform: uppercase; letter-spacing: .04em; }
+score-card::part(value) { font-weight: 700; }
+tab-group::part(tab) { font-size: .875rem; }
+```
+
+| Component | Parts |
+|---|---|
+| Charts and tables | `title`, `body`, `content`, `overlay`, `download-button`, `badges`, `badge` (the "Exploratory" badge of an answer from a [view](../guides/measures-and-sql.md#views-written-by-the-model)) |
+| `<score-card>` | `card`, `label`, `value`, `sparkline` |
+| `<tab-group>` | `tablist`, `tab` |
+
+## Light and dark
+
+`data-theme="dark"` on `<html>` starts the page in dark mode, and `data-theme="light"` keeps it light. Without it, a page with `layout.css` follows the system. A page that sets its own `color-scheme` gets the colours of that scheme. To switch while the page is open:
+
+``` js
+window.dashboard.sync({ theme: { mode: 'dark' } });   // or 'light'
+```
+
+Nothing is reloaded and no query is sent again. A print is always light.
+
+## Layout
+
+`layout.css` arranges the page around the components, in the light DOM. Each component carries its own look in its shadow DOM, and does not need it.
+
+- The page is a column of blocks with one gap between them, on a grid of 12 columns.
+- Consecutive `<score-card>`s share one row, in equal columns: up to four in a row, two on a tablet, and the value shrinks to fit. Consecutive filters share one row too.
+- Each chart, table and score card sits in a card: the surface colour, a fine edge, no shadow.
+- Headings, paragraphs and `<tab-group>` take the whole width. A paragraph stops at 72 characters.
+- Below 600 px wide, everything stacks in one column. The page does not scroll sideways.
+- A print has no background, and charts and cards are not cut across two sheets.
+
+Two tags, with no attribute and no script: `layout.css` styles them, nothing else.
+
+| Tag | |
+|---|---|
+| `<bi-row>` | Its children side by side, in equal columns that end together, stacked below 600 px. |
+| `<bi-dashboard>` | In a page of your own: its children get the layout above. A page that links `layout.css`, and a frame of `embedDashboard`, get it on `<body>`. |
+
+Tabs are a component, [`<tab-group>`](components.md#tabs).
+
+Where the file comes from:
+
+| Where | `layout.css` |
+|---|---|
+| A page that loads `bi-components.js` with a classic `<script>` (served, opened from disk, a Claude artifact) | Added from the folder of that script, with the font Inter (`inter.woff2`), unless the page links a `layout.css` itself. `<script src=".../bi-components.js" data-layout="false">` leaves both out. A script at a `blob:` or `data:` address adds nothing. Opened from disk, a browser may refuse the font (Firefox does): the page then uses the system font. |
+| A page that loads the components as a module, or in a bundle | Not added: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bi-components@1.18.0/dist/layout.css">`, before or after the script. It is `dist/layout.css` in the npm package (`bi-components/layout.css`), and in the static files of the Python package. |
+| A frame of `embedDashboard` | Given by the Host, from the folder of `bi-components.js`; `layout: false` leaves it out. |
+
+Every rule of `layout.css` is in the cascade layer `bic`, with selectors of no specificity (`:where()`): any rule of yours wins, whatever its order or its selector.
+
+## Number formats
+
+`format` (charts, score cards) and `formats` (tables, charts with several measures) accept four names and the currencies:
+
+| Format | Example (English) | Example (French) |
+|---|---|---|
+| `eur` | €1,234 | 1 234 € |
+| `usd`, `gbp`, `jpy`... | $1,234 | 1 234 $US |
+| `currency:USD` | $1,234 | 1 234 $US |
+| `pct` | 12.3% (the value is a ratio: `0.123`) | 12,3 % |
+| `int` | 1,234 | 1 234 |
+| `dec` | 1,234.50 | 1 234,50 |
+
+``` html
+<score-card measure="sum(revenue)" format="usd"></score-card>
+<data-table by="country" measure="sum(revenue) as revenue, count(*) as orders" format="revenue:gbp, orders:int"></data-table>
+<bar-chart measure="sum(revenue) as revenue" by="country" format="revenue:currency:CHF"></bar-chart>
+```
+
+- **A currency** is any code of ISO 4217, in lower or upper case: `usd`, `GBP`, `chf`. `currency:USD` says the same thing, longer. Amounts from 1,000 on have no cents; below, the digits of the currency (none for `jpy`). Charts write their axes short: $1.2M.
+- **The symbol and its place** follow the language of the page, not the currency: `usd` is `$1,234` in English and `1 234 $US` in French.
+- **A wrong code** (`currency:XYZ`) is reported by the [validator](validate.md#validatedashboardhtml-options), and the number is written without a currency.
+- **The Excel file** of a download keeps the currency: `#,##0.00 "$"`.
+
+A score card also takes a spreadsheet pattern: `format="#,##0.0"`. Its separators are those of the language of the page: `1 234,5` in French.
+
+With named measures, your server gives the format and the label of each measure in [`meta`](query-contract.md#the-answer), and a [file of measures](../guides/measures-and-sql.md#a-file-of-measures) takes the same formats: `format: usd`.
+
+## Language
+
+The texts of the components are in English and in French. The language is the one of the page, `<html lang="fr">`, or of a part of it: `lang` on any parent element, as HTML has it. A page in English can hold a dashboard in French. [Live example](components.md#language).
+
+Everything a viewer reads follows: the names of the months on a time axis, the presets of `<period-filter>`, "Total", "Previous period", "No data", the errors shown in a component, the download button and its menu, the search box and the pages of a table, the placeholders of the filters, and the labels read by screen readers. Numbers and dates follow the same language: `1 234,50 €` in French.
+
+A language without its own texts (`lang="de"`) gets the English ones, with German numbers. `fr-CA` gets the French ones. To format numbers in another locale than the language:
+
+``` js
+window.dashboard.sync({ variables: { locale: 'en-GB' } });
+```
+
+The errors written by your server or your database are shown as they are: write them in the language of the viewer. The errors of an author (a wrong attribute) stay in English: the validator reports them before any viewer sees them.
+
+## The dictionary
+
+Every text comes from one dictionary, keyed by language. A key is the place of the text: `table.search`, `period.ytd`, `state.empty`. The whole list is in [`src/i18n.js`](https://github.com/unytics/bi-components/blob/main/src/i18n.js), or in the page: `BIComponents.messages.en`.
+
+| Where | How to change texts, or add a language |
+|---|---|
+| A page of your own | `BIComponents.setMessages('fr', { 'table.search': 'Chercher', 'period.ytd': 'Depuis janvier' })`, in a `<script type="module">`, which runs after `bi-components.js`. The components already drawn write their texts again. |
+| A Host | `state: { variables: { messages: { de: { 'state.empty': 'Keine Daten' } } } }` in the options of `embedDashboard`, with `lang: 'de'`; `dashboard.setState({ variables: { messages } })` changes them later. |
+
+A key you do not give keeps its text: from `fr-CA`, then `fr`, then English. A text is written as text, never as HTML. `{name}` in a text is replaced by a value: `'period.days': 'Last {n} days'`.
+
+## Accessibility
+
+- **Charts** are images for a screen reader, with a text made from their answer: the type of chart, its title, the measures and the dimension, the number of points, the lowest and highest values, the total of bars and slices, the first and last values of a time series. For instance: "Bar chart: Revenue by country, revenue by country. 5 points. revenue: lowest €160,229 (Belgium), highest €297,618 (France), total €1,121,103." It is in the language of the chart, and written again with each answer.
+- **Tables** are used from the keyboard: each header that sorts is a button (`Tab`, then `Enter` or `Space`), and `aria-sort` says the order. The search box, the page buttons and the subtotal arrows have labels.
+- **Score cards** are a group named by their title. The badge of a comparison is read with what it compares: "+4.2% compared with the previous period", or with `compare-label`.
+- **Filters** have a label: `label`, else the dimension. A searchable filter is a combo box with a list, used with the arrows and `Enter`.
+- **While loading**, the placeholder says "Loading" to a screen reader; an error is announced (`role="alert"`).
+
+Give each chart a `title`: it is the first thing read.
+
+## In a page, and from a Host { #in-a-sandboxed-frame }
+
+A Host cannot run a script in a sandboxed frame: it sets each of these from outside, with the options of [`embedDashboard`](embed-dashboard.md#options).
+
+| | In a page of your own | In a sandbox, from the Host |
+|---|---|---|
+| The theme file | `<link rel="stylesheet">` | The `resources` option: `resources: ['/brand/bi-components-theme.css']` |
+| Colors | CSS variables on `:root` | The `css` option: `css: ':root { --bic-primary: #4f46e5; }'` |
+| Palette | `--bic-palette`, or `window.dashboard.sync({ theme: { palette } })` | `--bic-palette` in a stylesheet, or `state: { theme: { mode, palette } }` |
+| Light and dark | `window.dashboard.sync({ theme: { mode } })` | The `theme` option, then `dashboard.setState({ theme: { mode } })` |
+| Language | `<html lang="fr">`, or `lang` on a parent element | The `lang` option |
+| Texts of the components | `BIComponents.setMessages(lang, texts)` | `state: { variables: { messages: { [lang]: texts } } }` |
+| Locale of numbers | `window.dashboard.sync({ variables: { locale } })` | `state: { variables: { locale } }` |
+| The page around the components | `<link rel="stylesheet" href=".../layout.css">` | Included by default; `layout: false` leaves it out |
+| A CSS framework | Your page loads what it wants | The `resources` option |
+| The title read by screen readers | The page's own | The `title` option |
+
+The files of `resources` must be served with `Access-Control-Allow-Origin`, as jsDelivr and GitHub Pages do; `css` is written in each frame, with no request.
+
+---
+
 Page: window.dashboard and frames
 Address: https://unytics.io/bi-components/reference/window-dashboard/
 
@@ -7591,7 +7436,7 @@ The same members in every setup. See [Custom charts and scripts](../guides/custo
 | `filters.clear()` | Removes every dimension filter. |
 | `filters.getDateRange()` / `filters.setDateRange([start, end] \| null)` | The period (`"YYYY-MM-DD"` strings), kept apart from dimension filters. |
 | `filters.getOptions()` / `filters.setOption(key, value)` | Options of the page (`period_comparison_method`, `date_granularity`, or any key of your own). |
-| `variables` | Read-only values given by the Host, such as `locale`, or `messages`: texts of the [dictionary](../guides/customization.md#the-dictionary). |
+| `variables` | Read-only values given by the Host, such as `locale`, or `messages`: texts of the [dictionary](theme.md#the-dictionary). |
 | `theme` | `{ mode: "light" \| "dark", palette: string[] }`. |
 | `subscribe(callback)` | `callback({ type })` is called on every change: `filters`, `dateRange`, `options`, `variables`, `theme`, `sourcesReady`, and in a frame `capabilities` (the Host started or stopped accepting downloads or prints). Returns `unsubscribe()`. |
 | `sync({ theme, variables, filters, dateRange, options })` | Pushes a state from outside: how a page of your own switches to dark mode, and what a Host's `setState` does in a frame. |
@@ -7609,7 +7454,7 @@ The page dispatches `dashboard-ready` on `document` each time a connector instal
 
 | Member | |
 |---|---|
-| `setMessages(lang, texts)` | Adds or replaces texts of the interface for a language: `BIComponents.setMessages('fr', { 'table.search': 'Chercher' })`. See [the dictionary](../guides/customization.md#the-dictionary). |
+| `setMessages(lang, texts)` | Adds or replaces texts of the interface for a language: `BIComponents.setMessages('fr', { 'table.search': 'Chercher' })`. See [the dictionary](theme.md#the-dictionary). |
 | `messages` | The shipped texts, by language (`en`, `fr`): `BIComponents.messages.en['table.search']`. |
 | `librariesFolder(folder)` | The folder `echarts.js` and `ssf.js` are loaded from, set before the first chart; with no argument, the folder in use (`null` for jsDelivr). See [Where `echarts.js` and `ssf.js` come from](install.md#where-echartsjs-and-ssfjs-come-from). |
 
@@ -7689,9 +7534,9 @@ const dashboard = embedDashboard(container, options);
 | `components` | The address of `bi-components.js`, which each frame loads. By default the file next to `bi-components-host.js`. |
 | `resources` | A list of addresses, stylesheets (`.css`), classic scripts (`.js`) and fonts (`.woff2`, `.woff`), every dashboard gets, in this order, before the components. A font is only allowed by the policy of the frame: the `@font-face` of a stylesheet you give loads it. Anything else is refused. |
 | `css` | Your own rules, placed after the stylesheets. |
-| `layout` | `true` (the default): each frame loads `layout.css`, next to `bi-components.js`, before `resources`. `false`: your own stylesheet lays out the page. See [Layout](../guides/customization.md#layout). |
+| `layout` | `true` (the default): each frame loads `layout.css`, next to `bi-components.js`, before `resources`. `false`: your own stylesheet lays out the page. See [Layout](theme.md#layout). |
 | `theme` | `'light'` or `'dark'` at start. |
-| `lang` | The language of the document (`'en'`): the texts of the components, numbers and dates. See [language](../guides/customization.md#language). |
+| `lang` | The language of the document (`'en'`): the texts of the components, numbers and dates. See [language](theme.md#language). |
 | `title` | The title of the iframe, read by screen readers (`'Dashboard'`, `'Tableau de bord'` with `lang: 'fr'`). |
 | `sanitizeParams(params)` | Returns the `params` you accept, or throws. Without it, `params` are dropped. |
 | `valuesMeasure` | The measure to add to a query that asks for the values of a dimension (from `<value-filter>`), for engines that need one. |
@@ -8073,7 +7918,7 @@ const report = problems.map((problem) => `line ${problem.line}: ${problem.messag
 | Option | |
 |---|---|
 | `setup` | `'page'`, `'backend'` or `'sandbox'`. With `'sandbox'`, what a sandboxed frame refuses is reported. |
-| `dictionary` | `{ measures, dimensions, attributes }`, each a list of names. The names used by the components without `table` are checked against it. `synonyms`, `{ turnover: "revenue" }`, is optional: a word of it gets its name suggested (`Did you mean "revenue"?`) before the closest spelling. `measuresDictionary(model)` of `src/measures.js` builds the whole dictionary from a [file of measures](../guides/measures-and-sql.md#a-file-of-measures). |
+| `dictionary` | `{ measures, dimensions, attributes }`, each a list of names. The names used by the components without `table` are checked against it. `synonyms`, `{ turnover: "revenue" }`, is optional: a word of it gets its name suggested (`Did you mean "revenue"?`) before the closest spelling. `measuresDictionary(model)` of `src/measures.js` builds the whole dictionary from a [file of measures](measures-file.md). |
 | `tables` | `{ table: [columns] }`. The expressions of the components with `table` are checked against it, as [`validateTableSpec`](embed-dashboard.md#validatetablespecquery-tables) does. So is a date column that comes from a `<source-table>` or from `dateColumns`. |
 | `dateColumns` | `{ table: column }`, as `compileSQL` takes it: the date column of the tables the page does not declare (a Host, a backend). |
 | `capabilities` | What the engine answered to `{ mode: 'capabilities' }`, from [`fetchCapabilities`](query-contract.md#reading-it): the modes, comparisons and params it accepts are checked, and its dictionary and tables are used when `dictionary` and `tables` are not given. `null` (an engine that does not answer): nothing more is checked. |
@@ -8194,8 +8039,6 @@ Address: https://unytics.io/bi-components/reference/generative-ai/
 
 What a model is told, the loop that checks what it writes, and the chat kit, in JavaScript. The guide: [Generative AI](../guides/generative-ai.md). The same in Python: [MCP server, agent and chat](python/conversation.md).
 
-Language models are good at writing HTML. BI Components turn that into dashboards: the model writes a short page with a few of the 27 tags, and your application displays it in the [sandbox](../guides/model-in-your-app.md), on real data, with the rights of the person looking at it.
-
 [Open the playground](https://unytics.io/bi-components/examples/playground/){ .md-button .md-button--primary }
 
 The playground is a chat with recorded conversations, whose model calls the tools of an [MCP server](mcp-server.md), as in Claude: the figures it reads are drawn in the thread, frozen, and a dashboard to explore opens in a panel, with its HTML and the prompt. It is not connected to a model, but everything after the model is real: the tools, the sandbox, the validation, the queries.
@@ -8214,16 +8057,9 @@ The playground is a chat with recorded conversations, whose model calls the tool
 
 The model gets a **system prompt** that describes the tags and your data dictionary, and answers with HTML. The [conversation loop](#the-conversation-loop) checks it and sends the problems back to the model. What passes is shown by the sealed frame of [A model in your app](../guides/model-in-your-app.md), unchanged: it does not depend on who wrote the HTML.
 
-## Why this format suits a model
-
-- **What it writes is contained.** The HTML and its scripts run in a frame that can reach no server and cannot read your page; your engine answers with the rights of the viewer. See the [security model](../guides/security.md).
-- **Small and declarative.** `<bar-chart measure="revenue" by="country">` is the whole chart. There is no code to get wrong, no library version, no build. When no tag fits, the model can write a script with [ECharts](https://echarts.apache.org/) and the same data access, in the same sandbox.
-- **Mistakes are visible, not dangerous.** The validator and a refused query say what is wrong, in words the model reads: it corrects the page in one turn.
-- **Iteration is cheap.** "Compare with last year" changes one attribute. The whole page is small enough to be rewritten at each turn.
-
 ## The system prompt
 
-The playground gives its model the instructions of its MCP server (`{{instructions}}`), then the lines of its page, below. The rest is a tool: `bi_components_reference` answers with the tags, the rules and the measures of the engine, generated from the code and, for the measures, from a [file of measures](../guides/measures-and-sql.md#the-text-for-a-model) (`model.prompt_text()`), with what each measure means and its synonyms. See [In your own chat](mcp-server.md#in-your-own-chat).
+The playground gives its model the instructions of its MCP server (`{{instructions}}`), then the lines of its page, below. The rest is a tool: `bi_components_reference` answers with the tags, the rules and the measures of the engine, generated from the code and, for the measures, from a [file of measures](measures-file.md#the-text-for-a-model) (`Measures.prompt_text()`), with what each measure means and its synonyms. See [In your own chat](mcp-server.md#in-your-own-chat).
 
 ``` text
 You answer the questions of a retail company about its sales, in a chat page. The person you talk to cannot code.
@@ -8270,7 +8106,7 @@ The reference also teaches the [output tags](../guides/outputs.md), so a model a
 Things that work well in practice:
 
 - **Give labels and units** with each measure (`avg_order_value: Average order value (eur)`), so the model picks the right one from a business question.
-- **Forbid CSS, and let the frame lay the page out.** A Host gives every dashboard [`layout.css`](../guides/customization.md#layout): the model writes the tags in reading order, with `<bi-row>` for charts side by side and `<tab-group>` for tabs, and one line of the prompt says so. A [CSS framework](../guides/customization.md#a-css-framework-for-generated-dashboards) the model knows (daisyUI, Tailwind) is an option, for a product that uses it already; it needs more lines in the prompt.
+- **Forbid CSS, and let the frame lay the page out.** A Host gives every dashboard [`layout.css`](theme.md#layout): the model writes the tags in reading order, with `<bi-row>` for charts side by side and `<tab-group>` for tabs, and one line of the prompt says so. A [CSS framework](../guides/customization.md#a-css-framework-for-generated-dashboards) the model knows (daisyUI, Tailwind) is an option, for a product that uses it already; it needs more lines in the prompt.
 - **Keep charts to one or two measures.** A bar, line or area chart takes several (`measure="revenue, margin_rate"`), and a second axis for a rate; more than two makes generated charts hard to read.
 
 ## The conversation loop
@@ -8335,7 +8171,7 @@ const fixed = await conversation.ask(correctionMessage(shown));
 | Option | |
 |---|---|
 | `model` | Your function `({ system, messages }) => text`. Required. |
-| `measures` | The JSON of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures): names, labels, descriptions and synonyms for the prompt and the validator. |
+| `measures` | The JSON of a [file of measures](measures-file.md): names, labels, descriptions and synonyms for the prompt and the validator. |
 | `capabilities` | Or what your engine answers to `{ "mode": "capabilities" }` ([the contract](query-contract.md#capabilities)). The reference in the prompt then leaves out what the engine refuses. |
 | `dictionary` | Or the names alone: `{ measures, dimensions, attributes, synonyms }`. |
 | `instructions` | Replace the instructions of the prompt, to describe your own look: a CSS framework the frame loads, your classes. The reference of the tags and the dictionary are kept. |
@@ -8395,19 +8231,9 @@ const chat = createChat(document.getElementById('chat'), { api: '/api', newChatB
 
 It returns the chat: `root`, `main`, `header`, `title`, `thread`, `composer`, `panel`, `conversation`, and `open(conversation)`, `send(question)`, `showArtifact(id, version)`, `setTheme(mode)`, `toast(text)`, `render()`, `destroy()`. Its other exports (`icon`, `escapeHtml`, `textHtml`...) may change.
 
-## Named measures, or SQL expressions
-
-Both work, with the same components and the same sandbox, and one application can accept both. The model writes names of your dictionary (`measure="revenue" by="country"`), for one governed definition of each figure, or SQL expressions on the tables you expose (`table="orders" measure="sum(revenue)"`), to ask any question without defining measures first. It never sends a full SQL statement: your engine builds the query. The playground uses named measures; the [direct SQL example](../examples/sandbox-direct-queries/index.html) shows the other way, with the SQL that was run. When to choose which, and what your engine checks: [Measures and SQL](../guides/measures-and-sql.md).
-
-A generated dashboard runs with the rights of its **viewer**, not of its author: see the [security model](../guides/security.md).
-
-## Want this on your data?
-
-The playground runs on sample data. Setting it up in a company means plugging your measures (a semantic layer, [dbt metrics](semantic-layers.md#metricflow), or plain SQL views) behind the Host, and connecting the model of your choice. [Contact me on LinkedIn](https://www.linkedin.com/in/paul-marcombes) or [open an issue](https://github.com/unytics/bi-components/issues).
-
 ## Former sections of this page { #moved }
 
-[In Python](python/conversation.md#agent){ #in-python .moved }, [In Streamlit](python/streamlit.md#visual){ #in-streamlit .moved }, [In a chat you do not build](mcp-server.md){ #in-a-chat-you-do-not-build .moved }, [Check before you show](validate.md#validatedashboardhtml-options){ #check-before-you-show .moved }, [JSON instead of HTML](validate.md#json-instead-of-html){ #json-instead-of-html .moved }.
+[In Python](python/conversation.md#agent){ #in-python .moved }, [In Streamlit](python/streamlit.md#visual){ #in-streamlit .moved }, [In a chat you do not build](mcp-server.md){ #in-a-chat-you-do-not-build .moved }, [Check before you show](validate.md#validatedashboardhtml-options){ #check-before-you-show .moved }, [JSON instead of HTML](validate.md#json-instead-of-html){ #json-instead-of-html .moved }, [Why this format suits a model](../compare/build-it-yourself.md#why-tags-suit-a-model){ #why-this-format-suits-a-model .moved }, [Named measures, or SQL expressions](../guides/measures-and-sql.md#which-one-when){ #named-measures-or-sql-expressions .moved }, [Want this on your data?](../examples/code/server.md#swap-a-piece){ #want-this-on-your-data .moved }.
 
 ---
 
@@ -8897,7 +8723,7 @@ const catalog = a2uiCatalog({ catalogId: 'https://example.com/catalogs/sales.jso
 
 `catalog` is an A2UI catalog document: `catalogId`, `instructions`, and one JSON Schema per component. Give it to your agent as any catalog: `Catalog.fromJson(catalog)` with `@a2ui/agent`, or the `instructions` in your own prompt.
 
-- **`measures`** is the JSON of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures). `capabilities` (what your engine answers to `{ mode: 'capabilities' }`) or `dictionary` (`{ measures, dimensions }`) work too. With them, the instructions end with your data dictionary, and the `measure` and `by` props take your names only (`$defs.Measure`, `$defs.Dimension`).
+- **`measures`** is the JSON of a [file of measures](measures-file.md). `capabilities` (what your engine answers to `{ mode: 'capabilities' }`) or `dictionary` (`{ measures, dimensions }`) work too. With them, the instructions end with your data dictionary, and the `measure` and `by` props take your names only (`$defs.Measure`, `$defs.Dimension`).
 - **`catalogId`**: give your own with your measures. The catalog is a contract, and yours is no longer the generic one.
 - Without options, it is the generic catalog: `bi-components/a2ui/catalog.json` in the package, and [online](https://unytics.io/bi-components/dist/bi-components.catalog.json) at its `catalogId`. Its instructions end with `{{DATA_DICTIONARY}}`, for you to replace.
 
@@ -9083,7 +8909,7 @@ Markdoc checks the attributes first, with the types and choices of the manifest:
 {% bar-chart measure="revenue" group-by="country" horizontal="yes" /%}
 ```
 
-gives, with the [file of measures](../guides/measures-and-sql.md#a-file-of-measures) of the examples:
+gives, with the [file of measures](measures-file.md) of the examples:
 
 ``` text
 line 5: "gross_margin" is not a measure the server knows. The measures are: revenue, orders, units, avg_order_value, web_revenue, web_share.
@@ -9091,7 +8917,7 @@ line 7: Invalid attribute: 'group-by'. Did you mean 'by'?
 line 7: Attribute 'horizontal' must be type of 'Boolean'
 ```
 
-`setup`, `capabilities` and `dictionary` are those of [`validateDashboard`](validate.md#validatedashboardhtml-options); `measures` is the JSON of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures), as for the catalogs. Give `config` when yours has tags of its own.
+`setup`, `capabilities` and `dictionary` are those of [`validateDashboard`](validate.md#validatedashboardhtml-options); `measures` is the JSON of a [file of measures](measures-file.md), as for the catalogs. Give `config` when yours has tags of its own.
 
 The config is written from the [manifest](generative-ai.md#the-system-prompt), as the catalogs are. `bi-components/markdoc/schema.json` is the same schema as JSON, without functions, for an editor or a tool in another language.
 
@@ -9475,7 +9301,7 @@ The Host in JavaScript and the package in Python make the same checks; the Pytho
 
 ## Former sections of this page { #moved }
 
-This reference was one page. Its sections are now on the page of their module, and their former addresses lead there: [Answer the queries of a page](engines.md#answer){ #answer .moved }, [Your own engine](engines.md#fastapi-in-ten-lines){ #fastapi-in-ten-lines .moved }, [What each function checks](engines.md#what-each-function-checks){ #what-each-function-checks .moved }, [Another database than DuckDB](engines.md#another-database-than-duckdb){ #another-database-than-duckdb .moved }, [The same rules as the JavaScript](engines.md#the-same-rules-as-the-javascript){ #the-same-rules-as-the-javascript .moved }, [Check a dashboard before you show it](artifacts.md#check-a-dashboard-before-you-show-it){ #check-a-dashboard-before-you-show-it .moved }, [Keep artifacts and conversations](artifacts.md#store){ #store .moved }, [Write a storage](artifacts.md#write-a-storage){ #write-a-storage .moved }, [Send a dashboard](outputs.md#outputs){ #outputs .moved }, [Channels](outputs.md#channels){ #channels .moved }, [A conversation](conversation.md#agent){ #agent .moved }, [The chat kit, served](conversation.md#chat){ #chat .moved }, [A model without tools](conversation.md#html-prompt){ #html-prompt .moved }, [An MCP server](conversation.md#mcp){ #mcp .moved }, [Skills](skills.md#skills){ #skills .moved }, [Streamlit](streamlit.md#streamlit){ #streamlit .moved }, [The visuals of a conversation](streamlit.md#visual){ #visual .moved }, [Streamlit alone, or with BI Components](streamlit.md#streamlit-alone-or-with-bi-components){ #streamlit-alone-or-with-bi-components .moved }, [Errors](errors.md#errors){ #errors .moved }. [Every object, one by one](#root){ #every-object .moved } is now the entry of each name on the page of its module.
+This reference was one page. Its sections are now on the page of their module, and their former addresses lead there: [Answer the queries of a page](engines.md#answer){ #answer .moved }, [Your own engine](engines.md#fastapi-in-ten-lines){ #fastapi-in-ten-lines .moved }, [What each function checks](engines.md#what-each-function-checks){ #what-each-function-checks .moved }, [Another database than DuckDB](engines.md#another-database-than-duckdb){ #another-database-than-duckdb .moved }, [The same rules as the JavaScript](engines.md#the-same-rules-as-the-javascript){ #the-same-rules-as-the-javascript .moved }, [Check a dashboard before you show it](artifacts.md#check-a-dashboard-before-you-show-it){ #check-a-dashboard-before-you-show-it .moved }, [Keep artifacts and conversations](artifacts.md#store){ #store .moved }, [Write a storage](artifacts.md#write-a-storage){ #write-a-storage .moved }, [Send a dashboard](outputs.md#outputs){ #outputs .moved }, [Channels](outputs.md#channels){ #channels .moved }, [A conversation](conversation.md#agent){ #agent .moved }, [The chat kit, served](conversation.md#chat){ #chat .moved }, [A model without tools](conversation.md#html-prompt){ #html-prompt .moved }, [An MCP server](conversation.md#mcp){ #mcp .moved }, [Skills](skills.md#skills){ #skills .moved }, [Streamlit](streamlit.md#streamlit){ #streamlit .moved }, [The visuals of a conversation](streamlit.md#visual){ #visual .moved }, [Streamlit alone, or with BI Components](../../compare/bi-tools.md#streamlit){ #streamlit-alone-or-with-bi-components .moved }, [Errors](errors.md#errors){ #errors .moved }. [Every object, one by one](#root){ #every-object .moved } is now the entry of each name on the page of its module.
 
 ---
 
@@ -9642,7 +9468,7 @@ MeasuresEngine.combine(*engines) -> CombinedEngine
 engine = MeasuresEngine("measures.yaml", duckdb.connect("sales.duckdb"))
 ```
 
-For named measures, `MeasuresEngine("measures.yaml", connection)` reads a [file of measures](../../guides/measures-and-sql.md#a-file-of-measures) (a path, a dict or a `Measures`) on DuckDB, and is an engine that makes all the [checks](#what-each-function-checks) and looks the names up in the file. `Measures.load(path_or_dict)` reads and checks a file of measures. `MeasuresEngine.combine(a, b)` of `bi_components.measures` answers with several files (a `CombinedEngine`).
+For named measures, `MeasuresEngine("measures.yaml", connection)` reads a [file of measures](../measures-file.md) (a path, a dict or a `Measures`) on DuckDB, and is an engine that makes all the [checks](#what-each-function-checks) and looks the names up in the file. `Measures.load(path_or_dict)` reads and checks a file of measures. `MeasuresEngine.combine(a, b)` of `bi_components.measures` answers with several files (a `CombinedEngine`).
 
 ## CubeEngine, MetricFlowEngine, DbtSemanticLayerEngine { #semantic-layers }
 
@@ -9683,6 +9509,52 @@ return LAYER.query(spec, run=my_api)  # my_api(simple_query) returns its rows
 
 For another semantic layer, [write a connector](../../guides/write-a-connector.md): it translates simple queries, and `EngineLayer` answers the rest.
 
+In JavaScript, `answerQuery(spec, engine, run)`, `planQueries(spec, engine, { period })` and `composeAnswer(plan, rows)` of `bi-components/engine-layer` take the same keys, in camelCase, and give the same queries and answers.
+
+### A simple query
+
+What `run` gets: a subset of the [QuerySpec](../query-contract.md#the-contract), with the sort written out. No comparison, no bins: those are the layer's.
+
+| Field | |
+|---|---|
+| `role` | Why the layer asks it: `rows` (the period of the page), `compared` (the period compared with), `first_day` or `last_day`. |
+| `measures` | Measures, by their names. When the layer adds up again, the parts of a ratio (`revenue`, `orders` for `avg_order_value`). Empty for the values of a dimension. |
+| `dimensions` | Dimensions to group by. |
+| `date_granularity` | `null`, or one grain: `day`, `week`, `month`, `quarter`, `year`. |
+| `date_range` | `null`, or two days, both included. |
+| `filters`, `params` | As your check left them, the rights of the viewer applied. |
+| `order` | `[[column, "asc" \| "desc"]]`, by the names of the components; the time column by its name. `[]`: any order. |
+| `limit` | A number, or `null`. |
+
+The rows of `run` are named as the components name them: the time column (the first day of the period, as a date or text that starts with `YYYY-MM-DD`), the dimensions, the measures. Numbers are numbers.
+
+### The engine of the layer
+
+The arguments of `EngineLayer`, a dict in Python or an object in JavaScript:
+
+| Key | |
+|---|---|
+| `name` | In the messages: `My engine cannot answer a histogram (bins) with customers: ...`. |
+| `time_column` | The name of the time column, `"date"`. |
+| `measures` | `{name: {parts, label, format}}`. `parts` says how a measure is added up again from smaller groups: `{"add": "sum"}` (sums and counts), `{"add": "min"}`, `{"add": "max"}`, or `{"ratio": [numerator, denominator]}`, two measures added up first. `null` when it cannot be: distinct counts, averages, percentiles, cumulative measures. |
+| `dimensions` | `{name: {label}}`. |
+| `row_limit` | The most rows of one query the layer adds up again (`null`: no limit). A query that reaches it is refused, never cut. |
+| `ratio_hint` | Text added to the refusal, where your engine says how to declare a ratio: `" (meta.ratio)"` for Cube, `" (parts in measures=)"` for the dbt Semantic Layer. |
+| `native` | What your engine does itself. `{"comparisons": ["retail_445"]}`: those comparisons are sent in the simple query (`period_comparison_method`), and its rows give `<measure>_prev`; the layer adds `<measure>_variation` when it is missing. `{"bins": true}`: `bins` is sent, and the rows hold the start of each bin. |
+| `values_measure` | For an engine that cannot group without a measure: the measure asked for the values of a dimension, then dropped. |
+
+`label` and `format` go to `meta.labels` and `meta.formats`.
+
+### What the layer does
+
+- **A comparison** (`compare="year"`): a second query on the period compared with, as the [comparison methods](../query-contract.md#comparison-methods) define it (`yoy`, `mom`, `prev_period`, `yoy_364`). Its rows are moved onto the current period and joined on the columns: `revenue_prev`, `revenue_variation`.
+- **A comparison whose periods do not match**: a week a year before does not start on a Monday, a month before a quarter is not a quarter. The period compared with is asked by day, and its days are added up again into the periods of the query, from `parts`. A measure without `parts` is refused, before any query.
+- **Several days compared with one day**: by day, `mom` moves 30 and 31 March both onto 30 April, and `yoy` moves 28 and 29 February 2024 both onto 28 February 2025. The rows of those days are added up again from `parts`, as the measures engine does: their sum, their minimum or maximum, a ratio of their summed parts. A measure without `parts` (a distinct count) cannot be added up: the layer asks it again for those days together, one more `compared` query for each such day (no `date_granularity`, a `date_range` of two to four days), and gives that value. It is the number the measures engine computes: 4 customers over 30 and 31 March, not 2 + 3 when one customer bought on both days. The value of one of the days, or of the last one, would be a number no engine gives; an empty value would hide a day the engine can answer. Mom by day finds about five such days a year, yoy one each leap year; beyond 31 in one query, the query is refused, before any query: ask for a shorter period.
+- **A comparison without a period**: the first and last days of the data first (with the filters), then the whole data and the period before it.
+- **A histogram** (`bins`): the values of the dimension, cut into bins and added up again.
+- **The order** of the [measures engine](../measures-file.md): by `sort_by`, else the time, else the first dimension, then by the other columns, missing values last. Then the limit.
+- **`meta`**: formats, labels, `time_col`, `comparisons`, `bins`.
+
 ## ViewRegistry, ViewsEngine { #views }
 
 ``` python
@@ -9714,16 +9586,39 @@ Three row limits, each in its place: `sanitize_spec(max_limit=...)` (and `max_li
 |---|---|---|
 | `sanitize_spec(raw, max_limit=10000)` | The shape of the query: a known `mode`, lists of at most 50 names, filter values that are plain and short, dates as `YYYY-MM-DD`, a `limit` between 1 and `max_limit`, a sort on a column of the query, `bins` on one dimension of the query with a width above 0. Unknown fields are dropped. In table mode: a plain table name, and expressions with no statement, sub-query, comment or unsafe function. | Which measures, dimensions, tables and named queries exist. |
 | `restrict_filters(filters, rights, *, dimensions=None)` | Row-level security, `rights` as `{"region": [...]}`. The values asked are intersected with the allowed ones, so a click on an allowed value still narrows the result. A condition (`{"between": [a, b]}`, `{"contains": "text"}`) on a limited dimension becomes the allowed values that pass it. Refused: only values outside the allowed ones, or a user allowed nothing (an empty list never means "no restriction"); with `dimensions`, the names your engine knows, a right on any other name. | Who the user is, and what they may see. |
-| `compile_sql(spec, tables=..., date_columns=..., check="words", dialect="duckdb")` | With `tables`: the table is one of them, and every word of every expression is one of its columns or a safe function. With `check="ast"` as well: each expression, read as a syntax tree, holds only columns of the table, literals, operators and safe functions, and the whole statement reads that table only ([details](../../guides/measures-and-sql.md#the-check-on-the-syntax-tree)). Values are written as escaped literals. `bins` (a [histogram](../query-contract.md#a-histogram)) groups its dimension by `floor(x / width) * width`. `dialect` writes the SQL for another database. | Running the SQL. Without `tables` nothing is checked: only for queries your own code wrote. |
+| `compile_sql(spec, tables=..., date_columns=..., check="words", dialect="duckdb")` | With `tables`: the table is one of them, and every word of every expression is one of its columns or a safe function. With `check="ast"` as well: each expression, read as a syntax tree, holds only columns of the table, literals, operators and safe functions, and the whole statement reads that table only ([details](#the-check-on-the-syntax-tree)). Values are written as escaped literals. `bins` (a [histogram](../query-contract.md#a-histogram)) groups its dimension by `floor(x / width) * width`. `dialect` writes the SQL for another database. | Running the SQL. Without `tables` nothing is checked: only for queries your own code wrote. |
 | `engine.answer(body, *, rights, limits=Limits(), on_event=None)` | The body is a batch, of at most `limits.max_queries` queries (100). A `QueryError` raised by `query` becomes the error of that query alone, its message shown. Any other exception (a plain `ValueError` too) is logged (logger `bi_components`) and answered with "Query failed": its detail never reaches the browser. An answer of more than `max_rows` rows (2,000) or `max_bytes` (256 KB) is refused, and so is each answer past `max_batch_bytes` (1 MB) for the batch. Dates and `Decimal` values are made plain for JSON; each answer gets `meta.computed_at`. `on_event` is called after each query, answered or refused, with its names and duration, never its rows: see [Observability](../evals.md#observability). | The HTTP layer: `answer` takes a `dict` and returns one. Answer a `QueryError` it raises itself (not a batch) with a 400. |
 
 Other arguments of `sanitize_spec`: `comparisons` (the values of `compare` you know), `time_column` (the name of the time column of a time series, `"date"`), `values_measure` (a measure to add when a filter asks for the values of a dimension), and `sanitize_params`, a function that gets the [`param-*` attributes](../query-contract.md#your-own-parameters) and returns those to keep. Without it they are dropped.
 
 `answer` also answers `{"mode": "capabilities"}` with `capabilities()`, what your engine accepts, built by `bi_components.contract.build_capabilities(modes=[...], comparisons=[...], dictionary=..., tables=..., params=...)`, which checks the shape and adds `contract`, the version of the contract (`CONTRACT`, `"1"`): see [The contract](../query-contract.md#capabilities). `bi_components.comparisons` has the four comparison methods of the library, `COMPARISON_METHODS` (each with its label), and `comparison_range(method, (start, end))`, the period a period compares with: see [Comparison methods](../query-contract.md#comparison-methods). The JSON Schemas of the contract are in the package: `Engine.schema("query-spec")`, `Engine.schema("answer")` and `Engine.schema("answers")`.
 
-The parts of these functions are public in their modules: `sanitize_spec` and `restrict_filters` in `bi_components.spec`; `compile_sql`, `check_table_spec(spec, tables=None)` and `check_expression(expression, columns=None)` in `bi_components.sql`. Without `tables` or `columns`, the two `check_*` check only the shape of the query or the words of the expression; with them, the names too.
+The parts of these functions are public in their modules: `sanitize_spec` and `restrict_filters` in `bi_components.spec`; `compile_sql`, `check_table_spec(spec, tables=None, *, check="words")` and `check_expression(expression, columns=None, *, check="words")` in `bi_components.sql`. Without `tables` or `columns`, the two `check_*` check only the shape of the query or the words of the expression; with them, the names too.
 
 `check="ast"` and `dialect` need [sqlglot](https://github.com/tobymao/sqlglot): `pip install "bi-components[sqlglot]"`. Without it the word check works as before, and either option raises an `ImportError` that says what to install. Use `check="ast"` whenever your engine runs SQL expressions sent by a page.
+
+### The check on the syntax tree
+
+The word check reads an expression as a list of words: each must be a column of the table or a safe word. The check on the syntax tree reads it as the database does, and allows only:
+
+- the columns of the table of the query, with no table before them (`revenue`, `"revenue"`; not `other.revenue`);
+- literals and operators: numbers, strings, `date '2026-01-01'`, `interval 1 day`, arithmetic, comparisons, `and`, `or`, `in (...)`, `between`, `like`, `||`, `case`, a cast to a plain type;
+- the functions the word check allows: `sum`, `count`, `round`, `coalesce`, `date_trunc`, `strftime`, `lower`... One list for both checks.
+
+Anything else is refused, however it is written or nested. Most hostile expressions are already refused by their words (`select`, `read_csv`, a comment). The tree also sees what words cannot:
+
+| Expression, on a table with the columns `revenue`, `country`, `getvariable` | Refused with |
+|---|---|
+| `getvariable('key')`: a column name, called | `Forbidden function "getvariable" in expression: …` |
+| `revenue::int[]` | `Forbidden type "INT[]" in expression: …` |
+| `revenue[1]`, `[revenue, country]` | `Lists, structs and indexes are not allowed in expression: …` |
+| `revenue -> 'key'` | `JSON operators (->, ->>) are not allowed in expression: …` |
+| `revenue.country` | `Only the columns of the table are allowed, not "revenue.country", in expression: …` |
+| `revenue country` | `An alias is only allowed at the end, as in "sum(revenue) as total" in expression: …` |
+
+The messages are written for the author of the dashboard: a model that gets one back corrects its expression.
+
+`compile_sql` runs the check on the syntax tree after the word check, never instead of it: a query passes both. The two read the text in different ways, so an expression one of them misreads is refused by the other. Then `compile_sql` reads the whole statement again, and refuses it if it reads another table than the one of the query. `check_expression(expression, columns, check="ast")` of `bi_components.sql` checks one expression, on its words and its tree, for an engine that builds its SQL itself.
 
 ### Another database than DuckDB
 
@@ -9825,7 +9720,7 @@ Without sqlglot, the SQL expressions are checked word by word, as in the browser
 | Argument | |
 |---|---|
 | `setup` | `"page"`, `"backend"` or `"sandbox"`. With `"sandbox"`, what a sandboxed frame refuses is reported. |
-| `measures` | A [file of measures](../../guides/measures-and-sql.md#a-file-of-measures): a `Measures`, its JSON or its path. Gives the names, the capabilities and the checks of its engine. |
+| `measures` | A [file of measures](../measures-file.md): a `Measures`, its JSON or its path. Gives the names, the capabilities and the checks of its engine. |
 | `dictionary` | Or the names alone: `{"measures", "dimensions", "attributes", "synonyms"}`. |
 | `capabilities` | Or what your engine answers to `{"mode": "capabilities"}`: its modes, comparisons, params, names and tables. |
 | `tables`, `date_columns` | `{table: [columns]}` for the SQL expressions, `{table: column}` for their date column. |
@@ -10792,14 +10687,7 @@ A live dashboard the model saved (`save_artifact`) is a `dashboard`. The [Stream
 
 How it works: a Streamlit component has a single value, overwritten by each call, so queries cannot be sent one by one. The component gathers them during a fixed 10 ms window and sends every query still waiting as one value. Python answers those it has not answered yet, and one rerun delivers them. Nothing is lost when Streamlit abandons a run to start a newer one.
 
-### Streamlit alone, or with BI Components { #streamlit-alone-or-with-bi-components }
-
-BI Components is most often used inside [Streamlit](https://streamlit.io), not instead of it: the first application in production is a Streamlit app, where Streamlit draws the app and the chat, and BI Components shows the dashboards the model writes. They build pages from opposite ends. In Streamlit a Python script runs on the server at each interaction and sends what to draw; with BI Components the dashboard is HTML, each tag asks for its data, and a server in any language only answers queries.
-
-- **Streamlit alone** when your team writes Python and nobody wants a frontend; when the application computes (a forecast that reruns with a slider, a model scored on an uploaded file, an approval written back); when you need a chart Altair, Plotly or deck.gl draws; or for an app in Snowflake for colleagues. Forms, file upload, pages, sign-in and a theme come with it.
-- **BI Components** for the dashboards a model or a user writes: in Streamlit they would be Python run on your server with the rights of the application, here they are HTML in a sandbox that can only ask for what the viewer may see. Also when the dashboards go in a product that is not a Streamlit app (Streamlit enters another site as an iframe on the whole application), when many people read the same dashboard (a Streamlit server keeps a session per open tab; a page of tags and a stateless endpoint scale like any API), or when a click must filter the page at once, with no run of the script.
-
-Written in December 2026, from Streamlit 1.67.
+When to use Streamlit alone, and when with BI Components: [Compare: Streamlit](../../compare/bi-tools.md#streamlit){ #streamlit-alone-or-with-bi-components .moved }.
 
 ---
 
@@ -10853,7 +10741,7 @@ Who answers does not depend on who writes the dashboard. In a static page, writt
 | **Cube** | `<source-cube url token-url>`: Cube applies the rights of the token | `createCubeEngine({ url, token }).query(spec)` | [Cube](../examples/cube.md) |
 | **Supabase** | `<source-supabase url anon-key token>`: row-level security reads the token | `createSupabaseEngine({ url, anonKey, token }).query(spec)` | [Supabase](https://unytics.io/bi-components/examples/supabase/) |
 
-Behind your backend, any engine: a [file of measures](../guides/measures-and-sql.md#a-file-of-measures), [MetricFlow, the dbt Semantic Layer or Cube](../guides/semantic-layers.md) with the Python package, the views the playground lets a model write, or your own code. In Claude or ChatGPT, the `run_queries` tool of your MCP server answers the same queries ([MCP Apps](../guides/claude-chatgpt.md)), and in a Claude artifact `bi-components.js` sends them to it by itself, with the rights of the viewer ([Claude artifacts](claude-artifacts.md)). The pieces, from the examples the tests run:
+Behind your backend, any engine: a [file of measures](measures-file.md), [MetricFlow, the dbt Semantic Layer or Cube](../guides/semantic-layers.md) with the Python package, the views the playground lets a model write, or your own code. In Claude or ChatGPT, the `run_queries` tool of your MCP server answers the same queries ([MCP Apps](../guides/claude-chatgpt.md)), and in a Claude artifact `bi-components.js` sends them to it by itself, with the rights of the viewer ([Claude artifacts](claude-artifacts.md)). The pieces, from the examples the tests run:
 
 === "DuckDB-WASM"
 
@@ -11286,7 +11174,7 @@ It runs on the [`orders.csv`](https://github.com/unytics/bi-components/blob/main
 - **The viewer's rights are added to every query**, whatever it asked. A filter of the page is a value, a list, or a condition (`{"between": [10, 100]}`, `{"contains": "dup"}`); a condition on `country` is added to the rights, never in their place.
 - **`meta` saves attributes in the page**: the format and the label of each measure, and the name of the time column of a time series.
 
-It leaves out comparisons (`compare="year"`), stricter checks and the two other kinds of queries, which the next section adds. In Python, [a file of measures](../guides/measures-and-sql.md#a-file-of-measures) and the engine of the package answer all of it on DuckDB, as the [server of the playground](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py) does.
+It leaves out comparisons (`compare="year"`), stricter checks and the two other kinds of queries, which the next section adds. In Python, [a file of measures](measures-file.md) and the engine of the package answer all of it on DuckDB, as the [server of the playground](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py) does.
 
 ## One endpoint for the three kinds
 
@@ -11394,7 +11282,7 @@ The page, and the Host of a sandbox, run in the viewer's browser. Whatever they 
 - **Apply the rights of the session to every query.** Intersect what was asked with what the viewer may see, so a click still narrows the result. Fail closed: a viewer allowed nothing is refused, an empty list never means "no restriction".
 - **Say why you refuse, in words safe to display.** `Unknown measures: margin` helps the author, and a model; a stack trace does not.
 
-In Python, the package (`pip install bi-components`) makes the checks that do not depend on your data: `sanitize_spec` for the shape and the bounds of a query, `restrict_filters` for the rights, `compile_sql` for SQL expressions. See [Python, FastAPI, Streamlit](python/engines.md#what-each-function-checks). Its engines make them all: the engine of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures), which the playground runs on, and those of [MetricFlow, the dbt Semantic Layer and Cube](../guides/semantic-layers.md). When you have an engine of your own, keep it: the [backend guide](#a-complete-server) has a short endpoint to start from, in any language.
+In Python, the package (`pip install bi-components`) makes the checks that do not depend on your data: `sanitize_spec` for the shape and the bounds of a query, `restrict_filters` for the rights, `compile_sql` for SQL expressions. See [Python, FastAPI, Streamlit](python/engines.md#what-each-function-checks). Its engines make them all: the engine of a [file of measures](measures-file.md), which the playground runs on, and those of [MetricFlow, the dbt Semantic Layer and Cube](../guides/semantic-layers.md). When you have an engine of your own, keep it: the [backend guide](#a-complete-server) has a short endpoint to start from, in any language.
 
 These checks are the security boundary. The browser checks queries too (the Host of a sandbox rebuilds each one, and refuses statements in SQL expressions), to give a quick error to the author or to a model: a first line, never a reason to check less here. See [Security model](../guides/security.md).
 
@@ -11475,7 +11363,7 @@ An engine may answer one more query, `{ "mode": "capabilities" }`, with what it 
 | `modes` | Some of `semantic`, `table`, `named` | Required. A tag that needs another mode is an error of the validator: no `table="..."` for an engine that refuses SQL expressions. |
 | `comparisons` | Names, or `{ name, label, description }` | The values of `period_comparison_method` it knows: `compare="previous"` sends `prev_period`, and is an error if it is not in the list. |
 | `dialect` | `duckdb`, `bigquery`, `snowflake`... | The SQL of the expressions of `table` mode. |
-| `dictionary` | `{ measures, dimensions }`, as in [a file of measures](../guides/measures-and-sql.md#a-file-of-measures), without SQL | The names the validator checks, and suggests from synonyms. |
+| `dictionary` | `{ measures, dimensions }`, as in [a file of measures](measures-file.md), without SQL | The names the validator checks, and suggests from synonyms. |
 | `params` | `{ name: { type, label, description } }` | The `param-*` attributes it reads. Another one is an error. |
 | `tables` | `{ table: [columns] }` | The tables and columns of `table` mode, checked as `validateDashboard(html, { tables })` does. |
 
@@ -11536,7 +11424,7 @@ With an address, it sends one request of `<source-api>`: `{ ...body, "queries": 
 
 Named queries come from scripts, which the validator does not read. From the command line, save the answer in a file: [`npx bi-components validate dashboard.html --capabilities capabilities.json`](cli.md#validate).
 
-Give the same capabilities to the prompt of a model, so it is never told about a mode or a comparison the engine refuses: the dictionary with labels and descriptions is what [`measuresText`](../guides/measures-and-sql.md#the-text-for-a-model) writes for a file of measures.
+Give the same capabilities to the prompt of a model, so it is never told about a mode or a comparison the engine refuses: the dictionary with labels and descriptions is what [`measuresText`](measures-file.md#the-text-for-a-model) writes for a file of measures.
 
 ## Comparison methods
 
@@ -11633,44 +11521,152 @@ A connector built on [the layer of the engines](../guides/write-a-connector.md) 
 
 ---
 
+Page: File of measures
+Address: https://unytics.io/bi-components/reference/measures-file/
+
+# File of measures
+
+The format of a file of measures, what each key means, the checks made when it is read, and what it gives the validator and a model. Why and when to write one, and how to serve it: the guide [Measures and SQL](../guides/measures-and-sql.md#a-file-of-measures).
+
+One file is one model: one table, its dimensions, its measures and its params. YAML or JSON, with the same structure. A YAML file needs `pip install "bi-components[yaml]"`; JavaScript reads the JSON only.
+
+## The file
+
+``` yaml
+# measures.yaml
+version: 1
+table: orders              # or sql: select ... from ... (joins go there)
+time_column: date
+dimensions:
+  - name: country
+    label: Country
+    synonyms: [nation, market]
+  - name: channel
+    description: "Where the order was placed: Web, Store or Marketplace."
+  - name: store
+  - name: city
+    attribute_of: store    # an attribute: shown next to a store, not grouped by alone
+measures:
+  - name: revenue
+    sql: sum(revenue)
+    label: Revenue
+    format: eur
+    description: Revenue of the orders, tax included, before discounts.
+    synonyms: [sales, turnover]
+  - name: web_revenue
+    sql: sum(revenue)
+    filter: channel = 'Web'
+    format: eur
+  - name: orders
+    sql: count(*)
+    format: int
+  - name: avg_order_value
+    sql: "{revenue} / nullif({orders}, 0)"
+    label: Average order value
+    format: eur
+params:
+  exclude_discounts:
+    type: boolean
+    where: discount = 0
+```
+
+In YAML, quote a text holding `: ` or starting with `{`, as above.
+
+| Key | |
+|---|---|
+| `version` | `1`. |
+| `table` or `sql` | The name of a table (`schema.table` is fine), or a `select`. One of the two. |
+| `time_column` | The date column: the period of the page, time series and comparisons use it. Without it, a query with a period is refused. |
+| `dimensions` | What to group and filter by: `name`, `sql` (by default the column of that name), `label`, `description`, `synonyms`, `attribute_of`. |
+| `measures` | `name`, `sql`, `filter`, `label`, `format`, `description`, `synonyms`. |
+| `params` | The `param-*` and options a server understands: `{ name: { type, where, label, description } }`. |
+
+**A measure** is an aggregate (`sum(revenue)`), or a formula on other measures of the file (`{revenue} / nullif({orders}, 0)`). A formula is written in place: `(sum(revenue)) / nullif((count(*)), 0)`, so a ratio is computed on the whole group, never added up. `filter` is a condition on the rows of one aggregate: `sum(revenue) filter (where channel = 'Web')`. A formula has no filter: put it on the measures it uses. `format` is `eur`, `pct`, `int`, `dec`, a currency (`usd`, `gbp`, any code of ISO 4217, or `currency:USD`), or a spreadsheet pattern such as `#,##0.00`.
+
+**An attribute** (`attribute_of`) describes a dimension: the city of a store. A query shows it next to its dimension (`<data-table by="store" attributes="city">`), and refuses it alone.
+
+**A param** has a `type`: `boolean`, `string`, `number`, or a list of values. Its `where` is added to the query when it is set: a boolean when it is true, the others with `{value}`, which becomes a query parameter (`where: amount >= {value}`). A param with no `where` is accepted and changes nothing in the SQL: your own code reads it.
+
+Names are letters, digits and `_`. Measures, dimensions, params and the time column share one list of names, as the columns of an answer do. Synonyms are names too, each of one measure or dimension.
+
+**The file is trusted.** Its SQL goes into the queries as written: keep it with your code, not where a page or a viewer can change it. What comes from a page never becomes SQL: names are looked up in the file, values are query parameters.
+
+[`Measures.load`](python/engines.md#measuresengine) refuses a file with every problem at once: unknown keys, a name used twice, a reference to no measure, a cycle, a `filter` on a formula, a param of an unknown type, a format it does not know.
+
+```
+measures.yaml is refused:
+- measure ratio: {margin} is no measure of the file
+- measure a: a cycle, a -> b -> a
+- dimension city: attribute_of names no dimension (shop)
+```
+
+[`python -m bi_components measures`](cli.md#python-measures) prints the same problems, or the file as JSON for JavaScript (`--json`).
+
+## In the browser
+
+On a `<source-table>`, with `measures-file="measures.json"` ([the attribute](components.md#source-table)), the file needs no `table`: it is the table of the `<source-table>`. Without `time_column`, it takes `date-column`. Several sources can each have their file: a component goes to the one that has all the names it asks for. The engine in the browser makes the same checks, writes the same SQL and gives the same answers as the Python engine, tested on the same cases.
+
+## The dictionary of the validator
+
+`measures.dictionary` is `{ measures, dimensions, attributes, synonyms }`, what [`validateDashboard`](validate.md#validatedashboardhtml-options) takes. A name of the file under another word gets its name suggested:
+
+```
+"turnover" is not a measure the server knows. Did you mean "revenue"? The measures are: revenue, web_revenue, orders, avg_order_value.
+```
+
+From the command line: `python -m bi_components measures measures.yaml --json > measures.json`, then [`bi-components validate dashboard.html --measures measures.json`](cli.md#validate).
+
+In JavaScript, `measuresDictionary(model)` of `src/measures.js` builds the dictionary from the parsed JSON: `validateDashboard(html, { dictionary: measuresDictionary(model) })`.
+
+## The text for a model
+
+`measures.prompt_text()` in Python (`measures = Measures.load("measures.yaml")`), and `measuresText(model)` in JavaScript (`model`: the parsed JSON of the file), write the same text: one line per measure, dimension, attribute and param, with its label, format, description and synonyms.
+
+```
+Measures:
+- revenue: Revenue, eur. Revenue of the orders, tax included, before discounts. Also: sales, turnover.
+- web_revenue: eur.
+- orders: int.
+- avg_order_value: Average order value, eur.
+
+Dimensions:
+- country: Country. Also: nation, market.
+- channel. Where the order was placed: Web, Store or Marketplace.
+- store.
+
+Attributes, shown next to their dimension:
+- city: describes store.
+
+Time column: date.
+
+Params:
+- exclude_discounts: true or false.
+```
+
+`python -m bi_components measures measures.yaml` prints it.
+
+---
+
 Page: Cube, MetricFlow, dbt Semantic Layer
 Address: https://unytics.io/bi-components/reference/semantic-layers/
 
 # Cube, MetricFlow, dbt Semantic Layer
 
-The guide: [Semantic layers and hosted engines](../guides/semantic-layers.md). This page holds the detail of each engine.
+The three engines of the Python package that answer from a semantic layer, on your server: their install, their arguments, the names they take, what they answer and refuse. Which one to choose, and how a page reaches each: the guide [Semantic layers and hosted engines](../guides/semantic-layers.md).
 
-Your measures are defined in a semantic layer. The components ask for them by name, and the Python package answers from it, on your server:
-
-``` python
-import duckdb, os
-from bi_components import MetricFlowEngine     # or one of the two others: DbtSemanticLayerEngine, CubeEngine
-
-engine = MetricFlowEngine("my_dbt_project", duckdb.connect("warehouse.duckdb"))
-
-@app.post("/api/queries")
-def queries(body: dict, user=Depends(current_user)):   # current_user: your sign-in
-    return engine.answer(body, rights={"country": user.countries})
-```
-
-A page then writes `<score-card measure="revenue" compare="year">` or `<bar-chart measure="avg_order_value" by="country">`, and the semantic layer computes `revenue` and `avg_order_value` as it defines them. The definitions stay where they are: no second copy to keep in sync.
-
-The three engines have the same arguments and the same answers as the engine of a [file of measures](../guides/measures-and-sql.md#a-file-of-measures) (`MeasuresEngine(...)`). An application switches from one to another without changing a dashboard: the [playground](https://unytics.io/bi-components/examples/playground/) does it from **Metrics engine** in its account menu.
+The three have the same arguments and the same answers as the engine of a [file of measures](measures-file.md) (`MeasuresEngine(...)`). An application switches from one to another without changing a dashboard: the [playground](https://unytics.io/bi-components/examples/playground/) does it from **Measures engine** in its account menu.
 
 All three are an `Engine`: `engine.answer(body, rights=...)` answers a request of `<source-api>`, and `engine.query(spec, *, rights, options=None)` one query, `{"rows", "meta"}`; `rights`, required, is the rights of the viewer, `{dimension: [allowed values]}` (`None` or `{}`: every row; a name that is no dimension of the engine is refused, "Access denied"). `engine.capabilities()` is the answer to `{"mode": "capabilities"}` (see [Capabilities](query-contract.md#capabilities)), `engine.dictionary` is what the validator of dashboards takes, and `engine.prompt_text()` is the text a model reads, written as for a file of measures.
 
-## Which one
+## The three engines { #which-one }
 
 | | [MetricFlow](#metricflow) in your server | The [dbt Semantic Layer](#dbt-semantic-layer) | [Cube](#cube) |
 |---|---|---|---|
-| Where the measures are defined | Your dbt project | Your dbt project | Cube's data model |
-| Who computes them | Your server: MetricFlow writes the SQL, your connection runs it | dbt's servers, on your warehouse | Your Cube server |
+| Who computes the measures | Your server: MetricFlow writes the SQL, your connection runs it | dbt's servers, on your warehouse | Your Cube server |
 | What you run | `dbt parse` once, then the package and a database connection | Nothing more: a dbt account with the Semantic Layer | A Cube server, version 1 or later |
 | Install | `pip install "bi-components[metricflow]"` | `pip install "bi-components[dbt]"` | Nothing: the standard library |
-| Cost | Your warehouse | Each metric queried is billed by dbt | Your warehouse, and Cube Cloud if you use it |
 | Rights per viewer | Your server | None in dbt: your server adds them | Your server, or Cube's access policies through `security_context` |
 | From the browser | No | No: [why](#why-there-is-no-connector-for-the-browser) | Yes: [`<source-cube>`](#from-the-browser), or the Host of a sandbox |
-| Choose it when | You want no dependency on a hosted service, or DuckDB | Your project already runs in dbt Cloud, with its credentials and caching | Your measures are already in Cube, or you want its caching, pre-aggregations and access policies |
 
 The three answer the [same queries](#what-they-answer), and refuse the same ones. The example of each is on the orders of the examples, under the names of [`measures.json`](https://github.com/unytics/bi-components/blob/main/docs/examples/data/measures.json) and of the playground's [`measures.yaml`](https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/measures.yaml): `revenue`, `orders`, `avg_order_value`, `country`...
 
@@ -12335,15 +12331,7 @@ client (Claude, ChatGPT...)
 
 ## In your own chat
 
-The [playground](https://unytics.io/bi-components/examples/playground/) is this model in a page of your own, the Host. Its model calls the same tools as a model in Claude, `bi_components_reference`, `query_data`, `show_dashboard` and `save_artifact`, from the same MCP server (`Agent` of [`bi_components.agent`](python/conversation.md#agent) calls it through the in-memory client of FastMCP): there is no second set of tools to keep in step.
-
-- **The thread** holds the messages. Each visual of `show_dashboard` is a sandboxed frame of its own (`embedDashboard`), under the text of its answer, with its frozen figures: it sends no query, and its `resolveQuery` refuses any.
-- **The panel** shows the artifacts `save_artifact` keeps: a card in the thread opens a version. Its frame asks the Host, which sends the queries to `/api/queries`, with the rights of the viewer, as the page `/artifacts/{id}`.
-- **One look.** The playground, the page `/artifacts/{id}` and your own Host link `chat.css` (the thread, the visual cards, the panel; `mountVisual` and `mountArtifactPanel` of the [host library](embed-dashboard.md#conversation-parts) draw them), and `embedDashboard` gives every frame `layout.css` and Inter: a visual looks the same in Claude, in the playground, on the page of an artifact and on a static page.
-
-**In Streamlit**, the [Streamlit example](https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit) is the same model in a Python app: it imports the tools and the loop of the example server, shows each visual with `visual` (a frame of its own, frozen) and each saved dashboard with `dashboard` (live, in a panel beside the thread), with the look of the playground. See [Python, FastAPI, Streamlit](python/streamlit.md#visual).
-
-Another chat can follow the same model: one frame per visual, its figures written in it, and the live dashboards apart. The [Open WebUI example](../examples/code/open-webui.md) already shows one frame per dashboard, but a live one, whose queries its page asks the server with a signed token.
+A chat of your own calls the same tools, from the same MCP server: `Agent` of [`bi_components.agent`](python/conversation.md#agent) calls them through the in-memory client of FastMCP, so there is no second set of tools to keep in step. Each visual of `show_dashboard` is then a sealed frame of its own, with its frozen figures, and each saved artifact a live dashboard in a panel, whose queries go to `/api/queries` with the rights of the viewer ([conversation parts](embed-dashboard.md#conversation-parts)). The playground, the [Streamlit example](python/streamlit.md#visual) and the chat kit do it: [A conversational app](../guides/chat-kit.md).
 
 ## Run the example
 
@@ -12978,20 +12966,7 @@ Then ask: "How did each country do this month? Show it in a chart." Then: "Make 
 
 ## Security
 
-The dashboard is written by a model: it is untrusted code, as in [the security model](../guides/security.md).
-
-- **Read-only.** `query_data`, `show_dashboard` and `run_queries` are marked read-only; `save_artifact` writes, and its description tells the model to call it only when the person asks.
-- **Size caps.** A result of `query_data`: 2,000 rows and 100,000 characters. A result of `show_dashboard`: 120,000 characters. An answer of `run_queries`: 2,000 rows and 256 KB, 1 MB per call. The HTML of a dashboard or an artifact: 200,000 characters.
-
-**The dashboard never runs in the interface.** The interface can call `ui/message` (write in the conversation as the user), `ui/open-link`, `ui/update-model-context` (tell the model something) and any tool the client lets it call. A script of the dashboard, in the frame of `embedDashboard`, has none of these: it only has the messages of the frame, every query passes `sanitizeSpec` in the interface and then the checks of your server. A dashboard written by the author of the server may run without the nested frame; a dashboard written by a model, never.
-
-**The server is the guard.** `run_queries` and `/api/queries` are for the artifacts, not the model, but anyone with the developer tools can call them: the server checks every query, and the SQL of a view at each run (`ViewRegistry`: one `SELECT`, the allowed tables only, no table function), and applies the rights of the user of the session itself. The example has one profile, which sees every country; a real server takes the rights from the authentication of the session (OAuth, with a client such as Claude).
-
-**Only the server writes the figures of the conversation.** The entries of state are written by `show_dashboard`, from results it computed; an entry written by the model is removed. A visual of the conversation never queries and calls no tool: its figures are those of the result, kept by the client with the conversation.
-
-**A saved artifact runs its scripts in a sandboxed frame only.** Its page holds no markup of the model, and runs the scripts of the server; the frame of `embedDashboard` has an opaque origin and its own policy (no network: `connect-src 'none'`), so a script of the artifact reaches neither the page, nor the cookies of the server, nor `/api/queries`: its queries go through the Host. The policy of the page is `script-src 'self' 'unsafe-inline'` and `connect-src 'self'`, and `'unsafe-inline'` is for the frame: a frame given inline (`srcdoc`) inherits the policy of its parent, and the scripts of the dashboard are inline. The page itself has no inline script: the HTML of the artifact is in it as JSON, in a data block.
-
-A script of the dashboard can still post a message to every window above it, the client included (`window.top.postMessage`). The specification asks the client to check that a message comes from the frame of the interface; the [tests](#what-was-tested) check that a client that does so ignores it.
+The dashboard is written by a model: it is untrusted code. What the interface, the tools, the server and a saved artifact each guard: [Security controls: MCP Apps](security-controls.md#mcp-apps).
 
 ## What was tested
 
@@ -13080,13 +13055,6 @@ The artifact declares the capability it uses, the connector by its name in Claud
 
 The tool is the `run_queries` of the example server, with the protocol of `<source-api>`: `{"queries": {id: QuerySpec}}` in, `structuredContent: {"answers": {id: {rows, meta} | {error}}}` out. An artifact is not an MCP App: it does not see a tool whose `visibility` is `["app"]`, which is why the example server shows `run_queries` to the model too, with a description that sends the model to `query_data`. `bi_components_reference` tells the model how to write such a page (`create_mcp_server` writes it when it has `artifacts`): named measures first, no `table="q_..."`, a `<source-view>` with no date in its SQL, and a `<period-filter>` whose default is the relative period of the question (`default="this_month"` for "this month"; `this_year`, `30d`, `90d`, `365d`), two dates (`default="2026-11-01, 2026-11-30"`) only when the question names a fixed period.
 
-## Ask Claude for one
-
-1. Add the server as a custom connector in Claude (Settings, Connectors, Add custom connector): `https://unytics.io/bi-components/examples/mcp-app/mcp`, or your own ([Connect it](mcp-server.md#connect-it)). Turn it on in the conversation.
-2. Ask: "Make me a dashboard of revenue by category, with a period filter, as an artifact."
-3. Claude reads `bi_components_reference` and writes the artifact; the page calls `run_queries`, not the model.
-4. To keep it outside Claude, ask: "Save it in the application."
-
 ## How the figures arrive
 
 The queries of a render are one watch (`mcp.watchTool`), whose identity is its input: the queries of the batch, under ids that depend on the queries only. Claude keeps the answers (5 minutes fresh, then a day unused: fixed): a dashboard opened again shows the figures Claude kept at once, then asks again, and the components are drawn again when new figures arrive. A component that asks for a query a watch holds is answered from it, with no call: going back to a filter costs nothing. The watches no component shows any more are closed, and a page holds at most 48 (Claude allows 64 per view). `refresh()` of the dashboard forgets what Claude kept (`mcp.invalidate`).
@@ -13113,6 +13081,10 @@ An artifact can carry [output tags](../guides/outputs.md) too (`<output-email>`,
 - **The name of the connector must match.** A colleague who opens a shared artifact needs a connector of that name; otherwise the page says that none of their connectors answers `run_queries`.
 - **No connector, no visual.** When the person removes the connector from Claude, no visual of the server renders any more, frozen (the interface of `show_dashboard` is served by the connector) or live.
 - **No authentication in the example.** Every session sees every country, and a saved artifact has no author: see [Not yet](mcp-server.md#not-yet).
+
+## Former sections of this page { #moved }
+
+[Ask Claude for one](../guides/claude-chatgpt.md#3-live-dashboards-a-claude-artifact){ #ask-claude-for-one .moved }: the steps are in the guide.
 
 ---
 
@@ -13230,8 +13202,8 @@ evals/public/
 
 | Key | |
 |---|---|
-| `prompt` | The system prompt. `{{reference}}` becomes the reference of the components ([`components-reference.txt`](generative-ai.md#the-system-prompt)) without what an engine of named measures and a sandboxed frame refuse (`table`, `where`, the sources, `<url-state>`), `{{dictionary}}` the text of the file of measures ([`measuresText`](../guides/measures-and-sql.md#the-text-for-a-model)), `{{today}}` the day below. |
-| `measures` | A [file of measures](../guides/measures-and-sql.md#a-file-of-measures), in JSON: the dictionary given to the model and to the validator, and what DuckDB answers. A case can give its own with `"measures": "other.json"`. |
+| `prompt` | The system prompt. `{{reference}}` becomes the reference of the components ([`components-reference.txt`](generative-ai.md#the-system-prompt)) without what an engine of named measures and a sandboxed frame refuse (`table`, `where`, the sources, `<url-state>`), `{{dictionary}}` the text of the file of measures ([`measuresText`](measures-file.md#the-text-for-a-model)), `{{today}}` the day below. |
+| `measures` | A [file of measures](measures-file.md), in JSON: the dictionary given to the model and to the validator, and what DuckDB answers. A case can give its own with `"measures": "other.json"`. |
 | `data` | The tables DuckDB reads (CSV, Parquet), by name. Not needed with `engine`. |
 | `engine` | The address of your engine, as `--engine`. |
 | `today` | The day of the questions: "last month" and the presets of `<period-filter>` count from it. The browser's clock is set to it. |
@@ -13506,7 +13478,7 @@ Checks a dashboard as [`validateDashboard`](validate.md#validatedashboardhtml-op
 |---|---|
 | `--setup page\|backend\|sandbox` | Where the dashboard runs: the `setup` option. With `sandbox`, what a sandboxed frame refuses is reported. |
 | `--dictionary file.json` | `{ "measures": [...], "dimensions": [...], "attributes": [...] }`: the names the engine knows. |
-| `--measures file.json` | A [file of measures](../guides/measures-and-sql.md#a-file-of-measures) in JSON, whose names and synonyms are the dictionary, instead of `--dictionary`. For a YAML file, write its JSON with [`python -m bi_components measures`](#python-measures). |
+| `--measures file.json` | A [file of measures](measures-file.md) in JSON, whose names and synonyms are the dictionary, instead of `--dictionary`. For a YAML file, write its JSON with [`python -m bi_components measures`](#python-measures). |
 | `--tables file.json` | `{ "table": ["column", ...] }`: the tables and columns of the SQL expressions. |
 | `--date-columns orders=date,returns=day` | The date column of the tables the page does not declare (`dateColumns`), or a JSON file `{ "table": "column" }` for a date column written with a comma. |
 | `--capabilities file.json` | The [capabilities](query-contract.md#capabilities) of the engine (its answer to `{ "mode": "capabilities" }`, or what it holds): its modes, comparisons and params are checked, and its dictionary and tables are used when `--dictionary`, `--measures` and `--tables` are not given. |
@@ -13652,7 +13624,7 @@ Exit code: 1 when an asked output has an error: nothing incomplete is sent by de
 python -m bi_components measures <file.yaml | file.json> [--json]
 ```
 
-Checks a [file of measures](../guides/measures-and-sql.md#a-file-of-measures), and prints the [text a model reads](../guides/measures-and-sql.md#the-text-for-a-model), or with `--json` the file as JSON: what `bi-components validate --measures` and `src/measures.js` read, since JavaScript reads no YAML. A YAML file needs `pip install "bi-components[yaml]"`.
+Checks a [file of measures](measures-file.md), and prints the [text a model reads](measures-file.md#the-text-for-a-model), or with `--json` the file as JSON: what `bi-components validate --measures` and `src/measures.js` read, since JavaScript reads no YAML. A YAML file needs `pip install "bi-components[yaml]"`.
 
 ``` bash
 python -m bi_components measures measures.yaml
@@ -13799,7 +13771,7 @@ What a viewer may not see must not be in their file: a filter of the page hides 
 Your engine is the security boundary. The Host and the frame run in the viewer's browser: their checks stop a dashboard, not a viewer who opens the developer tools and calls your API directly. So your engine, as any API:
 
 - rebuilds each query from the names it knows, and refuses the others;
-- refuses SQL expressions, or checks each one on the server: its table, its columns, its functions. In Python, check them on their syntax tree: `compile_sql(spec, tables=..., check="ast")` (`pip install "bi-components[sqlglot]"`). It allows only the columns of the table, literals, operators and a list of functions, however an expression is written; see [The check on the syntax tree](../guides/measures-and-sql.md#the-check-on-the-syntax-tree);
+- refuses SQL expressions, or checks each one on the server: its table, its columns, its functions. In Python, check them on their syntax tree: `compile_sql(spec, tables=..., check="ast")` (`pip install "bi-components[sqlglot]"`). It allows only the columns of the table, literals, operators and a list of functions, however an expression is written; see [The check on the syntax tree](python/engines.md#the-check-on-the-syntax-tree);
 - applies the rights of the session to every query, failing closed;
 - bounds rows, names and values.
 
@@ -13979,10 +13951,21 @@ A dashboard can still change its height as often as it likes, within the bound. 
 
 ## MCP Apps
 
-In an [MCP App](../guides/claude-chatgpt.md) the Host is the interface the client shows, `showMcpDashboard`. It can call `ui/message` (write in the conversation as the user), `ui/open-link`, `ui/update-model-context` and the tools the client lets it call. So the dashboard, written by a model, never runs in it: it runs one level below, in the frame of `embedDashboard`, with the guarantees of this page. Two more points:
+In an [MCP App](../guides/claude-chatgpt.md) the Host is the interface the client shows, `showMcpDashboard`. It can call `ui/message` (write in the conversation as the user), `ui/open-link`, `ui/update-model-context` (tell the model something) and the tools the client lets it call. So the dashboard, written by a model, never runs in it: it runs one level below, in the frame of `embedDashboard`, with the guarantees of this page. Its scripts have none of the calls of the interface, only the messages of the frame, and every query passes `sanitizeSpec` in the interface, then the checks of your server. A dashboard written by the author of the server may run without the nested frame; a dashboard written by a model, never.
 
 - **What the model is told after a click.** The interface tells the model what is on screen with `ui/update-model-context`. The text is written by [`describeView`](embed-dashboard.md#describeview) from the state the interface holds and the answers it received, never from text the frame sends: a script of the dashboard cannot write in the context of the model. The values come from your database, so text stored in your data reaches the model, as in any tool result.
-- **The client must check the sender.** A script of the dashboard can post a message to every window above it, the client included. The specification of MCP Apps asks the client to accept messages from the frame of the interface only; the browser tests check that a client that does so ignores them. The tool that answers the queries (`run_queries`) is meant for the dashboards, not the model, and anyone who sees the page can call it: your server checks every query and applies the rights of the user of the session.
+- **The client must check the sender.** A script of the dashboard can post a message to every window above it, the client included (`window.top.postMessage`). The specification of MCP Apps asks the client to accept messages from the frame of the interface only; the browser tests check that a client that does so ignores them ([What was tested](mcp-server.md#what-was-tested)).
+
+### The tools of the server
+
+- **Read-only.** `query_data`, `show_dashboard` and `run_queries` are marked read-only; `save_artifact` writes, and its description tells the model to call it only when the person asks.
+- **Size caps.** A result of `query_data`: 2,000 rows and 100,000 characters. A result of `show_dashboard`: 120,000 characters. An answer of `run_queries`: 2,000 rows and 256 KB, 1 MB per call. The HTML of a dashboard or an artifact: 200,000 characters.
+- **The server is the guard.** `run_queries` and `/api/queries` are for the artifacts, not the model, but anyone with the developer tools can call them: the server checks every query, and the SQL of a view at each run (`ViewRegistry`: one `SELECT`, the allowed tables only, no table function), and applies the rights of the user of the session itself. The example has one profile, which sees every country; a real server takes the rights from the authentication of the session (OAuth, with a client such as Claude).
+- **Only the server writes the figures of the conversation.** The entries of state are written by `show_dashboard`, from results it computed; an entry written by the model is removed. A visual of the conversation never queries and calls no tool: its figures are those of the result, kept by the client with the conversation.
+
+### A saved artifact
+
+A saved artifact runs its scripts in a sandboxed frame only. Its page holds no markup of the model, and runs the scripts of the server; the frame of `embedDashboard` has an opaque origin and its own policy (no network: `connect-src 'none'`), so a script of the artifact reaches neither the page, nor the cookies of the server, nor `/api/queries`: its queries go through the Host. The policy of the page is `script-src 'self' 'unsafe-inline'` and `connect-src 'self'`, and `'unsafe-inline'` is for the frame: a frame given inline (`srcdoc`) inherits the policy of its parent, and the scripts of the dashboard are inline. The page itself has no inline script: the HTML of the artifact is in it as JSON, in a data block.
 
 ## How the frame is written
 
@@ -14011,7 +13994,7 @@ The frame gets the components of a dashboard: charts, score cards, tables, filte
 
 A dashboard can already run any script of its own, so giving it a library gives it no new power. What matters is the network: which requests the frame can make, and who receives them.
 
-The frame can request `bi-components.js`, `echarts.js` and `ssf.js` from the folder of `bi-components.js`, and the files of [`resources`](../guides/customization.md#in-a-sandboxed-frame), nothing else. Two things remain:
+The frame can request `bi-components.js`, `echarts.js` and `ssf.js` from the folder of `bi-components.js`, and the files of [`resources`](theme.md#in-a-sandboxed-frame), nothing else. Two things remain:
 
 - **The servers of these files see the viewer's address**, as for any page that uses a CDN. `bi-components.js` and its libraries are usually answered by the browser cache.
 - **A dashboard can add a query string to an allowed address** (`.../bi-components.js?anything`): a policy does not compare query strings. Those bytes reach the logs of that server, which the author of the dashboard cannot read.
@@ -14023,187 +14006,6 @@ To give every dashboard a small stylesheet without another request, put its text
 ## Report a vulnerability
 
 Found a way out of the sandbox? See [SECURITY.md](https://github.com/unytics/bi-components/blob/main/SECURITY.md).
-
----
-
-Page: Many apps, one engine (detail)
-Address: https://unytics.io/bi-components/reference/platform/
-
-# Many apps, one engine: the detail
-
-The guide: [Many apps, one engine](../guides/platform.md). This page holds the detail.
-
-This page is for the team that runs the measures engine, and wants other teams to put dashboards in their apps without its help: a store app, a back office, an assistant. Each app team writes tags. Your team keeps five things in one place: the engine, the measures, the theme, the version and the checks.
-
-``` text
-                    ┌──────────────┐
-  Store app    ───► │              │
-  Back office  ───► │  /api/queries │ ───► your engine ───► warehouse
-  Assistant    ───► │              │
-                    └──────────────┘
-        theme.css, the measures, a pinned version: one copy, your team's
-```
-
-| Your team | Each app team |
-|---|---|
-| One endpoint of the engine, its access rules | A page, or a component, with the tags |
-| The measures: names, labels, formats, synonyms | Which measures to show, and where |
-| The theme file | Nothing: it loads the file |
-| The version of BI Components, and when to upgrade | Its own pinned version, upgraded when ready |
-| The checks: the contract, the validator | The validator in its CI |
-
-## A new app in a day
-
-The steps an app team follows, from nothing to a dashboard on the shared engine:
-
-1. **Install, at the version you publish.**
-
-    ``` bash
-    npm install --save-exact bi-components@1.18.0
-    ```
-
-2. **Load the theme.** In `index.html`, or the root layout:
-
-    ``` html
-    <link rel="stylesheet" href="https://design.example.com/bi-components-theme.css">
-    ```
-
-3. **Write the page.** With the [React or Vue components](frameworks.md#react-and-vue-components), or the tags in any framework:
-
-    ``` jsx
-    import { Dashboard, SourceApi, PeriodFilter, ScoreCard, BarChart } from 'bi-components/react';
-
-    export function StorePerformance({ getToken }) {
-      return (
-        <Dashboard onEvent={(event) => navigator.sendBeacon('/api/events', JSON.stringify({ ...event, app: 'store-app' }))}>
-          <SourceApi url="https://measures.example.com/api/queries" credentials="include"
-                     headers={() => ({ authorization: `Bearer ${getToken()}` })} />
-          <PeriodFilter presets="30d,90d,ytd" default="30d" />
-          <ScoreCard title="Revenue" measure="revenue" compare="year" />
-          <BarChart measure="revenue" by="region" />
-        </Dashboard>
-      );
-    }
-    ```
-
-4. **Check it in CI**, against the names the engine knows:
-
-    ``` bash
-    curl -s -X POST https://measures.example.com/api/queries -H 'content-type: application/json' \
-      -d '{"queries": {"c": {"mode": "capabilities"}}}' | jq '.answers.c' > capabilities.json
-    npx bi-components validate src/pages/store-performance.html --setup backend --capabilities capabilities.json
-    ```
-
-    The validator reads HTML. For JSX, keep the tags of a page in an `.html` file the component imports, or validate the dashboards an app saves (see [Upgrading](#upgrading)).
-
-5. **Ask for access**: the app's origin added to the CORS list of the endpoint, and the roles of its users mapped to rights in the engine.
-
-Nothing else is needed from your team. The rest of this page is what your team sets up once, so that these steps work.
-
-## One endpoint for every app
-
-Every app sends its queries to the same address: `<source-api url="https://measures.example.com/api/queries">`. One endpoint means one place for the rules:
-
-- **Who is looking.** The engine reads the user from the session or the token, never from the page: see [Who is looking](../guides/your-server.md#3-who-is-looking). Apps on another domain use `credentials="include"` (cookies) or `headers` (a token), and the endpoint allows their origins with CORS.
-- **What they may see.** Row-level rules, in the engine, from the user. An app can narrow with `body` (a workspace, a store), never widen.
-- **What a query may ask.** Named measures and dimensions only (`semantic` mode) is the safest choice for apps written by other teams: no SQL leaves the browser. See [What your server must check](query-contract.md#what-your-server-must-check).
-
-An app that shows dashboards written by a model (a [sandbox](../guides/model-in-your-app.md)) calls the same endpoint from its `resolveQuery`. The [conversation loop](generative-ai.md#the-conversation-loop) writes, checks and corrects those dashboards: give it the same measures, so every app's model knows the same names.
-
-``` js
-const resolveQuery = async (spec) => {
-  const response = await fetch('https://measures.example.com/api/queries', {
-    method: 'POST', credentials: 'include',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ queries: { q: spec } }),
-  });
-  return (await response.json()).answers.q;   // { rows, meta }, or { error }
-};
-```
-
-## How a measure becomes visible
-
-A measure exists once, in the engine. Every reader gets it from there:
-
-| Reader | Gets the measure from | When |
-|---|---|---|
-| The components | The answer: `meta.formats`, `meta.labels` | Each query |
-| The validator | The capabilities: `--capabilities`, or `validateDashboard(html, { capabilities })` | Each check |
-| A model | The dictionary of the capabilities, as text | Each prompt |
-| A person writing a page | The list your team publishes | When they write |
-
-So adding a measure is one change in the engine. No app is deployed again:
-
-1. Add it to the engine. With a [file of measures](../guides/measures-and-sql.md#a-file-of-measures), one entry: its `sql`, `label`, `format`, `description` and `synonyms`.
-2. The engine answers it in `{ "mode": "capabilities" }` (the engines of the Python package do it from the file). See [Capabilities](query-contract.md#capabilities).
-3. Apps that ask the capabilities at start, or in their CI, know it. A model that gets them in its prompt can use it the same day.
-
-Publish the list for people too. `model.prompt_text()` (Python) or `measuresText(model)` (JavaScript) writes it from the file of measures: put it in the README of the shared engine.
-
-**Remove a measure** in two steps: first stop offering it (drop it from the capabilities, keep answering it), then remove it once no saved dashboard uses it. The [events](evals.md#observability) of the apps say which measures are still asked for.
-
-## One theme { #one-theme }
-
-The look of every dashboard, in every app, comes from one CSS file: the colors, the palette of the charts, the font, the corners. Copy [`theme.css`](https://github.com/unytics/bi-components/blob/main/src/theme.css), set the values of your design system, and publish it where every app can load it: your CDN, or a small package of your design system.
-
-``` css title="bi-components-theme.css"
-:root {
-  --bic-primary: #4f46e5;
-  --bic-palette: #4f46e5, #f59e0b, #10b981, #ef4444, #8b5cf6, #06b6d4;
-  --bic-font: Inter, system-ui, sans-serif;
-}
-:root[data-theme="dark"] {
-  --bic-bg: #111827;
-  --bic-fg: #f3f4f6;
-}
-```
-
-| Where | How it is loaded |
-|---|---|
-| A page of an app | `<link rel="stylesheet" href=".../bi-components-theme.css">` |
-| A sandboxed dashboard | `embedDashboard(container, { resources: ['.../bi-components-theme.css'] })`, or the `resources` prop of `SandboxedDashboard` |
-| A page that uses daisyUI | The five lines that map its colours to the `--bic-*` variables: see [Colors](../guides/customization.md#colors). |
-
-The server of the file must send `Access-Control-Allow-Origin` for a sandboxed frame. Every variable, and `layout.css` around the components: [Theme, layout, formats, language](../guides/customization.md#the-theme-file).
-
-A change to the file reaches every app at its next load, with no release. To try a change on one app first, publish it under a new name and point that app to it.
-
-## Versions
-
-Pin the version of BI Components in each app, and let the engine follow the version of the contract: apps on different versions talk to the same engine. See [Install and versions: versions](install.md#versions). Publish the version you support in the README of the shared engine, "BI Components 1.18.0, contract 1": a new app starts there.
-
-## Upgrading
-
-For your team, once per version of BI Components:
-
-1. Read the changelog: its "Breaking" section lists what changes, and how the validator names it.
-2. Run the validator, at the new version, on the dashboards that apps saved (those written by a model, or by users). The removed and renamed attributes are reported with their new form:
-
-    ``` bash
-    for file in saved-dashboards/*.html; do
-      npx bi-components@1.18.0 validate "$file" --setup sandbox --capabilities capabilities.json || echo "$file"
-    done
-    ```
-
-3. Run the [conformance suite](query-contract.md#test-your-engine) against the engine: `npx bi-components@1.18.0 test-engine https://measures.example.com/api/queries`. It sends the queries the components send and checks each answer against the [contract](query-contract.md#the-contract).
-4. Publish the new version in the README of the engine, with what apps must change.
-
-For each app team, when they are ready: bump the pinned version, run the validator in CI, look at the pages. Nothing forces two apps to move together.
-
-## Checks
-
-| Check | Who runs it | What it catches |
-|---|---|---|
-| [The conformance suite](query-contract.md#test-your-engine): `npx bi-components test-engine <address>` | Your team, in the CI of the engine | An answer of the wrong shape, a sort or a limit not applied, a comparison not named, a batch that fails as a whole |
-| [Capabilities](query-contract.md#capabilities) | The engine answers, every app reads | A mode, a comparison or a param the engine refuses, before a viewer sees it |
-| [The validator](validate.md#validatedashboardhtml-options) | Each app, in CI; a Host, before it shows a generated dashboard | A wrong attribute, an unknown measure, a tag not closed |
-| [Events](evals.md#observability) | Each app sends them to one place | Queries refused in production, slow first figures, dashboards with errors |
-
-Ask every app to send its events to one endpoint of yours, with the name of the app: `onEvent` of a Host, `bic:event` of a page, or the `Dashboard` component. The queries refused by the engine, by app, are where to start each week.
-
-## What to give an app team
-
-A short page in your own docs, with what the steps of [A new app in a day](#a-new-app-in-a-day) need: the endpoint and how to get access, the theme file, the version to pin, the list of measures (written by `prompt_text()`), the validator command and where to send the events. Then those steps need nobody from your team.
 
 ---
 
@@ -14220,7 +14022,7 @@ There is nothing to build. You load one file, and it loads the others it needs f
 | `bi-components-host.js` | `import { embedDashboard } from '...'` | `embedDashboard`, in the page that shows sandboxed dashboards: [a model in your app](../guides/model-in-your-app.md). Each frame then loads `bi-components.js` by itself. |
 | `echarts.js` | Never: `bi-components.js` does | [Apache ECharts](https://echarts.apache.org/), whole, loaded when the first chart renders. A page with only score cards, tables and filters never downloads it. |
 | `ssf.js` | Never: `bi-components.js` does | SSF, which writes the spreadsheet formats (`format='#,##0.0,"k"'`), loaded when a score card needs it. |
-| `layout.css` | Never in a page with a classic `<script>`: `bi-components.js` adds it, with Inter, from its folder (`data-layout="false"` leaves both out). A module or a bundle: `<link rel="stylesheet" href="...">`, if you want it. A Host adds it to each frame | The page around the components: a grid, the score cards in one row, a card for each chart and table. Optional: see [Layout](../guides/customization.md#layout). |
+| `layout.css` | Never in a page with a classic `<script>`: `bi-components.js` adds it, with Inter, from its folder (`data-layout="false"` leaves both out). A module or a bundle: `<link rel="stylesheet" href="...">`, if you want it. A Host adds it to each frame | The page around the components: a grid, the score cards in one row, a card for each chart and table. Optional: see [Layout](theme.md#layout). |
 | `chat.css` | `<link rel="stylesheet" href="...">` in the page or the frame that shows a conversation with a model | The look of the thread: the message of the person in a bubble, the answer of the assistant in a reading font, a loader while it thinks, its charts and tables as cards, the cards of the dashboards it made; the panel that shows a dashboard beside it (header, Preview and Code, versions, Copy); and the chat kit. The [playground](https://unytics.io/bi-components/examples/playground/) uses it. Light and dark, from the `--bic-*` variables. `conversation.css`, its former name, is the same file. |
 | `bi-components-chat.js` | `import { createChat } from '...'`, optional | The [chat kit](../guides/chat-kit.md): a thread, a composer and the panel, on `bi-components-host.js`, to copy and adapt. |
 
@@ -14272,7 +14074,7 @@ A page with a strict policy or no Internet access gives the folder (2) and serve
 <script src="https://unytics.io/bi-components/dist/bi-components.js" defer></script>
 ```
 
-The script adds `layout.css` and the font Inter from its own folder: no `<link>` to write. `data-layout="false"` on the `<script>` leaves them out ([Layout](../guides/customization.md#layout)).
+The script adds `layout.css` and the font Inter from its own folder: no `<link>` to write. `data-layout="false"` on the `<script>` leaves them out ([Layout](theme.md#layout)).
 
 ``` js
 import { embedDashboard } from 'https://unytics.io/bi-components/dist/bi-components-host.js';
@@ -14305,8 +14107,8 @@ The package also holds:
 | Import | |
 |---|---|
 | `bi-components/react`, `bi-components/vue` | Components for React and Vue, with types: see [React, Vue, Svelte](frameworks.md#react-and-vue-components). React and Vue are not installed with the package: your app has its own. |
-| `bi-components/theme.css` | The [theme file](../guides/customization.md#the-theme-file), to copy and change. |
-| `bi-components/layout.css` | The [layout](../guides/customization.md#layout) of the page around the components, for a page of your own. |
+| `bi-components/theme.css` | The [theme file](theme.md#the-theme-file), to copy and change. |
+| `bi-components/layout.css` | The [layout](theme.md#layout) of the page around the components, for a page of your own. |
 | `bi-components/chat.css` (`bi-components/conversation.css`) | The look of a conversation with a model: `<bi-conversation>`, `<bi-message from="user">`, `<bi-message from="assistant">` (`pending` while the agent thinks), `<bi-artifact-card>`, and the panel of a dashboard: `<bi-artifact-panel>`, `<bi-panel-header>`, `<bi-panel-title>`, `<bi-versions>`, `<bi-panel-actions>`, `<bi-panel-body>`, `<bi-code-view>`, `<bi-segmented>`. The comment at the top of the file lists them. `bi-components/chat`: the [chat kit](../guides/chat-kit.md). |
 | `bi-components/manifest`, `bi-components/validate` | The tags as data, and the validator. |
 | `bi-components/schema/*.json` | The [contract](query-contract.md#the-contract). |
@@ -14341,7 +14143,25 @@ Two numbers, which move apart:
 
 **Pin the version in each app**, exactly: `--save-exact` with npm, or the version in the address of a CDN (`https://cdn.jsdelivr.net/npm/bi-components@1.18.0/dist/bi-components.js`). An app then changes only when its team decides. An address without a version, such as `https://unytics.io/bi-components/dist/bi-components.js`, changes with each release, and a browser may keep an old copy for hours: use it to try things out, not in production. The same goes for what a bundled app loads by its address, such as `echarts.js`: a folder named after the version.
 
-**The engine follows the contract, not the library.** Apps on 1.14.0 and on 1.18.0 talk to the same engine, as long as both use contract `"1"`. A new contract version is said in the changelog, before any app needs it: upgrade the engine first, then the apps. How a team with many apps upgrades: [Many apps, one engine](platform.md#upgrading).
+**The engine follows the contract, not the library.** Apps on 1.14.0 and on 1.18.0 talk to the same engine, as long as both use contract `"1"`. A new contract version is said in the changelog, before any app needs it: upgrade the engine first, then the apps. How to upgrade: [below](#upgrading); a team with many apps: [Many apps, one engine](../guides/platform.md#versions-and-checks).
+
+## Upgrading
+
+Once per version of BI Components, for the team that runs the engine:
+
+1. Read the changelog: its "Breaking" section lists what changes, and how the validator names it.
+2. Run the validator, at the new version, on the dashboards that apps saved (those written by a model, or by users). The removed and renamed attributes are reported with their new form:
+
+    ``` bash
+    for file in saved-dashboards/*.html; do
+      npx bi-components@1.18.0 validate "$file" --setup sandbox --capabilities capabilities.json || echo "$file"
+    done
+    ```
+
+3. Run the [conformance suite](query-contract.md#test-your-engine) against the engine: `npx bi-components@1.18.0 test-engine https://measures.example.com/api/queries`.
+4. Publish the new version in the README of the engine, with what apps must change.
+
+For each app, when its team is ready: bump the pinned version, run the validator in CI, look at the pages. Nothing forces two apps to move together.
 
 ## What the browser downloads
 
@@ -14350,7 +14170,7 @@ Two numbers, which move apart:
 | `bi-components.js` | Where you load it from | Always. Once for every frame of a Host. |
 | `echarts.js` | The folder of `bi-components.js`, or [the one the page gives](#where-echartsjs-and-ssfjs-come-from) | When the first chart renders, or when a script asks for it ([custom charts](../guides/custom-charts.md)). Once. |
 | `ssf.js` | The same folder | When a score card has a spreadsheet format. Once. |
-| `layout.css`, `inter.woff2` | The same folder | In a page of its own that loads `bi-components.js` with a classic `<script>` (served, or opened from disk), unless it links a `layout.css` itself or the script says `data-layout="false"` ([Layout](../guides/customization.md#layout)). A frame of a Host gets `layout.css` from the Host. |
+| `layout.css`, `inter.woff2` | The same folder | In a page of its own that loads `bi-components.js` with a classic `<script>` (served, or opened from disk), unless it links a `layout.css` itself or the script says `data-layout="false"` ([Layout](theme.md#layout)). A frame of a Host gets `layout.css` from the Host. |
 | DuckDB-WASM | jsDelivr | In a static page only, when the first `<source-table>` loads: only `<source-table>` installs it (a `<source-view>` uses the connector of the page). |
 | The Parquet and JSON readers of DuckDB | `extensions.duckdb.org` | The first time a static page reads such a file. CSV files and records pushed by a script need none. |
 | The `resources` of a Host | The addresses you list | In each sandboxed frame. |
@@ -14452,7 +14272,7 @@ Many products below are better choices when what you need is a whole product. So
 | [Embeddable](embedded-analytics.md#embeddable) | Your own React components, assembled in a no-code builder | Your engine is not Cube, or a model writes the dashboard |
 | [Metabase](embedded-analytics.md#metabase) | One BI tool for analysts, and a few charts in the product | The dashboard is part of your interface |
 | [Cube Cloud](embedded-analytics.md#cube-cloud) | Dashboards and a chat built in Cube, embedded | Your measures are in Cube: BI Components [sits on it](../reference/semantic-layers.md#cube) |
-| [Streamlit](../reference/python/streamlit.md#streamlit-alone-or-with-bi-components) | A data app in Python that computes | Inside Streamlit, for the dashboards a model or a user writes |
+| [Streamlit](bi-tools.md#streamlit) | A data app in Python that computes | Inside Streamlit, for the dashboards a model or a user writes |
 
 </div>
 
@@ -14578,6 +14398,13 @@ If one chart per question is what your users need, and they may see the data the
 - **Replay or refresh.** The spec holds the numbers of the day, for the person who asked. Opened next month, it shows last month; sent to a colleague, it shows what the author could see. A BI Components dashboard is a text with no data: it asks again at each display, as the viewer.
 
 With BI Components the model writes names of measures, and SQL expressions only where your server allows them ([Measures and SQL](../guides/measures-and-sql.md)). It never sees the rows unless your agent gives them, and never writes the query.
+
+### Why tags suit a model { #why-tags-suit-a-model }
+
+- **What it writes is contained.** The HTML and its scripts run in a frame that can reach no server and cannot read your page; your engine answers with the rights of the viewer. See the [security model](../guides/security.md).
+- **Small and declarative.** `<bar-chart measure="revenue" by="country">` is the whole chart. There is no code to get wrong, no library version, no build. When no tag fits, the model can write a script with [ECharts](https://echarts.apache.org/) and the same data access, in the same sandbox.
+- **Mistakes are visible, not dangerous.** The validator and a refused query say what is wrong, in words the model reads: it corrects the page in one turn.
+- **Iteration is cheap.** "Compare with last year" changes one attribute. The whole page is small enough to be rewritten at each turn.
 
 ### Both
 
@@ -14808,10 +14635,10 @@ The catalogs draw the components in your page, next to the other components of t
 
 ---
 
-Page: BI tools
+Page: BI tools, and Streamlit
 Address: https://unytics.io/bi-components/compare/bi-tools/
 
-# BI tools
+# BI tools, and Streamlit
 
 [Lightdash](https://www.lightdash.com) and [Rill](https://www.rilldata.com) are BI tools built on a semantic layer. They share an idea with BI Components: a figure is defined once and asked for by name (`revenue`, not a SQL statement), and a dashboard is a text file a person or a model can write. They are not the same kind of thing:
 
@@ -14870,6 +14697,15 @@ Written in December 2026, from the source of Rill (main of 7 December 2026, afte
 **Where Rill wins.** Speed: hundreds of millions of rows, sub-second answers, queries routed to pre-aggregated rollups. BI Components sends queries; something else must be fast. One place for measures: the same `revenue` answers in dashboards, custom APIs, the chat and, through its [MCP server](https://docs.rilldata.com/guide/ai/mcp), in Claude and ChatGPT, with the same policies, and draws charts in clients of MCP Apps; BI Components only uses the dictionary your server has. Leaderboards, filters on a measure, a time syntax ("as of" the latest data, grains of minutes, time zones), a period per widget, 32 more chart types and raw Vega-Lite, maps. Scheduled reports, alerts, bookmarks, public links with a password.
 
 **Where BI Components wins.** It lives in your page, with no Rill Cloud to deploy. The viewer is your user: no service token, no attributes copied, rights in one place instead of two. Any engine answers: a query is a small description, not SQL. The whole dashboard can be untrusted, and written by your own agent in your own chat. A [custom chart](../guides/custom-charts.md) is a few lines of JavaScript. Embedding is free.
+
+## Streamlit { #streamlit }
+
+BI Components is most often used inside [Streamlit](https://streamlit.io), not instead of it: the first application in production is a Streamlit app, where Streamlit draws the app and the chat, and BI Components shows the dashboards the model writes. They build pages from opposite ends. In Streamlit a Python script runs on the server at each interaction and sends what to draw; with BI Components the dashboard is HTML, each tag asks for its data, and a server in any language only answers queries.
+
+- **Streamlit alone** when your team writes Python and nobody wants a frontend; when the application computes (a forecast that reruns with a slider, a model scored on an uploaded file, an approval written back); when you need a chart Altair, Plotly or deck.gl draws; or for an app in Snowflake for colleagues. Forms, file upload, pages, sign-in and a theme come with it.
+- **BI Components** for the dashboards a model or a user writes: in Streamlit they would be Python run on your server with the rights of the application, here they are HTML in a sandbox that can only ask for what the viewer may see. Also when the dashboards go in a product that is not a Streamlit app (Streamlit enters another site as an iframe on the whole application), when many people read the same dashboard (a Streamlit server keeps a session per open tab; a page of tags and a stateless endpoint scale like any API), or when a click must filter the page at once, with no run of the script.
+
+Written in December 2026, from Streamlit 1.67.
 
 ## When to use which
 

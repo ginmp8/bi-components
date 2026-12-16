@@ -3196,6 +3196,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3857,6 +3885,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../semantic-layers/" class="md-nav__link">
         
   
@@ -4119,34 +4175,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../install/" class="md-nav__link">
         
   
@@ -4351,7 +4379,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4591,13 +4619,7 @@
 </div>
 <p>A live dashboard the model saved (<code>save_artifact</code>) is a <code>dashboard</code>. The <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit">Streamlit example</a> is a whole conversation, with the tools of the example server: see <a href="../conversation/#agent">A conversation</a>.</p>
 <p>How it works: a Streamlit component has a single value, overwritten by each call, so queries cannot be sent one by one. The component gathers them during a fixed 10 ms window and sends every query still waiting as one value. Python answers those it has not answered yet, and one rerun delivers them. Nothing is lost when Streamlit abandons a run to start a newer one.</p>
-<h3 id="streamlit-alone-or-with-bi-components">Streamlit alone, or with BI Components<a class="headerlink" href="#streamlit-alone-or-with-bi-components" title="Permanent link">¶</a></h3>
-<p>BI Components is most often used inside <a href="https://streamlit.io">Streamlit</a>, not instead of it: the first application in production is a Streamlit app, where Streamlit draws the app and the chat, and BI Components shows the dashboards the model writes. They build pages from opposite ends. In Streamlit a Python script runs on the server at each interaction and sends what to draw; with BI Components the dashboard is HTML, each tag asks for its data, and a server in any language only answers queries.</p>
-<ul>
-<li><strong>Streamlit alone</strong> when your team writes Python and nobody wants a frontend; when the application computes (a forecast that reruns with a slider, a model scored on an uploaded file, an approval written back); when you need a chart Altair, Plotly or deck.gl draws; or for an app in Snowflake for colleagues. Forms, file upload, pages, sign-in and a theme come with it.</li>
-<li><strong>BI Components</strong> for the dashboards a model or a user writes: in Streamlit they would be Python run on your server with the rights of the application, here they are HTML in a sandbox that can only ask for what the viewer may see. Also when the dashboards go in a product that is not a Streamlit app (Streamlit enters another site as an iframe on the whole application), when many people read the same dashboard (a Streamlit server keeps a session per open tab; a page of tags and a stateless endpoint scale like any API), or when a click must filter the page at once, with no run of the script.</li>
-</ul>
-<p>Written in December 2026, from Streamlit 1.67.</p>
+<p>When to use Streamlit alone, and when with BI Components: <a class="moved" href="../../../compare/bi-tools/#streamlit" id="streamlit-alone-or-with-bi-components">Compare: Streamlit</a>.</p><script>(function(){var a=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(a&&a.tagName==="A"&&a.classList.contains("moved"))location.replace(a.href)})()</script>
 
 
 

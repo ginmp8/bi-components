@@ -16,7 +16,7 @@
         <link rel="prev" href="../python/errors/">
       
       
-        <link rel="next" href="../semantic-layers/">
+        <link rel="next" href="../measures-file/">
       
       
         
@@ -3196,6 +3196,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4011,6 +4039,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../semantic-layers/" class="md-nav__link">
         
   
@@ -4273,34 +4329,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../install/" class="md-nav__link">
         
   
@@ -4505,7 +4533,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4833,7 +4861,7 @@
 </tr>
 </tbody>
 </table>
-<p>Behind your backend, any engine: a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, <a href="../../guides/semantic-layers/">MetricFlow, the dbt Semantic Layer or Cube</a> with the Python package, the views the playground lets a model write, or your own code. In Claude or ChatGPT, the <code>run_queries</code> tool of your MCP server answers the same queries (<a href="../../guides/claude-chatgpt/">MCP Apps</a>), and in a Claude artifact <code>bi-components.js</code> sends them to it by itself, with the rights of the viewer (<a href="../claude-artifacts/">Claude artifacts</a>). The pieces, from the examples the tests run:</p>
+<p>Behind your backend, any engine: a <a href="../measures-file/">file of measures</a>, <a href="../../guides/semantic-layers/">MetricFlow, the dbt Semantic Layer or Cube</a> with the Python package, the views the playground lets a model write, or your own code. In Claude or ChatGPT, the <code>run_queries</code> tool of your MCP server answers the same queries (<a href="../../guides/claude-chatgpt/">MCP Apps</a>), and in a Claude artifact <code>bi-components.js</code> sends them to it by itself, with the rights of the viewer (<a href="../claude-artifacts/">Claude artifacts</a>). The pieces, from the examples the tests run:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">DuckDB-WASM</label><label for="__tabbed_1_2">Your backend</label><label for="__tabbed_1_3">Cube</label><label for="__tabbed_1_4">Supabase</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -5272,7 +5300,7 @@
 <li><strong>The viewer's rights are added to every query</strong>, whatever it asked. A filter of the page is a value, a list, or a condition (<code>{"between": [10, 100]}</code>, <code>{"contains": "dup"}</code>); a condition on <code>country</code> is added to the rights, never in their place.</li>
 <li><strong><code>meta</code> saves attributes in the page</strong>: the format and the label of each measure, and the name of the time column of a time series.</li>
 </ul>
-<p>It leaves out comparisons (<code>compare="year"</code>), stricter checks and the two other kinds of queries, which the next section adds. In Python, <a href="../../guides/measures-and-sql/#a-file-of-measures">a file of measures</a> and the engine of the package answer all of it on DuckDB, as the <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py">server of the playground</a> does.</p>
+<p>It leaves out comparisons (<code>compare="year"</code>), stricter checks and the two other kinds of queries, which the next section adds. In Python, <a href="../measures-file/">a file of measures</a> and the engine of the package answer all of it on DuckDB, as the <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py">server of the playground</a> does.</p>
 <h2 id="one-endpoint-for-the-three-kinds">One endpoint for the three kinds<a class="headerlink" href="#one-endpoint-for-the-three-kinds" title="Permanent link">¶</a></h2>
 <p><code>mode</code> says which kind of query arrives. One endpoint can take all three: rename <code>answer</code> of the complete server to <code>measures</code>, and dispatch.</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">answer</span><span class="p">(</span><span class="n">spec</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">countries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
@@ -5380,7 +5408,7 @@
 <li><strong>Apply the rights of the session to every query.</strong> Intersect what was asked with what the viewer may see, so a click still narrows the result. Fail closed: a viewer allowed nothing is refused, an empty list never means "no restriction".</li>
 <li><strong>Say why you refuse, in words safe to display.</strong> <code>Unknown measures: margin</code> helps the author, and a model; a stack trace does not.</li>
 </ul>
-<p>In Python, the package (<code>pip install bi-components</code>) makes the checks that do not depend on your data: <code>sanitize_spec</code> for the shape and the bounds of a query, <code>restrict_filters</code> for the rights, <code>compile_sql</code> for SQL expressions. See <a href="../python/engines/#what-each-function-checks">Python, FastAPI, Streamlit</a>. Its engines make them all: the engine of a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, which the playground runs on, and those of <a href="../../guides/semantic-layers/">MetricFlow, the dbt Semantic Layer and Cube</a>. When you have an engine of your own, keep it: the <a href="#a-complete-server">backend guide</a> has a short endpoint to start from, in any language.</p>
+<p>In Python, the package (<code>pip install bi-components</code>) makes the checks that do not depend on your data: <code>sanitize_spec</code> for the shape and the bounds of a query, <code>restrict_filters</code> for the rights, <code>compile_sql</code> for SQL expressions. See <a href="../python/engines/#what-each-function-checks">Python, FastAPI, Streamlit</a>. Its engines make them all: the engine of a <a href="../measures-file/">file of measures</a>, which the playground runs on, and those of <a href="../../guides/semantic-layers/">MetricFlow, the dbt Semantic Layer and Cube</a>. When you have an engine of your own, keep it: the <a href="#a-complete-server">backend guide</a> has a short endpoint to start from, in any language.</p>
 <p>These checks are the security boundary. The browser checks queries too (the Host of a sandbox rebuilds each one, and refuses statements in SQL expressions), to give a quick error to the author or to a model: a first line, never a reason to check less here. See <a href="../../guides/security/">Security model</a>.</p>
 <h2 id="the-contract">The contract<a class="headerlink" href="#the-contract" title="Permanent link">¶</a></h2>
 <p>The same contract is two files, <a href="https://json-schema.org/">JSON Schema</a> 2020-12:</p>
@@ -5487,7 +5515,7 @@
 </tr>
 <tr>
 <td><code>dictionary</code></td>
-<td><code>{ measures, dimensions }</code>, as in <a href="../../guides/measures-and-sql/#a-file-of-measures">a file of measures</a>, without SQL</td>
+<td><code>{ measures, dimensions }</code>, as in <a href="../measures-file/">a file of measures</a>, without SQL</td>
 <td>The names the validator checks, and suggests from synonyms.</td>
 </tr>
 <tr>
@@ -5546,7 +5574,7 @@
 <li><code>unknown-measure</code>, <code>unknown-dimension</code>: a name outside its dictionary, as with the <code>dictionary</code> option. A <code>dictionary</code> or <code>tables</code> given next to <code>capabilities</code> wins.</li>
 </ul>
 <p>Named queries come from scripts, which the validator does not read. From the command line, save the answer in a file: <a href="../cli/#validate"><code>npx bi-components validate dashboard.html --capabilities capabilities.json</code></a>.</p>
-<p>Give the same capabilities to the prompt of a model, so it is never told about a mode or a comparison the engine refuses: the dictionary with labels and descriptions is what <a href="../../guides/measures-and-sql/#the-text-for-a-model"><code>measuresText</code></a> writes for a file of measures.</p>
+<p>Give the same capabilities to the prompt of a model, so it is never told about a mode or a comparison the engine refuses: the dictionary with labels and descriptions is what <a href="../measures-file/#the-text-for-a-model"><code>measuresText</code></a> writes for a file of measures.</p>
 <h2 id="comparison-methods">Comparison methods<a class="headerlink" href="#comparison-methods" title="Permanent link">¶</a></h2>
 <p>Four methods have one definition, in JavaScript (<a href="https://github.com/unytics/bi-components/blob/main/src/connectors/comparisons.js"><code>src/connectors/comparisons.js</code></a>, <code>comparisonRange</code>) and in Python (<code>bi_components.comparisons.comparison_range</code>), checked on the same cases (<a href="https://github.com/unytics/bi-components/blob/main/tests/fixtures/comparison_ranges.json"><code>tests/fixtures/comparison_ranges.json</code></a>). <code>&lt;source-cube&gt;</code>, <code>&lt;source-supabase&gt;</code>, the Cube, MetricFlow and dbt Semantic Layer engines of the package use them, through <a href="../../guides/write-a-connector/">the layer of the engines</a>; your engine may too.</p>
 <table>

@@ -3196,6 +3196,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3797,6 +3825,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../semantic-layers/" class="md-nav__link">
         
   
@@ -4185,34 +4241,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../install/" class="md-nav__link">
         
   
@@ -4417,7 +4445,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4700,14 +4728,7 @@
 <li>A tag that cites a result names its columns as they are, or with a label of its own: <code>measure="ca_2025 as CA 2025, evolution as Évolution"</code> reads the columns <code>ca_2025</code> and <code>evolution</code> and shows "CA 2025" and "Évolution"; <code>format</code> and <code>sort-by</code> name the label or the column. <code>by</code> names every text or date column of the result (<code>by="country, month"</code> for a result by country and month).</li>
 </ul>
 <h2 id="in-your-own-chat">In your own chat<a class="headerlink" href="#in-your-own-chat" title="Permanent link">¶</a></h2>
-<p>The <a href="https://unytics.io/bi-components/examples/playground/">playground</a> is this model in a page of your own, the Host. Its model calls the same tools as a model in Claude, <code>bi_components_reference</code>, <code>query_data</code>, <code>show_dashboard</code> and <code>save_artifact</code>, from the same MCP server (<code>Agent</code> of <a href="../python/conversation/#agent"><code>bi_components.agent</code></a> calls it through the in-memory client of FastMCP): there is no second set of tools to keep in step.</p>
-<ul>
-<li><strong>The thread</strong> holds the messages. Each visual of <code>show_dashboard</code> is a sandboxed frame of its own (<code>embedDashboard</code>), under the text of its answer, with its frozen figures: it sends no query, and its <code>resolveQuery</code> refuses any.</li>
-<li><strong>The panel</strong> shows the artifacts <code>save_artifact</code> keeps: a card in the thread opens a version. Its frame asks the Host, which sends the queries to <code>/api/queries</code>, with the rights of the viewer, as the page <code>/artifacts/{id}</code>.</li>
-<li><strong>One look.</strong> The playground, the page <code>/artifacts/{id}</code> and your own Host link <code>chat.css</code> (the thread, the visual cards, the panel; <code>mountVisual</code> and <code>mountArtifactPanel</code> of the <a href="../embed-dashboard/#conversation-parts">host library</a> draw them), and <code>embedDashboard</code> gives every frame <code>layout.css</code> and Inter: a visual looks the same in Claude, in the playground, on the page of an artifact and on a static page.</li>
-</ul>
-<p><strong>In Streamlit</strong>, the <a href="https://github.com/unytics/bi-components/tree/main/docs/examples/streamlit">Streamlit example</a> is the same model in a Python app: it imports the tools and the loop of the example server, shows each visual with <code>visual</code> (a frame of its own, frozen) and each saved dashboard with <code>dashboard</code> (live, in a panel beside the thread), with the look of the playground. See <a href="../python/streamlit/#visual">Python, FastAPI, Streamlit</a>.</p>
-<p>Another chat can follow the same model: one frame per visual, its figures written in it, and the live dashboards apart. The <a href="../../examples/code/open-webui/">Open WebUI example</a> already shows one frame per dashboard, but a live one, whose queries its page asks the server with a signed token.</p>
+<p>A chat of your own calls the same tools, from the same MCP server: <code>Agent</code> of <a href="../python/conversation/#agent"><code>bi_components.agent</code></a> calls them through the in-memory client of FastMCP, so there is no second set of tools to keep in step. Each visual of <code>show_dashboard</code> is then a sealed frame of its own, with its frozen figures, and each saved artifact a live dashboard in a panel, whose queries go to <code>/api/queries</code> with the rights of the viewer (<a href="../embed-dashboard/#conversation-parts">conversation parts</a>). The playground, the <a href="../python/streamlit/#visual">Streamlit example</a> and the chat kit do it: <a href="../../guides/chat-kit/">A conversational app</a>.</p>
 <h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">¶</a></h2>
 <p><a href="https://github.com/unytics/bi-components/tree/main/docs/examples/server"><code>docs/examples/server/</code></a> is the server, with FastMCP, FastAPI and DuckDB; the same app serves the <a href="https://unytics.io/bi-components/examples/playground/">playground</a>. The MCP part is <code>create_mcp_server</code> of the package, wired by <code>tools.py</code> on the engine, the stores and the identity of <code>server.py</code>, where the engine, the stores and the identity are each one line to change. It runs on sample orders, the same data as the playground: about 2,400 orders a year in five countries, with a table <code>countries</code> for joins, and the columns of the sample orders of the documentation (<code>docs/examples/data/orders.csv</code>). When it starts, the server generates them from 2025-01-01 to yesterday (<code>demo_data.py</code>): a relative period, <code>this_month</code> or <code>30d</code>, always has data, and the rows of a past day never change. Named measures: <code>revenue</code>, <code>net_revenue</code>, <code>orders</code>, <code>units</code>, <code>avg_order_value</code>, <code>discount_rate</code>, on <code>country</code>, <code>channel</code> and <code>category</code>. No key is needed to run it.</p>
 <p><strong>Try it online.</strong> The server runs at this address, over streamable HTTP, read-only, with no authentication:</p>
@@ -5328,16 +5349,7 @@ docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </
 <p>Then ask: "How did each country do this month? Show it in a chart." Then: "Make me a dashboard of revenue by category, with a period filter, as an artifact." Then: "Save it in the application."</p>
 <p><a href="https://github.com/unytics/bi-components/blob/main/CONTRIBUTING.md#check-an-mcp-client">CONTRIBUTING</a> lists the steps to check a client.</p>
 <h2 id="security">Security<a class="headerlink" href="#security" title="Permanent link">¶</a></h2>
-<p>The dashboard is written by a model: it is untrusted code, as in <a href="../../guides/security/">the security model</a>.</p>
-<ul>
-<li><strong>Read-only.</strong> <code>query_data</code>, <code>show_dashboard</code> and <code>run_queries</code> are marked read-only; <code>save_artifact</code> writes, and its description tells the model to call it only when the person asks.</li>
-<li><strong>Size caps.</strong> A result of <code>query_data</code>: 2,000 rows and 100,000 characters. A result of <code>show_dashboard</code>: 120,000 characters. An answer of <code>run_queries</code>: 2,000 rows and 256 KB, 1 MB per call. The HTML of a dashboard or an artifact: 200,000 characters.</li>
-</ul>
-<p><strong>The dashboard never runs in the interface.</strong> The interface can call <code>ui/message</code> (write in the conversation as the user), <code>ui/open-link</code>, <code>ui/update-model-context</code> (tell the model something) and any tool the client lets it call. A script of the dashboard, in the frame of <code>embedDashboard</code>, has none of these: it only has the messages of the frame, every query passes <code>sanitizeSpec</code> in the interface and then the checks of your server. A dashboard written by the author of the server may run without the nested frame; a dashboard written by a model, never.</p>
-<p><strong>The server is the guard.</strong> <code>run_queries</code> and <code>/api/queries</code> are for the artifacts, not the model, but anyone with the developer tools can call them: the server checks every query, and the SQL of a view at each run (<code>ViewRegistry</code>: one <code>SELECT</code>, the allowed tables only, no table function), and applies the rights of the user of the session itself. The example has one profile, which sees every country; a real server takes the rights from the authentication of the session (OAuth, with a client such as Claude).</p>
-<p><strong>Only the server writes the figures of the conversation.</strong> The entries of state are written by <code>show_dashboard</code>, from results it computed; an entry written by the model is removed. A visual of the conversation never queries and calls no tool: its figures are those of the result, kept by the client with the conversation.</p>
-<p><strong>A saved artifact runs its scripts in a sandboxed frame only.</strong> Its page holds no markup of the model, and runs the scripts of the server; the frame of <code>embedDashboard</code> has an opaque origin and its own policy (no network: <code>connect-src 'none'</code>), so a script of the artifact reaches neither the page, nor the cookies of the server, nor <code>/api/queries</code>: its queries go through the Host. The policy of the page is <code>script-src 'self' 'unsafe-inline'</code> and <code>connect-src 'self'</code>, and <code>'unsafe-inline'</code> is for the frame: a frame given inline (<code>srcdoc</code>) inherits the policy of its parent, and the scripts of the dashboard are inline. The page itself has no inline script: the HTML of the artifact is in it as JSON, in a data block.</p>
-<p>A script of the dashboard can still post a message to every window above it, the client included (<code>window.top.postMessage</code>). The specification asks the client to check that a message comes from the frame of the interface; the <a href="#what-was-tested">tests</a> check that a client that does so ignores it.</p>
+<p>The dashboard is written by a model: it is untrusted code. What the interface, the tools, the server and a saved artifact each guard: <a href="../security-controls/#mcp-apps">Security controls: MCP Apps</a>.</p>
 <h2 id="what-was-tested">What was tested<a class="headerlink" href="#what-was-tested" title="Permanent link">¶</a></h2>
 <p>The specification and the clients change often. Read on 8 December 2026:</p>
 <ul>

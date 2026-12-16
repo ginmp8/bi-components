@@ -3101,17 +3101,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#report-a-vulnerability" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Report a vulnerability
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -3307,6 +3296,34 @@
     
   
     Outputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
   
 
     
@@ -3921,6 +3938,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/semantic-layers/" class="md-nav__link">
         
   
@@ -4183,34 +4228,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../reference/install/" class="md-nav__link">
         
   
@@ -4415,7 +4432,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4584,17 +4601,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#report-a-vulnerability" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Report a vulnerability
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -4740,15 +4746,7 @@
 <h2 id="outputs-what-a-delivery-sends">Outputs: what a delivery sends<a class="headerlink" href="#outputs-what-a-delivery-sends" title="Permanent link">¶</a></h2>
 <p>An email, a card or a file shows what its queries returned, to everyone who receives it. Run a delivery with an identity scoped to its recipients (<code>Artifact(html=html).render(engine, rights=...)</code> applies them as for a viewer), keep its secrets (SMTP, the Slack token, the Teams and Google Chat URLs) on your server, and send aggregates: a detail table goes to whoever may read each row. The render escapes every text of the data for its channel, keeps only <code>https</code> links, and writes values, never formulas, in Excel. <a href="../../reference/security-controls/#outputs">Security controls</a> has the detail.</p>
 <h2 id="what-your-application-must-do">What your application must do<a class="headerlink" href="#what-your-application-must-do" title="Permanent link">¶</a></h2>
-<ul>
-<li><strong>Keep what comes from the frame private to the viewer.</strong> Filter values, errors and events can carry the viewer's data.</li>
-<li><strong>Put nothing secret in <code>variables</code>.</strong> The dashboard reads them.</li>
-<li><strong>Check <code>event.source</code> in your other <code>message</code> listeners.</strong> The dashboard can post to any window above it.</li>
-<li><strong>Say who wrote the dashboard</strong>, outside the frame.</li>
-</ul>
-<p>All seven: <a href="../../reference/security-controls/#what-your-application-must-do">What your application must do</a>.</p>
-<h2 id="report-a-vulnerability">Report a vulnerability<a class="headerlink" href="#report-a-vulnerability" title="Permanent link">¶</a></h2>
-<p>Found a way out of the sandbox? Tell us privately: <a href="https://github.com/unytics/bi-components/blob/main/SECURITY.md">SECURITY.md</a>. Every control, message by message: <a href="../../reference/security-controls/">Security controls</a>.</p>
+<p>The frame cannot reach your data, but what it sends your page can still carry the viewer's data, and what it draws is the model's: keep its messages private to the viewer, put nothing secret where it reads, and say who wrote the dashboard, outside the frame. The seven obligations: <a href="../../reference/security-controls/#what-your-application-must-do">What your application must do</a>. Every control, message by message, and how to report a vulnerability privately: <a href="../../reference/security-controls/">Security controls</a>.</p>
 
 
 

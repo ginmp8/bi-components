@@ -3298,6 +3298,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3899,6 +3927,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/semantic-layers/" class="md-nav__link">
         
   
@@ -4161,34 +4217,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../reference/install/" class="md-nav__link">
         
   
@@ -4393,7 +4421,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4633,9 +4661,9 @@
 <div class="highlight"><pre><span></span><code>npx<span class="w"> </span>bi-components<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>evals/public<span class="w"> </span>--command<span class="w"> </span><span class="s2">"./ask-my-model.sh"</span><span class="w"> </span>--model<span class="w"> </span>my-model<span class="w"> </span>--out<span class="w"> </span>results/
 </code></pre></div>
 <p>For each question, the runner gives the model the system prompt of the set, validates its answer, renders it in a sandboxed frame whose queries DuckDB answers, and compares the queries it sends with those a right answer sends. A case is checked on its queries, never on its HTML: two dashboards that ask the engine the same thing are the same answer.</p>
-<p>The table gives, per model: <strong>valid</strong> (the validator found no error), <strong>correctness</strong> (the share of the expected queries sent, from 0 to 1), <strong>rendered with no error</strong>, and the cost in characters and tokens. <code>evals/public</code> holds 56 questions in English and French, on the sample orders.</p>
+<p>The table scores each model on whether its dashboards are valid, how many of the expected queries they send, whether they render with no error, and what they cost: <a href="../../reference/evals/#evaluations">the figures</a>. <code>evals/public</code> holds 60 questions in English and French, on the sample orders.</p>
 <h2 id="2-plug-your-model">2. Plug your model<a class="headerlink" href="#2-plug-your-model" title="Permanent link">¶</a></h2>
-<p>No provider is built in. <code>--command</code> runs a shell command per case, the prompt on its standard input; <code>--hook ask.mjs</code> calls your function <code>({ system, question, model }) =&gt; answer</code>; <code>--answers &lt;dir&gt;</code> scores answers recorded earlier, without the model. <code>--save-answers</code> keeps them, so a change of the grammar or of the validator can be scored again for free. <code>--baseline</code> fails when a case that was valid is not anymore. Every option, and the format of a set: <a href="../../reference/evals/#evaluations">Evaluations</a>.</p>
+<p>No provider is built in, and the library needs no key. The runner calls your model the way your application does: a shell command per case, or a function of yours. It can also score answers recorded earlier, with no model at all: keep the answers of a run, and a change of the prompt or of the validator is scored again for free. In CI, a baseline fails the run when a case that was valid is not anymore. The three ways to plug a model: <a href="../../reference/evals/#plug-your-model">Plug your model</a>; every option: <a href="../../reference/cli/#eval"><code>bi-components eval</code></a>.</p>
 <h2 id="3-log-what-happens">3. Log what happens<a class="headerlink" href="#3-log-what-happens" title="Permanent link">¶</a></h2>
 <p>One callback receives every event: <code>onEvent</code> of <code>embedDashboard</code> and <code>createConversation</code> in JavaScript, <code>on_event</code> in Python. An event describes a question, a query (its names and counts), a refusal, the first figure, a runtime error. <strong>An event never holds data</strong>: no row, no value of a filter.</p>
 <div class="highlight"><pre><span></span><code><span class="nx">embedDashboard</span><span class="p">(</span><span class="nx">element</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">resolveQuery</span><span class="p">,</span><span class="w"> </span><span class="nx">onEvent</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">navigator</span><span class="p">.</span><span class="nx">sendBeacon</span><span class="p">(</span><span class="s1">'/api/events'</span><span class="p">,</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">event</span><span class="p">))</span><span class="w"> </span><span class="p">});</span>
@@ -4657,7 +4685,7 @@
 <td><a href="../../reference/evals/#a-set-of-cases">A set of cases</a></td>
 </tr>
 <tr>
-<td>The 52 public questions</td>
+<td>The 60 public questions</td>
 <td><a href="../../reference/evals/#the-public-set">The public set</a></td>
 </tr>
 <tr>

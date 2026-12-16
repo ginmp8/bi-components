@@ -3389,6 +3389,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3990,6 +4018,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../semantic-layers/" class="md-nav__link">
         
   
@@ -4252,34 +4308,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../install/" class="md-nav__link">
         
   
@@ -4484,7 +4512,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -6115,14 +6143,14 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 </table>
 <p>The text may be indented as the page around it: the indentation of its first line is taken off every line. The component has no attribute. Its blocks are in its shadow root; style them with <code>::part</code>: <code>bi-markdown::part(h2)</code>, <code>::part(p)</code>, <code>::part(ul)</code>, <code>::part(li)</code>, <code>::part(blockquote)</code>, <code>::part(a)</code>, <code>::part(strong)</code>. A link opens in a new tab; in a frame of a Host, it asks the Host to open it. An empty block takes no room. In an <a href="#outputs">output</a>, the text goes into the message with its values formatted.</p>
 <h2 id="layout">Layout<a class="headerlink" href="#layout" title="Permanent link">¶</a></h2>
-<p>A dashboard is its tags in reading order. With <a href="../../guides/customization/#layout">layout.css</a>, the page lays them out: consecutive score cards in one row, each chart and table in a card, and <code>&lt;bi-row&gt;</code> for components side by side. No CSS and no class.</p>
+<p>A dashboard is its tags in reading order. With <a href="../theme/#layout">layout.css</a>, the page lays them out: consecutive score cards in one row, each chart and table in a card, and <code>&lt;bi-row&gt;</code> for components side by side. No CSS and no class.</p>
 <h3 id="side-by-side">Side by side<a class="headerlink" href="#side-by-side" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">bi-row</span><span class="p">&gt;</span>
   <span class="p">&lt;</span><span class="nt">bar-chart</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">by</span><span class="o">=</span><span class="s">"country"</span> <span class="na">title</span><span class="o">=</span><span class="s">"Revenue by country"</span><span class="p">&gt;&lt;/</span><span class="nt">bar-chart</span><span class="p">&gt;</span>
   <span class="p">&lt;</span><span class="nt">line-chart</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">time</span><span class="o">=</span><span class="s">"month"</span> <span class="na">title</span><span class="o">=</span><span class="s">"Revenue by month"</span><span class="p">&gt;&lt;/</span><span class="nt">line-chart</span><span class="p">&gt;</span>
 <span class="p">&lt;/</span><span class="nt">bi-row</span><span class="p">&gt;</span>
 </code></pre></div>
-<p><code>&lt;bi-row&gt;</code> puts its children side by side, in equal columns that end together, and stacks them below 600 px. It has no attribute and no script: <code>layout.css</code> styles it. A row of one element is a column, so the validator warns about a <code>&lt;bi-row&gt;</code> with fewer than two. It replaced <code>&lt;div class="bic-row"&gt;</code> in 1.12.0. In a page of your own, <code>&lt;bi-dashboard&gt;</code> gives its children the layout of a dashboard (a frame gets it on <code>&lt;body&gt;</code>): see <a href="../../guides/customization/#layout">Layout</a>.</p>
+<p><code>&lt;bi-row&gt;</code> puts its children side by side, in equal columns that end together, and stacks them below 600 px. It has no attribute and no script: <code>layout.css</code> styles it. A row of one element is a column, so the validator warns about a <code>&lt;bi-row&gt;</code> with fewer than two. It replaced <code>&lt;div class="bic-row"&gt;</code> in 1.12.0. In a page of your own, <code>&lt;bi-dashboard&gt;</code> gives its children the layout of a dashboard (a frame gets it on <code>&lt;body&gt;</code>): see <a href="../theme/#layout">Layout</a>.</p>
 <h3 id="tabs">Tabs<a class="headerlink" href="#tabs" title="Permanent link">¶</a></h3>
 <p><tab-group>
 <br />
@@ -6272,7 +6300,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 </tr>
 <tr>
 <td><code>measures-file</code></td>
-<td>A <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a> in JSON, for this table. Components without <code>table</code> then ask for its measures and dimensions by name: <code>&lt;bar-chart measure="revenue" by="country"&gt;</code>, as they would a backend. The file needs no <code>table</code>: it is the table of this element. Without <code>time_column</code>, it takes <code>date-column</code>.</td>
+<td>A <a href="../measures-file/">file of measures</a> in JSON, for this table. Components without <code>table</code> then ask for its measures and dimensions by name: <code>&lt;bar-chart measure="revenue" by="country"&gt;</code>, as they would a backend. The file needs no <code>table</code>: it is the table of this element. Without <code>time_column</code>, it takes <code>date-column</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -6566,8 +6594,8 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 <span class="p">&lt;</span><span class="nt">output-slack</span> <span class="na">include</span><span class="o">=</span><span class="s">"#kpis, #countries"</span> <span class="na">text</span><span class="o">=</span><span class="s">"Weekly sales · {period}"</span><span class="p">&gt;&lt;/</span><span class="nt">output-slack</span><span class="p">&gt;</span>
 <span class="p">&lt;</span><span class="nt">output-google-chat</span> <span class="na">include</span><span class="o">=</span><span class="s">"#kpis, #countries"</span><span class="p">&gt;&lt;/</span><span class="nt">output-google-chat</span><span class="p">&gt;</span>
 </code></pre></div>
-<details class="info">
-<summary>Attributes of the output tags</summary>
+<h3 id="output-attributes">Attributes of the output tags<a class="headerlink" href="#output-attributes" title="Permanent link">¶</a></h3>
+<p>One <code>&lt;output-email&gt;</code>, <code>&lt;output-teams&gt;</code>, <code>&lt;output-slack&gt;</code> and <code>&lt;output-google-chat&gt;</code> per page; as many <code>&lt;output-xlsx&gt;</code> and <code>&lt;output-png&gt;</code> as you like, each with its <code>id</code>. An output tag is a direct child of the page (or of <code>&lt;bi-dashboard&gt;</code>), after the content, and has no content.</p>
 <table>
 <thead>
 <tr>
@@ -6580,52 +6608,73 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 <tr>
 <td><code>include</code></td>
 <td>all</td>
-<td>What the output takes: selectors separated by commas (a tag, <code>#id</code>, <code>.class</code>, <code>[attr]</code>, and descendants), in the order of the page. Without it, the whole page.</td>
+<td>What the output takes: selectors separated by commas, in the order of the page. A tag (<code>bar-chart</code>), <code>#id</code>, <code>.class</code>, <code>[attr]</code>, <code>[attr="value"]</code>, compounds (<code>section.kpi</code>), and descendants (<code>#detail bar-chart</code>). No <code>&gt;</code>, <code>+</code>, <code>~</code>, <code>*</code> nor pseudo-classes. Without it, the whole page. A selector that matches nothing is an error.</td>
 </tr>
 <tr>
 <td><code>title</code></td>
 <td>all</td>
-<td>The heading of the card or mail, the name of a file: the first <code>&lt;h1&gt;</code> by default.</td>
+<td>The heading of the card or mail, the name of the file: the first <code>&lt;h1&gt;</code> by default.</td>
 </tr>
 <tr>
 <td><code>link</code></td>
 <td>all</td>
-<td>The https address of "Open the dashboard".</td>
+<td>The https address of "Open the dashboard". No button without it; <code>--link</code> of the render wins over it.</td>
 </tr>
 <tr>
 <td><code>max-rows</code></td>
 <td>all</td>
-<td>Rows of each <code>&lt;data-table&gt;</code>: email 25, Teams 10, Slack 20, Google Chat 10 by default.</td>
+<td>The rows of each <code>&lt;data-table&gt;</code>: email 25, Teams 10, Slack 20, Google Chat 10 by default, at most 500, 50, 100 and 50. The Excel file takes every row.</td>
 </tr>
 <tr>
-<td><code>lang</code>, <code>timezone</code></td>
+<td><code>lang</code></td>
 <td>all</td>
-<td>The language of the texts, and the IANA zone of "today", of the period and of "Data at".</td>
+<td>The language of its texts and formats (<code>en</code>, <code>fr</code>): the <code>lang</code> of the page by default.</td>
 </tr>
 <tr>
-<td><code>subject</code>, <code>preheader</code>, <code>attach</code></td>
+<td><code>timezone</code></td>
+<td>all</td>
+<td>The IANA time zone of today, of the period and of "Data at" (<code>UTC</code> by default).</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>all</td>
+<td>Names the output in <code>attach</code>, <code>for</code> and <code>--output</code>; required when a page has two outputs of one kind.</td>
+</tr>
+<tr>
+<td><code>subject</code></td>
 <td><code>&lt;output-email&gt;</code></td>
-<td>The subject, the text shown after it, and the <code>#id</code>s of <code>&lt;output-xlsx&gt;</code> and <code>&lt;output-png&gt;</code> to attach.</td>
+<td>The subject: the title by default.</td>
+</tr>
+<tr>
+<td><code>preheader</code></td>
+<td><code>&lt;output-email&gt;</code></td>
+<td>The text a mailbox shows after the subject: the selection by default.</td>
+</tr>
+<tr>
+<td><code>attach</code></td>
+<td><code>&lt;output-email&gt;</code></td>
+<td>The <code>#id</code>s of <code>&lt;output-xlsx&gt;</code> and <code>&lt;output-png&gt;</code> to attach: <code>attach="#data, #chart"</code>.</td>
 </tr>
 <tr>
 <td><code>text</code></td>
 <td><code>&lt;output-slack&gt;</code></td>
-<td>The notification text.</td>
+<td>The text of the notification: the title and the first key figure by default.</td>
 </tr>
 <tr>
 <td><code>file-name</code></td>
 <td><code>&lt;output-xlsx&gt;</code>, <code>&lt;output-png&gt;</code></td>
-<td>The name of the file, without extension.</td>
+<td>The name of the file, without extension: the title by default (<code>-2</code>, <code>-3</code> after it for several images).</td>
 </tr>
 <tr>
 <td><code>width</code></td>
 <td><code>&lt;output-png&gt;</code></td>
-<td>The width of each image, 300 to 2000 pixels (1200).</td>
+<td>The width of the images in pixels, 300 to 2000 (1200).</td>
 </tr>
 </tbody>
 </table>
-<p>In <code>subject</code>, <code>title</code>, <code>text</code>, <code>file-name</code> and <code>preheader</code>, <code>{period}</code>, <code>{as_of}</code> and <code>{title}</code> are replaced when the output is rendered. <code>for="xlsx"</code> (or <code>dashboard</code>, <code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code>, <code>png</code>, the <code>#id</code> of an output) on any element keeps it to those outputs. Filters are frozen at their default. Every attribute, the validator's messages and the limits of each channel: <a href="../outputs/">Outputs reference</a>.</p>
-</details>
+<p>In <code>subject</code>, <code>preheader</code>, <code>title</code>, <code>text</code> and <code>file-name</code>, <code>{period}</code> (November 2026), <code>{as_of}</code> (1 December 2026) and <code>{title}</code> are replaced when the output is rendered. Never write a figure there: the validator warns (<code>output-literal-figure</code>), since it would not change with the data. Filters are frozen at their default.</p>
+<p><strong><code>for</code></strong>, on any element, keeps it, and what it holds, to some outputs: the kinds (<code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code>, <code>xlsx</code>, <code>png</code>), <code>dashboard</code> (the live page), or the <code>#id</code> of an output. An element with <code>for</code> and without <code>dashboard</code> is hidden in the dashboard. <code>&lt;label for&gt;</code> and <code>&lt;output for&gt;</code> keep their HTML meaning.</p>
+<p>The files each tag writes, what each channel does with each component, the codes of the validator and the limits of each channel: <a href="../outputs/">Outputs</a>.</p>
 <h2 id="attributes-of-every-component">Attributes of every component<a class="headerlink" href="#attributes-of-every-component" title="Permanent link">¶</a></h2>
 <p>Shared by charts, key figures and tables. An alias gives the displayed name of an expression: <code>measure="sum(revenue) as Revenue"</code>.</p>
 <details class="info">
@@ -6678,7 +6727,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 </tr>
 <tr>
 <td><code>format</code></td>
-<td><code>eur</code>, <code>pct</code>, <code>int</code>, <code>dec</code>, or a currency: <code>usd</code>, <code>gbp</code>, any code of ISO 4217, or <code>currency:USD</code>. See <a href="../../guides/customization/#number-formats">number formats</a>. Charts and tables also take one per measure (<code>format="revenue:usd, margin_rate:pct"</code>). Numbers are written in the language of the page. With named measures, your server can give it.</td>
+<td><code>eur</code>, <code>pct</code>, <code>int</code>, <code>dec</code>, or a currency: <code>usd</code>, <code>gbp</code>, any code of ISO 4217, or <code>currency:USD</code>. See <a href="../theme/#number-formats">number formats</a>. Charts and tables also take one per measure (<code>format="revenue:usd, margin_rate:pct"</code>). Numbers are written in the language of the page. With named measures, your server can give it.</td>
 <td style="text-align: center;">✓</td>
 <td style="text-align: center;">✓</td>
 </tr>
@@ -6842,7 +6891,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 </div>
 </div>
 </div>
-<p>English and French are shipped; an app changes some texts or adds a language with <code>BIComponents.setMessages</code>. See <a href="../../guides/customization/#language">Language</a> and <a href="../../guides/customization/#the-dictionary">the dictionary</a>.</p>
+<p>English and French are shipped; an app changes some texts or adds a language with <code>BIComponents.setMessages</code>. See <a href="../theme/#language">Language</a> and <a href="../theme/#the-dictionary">the dictionary</a>.</p>
 <h2 id="what-every-component-does">What every component does<a class="headerlink" href="#what-every-component-does" title="Permanent link">¶</a></h2>
 <ul>
 <li><strong>It waits.</strong> A grey placeholder is shown until the first answer, and the content is dimmed while a new one loads.</li>
@@ -6852,7 +6901,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 <li><strong>Its legend filters too</strong>, when it lists values of a dimension (a chart with <code>breakdown-by</code>, or a pie): a click on an item adds the value to the selection, a second click removes it. A chart with <code>breakdown-by</code> keeps showing every series, the selected ones in color and the others faded. A legend of measures, or of the comparison period, hides and shows the series.</li>
 <li><strong>Frozen figures do neither.</strong> A component whose <code>table</code> cites a result of <code>query_data</code> (<code>table="q_..."</code>, rows written in the page, see <a href="../mcp-server/#frozen-figures-in-the-conversation">MCP server</a>) is not interactive: a click on a bar, a slice, a legend or a row filters nothing, nothing shows a pointer or a selection, and the filters of the page do not change it. Tooltips, sorting and scrolling stay. A <code>&lt;period-filter&gt;</code>, <code>&lt;value-filter&gt;</code> or <code>&lt;option-filter&gt;</code> in a page with frozen figures is an error of the validator (<code>frozen-filter</code>). To explore, make a live dashboard.</li>
 <li><strong>It follows the theme</strong> of the page: see <a href="../../guides/customization/">Theme, layout, formats, language</a>.</li>
-<li><strong>It is read by screen readers</strong>: a chart is an image whose text says what it shows (its measures, its extremes, its total); the headers of a table are buttons that sort from the keyboard. See <a href="../../guides/customization/#accessibility">Accessibility</a>.</li>
+<li><strong>It is read by screen readers</strong>: a chart is an image whose text says what it shows (its measures, its extremes, its total); the headers of a table are buttons that sort from the keyboard. See <a href="../theme/#accessibility">Accessibility</a>.</li>
 </ul>
 <p>When no component fits, write the chart yourself: <a href="../../guides/custom-charts/">Custom charts and scripts</a>.</p>
 <script type="module" src="../../assets/bi-components/44b61aa35c07/bi-components.js"></script>

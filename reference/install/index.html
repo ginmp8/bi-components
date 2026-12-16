@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://unytics.io/bi-components/reference/install/">
       
       
-        <link rel="prev" href="../platform/">
+        <link rel="prev" href="../security-controls/">
       
       
         <link rel="next" href="../../compare/">
@@ -3196,6 +3196,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3797,6 +3825,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../semantic-layers/" class="md-nav__link">
         
   
@@ -4056,34 +4112,6 @@
                 
   
   
-  
-  
-    <li class="md-nav__item">
-      <a href="../platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
     
   
   
@@ -4173,6 +4201,17 @@
     <span class="md-ellipsis">
       
         Versions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading
       
     </span>
   </a>
@@ -4404,7 +4443,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4541,6 +4580,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#upgrading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-the-browser-downloads" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4627,7 +4677,7 @@
 <tr>
 <td><code>layout.css</code></td>
 <td>Never in a page with a classic <code>&lt;script&gt;</code>: <code>bi-components.js</code> adds it, with Inter, from its folder (<code>data-layout="false"</code> leaves both out). A module or a bundle: <code>&lt;link rel="stylesheet" href="..."&gt;</code>, if you want it. A Host adds it to each frame</td>
-<td>The page around the components: a grid, the score cards in one row, a card for each chart and table. Optional: see <a href="../../guides/customization/#layout">Layout</a>.</td>
+<td>The page around the components: a grid, the score cards in one row, a card for each chart and table. Optional: see <a href="../theme/#layout">Layout</a>.</td>
 </tr>
 <tr>
 <td><code>chat.css</code></td>
@@ -4718,7 +4768,7 @@
 <p><strong>The latest version</strong>, served by this site:</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"https://unytics.io/bi-components/dist/bi-components.js"</span> <span class="na">defer</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
 </code></pre></div>
-<p>The script adds <code>layout.css</code> and the font Inter from its own folder: no <code>&lt;link&gt;</code> to write. <code>data-layout="false"</code> on the <code>&lt;script&gt;</code> leaves them out (<a href="../../guides/customization/#layout">Layout</a>).</p>
+<p>The script adds <code>layout.css</code> and the font Inter from its own folder: no <code>&lt;link&gt;</code> to write. <code>data-layout="false"</code> on the <code>&lt;script&gt;</code> leaves them out (<a href="../theme/#layout">Layout</a>).</p>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">embedDashboard</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'https://unytics.io/bi-components/dist/bi-components-host.js'</span><span class="p">;</span>
 </code></pre></div>
 <p><strong>A fixed version</strong>, from npm through jsDelivr, for a page that must keep working as it is:</p>
@@ -4747,11 +4797,11 @@
 </tr>
 <tr>
 <td><code>bi-components/theme.css</code></td>
-<td>The <a href="../../guides/customization/#the-theme-file">theme file</a>, to copy and change.</td>
+<td>The <a href="../theme/#the-theme-file">theme file</a>, to copy and change.</td>
 </tr>
 <tr>
 <td><code>bi-components/layout.css</code></td>
-<td>The <a href="../../guides/customization/#layout">layout</a> of the page around the components, for a page of your own.</td>
+<td>The <a href="../theme/#layout">layout</a> of the page around the components, for a page of your own.</td>
 </tr>
 <tr>
 <td><code>bi-components/chat.css</code> (<code>bi-components/conversation.css</code>)</td>
@@ -4803,7 +4853,24 @@
 </tbody>
 </table>
 <p><strong>Pin the version in each app</strong>, exactly: <code>--save-exact</code> with npm, or the version in the address of a CDN (<code>https://cdn.jsdelivr.net/npm/bi-components@1.18.0/dist/bi-components.js</code>). An app then changes only when its team decides. An address without a version, such as <code>https://unytics.io/bi-components/dist/bi-components.js</code>, changes with each release, and a browser may keep an old copy for hours: use it to try things out, not in production. The same goes for what a bundled app loads by its address, such as <code>echarts.js</code>: a folder named after the version.</p>
-<p><strong>The engine follows the contract, not the library.</strong> Apps on 1.14.0 and on 1.18.0 talk to the same engine, as long as both use contract <code>"1"</code>. A new contract version is said in the changelog, before any app needs it: upgrade the engine first, then the apps. How a team with many apps upgrades: <a href="../platform/#upgrading">Many apps, one engine</a>.</p>
+<p><strong>The engine follows the contract, not the library.</strong> Apps on 1.14.0 and on 1.18.0 talk to the same engine, as long as both use contract <code>"1"</code>. A new contract version is said in the changelog, before any app needs it: upgrade the engine first, then the apps. How to upgrade: <a href="#upgrading">below</a>; a team with many apps: <a href="../../guides/platform/#versions-and-checks">Many apps, one engine</a>.</p>
+<h2 id="upgrading">Upgrading<a class="headerlink" href="#upgrading" title="Permanent link">¶</a></h2>
+<p>Once per version of BI Components, for the team that runs the engine:</p>
+<ol>
+<li>Read the changelog: its "Breaking" section lists what changes, and how the validator names it.</li>
+<li>
+<p>Run the validator, at the new version, on the dashboards that apps saved (those written by a model, or by users). The removed and renamed attributes are reported with their new form:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>file<span class="w"> </span><span class="k">in</span><span class="w"> </span>saved-dashboards/*.html<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>npx<span class="w"> </span>bi-components@1.18.0<span class="w"> </span>validate<span class="w"> </span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="w"> </span>--setup<span class="w"> </span>sandbox<span class="w"> </span>--capabilities<span class="w"> </span>capabilities.json<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span>
+<span class="k">done</span>
+</code></pre></div>
+</li>
+<li>
+<p>Run the <a href="../query-contract/#test-your-engine">conformance suite</a> against the engine: <code>npx bi-components@1.18.0 test-engine https://measures.example.com/api/queries</code>.</p>
+</li>
+<li>Publish the new version in the README of the engine, with what apps must change.</li>
+</ol>
+<p>For each app, when its team is ready: bump the pinned version, run the validator in CI, look at the pages. Nothing forces two apps to move together.</p>
 <h2 id="what-the-browser-downloads">What the browser downloads<a class="headerlink" href="#what-the-browser-downloads" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -4832,7 +4899,7 @@
 <tr>
 <td><code>layout.css</code>, <code>inter.woff2</code></td>
 <td>The same folder</td>
-<td>In a page of its own that loads <code>bi-components.js</code> with a classic <code>&lt;script&gt;</code> (served, or opened from disk), unless it links a <code>layout.css</code> itself or the script says <code>data-layout="false"</code> (<a href="../../guides/customization/#layout">Layout</a>). A frame of a Host gets <code>layout.css</code> from the Host.</td>
+<td>In a page of its own that loads <code>bi-components.js</code> with a classic <code>&lt;script&gt;</code> (served, or opened from disk), unless it links a <code>layout.css</code> itself or the script says <code>data-layout="false"</code> (<a href="../theme/#layout">Layout</a>). A frame of a Host gets <code>layout.css</code> from the Host.</td>
 </tr>
 <tr>
 <td>DuckDB-WASM</td>

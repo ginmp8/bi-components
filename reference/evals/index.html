@@ -3196,6 +3196,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3797,6 +3825,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../semantic-layers/" class="md-nav__link">
         
   
@@ -4139,34 +4195,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../install/" class="md-nav__link">
         
   
@@ -4371,7 +4399,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4649,11 +4677,11 @@
 <tbody>
 <tr>
 <td><code>prompt</code></td>
-<td>The system prompt. <code>{{reference}}</code> becomes the reference of the components (<a href="../generative-ai/#the-system-prompt"><code>components-reference.txt</code></a>) without what an engine of named measures and a sandboxed frame refuse (<code>table</code>, <code>where</code>, the sources, <code>&lt;url-state&gt;</code>), <code>{{dictionary}}</code> the text of the file of measures (<a href="../../guides/measures-and-sql/#the-text-for-a-model"><code>measuresText</code></a>), <code>{{today}}</code> the day below.</td>
+<td>The system prompt. <code>{{reference}}</code> becomes the reference of the components (<a href="../generative-ai/#the-system-prompt"><code>components-reference.txt</code></a>) without what an engine of named measures and a sandboxed frame refuse (<code>table</code>, <code>where</code>, the sources, <code>&lt;url-state&gt;</code>), <code>{{dictionary}}</code> the text of the file of measures (<a href="../measures-file/#the-text-for-a-model"><code>measuresText</code></a>), <code>{{today}}</code> the day below.</td>
 </tr>
 <tr>
 <td><code>measures</code></td>
-<td>A <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, in JSON: the dictionary given to the model and to the validator, and what DuckDB answers. A case can give its own with <code>"measures": "other.json"</code>.</td>
+<td>A <a href="../measures-file/">file of measures</a>, in JSON: the dictionary given to the model and to the validator, and what DuckDB answers. A case can give its own with <code>"measures": "other.json"</code>.</td>
 </tr>
 <tr>
 <td><code>data</code></td>

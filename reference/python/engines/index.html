@@ -3196,6 +3196,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3934,6 +3962,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../semantic-layers/" class="md-nav__link">
         
   
@@ -4196,34 +4252,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../install/" class="md-nav__link">
         
   
@@ -4428,7 +4456,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4773,7 +4801,7 @@
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">engine</span> <span class="o">=</span> <span class="n">MeasuresEngine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"sales.duckdb"</span><span class="p">))</span>
 </code></pre></div>
-<p>For named measures, <code>MeasuresEngine("measures.yaml", connection)</code> reads a <a href="../../../guides/measures-and-sql/#a-file-of-measures">file of measures</a> (a path, a dict or a <code>Measures</code>) on DuckDB, and is an engine that makes all the <a href="#what-each-function-checks">checks</a> and looks the names up in the file. <code>Measures.load(path_or_dict)</code> reads and checks a file of measures. <code>MeasuresEngine.combine(a, b)</code> of <code>bi_components.measures</code> answers with several files (a <code>CombinedEngine</code>).</p>
+<p>For named measures, <code>MeasuresEngine("measures.yaml", connection)</code> reads a <a href="../../measures-file/">file of measures</a> (a path, a dict or a <code>Measures</code>) on DuckDB, and is an engine that makes all the <a href="#what-each-function-checks">checks</a> and looks the names up in the file. <code>Measures.load(path_or_dict)</code> reads and checks a file of measures. <code>MeasuresEngine.combine(a, b)</code> of <code>bi_components.measures</code> answers with several files (a <code>CombinedEngine</code>).</p>
 <h2 id="semantic-layers">CubeEngine, MetricFlowEngine, DbtSemanticLayerEngine<a class="headerlink" href="#semantic-layers" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components</span>
 <span class="n">CubeEngine</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">api_secret</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">security_context</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CubeEngine</span>
@@ -4801,6 +4829,107 @@
 <span class="k">return</span> <span class="n">LAYER</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">run</span><span class="o">=</span><span class="n">my_api</span><span class="p">)</span>  <span class="c1"># my_api(simple_query) returns its rows</span>
 </code></pre></div>
 <p>For another semantic layer, <a href="../../../guides/write-a-connector/">write a connector</a>: it translates simple queries, and <code>EngineLayer</code> answers the rest.</p>
+<p>In JavaScript, <code>answerQuery(spec, engine, run)</code>, <code>planQueries(spec, engine, { period })</code> and <code>composeAnswer(plan, rows)</code> of <code>bi-components/engine-layer</code> take the same keys, in camelCase, and give the same queries and answers.</p>
+<h3 id="a-simple-query">A simple query<a class="headerlink" href="#a-simple-query" title="Permanent link">¶</a></h3>
+<p>What <code>run</code> gets: a subset of the <a href="../../query-contract/#the-contract">QuerySpec</a>, with the sort written out. No comparison, no bins: those are the layer's.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>role</code></td>
+<td>Why the layer asks it: <code>rows</code> (the period of the page), <code>compared</code> (the period compared with), <code>first_day</code> or <code>last_day</code>.</td>
+</tr>
+<tr>
+<td><code>measures</code></td>
+<td>Measures, by their names. When the layer adds up again, the parts of a ratio (<code>revenue</code>, <code>orders</code> for <code>avg_order_value</code>). Empty for the values of a dimension.</td>
+</tr>
+<tr>
+<td><code>dimensions</code></td>
+<td>Dimensions to group by.</td>
+</tr>
+<tr>
+<td><code>date_granularity</code></td>
+<td><code>null</code>, or one grain: <code>day</code>, <code>week</code>, <code>month</code>, <code>quarter</code>, <code>year</code>.</td>
+</tr>
+<tr>
+<td><code>date_range</code></td>
+<td><code>null</code>, or two days, both included.</td>
+</tr>
+<tr>
+<td><code>filters</code>, <code>params</code></td>
+<td>As your check left them, the rights of the viewer applied.</td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td><code>[[column, "asc" \| "desc"]]</code>, by the names of the components; the time column by its name. <code>[]</code>: any order.</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>A number, or <code>null</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The rows of <code>run</code> are named as the components name them: the time column (the first day of the period, as a date or text that starts with <code>YYYY-MM-DD</code>), the dimensions, the measures. Numbers are numbers.</p>
+<h3 id="the-engine-of-the-layer">The engine of the layer<a class="headerlink" href="#the-engine-of-the-layer" title="Permanent link">¶</a></h3>
+<p>The arguments of <code>EngineLayer</code>, a dict in Python or an object in JavaScript:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>In the messages: <code>My engine cannot answer a histogram (bins) with customers: ...</code>.</td>
+</tr>
+<tr>
+<td><code>time_column</code></td>
+<td>The name of the time column, <code>"date"</code>.</td>
+</tr>
+<tr>
+<td><code>measures</code></td>
+<td><code>{name: {parts, label, format}}</code>. <code>parts</code> says how a measure is added up again from smaller groups: <code>{"add": "sum"}</code> (sums and counts), <code>{"add": "min"}</code>, <code>{"add": "max"}</code>, or <code>{"ratio": [numerator, denominator]}</code>, two measures added up first. <code>null</code> when it cannot be: distinct counts, averages, percentiles, cumulative measures.</td>
+</tr>
+<tr>
+<td><code>dimensions</code></td>
+<td><code>{name: {label}}</code>.</td>
+</tr>
+<tr>
+<td><code>row_limit</code></td>
+<td>The most rows of one query the layer adds up again (<code>null</code>: no limit). A query that reaches it is refused, never cut.</td>
+</tr>
+<tr>
+<td><code>ratio_hint</code></td>
+<td>Text added to the refusal, where your engine says how to declare a ratio: <code>" (meta.ratio)"</code> for Cube, <code>" (parts in measures=)"</code> for the dbt Semantic Layer.</td>
+</tr>
+<tr>
+<td><code>native</code></td>
+<td>What your engine does itself. <code>{"comparisons": ["retail_445"]}</code>: those comparisons are sent in the simple query (<code>period_comparison_method</code>), and its rows give <code>&lt;measure&gt;_prev</code>; the layer adds <code>&lt;measure&gt;_variation</code> when it is missing. <code>{"bins": true}</code>: <code>bins</code> is sent, and the rows hold the start of each bin.</td>
+</tr>
+<tr>
+<td><code>values_measure</code></td>
+<td>For an engine that cannot group without a measure: the measure asked for the values of a dimension, then dropped.</td>
+</tr>
+</tbody>
+</table>
+<p><code>label</code> and <code>format</code> go to <code>meta.labels</code> and <code>meta.formats</code>.</p>
+<h3 id="what-the-layer-does">What the layer does<a class="headerlink" href="#what-the-layer-does" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>A comparison</strong> (<code>compare="year"</code>): a second query on the period compared with, as the <a href="../../query-contract/#comparison-methods">comparison methods</a> define it (<code>yoy</code>, <code>mom</code>, <code>prev_period</code>, <code>yoy_364</code>). Its rows are moved onto the current period and joined on the columns: <code>revenue_prev</code>, <code>revenue_variation</code>.</li>
+<li><strong>A comparison whose periods do not match</strong>: a week a year before does not start on a Monday, a month before a quarter is not a quarter. The period compared with is asked by day, and its days are added up again into the periods of the query, from <code>parts</code>. A measure without <code>parts</code> is refused, before any query.</li>
+<li><strong>Several days compared with one day</strong>: by day, <code>mom</code> moves 30 and 31 March both onto 30 April, and <code>yoy</code> moves 28 and 29 February 2024 both onto 28 February 2025. The rows of those days are added up again from <code>parts</code>, as the measures engine does: their sum, their minimum or maximum, a ratio of their summed parts. A measure without <code>parts</code> (a distinct count) cannot be added up: the layer asks it again for those days together, one more <code>compared</code> query for each such day (no <code>date_granularity</code>, a <code>date_range</code> of two to four days), and gives that value. It is the number the measures engine computes: 4 customers over 30 and 31 March, not 2 + 3 when one customer bought on both days. The value of one of the days, or of the last one, would be a number no engine gives; an empty value would hide a day the engine can answer. Mom by day finds about five such days a year, yoy one each leap year; beyond 31 in one query, the query is refused, before any query: ask for a shorter period.</li>
+<li><strong>A comparison without a period</strong>: the first and last days of the data first (with the filters), then the whole data and the period before it.</li>
+<li><strong>A histogram</strong> (<code>bins</code>): the values of the dimension, cut into bins and added up again.</li>
+<li><strong>The order</strong> of the <a href="../../measures-file/">measures engine</a>: by <code>sort_by</code>, else the time, else the first dimension, then by the other columns, missing values last. Then the limit.</li>
+<li><strong><code>meta</code></strong>: formats, labels, <code>time_col</code>, <code>comparisons</code>, <code>bins</code>.</li>
+</ul>
 <h2 id="views">ViewRegistry, ViewsEngine<a class="headerlink" href="#views" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components.views</span>
 <span class="n">ViewRegistry</span><span class="p">(</span><span class="n">tables</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">secret</span><span class="p">,</span> <span class="n">dialect</span><span class="o">=</span><span class="s2">"duckdb"</span><span class="p">,</span> <span class="n">describe</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">max_views</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">max_sql</span><span class="o">=</span><span class="mi">20000</span><span class="p">)</span>
@@ -4840,7 +4969,7 @@
 </tr>
 <tr>
 <td><code>compile_sql(spec, tables=..., date_columns=..., check="words", dialect="duckdb")</code></td>
-<td>With <code>tables</code>: the table is one of them, and every word of every expression is one of its columns or a safe function. With <code>check="ast"</code> as well: each expression, read as a syntax tree, holds only columns of the table, literals, operators and safe functions, and the whole statement reads that table only (<a href="../../../guides/measures-and-sql/#the-check-on-the-syntax-tree">details</a>). Values are written as escaped literals. <code>bins</code> (a <a href="../../query-contract/#a-histogram">histogram</a>) groups its dimension by <code>floor(x / width) * width</code>. <code>dialect</code> writes the SQL for another database.</td>
+<td>With <code>tables</code>: the table is one of them, and every word of every expression is one of its columns or a safe function. With <code>check="ast"</code> as well: each expression, read as a syntax tree, holds only columns of the table, literals, operators and safe functions, and the whole statement reads that table only (<a href="#the-check-on-the-syntax-tree">details</a>). Values are written as escaped literals. <code>bins</code> (a <a href="../../query-contract/#a-histogram">histogram</a>) groups its dimension by <code>floor(x / width) * width</code>. <code>dialect</code> writes the SQL for another database.</td>
 <td>Running the SQL. Without <code>tables</code> nothing is checked: only for queries your own code wrote.</td>
 </tr>
 <tr>
@@ -4852,8 +4981,52 @@
 </table>
 <p>Other arguments of <code>sanitize_spec</code>: <code>comparisons</code> (the values of <code>compare</code> you know), <code>time_column</code> (the name of the time column of a time series, <code>"date"</code>), <code>values_measure</code> (a measure to add when a filter asks for the values of a dimension), and <code>sanitize_params</code>, a function that gets the <a href="../../query-contract/#your-own-parameters"><code>param-*</code> attributes</a> and returns those to keep. Without it they are dropped.</p>
 <p><code>answer</code> also answers <code>{"mode": "capabilities"}</code> with <code>capabilities()</code>, what your engine accepts, built by <code>bi_components.contract.build_capabilities(modes=[...], comparisons=[...], dictionary=..., tables=..., params=...)</code>, which checks the shape and adds <code>contract</code>, the version of the contract (<code>CONTRACT</code>, <code>"1"</code>): see <a href="../../query-contract/#capabilities">The contract</a>. <code>bi_components.comparisons</code> has the four comparison methods of the library, <code>COMPARISON_METHODS</code> (each with its label), and <code>comparison_range(method, (start, end))</code>, the period a period compares with: see <a href="../../query-contract/#comparison-methods">Comparison methods</a>. The JSON Schemas of the contract are in the package: <code>Engine.schema("query-spec")</code>, <code>Engine.schema("answer")</code> and <code>Engine.schema("answers")</code>.</p>
-<p>The parts of these functions are public in their modules: <code>sanitize_spec</code> and <code>restrict_filters</code> in <code>bi_components.spec</code>; <code>compile_sql</code>, <code>check_table_spec(spec, tables=None)</code> and <code>check_expression(expression, columns=None)</code> in <code>bi_components.sql</code>. Without <code>tables</code> or <code>columns</code>, the two <code>check_*</code> check only the shape of the query or the words of the expression; with them, the names too.</p>
+<p>The parts of these functions are public in their modules: <code>sanitize_spec</code> and <code>restrict_filters</code> in <code>bi_components.spec</code>; <code>compile_sql</code>, <code>check_table_spec(spec, tables=None, *, check="words")</code> and <code>check_expression(expression, columns=None, *, check="words")</code> in <code>bi_components.sql</code>. Without <code>tables</code> or <code>columns</code>, the two <code>check_*</code> check only the shape of the query or the words of the expression; with them, the names too.</p>
 <p><code>check="ast"</code> and <code>dialect</code> need <a href="https://github.com/tobymao/sqlglot">sqlglot</a>: <code>pip install "bi-components[sqlglot]"</code>. Without it the word check works as before, and either option raises an <code>ImportError</code> that says what to install. Use <code>check="ast"</code> whenever your engine runs SQL expressions sent by a page.</p>
+<h3 id="the-check-on-the-syntax-tree">The check on the syntax tree<a class="headerlink" href="#the-check-on-the-syntax-tree" title="Permanent link">¶</a></h3>
+<p>The word check reads an expression as a list of words: each must be a column of the table or a safe word. The check on the syntax tree reads it as the database does, and allows only:</p>
+<ul>
+<li>the columns of the table of the query, with no table before them (<code>revenue</code>, <code>"revenue"</code>; not <code>other.revenue</code>);</li>
+<li>literals and operators: numbers, strings, <code>date '2026-01-01'</code>, <code>interval 1 day</code>, arithmetic, comparisons, <code>and</code>, <code>or</code>, <code>in (...)</code>, <code>between</code>, <code>like</code>, <code>||</code>, <code>case</code>, a cast to a plain type;</li>
+<li>the functions the word check allows: <code>sum</code>, <code>count</code>, <code>round</code>, <code>coalesce</code>, <code>date_trunc</code>, <code>strftime</code>, <code>lower</code>... One list for both checks.</li>
+</ul>
+<p>Anything else is refused, however it is written or nested. Most hostile expressions are already refused by their words (<code>select</code>, <code>read_csv</code>, a comment). The tree also sees what words cannot:</p>
+<table>
+<thead>
+<tr>
+<th>Expression, on a table with the columns <code>revenue</code>, <code>country</code>, <code>getvariable</code></th>
+<th>Refused with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getvariable('key')</code>: a column name, called</td>
+<td><code>Forbidden function "getvariable" in expression: …</code></td>
+</tr>
+<tr>
+<td><code>revenue::int[]</code></td>
+<td><code>Forbidden type "INT[]" in expression: …</code></td>
+</tr>
+<tr>
+<td><code>revenue[1]</code>, <code>[revenue, country]</code></td>
+<td><code>Lists, structs and indexes are not allowed in expression: …</code></td>
+</tr>
+<tr>
+<td><code>revenue -&gt; 'key'</code></td>
+<td><code>JSON operators (-&gt;, -&gt;&gt;) are not allowed in expression: …</code></td>
+</tr>
+<tr>
+<td><code>revenue.country</code></td>
+<td><code>Only the columns of the table are allowed, not "revenue.country", in expression: …</code></td>
+</tr>
+<tr>
+<td><code>revenue country</code></td>
+<td><code>An alias is only allowed at the end, as in "sum(revenue) as total" in expression: …</code></td>
+</tr>
+</tbody>
+</table>
+<p>The messages are written for the author of the dashboard: a model that gets one back corrects its expression.</p>
+<p><code>compile_sql</code> runs the check on the syntax tree after the word check, never instead of it: a query passes both. The two read the text in different ways, so an expression one of them misreads is refused by the other. Then <code>compile_sql</code> reads the whole statement again, and refuses it if it reads another table than the one of the query. <code>check_expression(expression, columns, check="ast")</code> of <code>bi_components.sql</code> checks one expression, on its words and its tree, for an engine that builds its SQL itself.</p>
 <h3 id="another-database-than-duckdb">Another database than DuckDB<a class="headerlink" href="#another-database-than-duckdb" title="Permanent link">¶</a></h3>
 <p><code>compile_sql</code> writes DuckDB SQL. For another database, give its dialect, any dialect of <a href="https://github.com/tobymao/sqlglot">sqlglot</a>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">sql</span> <span class="o">=</span> <span class="n">compile_sql</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">tables</span><span class="o">=</span><span class="n">TABLES</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="s2">"ast"</span><span class="p">,</span> <span class="n">dialect</span><span class="o">=</span><span class="s2">"bigquery"</span><span class="p">)</span>

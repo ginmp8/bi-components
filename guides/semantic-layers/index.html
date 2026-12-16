@@ -3287,6 +3287,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3888,6 +3916,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/semantic-layers/" class="md-nav__link">
         
   
@@ -4150,34 +4206,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../reference/install/" class="md-nav__link">
         
   
@@ -4382,7 +4410,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4648,6 +4676,13 @@
 </tbody>
 </table>
 <p>The engines answer the same queries as a file of measures and refuse the same ones: a dashboard does not change when you switch.</p>
+<ul>
+<li><strong>MetricFlow</strong>, in your server: no dependency on a hosted service, and it runs on DuckDB too. The cost is your warehouse's.</li>
+<li><strong>The dbt Semantic Layer</strong>: your project already runs in dbt Cloud, with its credentials and caching. dbt bills each metric queried.</li>
+<li><strong>Cube</strong>: your measures are already in Cube, or you want its caching, pre-aggregations and access policies.</li>
+<li><strong>Supabase</strong>: the rights are already in Postgres, and each measure is one aggregate, or a ratio of two.</li>
+</ul>
+<p>What each one needs and accepts: <a href="../../reference/semantic-layers/#which-one">The three engines</a>, <a href="../../reference/supabase/">Supabase</a>.</p>
 <h2 id="metricflow-and-the-dbt-semantic-layer">MetricFlow and the dbt Semantic Layer<a class="headerlink" href="#metricflow-and-the-dbt-semantic-layer" title="Permanent link">¶</a></h2>
 <p>Your server answers with the Python package. MetricFlow writes the SQL and your connection runs it; the dbt Semantic Layer runs it in dbt's servers, on your warehouse. The rights are yours to add, on every query:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricFlowEngine</span>   <span class="c1"># or DbtSemanticLayerEngine, CubeEngine</span>
@@ -4678,7 +4713,7 @@
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">source-supabase</span> <span class="na">url</span><span class="o">=</span><span class="s">"https://abcdefgh.supabase.co"</span> <span class="na">anon-key</span><span class="o">=</span><span class="s">"sb_publishable_..."</span><span class="p">&gt;&lt;/</span><span class="nt">source-supabase</span><span class="p">&gt;</span>
 <span class="p">&lt;</span><span class="nt">score-card</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">compare</span><span class="o">=</span><span class="s">"year"</span><span class="p">&gt;&lt;/</span><span class="nt">score-card</span><span class="p">&gt;</span>
 </code></pre></div>
-<p>Use it when the rights are already in Postgres and each measure is one aggregate, or a ratio of two. Install in five steps, the keys, the audit and the limits: <a href="../../reference/supabase/">Supabase</a>.</p>
+<p>Install in five steps, the keys, the audit and the limits: <a href="../../reference/supabase/">Supabase</a>.</p>
 <div class="ex-card">
 <p><a href="https://unytics.io/bi-components/examples/supabase/"><img alt="Supabase" loading="lazy" src="../../assets/examples/supabase.jpg#only-light" /><img alt="Supabase" loading="lazy" src="../../assets/examples/supabase-dark.jpg#only-dark" /></a></p>
 <div class="ex-card__body">

@@ -16,7 +16,7 @@
         <link rel="prev" href="../components/">
       
       
-        <link rel="next" href="../window-dashboard/">
+        <link rel="next" href="../theme/">
       
       
         
@@ -3355,6 +3355,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3956,6 +3984,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../semantic-layers/" class="md-nav__link">
         
   
@@ -4218,34 +4274,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../install/" class="md-nav__link">
         
   
@@ -4450,7 +4478,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4684,9 +4712,9 @@
 
 
 <h1 id="outputs">Outputs<a class="headerlink" href="#outputs" title="Permanent link">¶</a></h1>
-<p>The guide: <a href="../../guides/outputs/">One dashboard, every output</a>. This page holds the detail: every attribute, what each channel does with each component, the codes of the validator, the limits, the command line, the module and the Python API, the answers file, and how each channel escapes the data.</p>
+<p>The guide: <a href="../../guides/outputs/">One dashboard, every output</a>. This page holds the detail: the files of each tag, what each channel does with each component, the codes of the validator, the limits, the command line, the module and the Python API, the answers file, and how each channel escapes the data.</p>
 <h2 id="the-tags">The tags<a class="headerlink" href="#the-tags" title="Permanent link">¶</a></h2>
-<p>An output tag is a direct child of the page (or of <code>&lt;bi-dashboard&gt;</code>), after the content. It draws nothing in the dashboard and has no content. One <code>&lt;output-email&gt;</code>, <code>&lt;output-teams&gt;</code>, <code>&lt;output-slack&gt;</code> and <code>&lt;output-google-chat&gt;</code> per page; as many <code>&lt;output-xlsx&gt;</code> and <code>&lt;output-png&gt;</code> as you like, each with its <code>id</code>.</p>
+<p>An output tag draws nothing in the dashboard. Each gives one output, written by a render in these files:</p>
 <table>
 <thead>
 <tr>
@@ -4728,90 +4756,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="attributes-of-every-output-tag">Attributes of every output tag<a class="headerlink" href="#attributes-of-every-output-tag" title="Permanent link">¶</a></h3>
-<table>
-<thead>
-<tr>
-<th>Attribute</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>include</code></td>
-<td>What the output takes: selectors separated by commas, in the order of the page. A tag (<code>bar-chart</code>), <code>#id</code>, <code>.class</code>, <code>[attr]</code>, <code>[attr="value"]</code>, compounds (<code>section.kpi</code>), and descendants (<code>#detail bar-chart</code>). No <code>&gt;</code>, <code>+</code>, <code>~</code>, <code>*</code> nor pseudo-classes. Without it, the whole page. A selector that matches nothing is an error.</td>
-</tr>
-<tr>
-<td><code>title</code></td>
-<td>The heading of the card or mail, the name of the file: the first <code>&lt;h1&gt;</code> by default.</td>
-</tr>
-<tr>
-<td><code>link</code></td>
-<td>The https address of "Open the dashboard". No button without it; <code>--link</code> of the render wins over it.</td>
-</tr>
-<tr>
-<td><code>max-rows</code></td>
-<td>The rows of each <code>&lt;data-table&gt;</code>: email 25, Teams 10, Slack 20, Google Chat 10 by default, at most 500, 50, 100 and 50. The Excel file takes every row.</td>
-</tr>
-<tr>
-<td><code>lang</code></td>
-<td>The language of its texts and formats (<code>en</code>, <code>fr</code>): the <code>lang</code> of the page by default.</td>
-</tr>
-<tr>
-<td><code>timezone</code></td>
-<td>The IANA time zone of today, of the period and of "Data at" (<code>UTC</code> by default).</td>
-</tr>
-<tr>
-<td><code>id</code></td>
-<td>Names the output in <code>attach</code>, <code>for</code> and <code>--output</code>; required when a page has two outputs of one kind.</td>
-</tr>
-</tbody>
-</table>
-<h3 id="attributes-of-one-tag">Attributes of one tag<a class="headerlink" href="#attributes-of-one-tag" title="Permanent link">¶</a></h3>
-<table>
-<thead>
-<tr>
-<th>Tag</th>
-<th>Attribute</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>&lt;output-email&gt;</code></td>
-<td><code>subject</code></td>
-<td>The subject: the title by default.</td>
-</tr>
-<tr>
-<td></td>
-<td><code>preheader</code></td>
-<td>The text a mailbox shows after the subject: the selection by default.</td>
-</tr>
-<tr>
-<td></td>
-<td><code>attach</code></td>
-<td>The <code>#id</code>s of <code>&lt;output-xlsx&gt;</code> and <code>&lt;output-png&gt;</code> to attach: <code>attach="#data, #chart"</code>.</td>
-</tr>
-<tr>
-<td><code>&lt;output-slack&gt;</code></td>
-<td><code>text</code></td>
-<td>The text of the notification: the title and the first key figure by default.</td>
-</tr>
-<tr>
-<td><code>&lt;output-xlsx&gt;</code>, <code>&lt;output-png&gt;</code></td>
-<td><code>file-name</code></td>
-<td>The name of the file, without extension: the title by default (<code>-2</code>, <code>-3</code> after it for several images).</td>
-</tr>
-<tr>
-<td><code>&lt;output-png&gt;</code></td>
-<td><code>width</code></td>
-<td>The width of the images in pixels, 300 to 2000 (1200).</td>
-</tr>
-</tbody>
-</table>
-<p>In <code>subject</code>, <code>preheader</code>, <code>title</code>, <code>text</code> and <code>file-name</code>, <code>{period}</code> (November 2026), <code>{as_of}</code> (1 December 2026) and <code>{title}</code> are replaced. Never write a figure there: the validator warns (<code>output-literal-figure</code>), since it would not change with the data.</p>
-<h3 id="for"><code>for</code><a class="headerlink" href="#for" title="Permanent link">¶</a></h3>
-<p><code>for="xlsx"</code> on any element keeps it, and what it holds, to those outputs: the kinds (<code>email</code>, <code>teams</code>, <code>slack</code>, <code>google_chat</code>, <code>xlsx</code>, <code>png</code>), <code>dashboard</code> (the live page), or the <code>#id</code> of an output. An element with <code>for</code> and without <code>dashboard</code> is hidden in the dashboard. <code>&lt;label for&gt;</code> and <code>&lt;output for&gt;</code> keep their HTML meaning.</p>
+<p>Their attributes, <code>for</code> included: <a href="../components/#output-attributes">Attributes of the output tags</a>. Former addresses: <a class="moved" href="../components/#output-attributes" id="attributes-of-every-output-tag">Attributes of every output tag</a>, <a class="moved" href="../components/#output-attributes" id="attributes-of-one-tag">Attributes of one tag</a>, <a class="moved" href="../components/#output-attributes" id="for"><code>for</code></a>.</p>
 <h2 id="what-each-channel-does-with-each-component">What each channel does with each component<a class="headerlink" href="#what-each-channel-does-with-each-component" title="Permanent link">¶</a></h2>
 <p><code>yes</code>: drawn as in the dashboard. <code>simplified</code>: drawn another way, with a warning that says how. <code>no</code>: refused, an error: take it out of <code>include</code>.</p>
 <table>
@@ -5288,7 +5233,7 @@ bi-components<span class="w"> </span>render<span class="w"> </span>page.html<spa
 <li><strong>Google Chat</strong>: <code>&lt;</code>, <code>&gt;</code> and <code>&amp;</code> escaped (its format is a few HTML tags); no <code>&lt;users/...&gt;</code> mention can be formed.</li>
 <li><strong>Links</strong>: <code>link</code> and <code>--link</code> must be https; <code>--link-host</code> limits them to your hosts.</li>
 </ul>
-<p>Rendering never touches the network; <code>bi_components.channels</code> is an optional sending brick, stateless, with no scheduling. The host delivers, with its own credentials (SMTP or Microsoft Graph, a Slack bot token, a Teams workflow, a Google Chat webhook). The queries of a render are those of the dashboard with its default filters, asked once, by the host, with the rights of whoever the output is for (<code>rights</code> in Python, <code>restrictFilters</code> in JavaScript).</p>
+<p>Rendering never touches the network; <code>bi_components.channels</code> is an optional sending brick, stateless, with no scheduling. The host delivers, with its own credentials (SMTP or Microsoft Graph, a Slack bot token, a Teams workflow, a Google Chat webhook). The queries of a render are those of the dashboard with its default filters, asked once, by the host, with the rights of whoever the output is for (<code>rights</code> in Python, <code>restrictFilters</code> in JavaScript).</p><script>(function(){var a=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(a&&a.tagName==="A"&&a.classList.contains("moved"))location.replace(a.href)})()</script>
 
 
 

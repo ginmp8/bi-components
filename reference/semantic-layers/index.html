@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://unytics.io/bi-components/reference/semantic-layers/">
       
       
-        <link rel="prev" href="../query-contract/">
+        <link rel="prev" href="../measures-file/">
       
       
         <link rel="next" href="../supabase/">
@@ -3196,6 +3196,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3796,6 +3824,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -3862,7 +3918,7 @@
   <a href="#which-one" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Which one
+        The three engines
       
     </span>
   </a>
@@ -4207,34 +4263,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../install/" class="md-nav__link">
         
   
@@ -4439,7 +4467,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4546,7 +4574,7 @@
   <a href="#which-one" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Which one
+        The three engines
       
     </span>
   </a>
@@ -4662,21 +4690,10 @@
 
 
 <h1 id="cube-metricflow-dbt-semantic-layer">Cube, MetricFlow, dbt Semantic Layer<a class="headerlink" href="#cube-metricflow-dbt-semantic-layer" title="Permanent link">¶</a></h1>
-<p>The guide: <a href="../../guides/semantic-layers/">Semantic layers and hosted engines</a>. This page holds the detail of each engine.</p>
-<p>Your measures are defined in a semantic layer. The components ask for them by name, and the Python package answers from it, on your server:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricFlowEngine</span>     <span class="c1"># or one of the two others: DbtSemanticLayerEngine, CubeEngine</span>
-
-<span class="n">engine</span> <span class="o">=</span> <span class="n">MetricFlowEngine</span><span class="p">(</span><span class="s2">"my_dbt_project"</span><span class="p">,</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"warehouse.duckdb"</span><span class="p">))</span>
-
-<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/api/queries"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">queries</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="n">Depends</span><span class="p">(</span><span class="n">current_user</span><span class="p">)):</span>   <span class="c1"># current_user: your sign-in</span>
-    <span class="k">return</span> <span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">countries</span><span class="p">})</span>
-</code></pre></div>
-<p>A page then writes <code>&lt;score-card measure="revenue" compare="year"&gt;</code> or <code>&lt;bar-chart measure="avg_order_value" by="country"&gt;</code>, and the semantic layer computes <code>revenue</code> and <code>avg_order_value</code> as it defines them. The definitions stay where they are: no second copy to keep in sync.</p>
-<p>The three engines have the same arguments and the same answers as the engine of a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a> (<code>MeasuresEngine(...)</code>). An application switches from one to another without changing a dashboard: the <a href="https://unytics.io/bi-components/examples/playground/">playground</a> does it from <strong>Metrics engine</strong> in its account menu.</p>
+<p>The three engines of the Python package that answer from a semantic layer, on your server: their install, their arguments, the names they take, what they answer and refuse. Which one to choose, and how a page reaches each: the guide <a href="../../guides/semantic-layers/">Semantic layers and hosted engines</a>.</p>
+<p>The three have the same arguments and the same answers as the engine of a <a href="../measures-file/">file of measures</a> (<code>MeasuresEngine(...)</code>). An application switches from one to another without changing a dashboard: the <a href="https://unytics.io/bi-components/examples/playground/">playground</a> does it from <strong>Measures engine</strong> in its account menu.</p>
 <p>All three are an <code>Engine</code>: <code>engine.answer(body, rights=...)</code> answers a request of <code>&lt;source-api&gt;</code>, and <code>engine.query(spec, *, rights, options=None)</code> one query, <code>{"rows", "meta"}</code>; <code>rights</code>, required, is the rights of the viewer, <code>{dimension: [allowed values]}</code> (<code>None</code> or <code>{}</code>: every row; a name that is no dimension of the engine is refused, "Access denied"). <code>engine.capabilities()</code> is the answer to <code>{"mode": "capabilities"}</code> (see <a href="../query-contract/#capabilities">Capabilities</a>), <code>engine.dictionary</code> is what the validator of dashboards takes, and <code>engine.prompt_text()</code> is the text a model reads, written as for a file of measures.</p>
-<h2 id="which-one">Which one<a class="headerlink" href="#which-one" title="Permanent link">¶</a></h2>
+<h2 id="which-one">The three engines<a class="headerlink" href="#which-one" title="Permanent link">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -4688,13 +4705,7 @@
 </thead>
 <tbody>
 <tr>
-<td>Where the measures are defined</td>
-<td>Your dbt project</td>
-<td>Your dbt project</td>
-<td>Cube's data model</td>
-</tr>
-<tr>
-<td>Who computes them</td>
+<td>Who computes the measures</td>
 <td>Your server: MetricFlow writes the SQL, your connection runs it</td>
 <td>dbt's servers, on your warehouse</td>
 <td>Your Cube server</td>
@@ -4712,12 +4723,6 @@
 <td>Nothing: the standard library</td>
 </tr>
 <tr>
-<td>Cost</td>
-<td>Your warehouse</td>
-<td>Each metric queried is billed by dbt</td>
-<td>Your warehouse, and Cube Cloud if you use it</td>
-</tr>
-<tr>
 <td>Rights per viewer</td>
 <td>Your server</td>
 <td>None in dbt: your server adds them</td>
@@ -4728,12 +4733,6 @@
 <td>No</td>
 <td>No: <a href="#why-there-is-no-connector-for-the-browser">why</a></td>
 <td>Yes: <a href="#from-the-browser"><code>&lt;source-cube&gt;</code></a>, or the Host of a sandbox</td>
-</tr>
-<tr>
-<td>Choose it when</td>
-<td>You want no dependency on a hosted service, or DuckDB</td>
-<td>Your project already runs in dbt Cloud, with its credentials and caching</td>
-<td>Your measures are already in Cube, or you want its caching, pre-aggregations and access policies</td>
 </tr>
 </tbody>
 </table>

@@ -300,11 +300,11 @@
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
-         <loc>https://unytics.io/bi-components/reference/outputs/</loc>
+         <loc>https://unytics.io/bi-components/reference/measures-file/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
-         <loc>https://unytics.io/bi-components/reference/platform/</loc>
+         <loc>https://unytics.io/bi-components/reference/outputs/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
@@ -321,6 +321,10 @@
     </url>
     <url>
          <loc>https://unytics.io/bi-components/reference/supabase/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://unytics.io/bi-components/reference/theme/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>

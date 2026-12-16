@@ -16,7 +16,7 @@
         <link rel="prev" href="../cli/">
       
       
-        <link rel="next" href="../platform/">
+        <link rel="next" href="../install/">
       
       
         
@@ -3196,6 +3196,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3797,6 +3825,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../semantic-layers/" class="md-nav__link">
         
   
@@ -4282,34 +4338,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../install/" class="md-nav__link">
         
   
@@ -4514,7 +4542,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4930,7 +4958,7 @@
 <p>Your engine is the security boundary. The Host and the frame run in the viewer's browser: their checks stop a dashboard, not a viewer who opens the developer tools and calls your API directly. So your engine, as any API:</p>
 <ul>
 <li>rebuilds each query from the names it knows, and refuses the others;</li>
-<li>refuses SQL expressions, or checks each one on the server: its table, its columns, its functions. In Python, check them on their syntax tree: <code>compile_sql(spec, tables=..., check="ast")</code> (<code>pip install "bi-components[sqlglot]"</code>). It allows only the columns of the table, literals, operators and a list of functions, however an expression is written; see <a href="../../guides/measures-and-sql/#the-check-on-the-syntax-tree">The check on the syntax tree</a>;</li>
+<li>refuses SQL expressions, or checks each one on the server: its table, its columns, its functions. In Python, check them on their syntax tree: <code>compile_sql(spec, tables=..., check="ast")</code> (<code>pip install "bi-components[sqlglot]"</code>). It allows only the columns of the table, literals, operators and a list of functions, however an expression is written; see <a href="../python/engines/#the-check-on-the-syntax-tree">The check on the syntax tree</a>;</li>
 <li>applies the rights of the session to every query, failing closed;</li>
 <li>bounds rows, names and values.</li>
 </ul>
@@ -5107,11 +5135,20 @@
 </ul>
 <p>A dashboard can still change its height as often as it likes, within the bound. Keep what matters on your page above the frame, or give a bound.</p>
 <h2 id="mcp-apps">MCP Apps<a class="headerlink" href="#mcp-apps" title="Permanent link">¶</a></h2>
-<p>In an <a href="../../guides/claude-chatgpt/">MCP App</a> the Host is the interface the client shows, <code>showMcpDashboard</code>. It can call <code>ui/message</code> (write in the conversation as the user), <code>ui/open-link</code>, <code>ui/update-model-context</code> and the tools the client lets it call. So the dashboard, written by a model, never runs in it: it runs one level below, in the frame of <code>embedDashboard</code>, with the guarantees of this page. Two more points:</p>
+<p>In an <a href="../../guides/claude-chatgpt/">MCP App</a> the Host is the interface the client shows, <code>showMcpDashboard</code>. It can call <code>ui/message</code> (write in the conversation as the user), <code>ui/open-link</code>, <code>ui/update-model-context</code> (tell the model something) and the tools the client lets it call. So the dashboard, written by a model, never runs in it: it runs one level below, in the frame of <code>embedDashboard</code>, with the guarantees of this page. Its scripts have none of the calls of the interface, only the messages of the frame, and every query passes <code>sanitizeSpec</code> in the interface, then the checks of your server. A dashboard written by the author of the server may run without the nested frame; a dashboard written by a model, never.</p>
 <ul>
 <li><strong>What the model is told after a click.</strong> The interface tells the model what is on screen with <code>ui/update-model-context</code>. The text is written by <a href="../embed-dashboard/#describeview"><code>describeView</code></a> from the state the interface holds and the answers it received, never from text the frame sends: a script of the dashboard cannot write in the context of the model. The values come from your database, so text stored in your data reaches the model, as in any tool result.</li>
-<li><strong>The client must check the sender.</strong> A script of the dashboard can post a message to every window above it, the client included. The specification of MCP Apps asks the client to accept messages from the frame of the interface only; the browser tests check that a client that does so ignores them. The tool that answers the queries (<code>run_queries</code>) is meant for the dashboards, not the model, and anyone who sees the page can call it: your server checks every query and applies the rights of the user of the session.</li>
+<li><strong>The client must check the sender.</strong> A script of the dashboard can post a message to every window above it, the client included (<code>window.top.postMessage</code>). The specification of MCP Apps asks the client to accept messages from the frame of the interface only; the browser tests check that a client that does so ignores them (<a href="../mcp-server/#what-was-tested">What was tested</a>).</li>
 </ul>
+<h3 id="the-tools-of-the-server">The tools of the server<a class="headerlink" href="#the-tools-of-the-server" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>Read-only.</strong> <code>query_data</code>, <code>show_dashboard</code> and <code>run_queries</code> are marked read-only; <code>save_artifact</code> writes, and its description tells the model to call it only when the person asks.</li>
+<li><strong>Size caps.</strong> A result of <code>query_data</code>: 2,000 rows and 100,000 characters. A result of <code>show_dashboard</code>: 120,000 characters. An answer of <code>run_queries</code>: 2,000 rows and 256 KB, 1 MB per call. The HTML of a dashboard or an artifact: 200,000 characters.</li>
+<li><strong>The server is the guard.</strong> <code>run_queries</code> and <code>/api/queries</code> are for the artifacts, not the model, but anyone with the developer tools can call them: the server checks every query, and the SQL of a view at each run (<code>ViewRegistry</code>: one <code>SELECT</code>, the allowed tables only, no table function), and applies the rights of the user of the session itself. The example has one profile, which sees every country; a real server takes the rights from the authentication of the session (OAuth, with a client such as Claude).</li>
+<li><strong>Only the server writes the figures of the conversation.</strong> The entries of state are written by <code>show_dashboard</code>, from results it computed; an entry written by the model is removed. A visual of the conversation never queries and calls no tool: its figures are those of the result, kept by the client with the conversation.</li>
+</ul>
+<h3 id="a-saved-artifact">A saved artifact<a class="headerlink" href="#a-saved-artifact" title="Permanent link">¶</a></h3>
+<p>A saved artifact runs its scripts in a sandboxed frame only. Its page holds no markup of the model, and runs the scripts of the server; the frame of <code>embedDashboard</code> has an opaque origin and its own policy (no network: <code>connect-src 'none'</code>), so a script of the artifact reaches neither the page, nor the cookies of the server, nor <code>/api/queries</code>: its queries go through the Host. The policy of the page is <code>script-src 'self' 'unsafe-inline'</code> and <code>connect-src 'self'</code>, and <code>'unsafe-inline'</code> is for the frame: a frame given inline (<code>srcdoc</code>) inherits the policy of its parent, and the scripts of the dashboard are inline. The page itself has no inline script: the HTML of the artifact is in it as JSON, in a data block.</p>
 <h2 id="how-the-frame-is-written">How the frame is written<a class="headerlink" href="#how-the-frame-is-written" title="Permanent link">¶</a></h2>
 <p><code>embedDashboard</code> writes two documents in the iframe it creates, one inside the other. The outer one only holds a second sandboxed frame and forwards the messages; it is what stops a dashboard from navigating away with data. The inner one is the dashboard:</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">meta</span> <span class="na">http-equiv</span><span class="o">=</span><span class="s">"Content-Security-Policy"</span> <span class="na">content</span><span class="o">=</span><span class="s">"default-src 'none'; script-src 'unsafe-inline' https://.../bi-components.js https://.../echarts.js https://.../ssf.js ..."</span><span class="p">&gt;</span>
@@ -5133,7 +5170,7 @@
 <p>The frame gets the components of a dashboard: charts, score cards, tables, filters. It does not get <code>&lt;source-table&gt;</code>, <code>&lt;source-api&gt;</code> nor DuckDB: in a frame the data stays with the Host.</p>
 <h2 id="what-the-frame-can-reach">What the frame can reach<a class="headerlink" href="#what-the-frame-can-reach" title="Permanent link">¶</a></h2>
 <p>A dashboard can already run any script of its own, so giving it a library gives it no new power. What matters is the network: which requests the frame can make, and who receives them.</p>
-<p>The frame can request <code>bi-components.js</code>, <code>echarts.js</code> and <code>ssf.js</code> from the folder of <code>bi-components.js</code>, and the files of <a href="../../guides/customization/#in-a-sandboxed-frame"><code>resources</code></a>, nothing else. Two things remain:</p>
+<p>The frame can request <code>bi-components.js</code>, <code>echarts.js</code> and <code>ssf.js</code> from the folder of <code>bi-components.js</code>, and the files of <a href="../theme/#in-a-sandboxed-frame"><code>resources</code></a>, nothing else. Two things remain:</p>
 <ul>
 <li><strong>The servers of these files see the viewer's address</strong>, as for any page that uses a CDN. <code>bi-components.js</code> and its libraries are usually answered by the browser cache.</li>
 <li><strong>A dashboard can add a query string to an allowed address</strong> (<code>.../bi-components.js?anything</code>): a policy does not compare query strings. Those bytes reach the logs of that server, which the author of the dashboard cannot read.</li>

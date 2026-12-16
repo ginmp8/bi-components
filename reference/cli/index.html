@@ -3196,6 +3196,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3797,6 +3825,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../semantic-layers/" class="md-nav__link">
         
   
@@ -4194,34 +4250,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../install/" class="md-nav__link">
         
   
@@ -4426,7 +4454,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4704,7 +4732,7 @@
 </tr>
 <tr>
 <td><code>--measures file.json</code></td>
-<td>A <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a> in JSON, whose names and synonyms are the dictionary, instead of <code>--dictionary</code>. For a YAML file, write its JSON with <a href="#python-measures"><code>python -m bi_components measures</code></a>.</td>
+<td>A <a href="../measures-file/">file of measures</a> in JSON, whose names and synonyms are the dictionary, instead of <code>--dictionary</code>. For a YAML file, write its JSON with <a href="#python-measures"><code>python -m bi_components measures</code></a>.</td>
 </tr>
 <tr>
 <td><code>--tables file.json</code></td>
@@ -4949,7 +4977,7 @@ npx<span class="w"> </span>bi-components<span class="w"> </span>render<span clas
 <h2 id="python-measures"><code>python -m bi_components measures</code><a class="headerlink" href="#python-measures" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code>python -m bi_components measures &lt;file.yaml | file.json&gt; [--json]
 </code></pre></div>
-<p>Checks a <a href="../../guides/measures-and-sql/#a-file-of-measures">file of measures</a>, and prints the <a href="../../guides/measures-and-sql/#the-text-for-a-model">text a model reads</a>, or with <code>--json</code> the file as JSON: what <code>bi-components validate --measures</code> and <code>src/measures.js</code> read, since JavaScript reads no YAML. A YAML file needs <code>pip install "bi-components[yaml]"</code>.</p>
+<p>Checks a <a href="../measures-file/">file of measures</a>, and prints the <a href="../measures-file/#the-text-for-a-model">text a model reads</a>, or with <code>--json</code> the file as JSON: what <code>bi-components validate --measures</code> and <code>src/measures.js</code> read, since JavaScript reads no YAML. A YAML file needs <code>pip install "bi-components[yaml]"</code>.</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>bi_components<span class="w"> </span>measures<span class="w"> </span>measures.yaml
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>Measures:

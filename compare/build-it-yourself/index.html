@@ -3189,6 +3189,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3790,6 +3818,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/semantic-layers/" class="md-nav__link">
         
   
@@ -4032,34 +4088,6 @@
     
   
     Security controls
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
   
 
     
@@ -4369,7 +4397,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4659,6 +4687,13 @@
 <li><strong>Replay or refresh.</strong> The spec holds the numbers of the day, for the person who asked. Opened next month, it shows last month; sent to a colleague, it shows what the author could see. A BI Components dashboard is a text with no data: it asks again at each display, as the viewer.</li>
 </ul>
 <p>With BI Components the model writes names of measures, and SQL expressions only where your server allows them (<a href="../../guides/measures-and-sql/">Measures and SQL</a>). It never sees the rows unless your agent gives them, and never writes the query.</p>
+<h3 id="why-tags-suit-a-model">Why tags suit a model<a class="headerlink" href="#why-tags-suit-a-model" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>What it writes is contained.</strong> The HTML and its scripts run in a frame that can reach no server and cannot read your page; your engine answers with the rights of the viewer. See the <a href="../../guides/security/">security model</a>.</li>
+<li><strong>Small and declarative.</strong> <code>&lt;bar-chart measure="revenue" by="country"&gt;</code> is the whole chart. There is no code to get wrong, no library version, no build. When no tag fits, the model can write a script with <a href="https://echarts.apache.org/">ECharts</a> and the same data access, in the same sandbox.</li>
+<li><strong>Mistakes are visible, not dangerous.</strong> The validator and a refused query say what is wrong, in words the model reads: it corrects the page in one turn.</li>
+<li><strong>Iteration is cheap.</strong> "Compare with last year" changes one attribute. The whole page is small enough to be rewritten at each turn.</li>
+</ul>
 <h3 id="both">Both<a class="headerlink" href="#both" title="Permanent link">¶</a></h3>
 <ul>
 <li><strong>Give the model the figures too</strong>, when it should comment on them: your agent runs a query for the sentence, and still answers with tags. The text is about the data; the dashboard stays live.</li>

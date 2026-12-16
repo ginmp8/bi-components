@@ -3320,6 +3320,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme, layout and language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3921,6 +3949,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/measures-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File of measures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/semantic-layers/" class="md-nav__link">
         
   
@@ -4183,34 +4239,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/platform/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Many apps, one engine (detail)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../reference/install/" class="md-nav__link">
         
   
@@ -4415,7 +4443,7 @@
   <span class="md-ellipsis">
     
   
-    BI tools
+    BI tools, and Streamlit
   
 
     
@@ -4702,7 +4730,7 @@
 <h2 id="in-a-sandboxed-frame">In a sandboxed frame<a class="headerlink" href="#in-a-sandboxed-frame" title="Permanent link">¶</a></h2>
 <p>The same script, with two differences:</p>
 <ul>
-<li><strong>Nothing can be imported.</strong> The frame cannot download a module by its address. ECharts is there for any dashboard that mentions <code>echarts</code>, before its scripts run; a library you want every dashboard to have goes in the <a href="../customization/#in-a-sandboxed-frame"><code>resources</code></a> of the Host, as a classic script.</li>
+<li><strong>Nothing can be imported.</strong> The frame cannot download a module by its address. ECharts is there for any dashboard that mentions <code>echarts</code>, before its scripts run; a library you want every dashboard to have goes in the <a href="../../reference/theme/#in-a-sandboxed-frame"><code>resources</code></a> of the Host, as a classic script.</li>
 <li><strong>A failure is reported to the Host</strong>, through <code>onRuntimeError</code>, which is how a generated script gets corrected.</li>
 </ul>
 <p>See <a href="../../reference/generative-ai/#the-system-prompt">Generative AI</a> to teach a model these few lines. Every member of <code>window.dashboard</code> is listed in the <a href="../../reference/window-dashboard/#windowdashboard"><code>window.dashboard</code> reference</a>.</p>
