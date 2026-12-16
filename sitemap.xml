@@ -4,10 +4,6 @@
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
-         <loc>https://unytics.io/bi-components/components/</loc>
-         <lastmod>2026-12-16</lastmod>
-    </url>
-    <url>
          <loc>https://unytics.io/bi-components/compare/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
@@ -180,10 +176,6 @@
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
-         <loc>https://unytics.io/bi-components/guides/api/</loc>
-         <lastmod>2026-12-16</lastmod>
-    </url>
-    <url>
          <loc>https://unytics.io/bi-components/guides/chat-kit/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
@@ -209,10 +201,6 @@
     </url>
     <url>
          <loc>https://unytics.io/bi-components/guides/in-your-app/</loc>
-         <lastmod>2026-12-16</lastmod>
-    </url>
-    <url>
-         <loc>https://unytics.io/bi-components/guides/install/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
@@ -264,11 +252,19 @@
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
+         <loc>https://unytics.io/bi-components/guides/write-a-connector/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
          <loc>https://unytics.io/bi-components/guides/your-server/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
          <loc>https://unytics.io/bi-components/reference/claude-artifacts/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://unytics.io/bi-components/reference/components/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
@@ -292,6 +288,10 @@
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
+         <loc>https://unytics.io/bi-components/reference/install/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
          <loc>https://unytics.io/bi-components/reference/mcp-server/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
@@ -301,10 +301,6 @@
     </url>
     <url>
          <loc>https://unytics.io/bi-components/reference/platform/</loc>
-         <lastmod>2026-12-16</lastmod>
-    </url>
-    <url>
-         <loc>https://unytics.io/bi-components/reference/python/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
@@ -324,7 +320,39 @@
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
-         <loc>https://unytics.io/bi-components/reference/write-a-connector/</loc>
+         <loc>https://unytics.io/bi-components/reference/window-dashboard/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://unytics.io/bi-components/reference/python/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://unytics.io/bi-components/reference/python/artifacts/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://unytics.io/bi-components/reference/python/conversation/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://unytics.io/bi-components/reference/python/engines/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://unytics.io/bi-components/reference/python/errors/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://unytics.io/bi-components/reference/python/outputs/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://unytics.io/bi-components/reference/python/skills/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://unytics.io/bi-components/reference/python/streamlit/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
 </urlset>
