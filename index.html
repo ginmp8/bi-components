@@ -438,17 +438,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#one-document-every-output" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        One document, every output
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#a-tag-asks-your-engine-answers" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -464,6 +453,17 @@
     <span class="md-ellipsis">
       
         Any client writes, any engine answers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#one-document-every-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One document, every output
       
     </span>
   </a>
@@ -4530,17 +4530,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#one-document-every-output" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        One document, every output
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#a-tag-asks-your-engine-answers" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4556,6 +4545,17 @@
     <span class="md-ellipsis">
       
         Any client writes, any engine answers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#one-document-every-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One document, every output
       
     </span>
   </a>
@@ -4630,39 +4630,6 @@
 </div>
 <p><a class="hero__shot" href="https://unytics.io/bi-components/examples/playground/" title="Open the playground"><img src="assets/playground.png" alt="The playground: a conversation on the left, the dashboard it produced on the right"></a></p>
 </div>
-<h2 id="one-document-every-output">One document, every output<a class="headerlink" href="#one-document-every-output" title="Permanent link">¶</a></h2>
-<p><span class="home-badge">New in 1.15</span></p>
-<p>Write the dashboard once, then one output tag per channel. Your server renders them, in Node or in Python, and sends them with its own scheduler and secrets: rendering never touches the network.</p>
-<div class="outputs-demo">
-<div>
-<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">period-filter</span> <span class="na">default</span><span class="o">=</span><span class="s">"last_month"</span><span class="p">&gt;&lt;/</span><span class="nt">period-filter</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">score-card</span> <span class="na">id</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">compare</span><span class="o">=</span><span class="s">"previous"</span><span class="p">&gt;&lt;/</span><span class="nt">score-card</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">bar-chart</span> <span class="na">id</span><span class="o">=</span><span class="s">"countries"</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">by</span><span class="o">=</span><span class="s">"country"</span><span class="p">&gt;&lt;/</span><span class="nt">bar-chart</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">data-table</span> <span class="na">id</span><span class="o">=</span><span class="s">"detail"</span> <span class="na">by</span><span class="o">=</span><span class="s">"country, category"</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">for</span><span class="o">=</span><span class="s">"xlsx"</span><span class="p">&gt;&lt;/</span><span class="nt">data-table</span><span class="p">&gt;</span>
-
-<span class="p">&lt;</span><span class="nt">output-xlsx</span> <span class="na">id</span><span class="o">=</span><span class="s">"data"</span> <span class="na">include</span><span class="o">=</span><span class="s">"#countries, #detail"</span><span class="p">&gt;&lt;/</span><span class="nt">output-xlsx</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">output-email</span> <span class="na">subject</span><span class="o">=</span><span class="s">"Monthly sales · {period}"</span> <span class="na">include</span><span class="o">=</span><span class="s">"#revenue, #countries"</span> <span class="na">attach</span><span class="o">=</span><span class="s">"#data"</span><span class="p">&gt;&lt;/</span><span class="nt">output-email</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">output-teams</span> <span class="na">include</span><span class="o">=</span><span class="s">"#revenue, #countries"</span><span class="p">&gt;&lt;/</span><span class="nt">output-teams</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">output-slack</span> <span class="na">include</span><span class="o">=</span><span class="s">"#revenue, #countries"</span><span class="p">&gt;&lt;/</span><span class="nt">output-slack</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">output-google-chat</span> <span class="na">include</span><span class="o">=</span><span class="s">"#revenue, #countries"</span><span class="p">&gt;&lt;/</span><span class="nt">output-google-chat</span><span class="p">&gt;</span>
-</code></pre></div>
-<ul>
-<li><strong>Native in each channel</strong>: charts in Teams and Slack, images in the email, every row in Excel.</li>
-<li><strong>Checked before it is sent</strong>: per channel, the validator says what passes and what is refused.</li>
-<li><strong>Each recipient's rights</strong>: your engine answers a delivery like any other query.</li>
-</ul>
-</div>
-<div class="outputs-demo__shots">
-<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-complete" title="Open the Dashboard tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-dashboard.jpg#only-light" alt="The dashboard: key figures and revenue by country" loading="lazy"><img src="assets/examples/outputs-dashboard-dark.jpg#only-dark" alt="The dashboard: key figures and revenue by country" loading="lazy"></span><span>Dashboard</span></a>
-<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-email" title="Open the Email tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-email.jpg#only-light" alt="The email: key figures and a chart image" loading="lazy"><img src="assets/examples/outputs-email-dark.jpg#only-dark" alt="The email: key figures and a chart image" loading="lazy"></span><span>Email</span></a>
-<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-teams" title="Open the Teams tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-teams.jpg#only-light" alt="The Teams card: three key figures and revenue by country" loading="lazy"><img src="assets/examples/outputs-teams-dark.jpg#only-dark" alt="The Teams card: three key figures and revenue by country" loading="lazy"></span><span>Teams</span></a>
-<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-slack" title="Open the Slack tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-slack.jpg#only-light" alt="The Slack message: key figures and a chart" loading="lazy"><img src="assets/examples/outputs-slack-dark.jpg#only-dark" alt="The Slack message: key figures and a chart" loading="lazy"></span><span>Slack</span></a>
-<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-google-chat" title="Open the Google Chat tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-google-chat.jpg#only-light" alt="The Google Chat card: key figures and text bars" loading="lazy"><img src="assets/examples/outputs-google-chat-dark.jpg#only-dark" alt="The Google Chat card: key figures and text bars" loading="lazy"></span><span>Google Chat</span></a>
-<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-xlsx" title="Open the Excel tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-xlsx.jpg#only-light" alt="The Excel file, drawn as a spreadsheet" loading="lazy"><img src="assets/examples/outputs-xlsx-dark.jpg#only-dark" alt="The Excel file, drawn as a spreadsheet" loading="lazy"></span><span>Excel</span></a>
-</div>
-</div>
-<p class="home-links"><a href="guides/outputs/">Guide</a> · <a href="https://unytics.io/bi-components/examples/playground/?c=outputs-complete">Every output, live</a> · <a href="reference/outputs/">Reference</a></p>
-<p class="home-note"><em>The Teams, Slack and Google Chat previews are approximate: the exact rendering is in each official tool. No scheduler or PDF yet.</em></p>
 <h2 id="a-tag-asks-your-engine-answers">A tag asks, your engine answers<a class="headerlink" href="#a-tag-asks-your-engine-answers" title="Permanent link">¶</a></h2>
 <p>The dashboard holds names, never SQL or data: <code>revenue</code>, <code>country</code>, <code>compare="year"</code>. What they mean, which database runs the query and what this viewer may see: that stays in your engine.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Result</label><label for="__tabbed_1_2">HTML</label><label for="__tabbed_1_3">What your engine receives</label><label for="__tabbed_1_4">On this page</label></div>
@@ -4749,6 +4716,38 @@
 <li><strong>Kept, then opened elsewhere</strong>: written in Claude, saved by your server, opened in your app. <a href="https://opendata.unytics.io">Open Data Analytics</a> does it in public.</li>
 </ul>
 <p><em>Tested in Claude; ChatGPT not yet tested.</em></p>
+<h2 id="one-document-every-output">One document, every output<a class="headerlink" href="#one-document-every-output" title="Permanent link">¶</a></h2>
+<p>Write the dashboard once, then one output tag per channel. Your server renders them, in Node or in Python, and sends them with its own scheduler and secrets: rendering never touches the network.</p>
+<div class="outputs-demo">
+<div>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">period-filter</span> <span class="na">default</span><span class="o">=</span><span class="s">"last_month"</span><span class="p">&gt;&lt;/</span><span class="nt">period-filter</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">score-card</span> <span class="na">id</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">compare</span><span class="o">=</span><span class="s">"previous"</span><span class="p">&gt;&lt;/</span><span class="nt">score-card</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">bar-chart</span> <span class="na">id</span><span class="o">=</span><span class="s">"countries"</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">by</span><span class="o">=</span><span class="s">"country"</span><span class="p">&gt;&lt;/</span><span class="nt">bar-chart</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">data-table</span> <span class="na">id</span><span class="o">=</span><span class="s">"detail"</span> <span class="na">by</span><span class="o">=</span><span class="s">"country, category"</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">for</span><span class="o">=</span><span class="s">"xlsx"</span><span class="p">&gt;&lt;/</span><span class="nt">data-table</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">output-xlsx</span> <span class="na">id</span><span class="o">=</span><span class="s">"data"</span> <span class="na">include</span><span class="o">=</span><span class="s">"#countries, #detail"</span><span class="p">&gt;&lt;/</span><span class="nt">output-xlsx</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">output-email</span> <span class="na">subject</span><span class="o">=</span><span class="s">"Monthly sales · {period}"</span> <span class="na">include</span><span class="o">=</span><span class="s">"#revenue, #countries"</span> <span class="na">attach</span><span class="o">=</span><span class="s">"#data"</span><span class="p">&gt;&lt;/</span><span class="nt">output-email</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">output-teams</span> <span class="na">include</span><span class="o">=</span><span class="s">"#revenue, #countries"</span><span class="p">&gt;&lt;/</span><span class="nt">output-teams</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">output-slack</span> <span class="na">include</span><span class="o">=</span><span class="s">"#revenue, #countries"</span><span class="p">&gt;&lt;/</span><span class="nt">output-slack</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">output-google-chat</span> <span class="na">include</span><span class="o">=</span><span class="s">"#revenue, #countries"</span><span class="p">&gt;&lt;/</span><span class="nt">output-google-chat</span><span class="p">&gt;</span>
+</code></pre></div>
+<ul>
+<li><strong>Native in each channel</strong>: charts in Teams and Slack, images in the email, every row in Excel.</li>
+<li><strong>Checked before it is sent</strong>: per channel, the validator says what passes and what is refused.</li>
+<li><strong>Each recipient's rights</strong>: your engine answers a delivery like any other query.</li>
+</ul>
+</div>
+<div class="outputs-demo__shots">
+<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-complete" title="Open the Dashboard tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-dashboard.jpg#only-light" alt="The dashboard: key figures and revenue by country" loading="lazy"><img src="assets/examples/outputs-dashboard-dark.jpg#only-dark" alt="The dashboard: key figures and revenue by country" loading="lazy"></span><span>Dashboard</span></a>
+<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-email" title="Open the Email tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-email.jpg#only-light" alt="The email: key figures and a chart image" loading="lazy"><img src="assets/examples/outputs-email-dark.jpg#only-dark" alt="The email: key figures and a chart image" loading="lazy"></span><span>Email</span></a>
+<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-teams" title="Open the Teams tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-teams.jpg#only-light" alt="The Teams card: three key figures and revenue by country" loading="lazy"><img src="assets/examples/outputs-teams-dark.jpg#only-dark" alt="The Teams card: three key figures and revenue by country" loading="lazy"></span><span>Teams</span></a>
+<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-slack" title="Open the Slack tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-slack.jpg#only-light" alt="The Slack message: key figures and a chart" loading="lazy"><img src="assets/examples/outputs-slack-dark.jpg#only-dark" alt="The Slack message: key figures and a chart" loading="lazy"></span><span>Slack</span></a>
+<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-google-chat" title="Open the Google Chat tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-google-chat.jpg#only-light" alt="The Google Chat card: key figures and text bars" loading="lazy"><img src="assets/examples/outputs-google-chat-dark.jpg#only-dark" alt="The Google Chat card: key figures and text bars" loading="lazy"></span><span>Google Chat</span></a>
+<a class="outputs-demo__shot" href="https://unytics.io/bi-components/examples/playground/?c=outputs-xlsx" title="Open the Excel tab, live"><span class="outputs-demo__frame"><img src="assets/examples/outputs-xlsx.jpg#only-light" alt="The Excel file, drawn as a spreadsheet" loading="lazy"><img src="assets/examples/outputs-xlsx-dark.jpg#only-dark" alt="The Excel file, drawn as a spreadsheet" loading="lazy"></span><span>Excel</span></a>
+</div>
+</div>
+<p class="home-links"><a href="guides/outputs/">Guide</a> · <a href="https://unytics.io/bi-components/examples/playground/?c=outputs-complete">Every output, live</a> · <a href="reference/outputs/">Reference</a></p>
+<p class="home-note"><em>The Teams, Slack and Google Chat previews are approximate: the exact rendering is in each official tool. No scheduler or PDF yet.</em></p>
 <h2 id="safe-by-construction">Safe by construction<a class="headerlink" href="#safe-by-construction" title="Permanent link">¶</a></h2>
 <ul>
 <li><strong>What a model writes runs sealed</strong>, in a frame or the sandbox of Claude: no network, no cookies, no tokens. It can only ask for figures.</li>
