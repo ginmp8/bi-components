@@ -3726,6 +3726,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#answer-helpers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns_for, check_answer, label_of, format_of
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-each-function-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4653,6 +4664,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#answer-helpers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns_for, check_answer, label_of, format_of
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-each-function-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4684,7 +4706,7 @@
 
 
 <h1 id="engines-and-queries">Engines and queries<a class="headerlink" href="#engines-and-queries" title="Permanent link">¶</a></h1>
-<p><code>bi_components</code>, <code>bi_components.measures</code>, <code>.cube</code>, <code>.metricflow</code>, <code>.dbt_semantic_layer</code>, <code>.engine_layer</code>, <code>.views</code>, <code>.spec</code>, <code>.sql</code> and <code>.contract</code>: the engine that answers the queries of a page, and the checks it makes. Guides: <a href="../../../guides/your-server/">Your server</a>, <a href="../../../guides/semantic-layers/">Semantic layers</a>, <a href="../../../guides/measures-and-sql/">Measures and SQL</a>. The other pages of the <a href="../">Python library</a>: its layers, its objects and the <a href="../#rights">rights</a> every path takes.</p>
+<p><code>bi_components</code>, <code>bi_components.measures</code>, <code>.cube</code>, <code>.metricflow</code>, <code>.dbt_semantic_layer</code>, <code>.engine_layer</code>, <code>.views</code>, <code>.spec</code>, <code>.sql</code>, <code>.answer</code> and <code>.contract</code>: the engine that answers the queries of a page, and the checks it makes. Guides: <a href="../../../guides/your-server/">Your server</a>, <a href="../../../guides/semantic-layers/">Semantic layers</a>, <a href="../../../guides/measures-and-sql/">Measures and SQL</a>. The other pages of the <a href="../">Python library</a>: its layers, its objects and the <a href="../#rights">rights</a> every path takes.</p>
 <h2 id="answer">Answer the queries of a page<a class="headerlink" href="#answer" title="Permanent link">¶</a></h2>
 <figure class="dg-figure">
 <svg xmlns="http://www.w3.org/2000/svg" class="dg" width="340" height="468" viewBox="0 0 340 468" role="img" aria-label="Answering the queries of a page. The browser: a page with source-api sends a batch of queries with POST. Your endpoint signs the viewer in and reads their rights, such as region West. It calls engine.answer(body, rights=rights, limits=Limits()). For each query, at most 100: sanitize_spec checks its shape, restrict_filters adds the rights of the user, your query(spec, rights=rights) runs it, and Limits bounds its rows and bytes; a refused query is the error of that query alone. The answers, each with meta.computed_at, go back to the page.">
@@ -4757,7 +4779,7 @@
 <h3 id="fastapi-in-ten-lines">Your own engine<a class="headerlink" href="#fastapi-in-ten-lines" title="Permanent link">¶</a></h3>
 <p>A page with <code>&lt;source-api url="/api/queries"&gt;</code> sends the queries of its components in one request. An engine answers them: <code>answer</code> calls its <code>query</code> for each of them, with the rights of the viewer. For data the engines of the package do not read, subclass <code>Engine</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Engine</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Engine</span><span class="p">,</span> <span class="n">columns_for</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.contract</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_capabilities</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">restrict_filters</span><span class="p">,</span> <span class="n">sanitize_spec</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">compile_sql</span>
@@ -4771,7 +4793,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
         <span class="n">spec</span> <span class="o">=</span> <span class="n">sanitize_spec</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">max_limit</span><span class="o">=</span><span class="mi">5000</span><span class="p">)</span>
         <span class="n">spec</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">]</span> <span class="o">=</span> <span class="n">restrict_filters</span><span class="p">(</span><span class="n">spec</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">],</span> <span class="n">rights</span><span class="p">,</span> <span class="n">dimensions</span><span class="o">=</span><span class="p">[</span><span class="s2">"region"</span><span class="p">])</span>
-        <span class="k">return</span> <span class="p">{</span><span class="s2">"rows"</span><span class="p">:</span> <span class="n">run</span><span class="p">(</span><span class="n">compile_sql</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">tables</span><span class="o">=</span><span class="n">TABLES</span><span class="p">,</span> <span class="n">date_columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"sales"</span><span class="p">:</span> <span class="s2">"date"</span><span class="p">})),</span> <span class="s2">"meta"</span><span class="p">:</span> <span class="p">{}}</span>
+        <span class="n">sql</span> <span class="o">=</span> <span class="n">compile_sql</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">tables</span><span class="o">=</span><span class="n">TABLES</span><span class="p">,</span> <span class="n">date_columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"sales"</span><span class="p">:</span> <span class="s2">"date"</span><span class="p">})</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"columns"</span><span class="p">:</span> <span class="n">columns_for</span><span class="p">(</span><span class="n">spec</span><span class="p">),</span> <span class="s2">"rows"</span><span class="p">:</span> <span class="n">run</span><span class="p">(</span><span class="n">sql</span><span class="p">),</span> <span class="s2">"meta"</span><span class="p">:</span> <span class="p">{}}</span>
 
 <span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
 
@@ -4961,6 +4984,37 @@
 <span class="n">answer</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"views"</span><span class="p">:</span> <span class="n">token</span><span class="p">})</span>  <span class="c1"># the token of the views of the page</span>
 </code></pre></div>
 <p><code>bi_components.views</code> checks and runs the <a href="../../../guides/measures-and-sql/#views-written-by-the-model">views a model writes</a> (<code>&lt;source-view&gt;</code>, opt-in): <code>ViewRegistry(tables, secret=..., dialect=..., describe=...)</code> checks them on their syntax tree and signs them (<code>ViewRegistry.for_duckdb(connection, tables, secret=...)</code> on DuckDB: the columns of each view read by the database), <code>registry.engine(engine, connection)</code> (a <code>ViewsEngine</code>) answers <code>table="name"</code> with them, the token of the views given as <code>options={"views": token}</code>, and sends every other query to your engine, <code>extract_views(html)</code> takes them out of a dashboard (a tuple: the dashboard without them, and the list of views), and <code>registry.check_sql(sql)</code> checks one SELECT as a view. A refused view raises <a href="../errors/"><code>ViewError</code></a>, whose <code>code</code> is the one of the validator (<code>view-not-select</code>, <code>view-table</code>...). It needs sqlglot.</p>
+<h2 id="answer-helpers">columns_for, check_answer, label_of, format_of<a class="headerlink" href="#answer-helpers" title="Permanent link">¶</a></h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># bi_components (and bi_components.answer)</span>
+<span class="n">columns_for</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">variations</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span>
+<span class="n">check_answer</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">answer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">answer</span>
+<span class="n">label_of</span><span class="p">(</span><span class="n">answer</span><span class="p">,</span> <span class="n">column</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+<span class="n">format_of</span><span class="p">(</span><span class="n">answer</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">attr_format</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+<p>An <a href="../../query-contract/#the-answer">answer of the contract</a> describes its rows in <code>columns</code>. For an engine of your own:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>columns_for(spec, labels=..., formats=..., variations=...)</code></td>
+<td>The <code>columns</code> of the answer to a query, from the query alone, as <code>compile_sql</code> selects them: <code>date</code> first with <code>date_granularity</code>, then the dimensions, the attributes, the breakdown, the measures. Each option is keyed by name: <code>labels={"revenue": "Revenue"}</code>, <code>formats={"revenue": "eur"}</code>, <code>variations={"placement_rate": "absolute"}</code>. An alias (<code>sum(ca) as CA</code>) is the label of its column, a measure of a <code>normalized</code> query is <code>pct</code>, <code>bins</code> gives <code>bin_width</code>. With <code>period_comparison_method</code>, each measure also gets <code>&lt;m&gt;_prev</code> (role <code>previous</code>) and <code>&lt;m&gt;_variation</code> (role <code>variation</code>): your rows then hold them. <code>columnsFor</code> of <code>src/answer.js</code> gives the same output.</td>
+</tr>
+<tr>
+<td><code>check_answer(spec, answer)</code></td>
+<td>Checks an answer against its query as the components do: <code>columns</code> present, no key of <code>meta</code> of contract 1, a column for each name of the query, <code>date</code> for a time series, each <code>role</code> with the <code>of</code> of a measure, no key of a row outside <code>columns</code>. Raises a <code>ValueError</code> that says what to write; returns the answer. <code>engine.answer</code> calls it on each answer of <code>query</code>.</td>
+</tr>
+<tr>
+<td><code>label_of(answer, column)</code>, <code>format_of(answer, column)</code></td>
+<td>The displayed name of a column (its <code>label</code>, else its name) and its format (<code>None</code> when none is said; a variation column: <code>pct</code> for a ratio, the format of its measure when absolute), for code that reads answers.</td>
+</tr>
+</tbody>
+</table>
+<p><code>query</code> may also return the rows alone, a list: <code>engine.answer</code> gives them the <code>columns_for(spec)</code> of their query (in mode <code>named</code>, the keys of the rows).</p>
 <h2 id="what-each-function-checks">What each function checks<a class="headerlink" href="#what-each-function-checks" title="Permanent link">¶</a></h2>
 <p>A page runs in the browser of a visitor: anyone can send your endpoint any query. A refused query raises <a href="../errors/"><code>bi_components.QueryError</code></a>, a <code>ValueError</code>, with a message written for the author of the dashboard.</p>
 <p>Three row limits, each in its place: <code>sanitize_spec(max_limit=...)</code> (and <code>max_limit=</code> of each engine) bounds the <code>limit</code> a query may ask (10,000); <code>row_limit=</code> of <code>CubeEngine</code>, <code>DbtSemanticLayerEngine</code> and <code>EngineLayer</code> bounds the rows the engine fetches from the semantic layer before it finishes a query itself (50,000); <code>Limits(max_rows=...)</code> of <code>answer</code> bounds the rows of one answer sent to the browser (2,000).</p>

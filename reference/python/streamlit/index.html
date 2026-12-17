@@ -4566,7 +4566,7 @@
 </tr>
 <tr>
 <td><code>resolve_query</code></td>
-<td>Advanced, instead of <code>engine</code>: your function, one query in, <code>{"rows": [...], "meta": {...}}</code> out. It checks the query (<code>sanitize_spec</code>) and applies the rights itself (<code>restrict_filters</code>).</td>
+<td>Advanced, instead of <code>engine</code>: your function, one query in, <code>{"columns": [...], "rows": [...], "meta": {...}}</code> out (<code>columns_for(spec)</code> writes the columns). It checks the query (<code>sanitize_spec</code>) and applies the rights itself (<code>restrict_filters</code>).</td>
 </tr>
 <tr>
 <td><code>height</code></td>
