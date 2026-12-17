@@ -4705,7 +4705,7 @@
 <tbody>
 <tr>
 <td><code>engine</code></td>
-<td>An <code>Engine</code>: one of the package, or yours. With <code>check_select(sql)</code> and <code>select(sql, *, rights)</code> (optional methods of <code>Engine</code>; a <code>ViewsEngine</code> has them), <code>query_data</code> also takes one <code>SELECT</code>.</td>
+<td>An <code>Engine</code>: one of the package, or yours. With <code>check_select(sql)</code> and <code>select(sql, *, rights)</code> (optional methods of <code>Engine</code>; a <code>ViewsEngine</code> has them), <code>query_data</code> also takes one <code>SELECT</code>. The comparisons of its <code>capabilities()</code> are what <code>query_data(compare=...)</code> takes: <code>year</code>, <code>month</code>, <code>previous</code> for <code>yoy</code>, <code>mom</code>, <code>prev_period</code>, and the name of any other, as the <code>compare</code> attribute (<a href="../../mcp-server/#a-comparison">A comparison</a>).</td>
 </tr>
 <tr>
 <td><code>rights()</code></td>

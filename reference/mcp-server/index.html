@@ -4682,9 +4682,9 @@
 <td>Returns the <a href="../generative-ai/#the-system-prompt">components reference</a> for the engine, the measures and dimensions, the tables a query may read, and the rules of the tools.</td>
 </tr>
 <tr>
-<td><code>query_data({ measures, by, time, period, filters, sort, limit } or { sql })</code></td>
+<td><code>query_data({ measures, by, time, period, filters, sort, limit, compare } or { sql })</code></td>
 <td>the model</td>
-<td>Runs a query of named measures, or one <code>SELECT</code> checked as a view (<code>ViewRegistry.check_sql</code> of <code>bi_components.views</code>). The model reads an extract: the columns, at most 20 rows, the totals, the number of rows, and the name of the result, <code>q_</code> and 8 hexadecimal digits (a hash of the query). The whole result stays on the server: 2,000 rows and 100,000 characters at most.</td>
+<td>Runs a query of named measures, or one <code>SELECT</code> checked as a view (<code>ViewRegistry.check_sql</code> of <code>bi_components.views</code>). The model reads an extract: the columns, at most 20 rows, the totals, the number of rows, and the name of the result, <code>q_</code> and 8 hexadecimal digits (a hash of the query). The whole result stays on the server: 2,000 rows and 100,000 characters at most. <code>compare</code> asks the engine for a <a href="#a-comparison">comparison</a> (not with <code>sql</code>).</td>
 </tr>
 <tr>
 <td><code>show_dashboard({ html, title })</code></td>
@@ -4726,6 +4726,34 @@
 <p>These figures are frozen: nothing in them is clickable. A click on a bar, a legend or a row filters nothing and highlights nothing (hover and tooltips stay). <code>show_dashboard</code> shows nothing else: a component that cites no result (<code>not-frozen</code>) and a <code>&lt;period-filter&gt;</code>, <code>&lt;value-filter&gt;</code> or <code>&lt;option-filter&gt;</code> (<code>frozen-filter</code>) are refused, with an error that tells the model to call <code>query_data</code>, or to write a Claude artifact for a live dashboard. The interface sends no query and calls no tool: a tag that cites no result says so.</p>
 <p><strong>Kept by the client.</strong> Claude or ChatGPT keeps the result of the tool with the conversation, and draws it again with the <code>ui://</code> resource, which it reads from the server each time. The interface comes from the connector: when the person removes the connector, the visuals of the server are no longer shown; when they add it again, they come back.</p>
 <p><strong>Outputs.</strong> A dashboard can carry <a href="../outputs/">output tags</a> (<code>&lt;output-email&gt;</code>, <code>&lt;output-teams&gt;</code>...). The errors of an output (a component a channel refuses, an <code>include</code> that matches nothing) come back to the model as every other error, from <code>show_dashboard</code> and <code>save_artifact</code>. <code>save_artifact</code> also answers, after the address, what each channel simplifies (<code>Outputs:</code> then one line each), so that the model can tell the person or choose another component. The server renders and sends nothing: a scheduler of yours renders a saved page with <code>artifact.render(engine)</code> and sends it.</p>
+<h3 id="a-comparison">A comparison<a class="headerlink" href="#a-comparison" title="Permanent link">¶</a></h3>
+<p>A change against a previous period is computed by the engine, never by the model: an engine may compare like-for-like days or a constant scope, and then its change cannot be derived from two totals. So <code>query_data</code> takes <code>compare</code>, which the tool description and <code>bi_components_reference</code> list, and the model is told to cite <code>&lt;m&gt;_variation</code> as it is and never to compare two results itself.</p>
+<table>
+<thead>
+<tr>
+<th><code>compare</code></th>
+<th><code>period_comparison_method</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>year</code>, <code>month</code>, <code>previous</code></td>
+<td><code>yoy</code>, <code>mom</code>, <code>prev_period</code></td>
+<td>the words of the <code>compare</code> attribute of the tags</td>
+</tr>
+<tr>
+<td>a name of <code>capabilities().comparisons</code></td>
+<td>the same name</td>
+<td><code>yoy_364</code>, or a comparison of the engine (<code>{name, label, description}</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Another value, or any value when the engine declares no comparison, is refused with the values accepted. The result keeps the columns of the answer with their roles: <code>&lt;m&gt;_prev</code> (<code>role: "previous"</code>, <code>of</code>) and, when the engine writes it, <code>&lt;m&gt;_variation</code> (<code>role: "variation"</code>), with the <code>label</code> and <code>format</code> the answer gives, and on the measure its <code>variation</code> (<code>ratio</code> or <code>absolute</code>). The totals are a query of the same comparison over the whole selection: they hold the previous value of the engine, and its variation when it writes one.</p>
+<p>A tag that cites a measure of such a result gets its comparison with it, read as it is (<a href="https://github.com/unytics/bi-components/blob/main/src/state_results.js"><code>src/state_results.js</code></a>): a chart draws the previous period, a <code>&lt;data-table&gt;</code> a column Δ, a <code>&lt;score-card&gt;</code> or a <code>&lt;bi-value&gt;</code> the change with <code>compare</code> (the word alone). <code>show_dashboard</code> refuses <code>compare</code> on a tag whose result holds no comparison.</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">data-table</span> <span class="na">table</span><span class="o">=</span><span class="s">"q_3c1d9e07"</span> <span class="na">by</span><span class="o">=</span><span class="s">"brand"</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span><span class="p">&gt;&lt;/</span><span class="nt">data-table</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">score-card</span> <span class="na">table</span><span class="o">=</span><span class="s">"q_8a02f6b4"</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">compare</span><span class="p">&gt;&lt;/</span><span class="nt">score-card</span><span class="p">&gt;</span>
+</code></pre></div>
 <p>A live dashboard, when the person asks for one, is a <a href="../claude-artifacts/">Claude artifact</a>: named measures, filters, periods and comparisons, asked of <code>run_queries</code> with the rights of whoever opens it.</p>
 <h3 id="size-and-version-of-a-result">Size and version of a result<a class="headerlink" href="#size-and-version-of-a-result" title="Permanent link">¶</a></h3>
 <p><strong>Size.</strong> Claude never shows a widget whose tool result is more than about 150,000 characters (<a href="https://claude.com/docs/connectors/building/mcp-apps/troubleshooting.md">MCP Apps troubleshooting</a>). <code>show_dashboard</code> refuses a result (its text and <code>structuredContent</code>, as JSON) of more than 120,000 characters, and asks the model to cite fewer results, or more aggregated ones. So that one result always fits, a result of <code>query_data</code> is at most 100,000 characters (and 2,000 rows).</p>
