@@ -4787,7 +4787,7 @@
 </tbody>
 </table>
 <h2 id="messages-between-a-frame-and-its-host">Messages between a frame and its Host<a class="headerlink" href="#messages-between-a-frame-and-its-host" title="Permanent link">¶</a></h2>
-<p>A sandboxed frame has no network. <code>iframe-bridge.js</code> implements <code>window.dashboard</code> with serialized <code>postMessage</code> messages only:</p>
+<p>A sandboxed frame has no network. <code>iframe-bridge.js</code> implements <code>window.dashboard</code> with serialized <code>postMessage</code> messages only. Every message, both ways, says its <code>type</code> and the <a href="../query-contract/#the-contract">contract</a> of the library that sent it, <code>"contract": 1</code>: the frame and its Host may load two versions of BI Components.</p>
 <table>
 <thead>
 <tr>
@@ -4810,7 +4810,7 @@
 <tr>
 <td><code>QUERY_REQ</code></td>
 <td>frame → Host</td>
-<td><code>{ reqId, spec }</code></td>
+<td><code>{ reqId, spec }</code>, the query with its own <code>contract</code></td>
 </tr>
 <tr>
 <td><code>QUERY_RES</code></td>
@@ -4855,6 +4855,7 @@
 </tbody>
 </table>
 <ul>
+<li><strong>Another contract</strong>: the Host answers a query of a frame of another contract, or of none, with an error, and reports the first <code>BRIDGE_READY</code> as a runtime error: <code>The dashboard frame speaks contract 2, this Host speaks contract 1: load the same version of BI Components in both.</code> The frame fails a <code>QUERY_RES</code> of another contract and ignores the other messages. An answer of <code>resolveQuery</code> of another contract is refused too.</li>
 <li><strong>Batching</strong>: queries for named measures without dimensions (score cards) that are identical apart from their measures, issued within 4 ms, travel as one <code>QUERY_REQ</code> with all their measures. Each caller gets back its own measure.</li>
 <li><strong>Timeouts and replacement</strong>: a request times out after 30 s by default; a new query of a component replaces its previous one, whose late answer is ignored.</li>
 <li><strong>No flicker</strong>: theme or filter changes are pushed with <code>STATE_SYNC</code>; the frame is never reloaded.</li>

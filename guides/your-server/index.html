@@ -4674,14 +4674,15 @@
 <p>The page has one <code>&lt;source-api url="/api/queries"&gt;</code>. The components of a render send their queries together; your server gives one answer per id, or an error shown in the component that asked.</p>
 <div class="highlight"><pre><span></span><code>POST /api/queries
 { "queries": {
-    "q1": { "mode": "semantic", "measures": ["revenue"], "date_range": ["2026-09-01", "2026-11-29"] },
-    "q2": { "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"] } } }
+    "q1": { "contract": 1, "mode": "semantic", "measures": ["revenue"], "date_range": ["2026-09-01", "2026-11-29"] },
+    "q2": { "contract": 1, "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"] } } }
 
 200
 { "answers": {
-    "q1": { "rows": [{ "revenue": 592881.64 }], "meta": { "formats": { "revenue": "eur" } } },
-    "q2": { "error": "Unknown names: margin" } } }
+    "q1": { "contract": 1, "rows": [{ "revenue": 592881.64 }], "meta": { "formats": { "revenue": "eur" } } },
+    "q2": { "contract": 1, "error": "Unknown names: margin" } } }
 </code></pre></div>
+<p>Each query and each answer says its <a href="../../reference/query-contract/#the-contract">contract</a>, <code>1</code>: refuse a query of another contract, or without one, with an error; the engines of the Python package do.</p>
 <p>What each component asks, field by field: <a href="../../reference/query-contract/#what-each-component-expects">What each component expects</a>.</p>
 <h2 id="2-answer-the-queries">2. Answer the queries<a class="headerlink" href="#2-answer-the-queries" title="Permanent link">¶</a></h2>
 <p>The tags never say how a figure is computed, so your rules stay where they are: one definition of <code>revenue</code>, your calendar for <code>compare="year"</code>, the rights of the viewer. With the Python package and a <a href="../measures-and-sql/#a-file-of-measures">file of measures</a>:</p>

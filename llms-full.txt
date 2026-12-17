@@ -74,6 +74,7 @@ The dashboard holds names, never SQL or data: `revenue`, `country`, `compare="ye
 
     ``` json
     {
+      "contract": 1,
       "mode": "semantic",
       "measures": ["revenue"],
       "dimensions": ["country"],
@@ -84,7 +85,7 @@ The dashboard holds names, never SQL or data: `revenue`, `country`, `compare="ye
     }
     ```
 
-    Names and values, never a query: your engine writes the SQL and answers `{ "rows": [...], "meta": {...} }`. See [Your server](guides/your-server.md).
+    Names and values, never a query: your engine writes the SQL and answers `{ "contract": 1, "rows": [...], "meta": {...} }`. See [Your server](guides/your-server.md).
 
 === "On this page"
 
@@ -96,7 +97,7 @@ The dashboard holds names, never SQL or data: `revenue`, `country`, `compare="ye
     ```
 
     ``` json
-    { "version": 1,
+    { "contract": 1,
       "measures": [
         { "name": "revenue", "sql": "sum(revenue)", "label": "Revenue", "format": "eur" },
         { "name": "orders", "sql": "count(*)", "label": "Orders", "format": "int" },
@@ -769,7 +770,7 @@ One endpoint of yours, one `POST` per render. Behind it, any engine: a file of m
 
     ``` js title="fastapi-sandbox/index.html"
     // One request per query, with who is looking: each component draws as soon as its own answer arrives.
-    //   POST { profile, queries: { q: query } }  ->  { answers: { q: { rows, meta } | { error } } }
+    //   POST { profile, queries: { q: { contract: 1, ... } } }  ->  { answers: { q: { contract: 1, rows, meta } | { contract: 1, error } } }
     // A real application identifies the viewer from its session instead (its cookies go with each request).
     const resolveQuery = httpResolver(QUERIES_URL, { body: () => ({ profile: profile.value }) });
     ```
@@ -1981,7 +1982,7 @@ npm run serve      # http://127.0.0.1:8000/docs/examples/fastapi-sandbox/?api=ht
 
 ## Swap a piece
 
-- **Your backend**: point `resolveQuery` to it; it must answer `{ rows, meta }` for each query (the [query contract](https://unytics.io/bi-components/reference/query-contract/)).
+- **Your backend**: point `resolveQuery` to it; it must answer `{ "contract": 1, "rows", "meta" }` for each query (the [query contract](https://unytics.io/bi-components/reference/query-contract/)).
 
 ---
 
@@ -3033,7 +3034,7 @@ A chat whose answers are dashboards, through the tools of an MCP server, with th
 `resolveQuery` receives a description of a chart, never SQL. Return `{ rows, meta }`, most often from [your server](your-server.md#2-answer-the-queries), which says which names exist, or from a [file](on-a-file.md#3-in-a-sealed-frame). Throw an `Error` to refuse: its message shows in the chart, and goes back to the model. With a server like FastAPI, [`httpResolver`](../reference/embed-dashboard.md#httpresolver) sends one request per query, not a batch: each chart draws as soon as its own answer arrives, and a fast score card never waits for a slow table.
 
 ``` json
-{ "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"], "filters": { "channel": "Web" } }
+{ "contract": 1, "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"], "filters": { "channel": "Web" } }
 ```
 
 ## 3. Apply the viewer's rights
@@ -3386,14 +3387,16 @@ The page has one `<source-api url="/api/queries">`. The components of a render s
 ``` text
 POST /api/queries
 { "queries": {
-    "q1": { "mode": "semantic", "measures": ["revenue"], "date_range": ["2026-09-01", "2026-11-29"] },
-    "q2": { "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"] } } }
+    "q1": { "contract": 1, "mode": "semantic", "measures": ["revenue"], "date_range": ["2026-09-01", "2026-11-29"] },
+    "q2": { "contract": 1, "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"] } } }
 
 200
 { "answers": {
-    "q1": { "rows": [{ "revenue": 592881.64 }], "meta": { "formats": { "revenue": "eur" } } },
-    "q2": { "error": "Unknown names: margin" } } }
+    "q1": { "contract": 1, "rows": [{ "revenue": 592881.64 }], "meta": { "formats": { "revenue": "eur" } } },
+    "q2": { "contract": 1, "error": "Unknown names: margin" } } }
 ```
+
+Each query and each answer says its [contract](../reference/query-contract.md#the-contract), `1`: refuse a query of another contract, or without one, with an error; the engines of the Python package do.
 
 What each component asks, field by field: [What each component expects](../reference/query-contract.md#what-each-component-expects).
 
@@ -3654,7 +3657,7 @@ One file is one model: one table (or a `select` with its joins), its date column
 
 ``` yaml
 # measures.yaml
-version: 1
+contract: 1
 table: orders
 time_column: date
 dimensions:
@@ -3746,7 +3749,7 @@ On a static page, the expressions run on DuckDB-WASM, on the file of the `<sourc
 The tag sends the expressions, and your engine checks them:
 
 ``` json
-{ "mode": "table", "table": "orders", "measures": ["sum(revenue)"], "dimensions": ["country"], "filters": { "channel": "Web" } }
+{ "contract": 1, "mode": "table", "table": "orders", "measures": ["sum(revenue)"], "dimensions": ["country"], "filters": { "channel": "Web" } }
 ```
 
 1. **Choose who gets it.** Accept `mode: "table"` on the tables you expose, for the users you choose: a profile that explores gets the expressions, another gets the measures only. An engine says it accepts them in its [capabilities](../reference/query-contract.md#capabilities), with the tables and their columns.
@@ -5395,7 +5398,7 @@ The steps an app team follows, from nothing to a dashboard on the shared engine.
 
     ``` bash
     curl -s -X POST https://measures.example.com/api/queries -H 'content-type: application/json' \
-      -d '{"queries": {"c": {"mode": "capabilities"}}}' | jq '.answers.c' > capabilities.json
+      -d '{"queries": {"c": {"contract": 1, "mode": "capabilities"}}}' | jq '.answers.c' > capabilities.json
     npx bi-components validate src/pages/store-performance.html --setup backend --capabilities capabilities.json
     ```
 
@@ -5917,7 +5920,7 @@ Checks a dashboard as [`validateDashboard`](validate.md#validatedashboardhtml-op
 | `--measures file.json` | A [file of measures](measures-file.md) in JSON, whose names and synonyms are the dictionary, instead of `--dictionary`. For a YAML file, write its JSON with [`python -m bi_components measures`](#python-measures). |
 | `--tables file.json` | `{ "table": ["column", ...] }`: the tables and columns of the SQL expressions. |
 | `--date-columns orders=date,returns=day` | The date column of the tables the page does not declare (`dateColumns`), or a JSON file `{ "table": "column" }` for a date column written with a comma. |
-| `--capabilities file.json` | The [capabilities](query-contract.md#capabilities) of the engine (its answer to `{ "mode": "capabilities" }`, or what it holds): its modes, comparisons and params are checked, and its dictionary and tables are used when `--dictionary`, `--measures` and `--tables` are not given. |
+| `--capabilities file.json` | The [capabilities](query-contract.md#capabilities) of the engine (its answer to `{ "contract": 1, "mode": "capabilities" }`, refused if it is of another contract, or what it holds): its modes, comparisons and params are checked, and its dictionary and tables are used when `--dictionary`, `--measures` and `--tables` are not given. |
 | `--json` | Print `{ ok, errors, warnings }` as JSON, instead of one line per problem. |
 
 ``` bash
@@ -6029,8 +6032,8 @@ bi-components render --stdin
 
 Renders the [outputs](outputs.md) a document declares, in three steps. It sends nothing: your server delivers.
 
-1. `plan` prints the queries of the outputs, with the filters frozen at their defaults, as JSON: `{ version, as_of, timezone, state, selection, queries: [{ key, spec, components }], outputs: [{ id, kind, queries }] }`. A query the outputs share is in it once.
-2. Your engine answers `plan.queries`, with your credentials, into the [answers file](outputs.md#the-answers-file).
+1. `plan` prints the queries of the outputs, with the filters frozen at their defaults, as JSON: `{ as_of, timezone, state, selection, queries: [{ key, spec, components }], outputs: [{ id, kind, queries }] }`. Each `spec` says its `contract`, as every query. A query the outputs share is in it once.
+2. Your engine answers `plan.queries`, with your credentials, into the [answers file](outputs.md#the-answers-file), with `"contract": 1`. A file of another contract, or without one, is refused with exit code 2.
 3. Without `plan`, the outputs are written: `email.eml`, `email.html`, `teams.json`, `teams.message.json`, `slack.json`, `google_chat.json`, `<file-name>.xlsx`, `<file-name>.png`, and `report.json`, the verdicts of each output, its size and its messages.
 
 | Option | |
@@ -8141,13 +8144,14 @@ Every option, the plan it prints and the files it writes: [`bi-components render
 The frozen block of a dashboard: the answer of each query by its key. JSON Schema: [answers.schema.json](https://unytics.io/bi-components/schema/answers.schema.json).
 
 ```json
-{ "version": 1, "contract": "1",
+{ "contract": 1,
   "computed_at": "2026-12-14T06:58:00Z", "as_of": "2026-12-14", "timezone": "Europe/Paris",
   "state": { "filters": { "channel": "Web" }, "dateRange": ["2026-12-07", "2026-12-13"], "options": {} },
-  "answers": { "3f9a0c1d2e4b5a69": { "rows": [], "meta": {} } },
+  "answers": { "3f9a0c1d2e4b5a69": { "contract": 1, "rows": [], "meta": {} } },
   "errors":  { "8b21d0e44f0c9a12": { "message": "Access denied on store" } } }
 ```
 
+- `contract`: `1`, the [contract](query-contract.md#the-contract) of this version of BI Components. A file of another contract, or without one (a file of before, with `version`), is refused: `answers file: contract is 1 (this version of BI Components), not 2`. Each answer may say its contract too, as an engine answers it; another one than `1` is refused.
 - **Key**: the SHA-256 of the canonical JSON of the query (keys sorted, the values of each filter sorted, `measures` and `dimensions` in their order), 16 hexadecimal characters. `queryKey` in JavaScript, `query_key` in Python: the same, on the same cases.
 - `computed_at` is the "Data at" line of every output. `meta.sql` is dropped.
 - `errors`: a query refused or failed. Its component shows "Not available", and the render fails unless `--allow-errors`.
@@ -8168,8 +8172,9 @@ Charts as images need `echarts` and `@resvg/resvg-wasm`, optional dependencies o
 
 | Export | |
 |---|---|
-| `planOutputs(html, { today, timezone, outputs })` | The plan: `{ version, as_of, today, timezone, state, selection, queries: [{ key, spec, components }], outputs }`. |
+| `planOutputs(html, { today, timezone, outputs })` | The plan: `{ as_of, today, timezone, state, selection, queries: [{ key, spec, components }], outputs }`. |
 | `renderOutputs(html, answers, { today, timezone, outputs, link, linkHosts, allowErrors, lang, now })` | Resolves to `{ ok, files, report, results }`. `files`: `[{ name, type, bytes }]`. `results`: each output by name, as data (the card, the HTML of the email and its images). |
+| `checkAnswersFile(answers)` | Throws a `TypeError` for an answers file of another contract, or without one. `renderOutputs` calls it first. |
 | `checkOutputs(root)` | The problems of the output tags of a tree, as the [validator](#the-validator) reports them. |
 | `parseTree(html)` | The tree the outputs read: `{ tag, attrs, children, offset }`, without a DOM. |
 | `toEml(email, { date })` | The bytes of an `.eml` from the email of `results`. |
@@ -8536,11 +8541,11 @@ Two numbers, which move apart:
 | | What it is | Who chooses |
 |---|---|---|
 | The version of BI Components | `1.18.0`: the tags, the components, the validator | Each app, pinned |
-| The version of the contract | `"1"`: what a query and an answer look like ([schemas](query-contract.md#the-contract)) | The engine says it in its capabilities |
+| The contract | `1`: what a query, an answer, a file of measures and the answers file of the outputs look like ([schemas](query-contract.md#the-contract)) | Each query and each answer says it: `"contract": 1` |
 
 **Pin the version in each app**, exactly: `--save-exact` with npm, or the version in the address of a CDN (`https://cdn.jsdelivr.net/npm/bi-components@1.18.0/dist/bi-components.js`). An app then changes only when its team decides. An address without a version, such as `https://unytics.io/bi-components/dist/bi-components.js`, changes with each release, and a browser may keep an old copy for hours: use it to try things out, not in production. The same goes for what a bundled app loads by its address, such as `echarts.js`: a folder named after the version.
 
-**The engine follows the contract, not the library.** Apps on 1.14.0 and on 1.18.0 talk to the same engine, as long as both use contract `"1"`. A new contract version is said in the changelog, before any app needs it: upgrade the engine first, then the apps. How to upgrade: [below](#upgrading); a team with many apps: [Many apps, one engine](../guides/platform.md#versions-and-checks).
+**The engine follows the contract, not the library.** Apps on two versions of BI Components talk to the same engine, as long as both use contract `1`. Until 2.0.0, an engine answers one contract: it refuses a query of another, or without one, and the page refuses an answer of another, each with a message that names both contracts. A new contract is said in the changelog. How to upgrade: [below](#upgrading); a team with many apps: [Many apps, one engine](../guides/platform.md#versions-and-checks).
 
 ## Upgrading
 
@@ -8684,13 +8689,13 @@ The page dispatches `dashboard-ready` on `document` each time a connector instal
 
 ## Messages between a frame and its Host
 
-A sandboxed frame has no network. `iframe-bridge.js` implements `window.dashboard` with serialized `postMessage` messages only:
+A sandboxed frame has no network. `iframe-bridge.js` implements `window.dashboard` with serialized `postMessage` messages only. Every message, both ways, says its `type` and the [contract](query-contract.md#the-contract) of the library that sent it, `"contract": 1`: the frame and its Host may load two versions of BI Components.
 
 | Message | Direction | Payload |
 |---|---|---|
 | `BRIDGE_READY` | frame → Host | the bridge is installed, waiting for the state |
 | `STATE_SYNC` | Host → frame | `{ payload: { filters, dateRange, options, variables, theme } }`, with `capabilities` in the payload when the Host accepts downloads or prints: `{ downloads: true, print: true }`, each key only when it is true |
-| `QUERY_REQ` | frame → Host | `{ reqId, spec }` |
+| `QUERY_REQ` | frame → Host | `{ reqId, spec }`, the query with its own `contract` |
 | `QUERY_RES` | Host → frame | `{ reqId, rows, meta }` or `{ reqId, error }` |
 | `FILTER_SET` | frame → Host | `{ filters, dateRange, options }` after a user interaction |
 | `DASHBOARD_READY` | frame → Host | initial render done |
@@ -8700,6 +8705,7 @@ A sandboxed frame has no network. `iframe-bridge.js` implements `window.dashboar
 | `PRINT_RES` | frame → Host | `{ reqId, html }`: the copy, as HTML. Ignored unless it answers a pending `PRINT_REQ`; the Host [cleans it](security-controls.md#print) before printing. |
 | `SIZE` | frame → Host | `{ height }`: the height of the content, in pixels, when it changes. Ignored unless the Host passed `autoHeight`. |
 
+- **Another contract**: the Host answers a query of a frame of another contract, or of none, with an error, and reports the first `BRIDGE_READY` as a runtime error: `The dashboard frame speaks contract 2, this Host speaks contract 1: load the same version of BI Components in both.` The frame fails a `QUERY_RES` of another contract and ignores the other messages. An answer of `resolveQuery` of another contract is refused too.
 - **Batching**: queries for named measures without dimensions (score cards) that are identical apart from their measures, issued within 4 ms, travel as one `QUERY_REQ` with all their measures. Each caller gets back its own measure.
 - **Timeouts and replacement**: a request times out after 30 s by default; a new query of a component replaces its previous one, whose late answer is ignored.
 - **No flicker**: theme or filter changes are pushed with `STATE_SYNC`; the frame is never reloaded.
@@ -8751,7 +8757,7 @@ const dashboard = embedDashboard(container, options);
 
 | Option | |
 |---|---|
-| `resolveQuery(query)` | **Required.** Gets every query once validated, and answers it: `{ rows, meta }`, or a promise of it. `query.mode` is `'semantic'`, `'table'` or `'named'`. Throw for what you do not accept: the message is shown in the component that asked. On an endpoint of yours: `httpResolver(url)`, below. |
+| `resolveQuery(query)` | **Required.** Gets every query once validated, and answers it: `{ rows, meta }`, or a promise of it. `query.contract` is `1`, and `query.mode` is `'semantic'`, `'table'` or `'named'`. Throw for what you do not accept: the message is shown in the component that asked. On an endpoint of yours: `httpResolver(url)`, below. |
 | `html` | The dashboard: a string of HTML. Without it, nothing is shown until `load(html)`. |
 | `json` | The dashboard in its [JSON form](validate.md#the-json-form), in place of `html`. |
 | `state` | `{ filters, dateRange, options, variables, theme }` at start. |
@@ -8887,7 +8893,7 @@ import { embedDashboard, httpResolver } from 'https://cdn.jsdelivr.net/npm/bi-co
 embedDashboard(element, { html, resolveQuery: httpResolver('/api/queries', { body: () => ({ profile }) }) });
 ```
 
-One `POST` per query, in the protocol of [`<source-api>`](components.md#source-api) with one query: `{ ...body, queries: { q: query } }`, answered `{ answers: { q: { rows, meta } | { error } } }`, which `engine.answer(body, rights=...)` of the Python package answers. Each component draws as soon as its own answer arrives: a fast score card never waits for a slow table. `body` and `headers` are objects, or functions called for each query; the cookies of the page go to its own origin. A refusal, an HTTP error or a missing answer is the error of that query, shown in its component.
+One `POST` per query, in the protocol of [`<source-api>`](components.md#source-api) with one query: `{ ...body, queries: { q: query } }`, answered `{ answers: { q: { contract, rows, meta } | { contract, error } } }`, which `engine.answer(body, rights=...)` of the Python package answers. An answer of another contract, or without one, is refused: the server runs another version of BI Components. Each component draws as soon as its own answer arrives: a fast score card never waits for a slow table. `body` and `headers` are objects, or functions called for each query; the cookies of the page go to its own origin. A refusal, an HTTP error or a missing answer is the error of that query, shown in its component.
 
 ### DuckDB-WASM: dashboards with `<source-table>`
 
@@ -10187,12 +10193,12 @@ from bi_components import Artifact, MeasuresEngine
 
 db = duckdb.connect()
 db.execute("create table sales as select * from (values (date '2026-01-05', 'France', 120.0), (date '2026-01-06', 'Spain', 80.0)) t(date, country, revenue)")
-engine = MeasuresEngine({"version": 1, "table": "sales", "time_column": "date",
+engine = MeasuresEngine({"contract": 1, "table": "sales", "time_column": "date",
                         "dimensions": [{"name": "country"}],
                         "measures": [{"name": "revenue", "sql": "sum(revenue)", "format": "eur"}]}, db)
 
 print(Artifact(html='<bar-chart measure="revenue" by="country"></bar-chart>').validate(engine)["ok"])  # True
-print(engine.answer({"queries": {"q1": {"mode": "semantic", "measures": ["revenue"], "dimensions": ["country"]}}},
+print(engine.answer({"queries": {"q1": {"contract": 1, "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"]}}},
                     rights={"country": ["France"]}))  # France only: the rights of the viewer
 ```
 
@@ -10661,7 +10667,7 @@ answers = engine.answer(body, rights={"region": ["West"]})   # {"answers": {id: 
 system = engine.reference(setup="sandbox") + engine.prompt_text()
 ```
 
-The base of every engine. Write `query(spec, *, rights, options=None) -> {"rows", "meta"}` and `capabilities() -> dict`; it gives `answer(batch, ...)` (a request of `<source-api>`, `{"answers": {id: answer}}`), `reference(*, setup=None, outputs=True)` and `prompt_text()` (the tags it accepts and its names, for a model), `dictionary` (the names, for the validator), `validation_options()` (what [`Artifact.validate(engine)`](artifacts.md#check-a-dashboard-before-you-show-it) gives the validator) and `Engine.schema(name)` (the JSON Schemas of the contract). Optional: `check_select(sql) -> None` (raises `QueryError`) and `select(sql, *, rights) -> (columns, rows)`, one `SELECT` for `query_data`. `rights`: see [Rights](index.md#rights).
+The base of every engine. Write `query(spec, *, rights, options=None) -> {"rows", "meta"}` and `capabilities() -> dict`; it gives `answer(batch, ...)` (a request of `<source-api>`, `{"answers": {id: answer}}`: it checks the `contract` of each query before `query` and writes it in each answer, so `query` returns no contract), `reference(*, setup=None, outputs=True)` and `prompt_text()` (the tags it accepts and its names, for a model), `dictionary` (the names, for the validator), `validation_options()` (what [`Artifact.validate(engine)`](artifacts.md#check-a-dashboard-before-you-show-it) gives the validator) and `Engine.schema(name)` (the JSON Schemas of the contract). Optional: `check_select(sql) -> None` (raises `QueryError`) and `select(sql, *, rights) -> (columns, rows)`, one `SELECT` for `query_data`. `rights`: see [Rights](index.md#rights).
 
 Every engine of the package is a subclass of `Engine` (`MeasuresEngine` in `bi_components.measures`, `CubeEngine`, `MetricFlowEngine`, `DbtSemanticLayerEngine`), made by its class: subclass one to change a step. The contract: [Query contract](../query-contract.md).
 
@@ -10808,14 +10814,14 @@ Three row limits, each in its place: `sanitize_spec(max_limit=...)` (and `max_li
 
 | Function | It checks | It leaves to you |
 |---|---|---|
-| `sanitize_spec(raw, max_limit=10000)` | The shape of the query: a known `mode`, lists of at most 50 names, filter values that are plain and short, dates as `YYYY-MM-DD`, a `limit` between 1 and `max_limit`, a sort on a column of the query, `bins` on one dimension of the query with a width above 0. Unknown fields are dropped. In table mode: a plain table name, and expressions with no statement, sub-query, comment or unsafe function. | Which measures, dimensions, tables and named queries exist. |
+| `sanitize_spec(raw, max_limit=10000)` | The shape of the query: its `contract` (`1`, kept in the copy; another one, or none, is refused), a known `mode`, lists of at most 50 names, filter values that are plain and short, dates as `YYYY-MM-DD`, a `limit` between 1 and `max_limit`, a sort on a column of the query, `bins` on one dimension of the query with a width above 0. Unknown fields are dropped. In table mode: a plain table name, and expressions with no statement, sub-query, comment or unsafe function. | Which measures, dimensions, tables and named queries exist. |
 | `restrict_filters(filters, rights, *, dimensions=None)` | Row-level security, `rights` as `{"region": [...]}`. The values asked are intersected with the allowed ones, so a click on an allowed value still narrows the result. A condition (`{"between": [a, b]}`, `{"contains": "text"}`) on a limited dimension becomes the allowed values that pass it. Refused: only values outside the allowed ones, or a user allowed nothing (an empty list never means "no restriction"); with `dimensions`, the names your engine knows, a right on any other name. | Who the user is, and what they may see. |
 | `compile_sql(spec, tables=..., date_columns=..., check="words", dialect="duckdb")` | With `tables`: the table is one of them, and every word of every expression is one of its columns or a safe function. With `check="ast"` as well: each expression, read as a syntax tree, holds only columns of the table, literals, operators and safe functions, and the whole statement reads that table only ([details](#the-check-on-the-syntax-tree)). Values are written as escaped literals. `bins` (a [histogram](../query-contract.md#a-histogram)) groups its dimension by `floor(x / width) * width`. `dialect` writes the SQL for another database. | Running the SQL. Without `tables` nothing is checked: only for queries your own code wrote. |
-| `engine.answer(body, *, rights, limits=Limits(), on_event=None)` | The body is a batch, of at most `limits.max_queries` queries (100). A `QueryError` raised by `query` becomes the error of that query alone, its message shown. Any other exception (a plain `ValueError` too) is logged (logger `bi_components`) and answered with "Query failed": its detail never reaches the browser. An answer of more than `max_rows` rows (2,000) or `max_bytes` (256 KB) is refused, and so is each answer past `max_batch_bytes` (1 MB) for the batch. Dates and `Decimal` values are made plain for JSON; each answer gets `meta.computed_at`. `on_event` is called after each query, answered or refused, with its names and duration, never its rows: see [Observability](../evals.md#observability). | The HTTP layer: `answer` takes a `dict` and returns one. Answer a `QueryError` it raises itself (not a batch) with a 400. |
+| `engine.answer(body, *, rights, limits=Limits(), on_event=None)` | The body is a batch, of at most `limits.max_queries` queries (100). Each answer says `"contract": 1`; a query of another contract, or without one, is answered with an error that says what to update. A `QueryError` raised by `query` becomes the error of that query alone, its message shown. Any other exception (a plain `ValueError` too) is logged (logger `bi_components`) and answered with "Query failed": its detail never reaches the browser. An answer of more than `max_rows` rows (2,000) or `max_bytes` (256 KB) is refused, and so is each answer past `max_batch_bytes` (1 MB) for the batch. Dates and `Decimal` values are made plain for JSON; each answer gets `meta.computed_at`. `on_event` is called after each query, answered or refused, with its names and duration, never its rows: see [Observability](../evals.md#observability). | The HTTP layer: `answer` takes a `dict` and returns one. Answer a `QueryError` it raises itself (not a batch) with a 400. |
 
 Other arguments of `sanitize_spec`: `comparisons` (the values of `compare` you know), `time_column` (the name of the time column of a time series, `"date"`), `values_measure` (a measure to add when a filter asks for the values of a dimension), and `sanitize_params`, a function that gets the [`param-*` attributes](../query-contract.md#your-own-parameters) and returns those to keep. Without it they are dropped.
 
-`answer` also answers `{"mode": "capabilities"}` with `capabilities()`, what your engine accepts, built by `bi_components.contract.build_capabilities(modes=[...], comparisons=[...], dictionary=..., tables=..., params=...)`, which checks the shape and adds `contract`, the version of the contract (`CONTRACT`, `"1"`): see [The contract](../query-contract.md#capabilities). `bi_components.comparisons` has the four comparison methods of the library, `COMPARISON_METHODS` (each with its label), and `comparison_range(method, (start, end))`, the period a period compares with: see [Comparison methods](../query-contract.md#comparison-methods). The JSON Schemas of the contract are in the package: `Engine.schema("query-spec")`, `Engine.schema("answer")` and `Engine.schema("answers")`.
+`answer` also answers `{"mode": "capabilities"}` with `capabilities()`, what your engine accepts, built by `bi_components.contract.build_capabilities(modes=[...], comparisons=[...], dictionary=..., tables=..., params=...)`, which checks the shape; `answer` adds the `contract` of the answer (`CONTRACT`, `1`): see [Capabilities](../query-contract.md#capabilities). `bi_components.comparisons` has the four comparison methods of the library, `COMPARISON_METHODS` (each with its label), and `comparison_range(method, (start, end))`, the period a period compares with: see [Comparison methods](../query-contract.md#comparison-methods). The JSON Schemas of the contract are in the package: `Engine.schema("query-spec")`, `Engine.schema("answer")` and `Engine.schema("answers")`.
 
 The parts of these functions are public in their modules: `sanitize_spec` and `restrict_filters` in `bi_components.spec`; `compile_sql`, `check_table_spec(spec, tables=None, *, check="words")` and `check_expression(expression, columns=None, *, check="words")` in `bi_components.sql`. Without `tables` or `columns`, the two `check_*` check only the shape of the query or the words of the expression; with them, the names too.
 
@@ -11995,7 +12001,7 @@ Behind your backend, any engine: a [file of measures](measures-file.md), [Metric
 
     ``` js title="fastapi-sandbox/index.html"
     // One request per query, with who is looking: each component draws as soon as its own answer arrives.
-    //   POST { profile, queries: { q: query } }  ->  { answers: { q: { rows, meta } | { error } } }
+    //   POST { profile, queries: { q: { contract: 1, ... } } }  ->  { answers: { q: { contract: 1, rows, meta } | { contract: 1, error } } }
     // A real application identifies the viewer from its session instead (its cookies go with each request).
     const resolveQuery = httpResolver(QUERIES_URL, { body: () => ({ profile: profile.value }) });
     ```
@@ -12089,6 +12095,7 @@ Each engine can be one of the Python package (`MeasuresEngine(measures, connecti
 
 ``` json
 {
+  "contract": 1,
   "mode": "semantic",
   "measures": ["revenue"],
   "dimensions": ["country"],
@@ -12105,6 +12112,7 @@ Each engine can be one of the Python package (`MeasuresEngine(measures, connecti
 
 | Field | Comes from | |
 |---|---|---|
+| `contract` | The version of BI Components | `1`: the version of this contract. See [The contract](#the-contract). |
 | `mode` | The absence of `table` | `"semantic"`: names of measures. See [three kinds of queries](#three-kinds-of-queries). |
 | `measures` | `measure` | Names of measures. Empty when a filter asks for the [values of a dimension](#the-values-of-a-dimension). |
 | `dimensions` | `by`, then `breakdown-by` or `repeat-by` | Names to group by, or `null`. |
@@ -12122,6 +12130,7 @@ The filter on a component's own dimension is left out of its query: a bar chart 
 
 ``` json
 {
+  "contract": 1,
   "rows": [
     { "country": "France", "revenue": 417942.98, "revenue_prev": 389120.5 },
     { "country": "Spain", "revenue": 174938.66, "revenue_prev": 181004.1 }
@@ -12133,6 +12142,8 @@ The filter on a component's own dimension is left out of its query: a bar chart 
   }
 }
 ```
+
+`contract` is the contract of the query: `1`. The page refuses an answer of another contract, or without one.
 
 `rows` is a list of plain objects, **keyed by the names the query used**: `row.country`, `row.revenue`. Values are numbers, strings, booleans or `null`; dates are `"YYYY-MM-DD"` strings.
 
@@ -12147,7 +12158,7 @@ The filter on a component's own dimension is left out of its query: a bar chart 
 
 In a static page, `meta.sql` holds the SQL that was run. Giving formats and labels from the server keeps them out of every dashboard, which matters most when a model writes them.
 
-To refuse a query, answer `{ "error": "Unknown measures: margin" }` to `<source-api>`, or throw an `Error` in `resolveQuery`. The message is shown in the component that asked.
+To refuse a query, answer `{ "contract": 1, "error": "Unknown measures: margin" }` to `<source-api>`, or throw an `Error` in `resolveQuery`. The message is shown in the component that asked.
 
 ## What each component expects
 
@@ -12205,8 +12216,8 @@ A score card shows the variation as a colored badge; a line or bar chart draws t
 With `table="..."`, a query has no `period_comparison_method`, and your server has nothing to add. A `<score-card table="orders" measure="sum(revenue)" compare="year">` sends a second query: the same one, with the period of comparison as `date_range`. The card computes the variation from the two answers.
 
 ``` json
-{ "mode": "table", "table": "orders", "measures": ["sum(revenue)"], "date_range": ["2026-06-01", "2026-11-29"], "limit": 1 }
-{ "mode": "table", "table": "orders", "measures": ["sum(revenue)"], "date_range": ["2025-06-01", "2025-11-29"], "limit": 1 }
+{ "contract": 1, "mode": "table", "table": "orders", "measures": ["sum(revenue)"], "date_range": ["2026-06-01", "2026-11-29"], "limit": 1 }
+{ "contract": 1, "mode": "table", "table": "orders", "measures": ["sum(revenue)"], "date_range": ["2025-06-01", "2025-11-29"], "limit": 1 }
 ```
 
 It only does so when a period is selected: without one there is nothing to compare with, and the card shows no badge. Your server must apply `date_range` to a date column, the one of `date_column` or the one it knows for the table: otherwise both answers are the same and the variation is always 0.
@@ -12244,7 +12255,7 @@ With `table` and `bins="20"` instead of a width, the chart first sends `measures
 
 ``` json
 {
-  "mode": "table", "table": "orders",
+  "contract": 1, "mode": "table", "table": "orders",
   "measures": ["sum(revenue)"], "dimensions": ["country"], "breakdown": null, "attributes": [],
   "filters": {}, "date_range": null, "sort_by": "sum(revenue)", "sort_ascending": false, "limit": 20
 }
@@ -12252,7 +12263,7 @@ With `table` and `bins="20"` instead of a width, the chart first sends `measures
 
 Measures and dimensions are SQL expressions; a trailing alias (`measure="sum(ca) as ca"`) is the displayed name. `breakdown-by` adds `breakdown` and `breakdown_limit` (6). Optional fields: `where` (a condition, refused from a sandboxed frame), `date_column`, `normalized` (shares of the total instead of values). Rows are keyed by the exact strings of the query: `row["sum(revenue)"]`. A tag with `time` adds `date_granularity`: the rows are then grouped by the first day of each period of the date column, in a column named after it, and sorted by it. In the sandbox, `embedDashboard` has already refused statements, sub-queries and unsafe functions; a page with `<source-api>` sends the expressions as written, so your server is their only check: `compileSQL(spec, { tables, dateColumns })`, in Python `compile_sql(spec, tables=..., date_columns=...)`, checks them and writes the SQL.
 
-**`"named"`: a query by its name.** A script calls `dashboard.query('category_mix')`, and your code receives `{ "mode": "named", "name": "category_mix", "filters": ..., "date_range": ... }` with the selection of the page. The definition stays on your side; answer `{ rows, meta }` of any shape, and refuse a name you do not know.
+**`"named"`: a query by its name.** A script calls `dashboard.query('category_mix')`, and your code receives `{ "contract": 1, "mode": "named", "name": "category_mix", "filters": ..., "date_range": ... }` with the selection of the page. The definition stays on your side; answer `{ rows, meta }` of any shape, and refuse a name you do not know.
 
 ## Your own parameters
 
@@ -12263,7 +12274,7 @@ Anything the standard fields do not cover travels in `params`, from `param-*` at
 ```
 
 ``` json
-{ "mode": "semantic", "measures": ["revenue"], "params": { "scope": "like_for_like", "with_tax": true } }
+{ "contract": 1, "mode": "semantic", "measures": ["revenue"], "params": { "scope": "like_for_like", "with_tax": true } }
 ```
 
 The library carries them without reading them. In the sandbox they are **dropped unless you accept them**: give `embedDashboard` a `sanitizeParams: (params) => cleanParams` function, which returns what it allows or throws.
@@ -12303,22 +12314,23 @@ The components of a render send their queries together, as one request. Each que
 POST /api/queries
 {
   "queries": {
-    "q1": { "mode": "semantic", "measures": ["revenue"], "dimensions": null, "date_range": ["2026-09-01", "2026-11-29"], "filters": null, ... },
-    "q2": { "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"], ... }
+    "q1": { "contract": 1, "mode": "semantic", "measures": ["revenue"], "dimensions": null, "date_range": ["2026-09-01", "2026-11-29"], "filters": null, ... },
+    "q2": { "contract": 1, "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"], ... }
   }
 }
 
 200
 {
   "answers": {
-    "q1": { "rows": [{ "revenue": 592881.64 }], "meta": { "formats": { "revenue": "eur" }, "labels": { "revenue": "Revenue" } } },
-    "q2": { "error": "Unknown names: margin" }
+    "q1": { "contract": 1, "rows": [{ "revenue": 592881.64 }], "meta": { "formats": { "revenue": "eur" }, "labels": { "revenue": "Revenue" } } },
+    "q2": { "contract": 1, "error": "Unknown names: margin" }
   }
 }
 ```
 
 - A query describes a chart: named measures and dimensions, or SQL expressions on a table, with the filters and the period selected in the page. It is never a SQL statement: your server writes it.
-- An answer is `{ rows, meta }`, or `{ error }`. The error text is shown in the component that asked, and nowhere else.
+- Each query and each answer says its `contract`, `1`: a server refuses a query of another contract, or without one.
+- An answer is `{ contract, rows, meta }`, or `{ contract, error }`. The error text is shown in the component that asked, and nowhere else.
 - A refused request (HTTP 4xx or 5xx) fails every query it held, with the `detail` or `error` of its body.
 
 Here is a complete server for named measures, with FastAPI and DuckDB. It knows two measures and three dimensions, applies filters, the period and a time granularity, and restricts every query to the countries its viewer may see:
@@ -12386,9 +12398,11 @@ async def queries(request: Request) -> dict:
     answers = {}
     for id, spec in (await request.json())["queries"].items():
         try:
-            answers[id] = answer(spec, countries)
+            if spec.get("contract") != 1:  # written by another version of BI Components
+                raise ValueError(f"This query is of contract {spec.get('contract')}: this engine answers contract 1.")
+            answers[id] = {"contract": 1, **answer(spec, countries)}
         except ValueError as error:
-            answers[id] = {"error": str(error)}  # shown in the component that asked
+            answers[id] = {"contract": 1, "error": str(error)}  # shown in the component that asked
     return {"answers": answers}
 ```
 
@@ -12468,7 +12482,7 @@ It refuses `sum(cost)` (unknown column), `(select 1)`, `read_csv('...')`, anothe
 
 The loop of that endpoint is in the package too: `engine.answer(body, rights=rights)` of an `Engine` calls its `query` for each query, gives each its own error, and makes dates and decimals plain for JSON. See [Python, FastAPI, Streamlit](../guides/in-your-app.md).
 
-A `<source-view>` of the page goes with each table-mode query on its name: `{ "mode": "table", "table": "top_days", ..., "view": { "sql": "select ...", "date_column": "day" } }`. Refuse it, or run it with `ViewRegistry.engine` of `bi_components.views`, which checks its SQL (`ViewRegistry`: one SELECT, the tables you allow, no table function) and applies the rights of the viewer at each query: `engine.answer(body, rights=rights)`. See [Views written by the model](../guides/measures-and-sql.md#views-written-by-the-model).
+A `<source-view>` of the page goes with each table-mode query on its name: `{ "contract": 1, "mode": "table", "table": "top_days", ..., "view": { "sql": "select ...", "date_column": "day" } }`. Refuse it, or run it with `ViewRegistry.engine` of `bi_components.views`, which checks its SQL (`ViewRegistry`: one SELECT, the tables you allow, no table function) and applies the rights of the viewer at each query: `engine.answer(body, rights=rights)`. See [Views written by the model](../guides/measures-and-sql.md#views-written-by-the-model).
 
 ## How queries travel
 
@@ -12482,7 +12496,7 @@ The tag that sends the queries of a page to your server ([Your server](../guides
 
 ``` text
 POST <url>   { ...body, "queries": { "q1": query, "q2": query } }
-         ->  { "answers": { "q1": { "rows": [...], "meta": {...} }, "q2": { "error": "Unknown measures: margin" } } }
+         ->  { "answers": { "q1": { "contract": 1, "rows": [...], "meta": {...} }, "q2": { "contract": 1, "error": "Unknown measures: margin" } } }
 ```
 
 | Property or method | |
@@ -12527,7 +12541,8 @@ They are published with the packages too: `bi-components/schema/query-spec.schem
     import jsonschema
     from bi_components import Engine
 
-    answer = engine.query({"mode": "semantic", "measures": ["revenue"], "dimensions": ["country"]})
+    query = {"contract": 1, "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"]}
+    answer = engine.answer({"queries": {"q": query}}, rights=None)["answers"]["q"]
     jsonschema.validate(answer, Engine.schema("answer"))
     ```
 
@@ -12538,23 +12553,31 @@ They are published with the packages too: `bi-components/schema/query-spec.schem
     import querySchema from 'bi-components/schema/query-spec.schema.json' with { type: 'json' };
 
     const validQuery = new Ajv2020().compile(querySchema);
-    validQuery({ mode: 'semantic', measures: ['revenue'], limit: 0 });  // false: a limit is 1 or more
+    validQuery({ contract: 1, mode: 'semantic', measures: ['revenue'], limit: 0 });  // false: a limit is 1 or more
     ```
 
 The schemas say what is accepted **as written**. The checks of the library (`sanitizeSpec`, `sanitize_spec`) are more lenient: they repair what they can, such as a limit written as text, and drop unknown fields. A query that follows the schema is one they keep as it is. What a schema cannot say stays on this page: which names exist, what a comparison means, the rights of the viewer.
 
-**Versions.** Both files follow contract `"1"`: `#/$defs/contract` holds it, and an engine says the one it follows in its capabilities. A new optional field keeps the version. A field removed or changed in a way an engine or a page would notice gives a new version, said in the changelog.
+**Versions.** Every query and every answer says the contract it follows: `"contract": 1`, at its top level (`#/$defs/contract` of both files). It is one number for every format two versions of BI Components may exchange: the queries and the answers, the messages between a frame and its Host, the [file of measures](measures-file.md) and the [answers file](outputs.md#the-answers-file) of the outputs. A new optional field keeps the number. A field removed or changed in a way an engine or a page would notice raises it, said in the changelog.
+
+Until 2.0.0, there is one contract: each end refuses another, or none, and says what to update. An engine answers a query of another contract with an error, which the component shows:
+
+``` json
+{ "contract": 1, "error": "This query is of contract 2: this engine answers contract 1. Load a version of BI Components that sends contract 1, or update the engine." }
+```
+
+The page refuses an answer of another contract, or without one: `The engine answered contract 2, this page reads contract 1: update the engine or the version of BI Components on the page.` The engines of the packages make both checks; an engine of your own makes the first (as the [complete server](#a-complete-server) does) and stamps `"contract": 1` on each answer.
 
 **Not in the contract.** The static page also uses two queries of its own, `{ "mode": "tables" }` and `{ "mode": "describe", "table": ... }`, which `<tables-list>`, `<table-columns>` and `<bar-chart-grid>` send to DuckDB in the browser. A server does not need to answer them.
 
 ## Capabilities
 
-An engine may answer one more query, `{ "mode": "capabilities" }`, with what it accepts:
+An engine may answer one more query, `{ "contract": 1, "mode": "capabilities" }`, with what it accepts:
 
 ``` json
 {
+  "contract": 1,
   "capabilities": {
-    "contract": "1",
     "modes": ["semantic", "named"],
     "comparisons": [
       "yoy",
@@ -12583,7 +12606,6 @@ An engine may answer one more query, `{ "mode": "capabilities" }`, with what it 
 
 | Field | | Used for |
 |---|---|---|
-| `contract` | `"1"` | Required. |
 | `modes` | Some of `semantic`, `table`, `named` | Required. A tag that needs another mode is an error of the validator: no `table="..."` for an engine that refuses SQL expressions. |
 | `comparisons` | Names, or `{ name, label, description }` | The values of `period_comparison_method` it knows: `compare="previous"` sends `prev_period`, and is an error if it is not in the list. |
 | `dialect` | `duckdb`, `bigquery`, `snowflake`... | The SQL of the expressions of `table` mode. |
@@ -12591,7 +12613,7 @@ An engine may answer one more query, `{ "mode": "capabilities" }`, with what it 
 | `params` | `{ name: { type, label, description } }` | The `param-*` attributes it reads. Another one is an error. |
 | `tables` | `{ table: [columns] }` | The tables and columns of `table` mode, checked as `validateDashboard(html, { tables })` does. |
 
-Everything but `contract` and `modes` can be left out, and what is left out is not checked. The query is optional: **an engine that does not answer it keeps working**. It refuses the mode as any unknown one, and nothing more is checked.
+The answer says its `contract` at its top level, as every answer; the capabilities hold none. Everything but `modes` can be left out, and what is left out is not checked. The query is optional: **an engine that does not answer it keeps working**. It refuses the mode as any unknown one, and nothing more is checked.
 
 ### Answering it
 
@@ -12622,7 +12644,7 @@ def queries(body: dict):
     return Stores().answer(body, rights=rights)
 ```
 
-`build_capabilities(...)` checks the shape and adds `contract`. In a Host, `resolveQuery` returns the same object for `{ mode: 'capabilities' }`.
+`build_capabilities(...)` checks the shape; `engine.answer` adds the `contract` of the answer. In a Host, `resolveQuery` returns the same object for `{ mode: 'capabilities' }`.
 
 ### Reading it
 
@@ -12637,7 +12659,7 @@ const capabilities = await fetchCapabilities(resolveQuery);  // or the address o
 const { ok, errors } = validateDashboard(html, { setup: 'sandbox', capabilities });
 ```
 
-With an address, it sends one request of `<source-api>`: `{ ...body, "queries": { "capabilities": { "mode": "capabilities" } } }`. Capabilities of a wrong shape throw a `TypeError`: that is a bug of the engine, not an old engine.
+With an address, it sends one request of `<source-api>`: `{ ...body, "queries": { "capabilities": { "contract": 1, "mode": "capabilities" } } }`. Capabilities of a wrong shape, or an answer of another contract, throw a `TypeError`: that is a bug of the engine, or an engine of another version, not an engine without capabilities.
 
 `validateDashboard` then reports, with the line and a fix:
 
@@ -12681,6 +12703,7 @@ npx bi-components test-engine http://localhost:8000/api/queries
 
 ```
 pass  capabilities            modes semantic; 6 measures, 5 dimensions
+pass  contract                contract 1; 99 and none refused
 pass  key-figure              revenue = 1121103.01
 pass  rows-by-dimension       5 values of country
 pass  time-series             18 months, 2025-06-01 to 2026-11-01
@@ -12691,10 +12714,10 @@ pass  totals                  revenue = 1121103.01, orders = 3836
 pass  filter                  country = "Belgium": revenue = 93248.52
 pass  unknown-name            "Unknown measures: bic_conformance_unknown"
 pass  failing-query-in-batch  one answer with rows, one { "error" }
-http://localhost:8000/api/queries: 10 passed, 1 failed, 0 skipped
+http://localhost:8000/api/queries: 11 passed, 1 failed, 0 skipped
 ```
 
-The command sends the queries the components send, to the address of your `<source-api>` endpoint, one `POST` per case: `{ "queries": { id: query } }`. It checks each answer against the schemas, and against what must hold on any data. It never expects a value: run it on your own data, in development or against a staging server. The exit code is 1 when a case fails: put it in your continuous integration. Node 18 or later, no install: `npx` takes the command from the npm package.
+The command sends the queries the components send, to the address of your `<source-api>` endpoint, one `POST` per case: `{ "queries": { id: query } }`, each query with `"contract": 1`. It checks each answer against the schemas, and against what must hold on any data. It never expects a value: run it on your own data, in development or against a staging server. The exit code is 1 when a case fails: put it in your continuous integration. Node 18 or later, no install: `npx` takes the command from the npm package.
 
 Its options (headers, a body, capabilities written by hand, the names of the cases): [`bi-components test-engine`](cli.md#test-engine).
 
@@ -12707,11 +12730,12 @@ Its options (headers, a body, capabilities written by hand, the names of the cas
 - no measure, or no dimension, in the dictionary: the cases that need one;
 - no comparison in `comparisons`: the case `comparison`. The time series is still asked: if your engine refuses it, it is skipped; if it answers, it is checked.
 
-**What each case checks.** Every answer must follow `answer.schema.json`, every batch must have one answer per id, and measures are numbers or `null`.
+**What each case checks.** Every answer must follow `answer.schema.json` (so it says `"contract": 1`), every batch must have one answer per id, and measures are numbers or `null`.
 
 | Case | Query | Checks |
 |---|---|---|
-| `capabilities` | `{ "mode": "capabilities" }` | `{ "capabilities": { "contract": "1", "modes": [...] } }` of the right shape. Skipped when the engine answers `{ "error" }`: the query is optional. |
+| `capabilities` | `{ "contract": 1, "mode": "capabilities" }` | `{ "contract": 1, "capabilities": { "modes": [...] } }` of the right shape. Skipped when the engine answers `{ "error" }`: the query is optional. |
+| `contract` | `measures: [m]` three times in one request: with `"contract": 1`, `"contract": 99`, and without contract | The first has its rows; the two others a readable `{ "error" }`. An engine that answers any contract would answer a page of another version wrong without a word. |
 | `key-figure` | `measures: [m]` | One row, with `m`. |
 | `rows-by-dimension` | `measures: [m], dimensions: [d]` | At least one row; each with `d` and `m`; one row per value of `d`. |
 | `time-series` | `measures: [m], date_granularity: "month"` | `meta.time_col` names the column of the periods; each holds the first day of a month (`"2026-03-01"`), once, in ascending order: a sparkline draws the rows in the order of the answer. |
@@ -12758,7 +12782,7 @@ One file is one model: one table, its dimensions, its measures and its params. Y
 
 ``` yaml
 # measures.yaml
-version: 1
+contract: 1
 table: orders              # or sql: select ... from ... (joins go there)
 time_column: date
 dimensions:
@@ -12798,7 +12822,7 @@ In YAML, quote a text holding `: ` or starting with `{`, as above.
 
 | Key | |
 |---|---|
-| `version` | `1`. |
+| `contract` | `1`: the [contract](query-contract.md#the-contract) of this version of BI Components. A file of another contract is refused; a file of before, with `version: 1`, is refused with `version is now contract: write "contract": 1`. |
 | `table` or `sql` | The name of a table (`schema.table` is fine), or a `select`. One of the two. |
 | `time_column` | The date column: the period of the page, time series and comparisons use it. Without it, a query with a period is refused. |
 | `dimensions` | What to group and filter by: `name`, `sql` (by default the column of that name), `label`, `description`, `synonyms`, `attribute_of`. |
@@ -12960,7 +12984,7 @@ connection = duckdb.connect()   # the database dbt calls "memory" (profiles.yml)
 connection.execute("create table orders as " + Path("models/orders.sql").read_text())
 engine = MetricFlowEngine(".", connection)
 
-engine.query({"mode": "semantic", "measures": ["revenue", "avg_order_value"], "dimensions": ["country"], "sort_by": "revenue", "limit": 3}, rights=None)
+engine.query({"contract": 1, "mode": "semantic", "measures": ["revenue", "avg_order_value"], "dimensions": ["country"], "sort_by": "revenue", "limit": 3}, rights=None)
 # {"rows": [{"country": "France", "revenue": 417942.98, "avg_order_value": 286.85}, ...],
 #  "meta": {"formats": {"revenue": "eur", "avg_order_value": "eur"}, "labels": {...}}}
 ```
@@ -13518,10 +13542,10 @@ The server has five tools, one resource, and two routes of its own. The limits b
 
 ```html
 <bar-chart table="q_9250f54d" by="country" measure="revenue"></bar-chart>
-<script type="application/json" data-bi-state="q_9250f54d">{"columns": [...], "rows": [...], "meta": {"computed_at": "..."}}</script>
+<script type="application/json" data-bi-state="q_9250f54d">{"contract": 1, "columns": [...], "rows": [...], "meta": {"computed_at": "..."}}</script>
 ```
 
-A tag whose `table` names an entry of state in the page reads it (`src/state_results.js`): the rows are already aggregated, never aggregated again, and no query leaves. The client keeps the result of the tool with the conversation: reopened, the visual shows the same figures, the ones the model read. A tag that cites a result the page does not hold says "figures not kept"; it never asks the engine instead. Only the server writes these entries: one written by the model is removed.
+A tag whose `table` names an entry of state in the page reads it (`src/state_results.js`): the rows are already aggregated, never aggregated again, and no query leaves. The entry says the [contract](query-contract.md#the-contract) it was computed with: a page of another contract says so instead of reading it. The client keeps the result of the tool with the conversation: reopened, the visual shows the same figures, the ones the model read. A tag that cites a result the page does not hold says "figures not kept"; it never asks the engine instead. Only the server writes these entries: one written by the model is removed.
 
 These figures are frozen: nothing in them is clickable. A click on a bar, a legend or a row filters nothing and highlights nothing (hover and tooltips stay). `show_dashboard` shows nothing else: a component that cites no result (`not-frozen`) and a `<period-filter>`, `<value-filter>` or `<option-filter>` (`frozen-filter`) are refused, with an error that tells the model to call `query_data`, or to write a Claude artifact for a live dashboard. The interface sends no query and calls no tool: a tag that cites no result says so.
 

@@ -1,7 +1,7 @@
 // Host application of the playground: owns the data, the state and the security rules.
 // The sandboxed iframe only receives HTML + BI Components, and talks through postMessage.
 
-import { embedDashboard, restrictFilters, validateTableSpec } from '../../assets/bi-components/08e9e8d1019c/bi-components-host.js';  // built by `npm run build`
+import { embedDashboard, restrictFilters, validateTableSpec } from '../../assets/bi-components/3dab6ac6c843/bi-components-host.js';  // built by `npm run build`
 import * as engine from './mock_semantic_backend.js';
 import { PRESETS } from './presets.js';
 
@@ -85,7 +85,7 @@ const dashboard = embedDashboard($('sandbox'), {
       if (!named) {
         throw new Error(`Unknown named query: ${query.name}`);
       }
-      query = { mode: 'semantic', ...named, filters: query.filters, date_range: query.date_range };
+      query = { contract: query.contract, mode: 'semantic', ...named, filters: query.filters, date_range: query.date_range };
     }
     // Table mode (SQL expressions) only when the checkbox allows it, and only on the columns of TABLES:
     // the demo engine runs them as they are.

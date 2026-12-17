@@ -4742,7 +4742,7 @@
 <div class="tabbed-block">
 <p>One <code>POST</code> per query (<code>httpResolver</code>): each component draws as soon as its own answer arrives.</p>
 <div class="highlight"><span class="filename">fastapi-sandbox/index.html</span><pre><span></span><code><span class="c1">// One request per query, with who is looking: each component draws as soon as its own answer arrives.</span>
-<span class="c1">//   POST { profile, queries: { q: query } }  -&gt;  { answers: { q: { rows, meta } | { error } } }</span>
+<span class="c1">//   POST { profile, queries: { q: { contract: 1, ... } } }  -&gt;  { answers: { q: { contract: 1, rows, meta } | { contract: 1, error } } }</span>
 <span class="c1">// A real application identifies the viewer from its session instead (its cookies go with each request).</span>
 <span class="kd">const</span><span class="w"> </span><span class="nx">resolveQuery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">httpResolver</span><span class="p">(</span><span class="nx">QUERIES_URL</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">profile</span><span class="o">:</span><span class="w"> </span><span class="nx">profile</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>

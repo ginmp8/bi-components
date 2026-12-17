@@ -5172,13 +5172,14 @@ bi-components<span class="w"> </span>render<span class="w"> </span>page.html<spa
 <p>Every option, the plan it prints and the files it writes: <a href="../cli/#render"><code>bi-components render</code></a>. Exit code: 1 when an asked output has an error, so nothing incomplete is sent by default.</p>
 <h2 id="the-answers-file">The answers file<a class="headerlink" href="#the-answers-file" title="Permanent link">¶</a></h2>
 <p>The frozen block of a dashboard: the answer of each query by its key. JSON Schema: <a href="https://unytics.io/bi-components/schema/answers.schema.json">answers.schema.json</a>.</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1"</span><span class="p">,</span>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"computed_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-14T06:58:00Z"</span><span class="p">,</span><span class="w"> </span><span class="nt">"as_of"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-14"</span><span class="p">,</span><span class="w"> </span><span class="nt">"timezone"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Europe/Paris"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"filters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"channel"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Web"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nt">"dateRange"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2026-12-07"</span><span class="p">,</span><span class="w"> </span><span class="s2">"2026-12-13"</span><span class="p">],</span><span class="w"> </span><span class="nt">"options"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"answers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"3f9a0c1d2e4b5a69"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"rows"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"answers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"3f9a0c1d2e4b5a69"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"rows"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">"errors"</span><span class="p">:</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"8b21d0e44f0c9a12"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Access denied on store"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <ul>
+<li><code>contract</code>: <code>1</code>, the <a href="../query-contract/#the-contract">contract</a> of this version of BI Components. A file of another contract, or without one (a file of before, with <code>version</code>), is refused: <code>answers file: contract is 1 (this version of BI Components), not 2</code>. Each answer may say its contract too, as an engine answers it; another one than <code>1</code> is refused.</li>
 <li><strong>Key</strong>: the SHA-256 of the canonical JSON of the query (keys sorted, the values of each filter sorted, <code>measures</code> and <code>dimensions</code> in their order), 16 hexadecimal characters. <code>queryKey</code> in JavaScript, <code>query_key</code> in Python: the same, on the same cases.</li>
 <li><code>computed_at</code> is the "Data at" line of every output. <code>meta.sql</code> is dropped.</li>
 <li><code>errors</code>: a query refused or failed. Its component shows "Not available", and the render fails unless <code>--allow-errors</code>.</li>
@@ -5202,11 +5203,15 @@ bi-components<span class="w"> </span>render<span class="w"> </span>page.html<spa
 <tbody>
 <tr>
 <td><code>planOutputs(html, { today, timezone, outputs })</code></td>
-<td>The plan: <code>{ version, as_of, today, timezone, state, selection, queries: [{ key, spec, components }], outputs }</code>.</td>
+<td>The plan: <code>{ as_of, today, timezone, state, selection, queries: [{ key, spec, components }], outputs }</code>.</td>
 </tr>
 <tr>
 <td><code>renderOutputs(html, answers, { today, timezone, outputs, link, linkHosts, allowErrors, lang, now })</code></td>
 <td>Resolves to <code>{ ok, files, report, results }</code>. <code>files</code>: <code>[{ name, type, bytes }]</code>. <code>results</code>: each output by name, as data (the card, the HTML of the email and its images).</td>
+</tr>
+<tr>
+<td><code>checkAnswersFile(answers)</code></td>
+<td>Throws a <code>TypeError</code> for an answers file of another contract, or without one. <code>renderOutputs</code> calls it first.</td>
 </tr>
 <tr>
 <td><code>checkOutputs(root)</code></td>

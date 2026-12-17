@@ -4600,7 +4600,7 @@
 <p>One file is one model: one table, its dimensions, its measures and its params. YAML or JSON, with the same structure. A YAML file needs <code>pip install "bi-components[yaml]"</code>; JavaScript reads the JSON only.</p>
 <h2 id="the-file">The file<a class="headerlink" href="#the-file" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># measures.yaml</span>
-<span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">contract</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="nt">table</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders</span><span class="w">              </span><span class="c1"># or sql: select ... from ... (joins go there)</span>
 <span class="nt">time_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">date</span>
 <span class="nt">dimensions</span><span class="p">:</span>
@@ -4645,8 +4645,8 @@
 </thead>
 <tbody>
 <tr>
-<td><code>version</code></td>
-<td><code>1</code>.</td>
+<td><code>contract</code></td>
+<td><code>1</code>: the <a href="../query-contract/#the-contract">contract</a> of this version of BI Components. A file of another contract is refused; a file of before, with <code>version: 1</code>, is refused with <code>version is now contract: write "contract": 1</code>.</td>
 </tr>
 <tr>
 <td><code>table</code> or <code>sql</code></td>
