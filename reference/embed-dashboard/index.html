@@ -5315,8 +5315,8 @@
 </thead>
 <tbody>
 <tr>
-<td><code>columnsFor(spec, { labels, formats, variations })</code></td>
-<td>The <code>columns</code> of the <a href="../query-contract/#the-answer">answer</a> to a query, from the query alone: <code>date</code> first with <code>date_granularity</code>, then the dimensions, the attributes, the breakdown, the measures; an alias (<code>sum(ca) as CA</code>) as <code>label</code>, <code>bin_width</code> with <code>bins</code>, and with <code>period_comparison_method</code> the columns <code>&lt;m&gt;_prev</code> (role <code>previous</code>) and <code>&lt;m&gt;_variation</code> (role <code>variation</code>) of each measure. Each option is keyed by name: <code>{ labels: { revenue: 'Revenue' }, formats: { revenue: 'eur' }, variations: { placement_rate: 'absolute' } }</code>. The same as <code>columnsFor</code> of <code>src/connectors/sql_compiler.js</code> and <code>src/answer.js</code>, and <code>columns_for</code> in Python.</td>
+<td><code>columnsFor(spec, { labels, formats, variations, variationColumns })</code></td>
+<td>The <code>columns</code> of the <a href="../query-contract/#the-answer">answer</a> to a query, from the query alone: <code>date</code> first with <code>date_granularity</code>, then the dimensions, the attributes, the breakdown, the measures; an alias (<code>sum(ca) as CA</code>) as <code>label</code>, <code>bin_width</code> with <code>bins</code>, and with <code>period_comparison_method</code> the column <code>&lt;m&gt;_prev</code> (role <code>previous</code>) of each measure, and <code>&lt;m&gt;_variation</code> (role <code>variation</code>) with <code>variationColumns: true</code>, when your rows hold it. Each option is keyed by name: <code>{ labels: { revenue: 'Revenue' }, formats: { revenue: 'eur' }, variations: { placement_rate: 'absolute' } }</code>. The same as <code>columnsFor</code> of <code>src/connectors/sql_compiler.js</code> and <code>src/answer.js</code>, and <code>columns_for</code> in Python.</td>
 </tr>
 <tr>
 <td><code>labelOf(answer, column)</code>, <code>formatOf(answer, column)</code></td>
