@@ -103,7 +103,7 @@
   </template>
 
   <script type="module">
-    import { embedDashboard, createDuckDBEngine } from '../../assets/bi-components/3dab6ac6c843/bi-components-host.js';  // built by `npm run build`
+    import { embedDashboard, createDuckDBEngine } from '../../assets/bi-components/bccd9d3a911d/bi-components-host.js';  // built by `npm run build`
 
     const log = document.getElementById('log');
 
@@ -131,9 +131,9 @@
       title: 'Sandboxed dashboard',
       async resolveQuery(spec) {
         const started = performance.now();
-        const { rows, meta } = await engine.resolveQuery(spec);
+        const { columns, rows, meta } = await engine.resolveQuery(spec);
         trace(`${(performance.now() - started).toFixed(1)} ms · ${rows.length} row(s) · ${meta.sql.replace(/\s+/g, ' ')}`, meta.sql);
-        return { rows, meta };
+        return { columns, rows, meta };
       },
       onLog({ direction, message }) {
         if (direction === 'out' && message.error) {

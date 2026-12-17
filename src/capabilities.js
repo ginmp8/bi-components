@@ -8,7 +8,7 @@
 //
 // The answer, from schema/answer.schema.json#/$defs/capabilities:
 //
-//   { "contract": 1,
+//   { "contract": 2,
 //     "capabilities": { "modes": ["semantic", "named"],
 //                       "comparisons": ["yoy", { "name": "comparable", "label": "Comparable period (4-4-5)" }],
 //                       "dialect": "bigquery", "dictionary": { "measures": [...], "dimensions": [...] },
@@ -21,7 +21,7 @@ import { measuresDictionary } from './measures.js';
 // The contract number: one integer for every format two versions of the library may exchange, or that is saved and
 // read again (each query and answer, each message between a frame and its Host, the measures file, the answers file
 // of the outputs). Raised when any of them breaks. Before 2.0.0, a reader takes this one only.
-export const CONTRACT = 1;
+export const CONTRACT = 2;
 export const MODES = ['semantic', 'table', 'named'];
 export const CAPABILITIES_QUERY = Object.freeze({ contract: CONTRACT, mode: 'capabilities' });
 

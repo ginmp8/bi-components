@@ -4677,7 +4677,7 @@
 </tr>
 <tr>
 <td><code>plan.answers(engine, *, rights, frozen_by=None, computed_at=None)</code></td>
-<td>The <a href="../../outputs/#the-answers-file">answers file</a>, each query answered by <code>engine.query(spec, rights=rights)</code>. <code>plan.answers_from(run)</code>: from your function <code>run(spec) -&gt; {"rows", "meta"}</code>, which applies the rights itself; <code>plan.answers_from_results(results, errors=...)</code>: from your own results by key, and your own <code>errors</code> by key (messages a reader may see). A query that fails is written "Query failed" (what the outputs show); the exception goes to the log (logger <code>bi_components</code>).</td>
+<td>The <a href="../../outputs/#the-answers-file">answers file</a>, each query answered by <code>engine.query(spec, rights=rights)</code>. <code>plan.answers_from(run)</code>: from your function <code>run(spec) -&gt; {"columns", "rows", "meta"}</code>, which applies the rights itself; <code>plan.answers_from_results(results, errors=...)</code>: from your own results by key, and your own <code>errors</code> by key (messages a reader may see). A query that fails is written "Query failed" (what the outputs show); the exception goes to the log (logger <code>bi_components</code>).</td>
 </tr>
 <tr>
 <td><code>plan.render(answers, *, outputs=None, link=None, link_hosts=None, allow_errors=False, today=None, timezone=None, lang=None, now=None)</code></td>

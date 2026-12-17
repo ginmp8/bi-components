@@ -86,7 +86,7 @@
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   
 
-    <meta name="bi-components-libraries" content="../../assets/bi-components/3dab6ac6c843/">
+    <meta name="bi-components-libraries" content="../../assets/bi-components/bccd9d3a911d/">
 </head>
   
   
@@ -5296,7 +5296,7 @@
 <p><code>bin-width</code> gives the width. <code>bins</code> (with <code>table</code> only, 20 by default) asks for about this many bins: the chart first reads the smallest and the biggest value of <code>by</code>, with the filters of the page, then picks a round width (1, 2 or 5 times a power of ten). With named measures, <code>bin-width</code> and <code>measure</code> are required:</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">histogram-chart</span> <span class="na">by</span><span class="o">=</span><span class="s">"basket_amount"</span> <span class="na">measure</span><span class="o">=</span><span class="s">"orders"</span> <span class="na">bin-width</span><span class="o">=</span><span class="s">"50"</span><span class="p">&gt;&lt;/</span><span class="nt">histogram-chart</span><span class="p">&gt;</span>
 </code></pre></div>
-<p>The query carries <code>bins: { "basket_amount": 50 }</code>, and a server that computes them answers <code>meta.bins</code> (see <a href="../query-contract/#a-histogram">the query engine guide</a>). Without <code>meta.bins</code> in the answer, the chart says the server does not compute bins, rather than draw one bar per value. A click on a bar filters the page on its bin, <code>{ "between": [start, end] }</code> on <code>by</code>, both ends included; the bar is highlighted, and a second click clears the filter.</p>
+<p>The query carries <code>bins: { "basket_amount": 50 }</code>, and a server that computes them says so with <code>bin_width</code> on the column of <code>by</code> (see <a href="../query-contract/#a-histogram">the query engine guide</a>). Without <code>bin_width</code> in the answer, the chart says the server does not compute bins, rather than draw one bar per value. A click on a bar filters the page on its bin, <code>{ "between": [start, end] }</code> on <code>by</code>, both ends included; the bar is highlighted, and a second click clears the filter.</p>
 <h3 id="heatmap">Heatmap<a class="headerlink" href="#heatmap" title="Permanent link">¶</a></h3>
 <p>A measure for each pair of values of two dimensions, as shades from the background to the primary color: <code>by="weekday, hour"</code> puts the first on X and the second on Y. With one dimension and <code>time</code>, time is on X and the values of <code>by</code> on Y. The cells show their value when there are fewer than 200. A click filters on the first dimension.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="17:2"><input checked="checked" id="__tabbed_17_1" name="__tabbed_17" type="radio" /><input id="__tabbed_17_2" name="__tabbed_17" type="radio" /><div class="tabbed-labels"><label for="__tabbed_17_1">Result</label><label for="__tabbed_17_2">HTML</label></div>
@@ -5459,6 +5459,10 @@
 <td>A short text after the badge: <code>compare-label="vs last year"</code>.</td>
 </tr>
 <tr>
+<td><code>variation</code></td>
+<td>How the badge reads: <code>ratio</code> ("+6.7%") or <code>absolute</code>, the difference in the unit of the measure ("+2.0 pts" for a <code>pct</code> measure, "+3" for a count). It wins over the <code>variation</code> of the column the server gives (ratio by default). With <code>table</code>, it is the only way to say it: <code>&lt;score-card table="students" measure="avg(placed) as Placement rate" format="pct" compare="year" variation="absolute"&gt;</code>. Another value is an error of the validator: <code>variation is ratio or absolute, not "points"</code>.</td>
+</tr>
+<tr>
 <td><code>good</code></td>
 <td>Which variation is green: <code>up</code> (default), <code>down</code> for a cost or a churn rate, <code>none</code> for a neutral badge.</td>
 </tr>
@@ -5477,7 +5481,7 @@
 <p>With <code>table</code>, the card asks the same figure for the other period and computes the variation itself. It needs a selected period and a date column: <code>date-column</code> on the card or on its <code>&lt;source-table&gt;</code>. Without a period there is nothing to compare with, and the card shows no badge. A comparison or a sparkline that fails leaves the value in place.</p>
 </details>
 <h3 id="value-in-a-sentence">Value in a sentence<a class="headerlink" href="#value-in-a-sentence" title="Permanent link">¶</a></h3>
-<p><code>&lt;bi-value&gt;</code> is the figure alone, to place in a sentence, a title, a list item or a <a href="#text">text</a>. It takes the attributes of a score card that make sense in a sentence: <code>format</code> (with spreadsheet patterns and rules), <code>compare</code>, <code>compare-label</code>, <code>good</code>, and <code>show</code> for what it writes.</p>
+<p><code>&lt;bi-value&gt;</code> is the figure alone, to place in a sentence, a title, a list item or a <a href="#text">text</a>. It takes the attributes of a score card that make sense in a sentence: <code>format</code> (with spreadsheet patterns and rules), <code>compare</code>, <code>compare-label</code>, <code>good</code>, <code>variation</code>, and <code>show</code> for what it writes.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="22:2"><input checked="checked" id="__tabbed_22_1" name="__tabbed_22" type="radio" /><input id="__tabbed_22_2" name="__tabbed_22" type="radio" /><div class="tabbed-labels"><label for="__tabbed_22_1">Result</label><label for="__tabbed_22_2">HTML</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -5512,7 +5516,7 @@ the average order moved by <span class="p">&lt;</span><span class="nt">bi-value<
 <td><code>value</code> (default without <code>compare</code>), <code>change</code> (the variation, then <code>compare-label</code>), <code>both</code> (default with <code>compare</code>: "€851,204 (+4.2% vs last year)") or <code>previous</code> (the value of the period compared). <code>change</code> and <code>previous</code> need <code>compare</code>.</td>
 </tr>
 <tr>
-<td><code>compare</code>, <code>compare-label</code>, <code>good</code></td>
+<td><code>compare</code>, <code>compare-label</code>, <code>good</code>, <code>variation</code></td>
 <td>As a <a href="#score-card">score card</a>. The change is green or red as its badge, with a sign, so it does not rely on color.</td>
 </tr>
 </tbody>
@@ -5616,7 +5620,11 @@ the average order moved by <span class="p">&lt;</span><span class="nt">bi-value<
 </tr>
 <tr>
 <td><code>compare</code></td>
-<td>With named measures: a column named "Δ" next to each measure, its variation versus the comparison period, signed and colored as a <code>delta</code> column. The total row has it too.</td>
+<td>With named measures: a column named "Δ" next to each measure, its variation versus the comparison period, signed and colored as a <code>delta</code> column. The total row has it too. When the server gives a <code>variation</code> column, the "Δ" column shows it as it is.</td>
+</tr>
+<tr>
+<td><code>variation</code></td>
+<td>How the "Δ" columns read: <code>ratio</code> ("+6.7%", by default) or <code>absolute</code> ("+2.0 pts" for a <code>pct</code> measure, "+3" for a count), as on a <a href="#score-card">score card</a>.</td>
 </tr>
 <tr>
 <td><code>breakdown-by</code></td>
@@ -5784,7 +5792,7 @@ the average order moved by <span class="p">&lt;</span><span class="nt">bi-value<
 </tr>
 <tr>
 <td>Labels</td>
-<td>The header of a column is its alias with <code>table</code> (<code>sum(revenue) as Revenue</code>, or words of letters and digits: <code>ca_2025 as CA 2025</code>; in double quotes with any other character: <code>sum(revenue) as "Chiffre d'affaires"</code>), else the label your server gives in <code>meta.labels</code>, else its name.</td>
+<td>The header of a column is its alias with <code>table</code> (<code>sum(revenue) as Revenue</code>, or words of letters and digits: <code>ca_2025 as CA 2025</code>; in double quotes with any other character: <code>sum(revenue) as "Chiffre d'affaires"</code>), else the <code>label</code> your server gives on the column, else its name.</td>
 </tr>
 </tbody>
 </table>
@@ -6920,7 +6928,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 <li><strong>It is read by screen readers</strong>: a chart is an image whose text says what it shows (its measures, its extremes, its total); the headers of a table are buttons that sort from the keyboard. See <a href="../theme/#accessibility">Accessibility</a>.</li>
 </ul>
 <p>When no component fits, write the chart yourself: <a href="../../guides/custom-charts/">Custom charts and scripts</a>.</p>
-<script type="module" src="../../assets/bi-components/3dab6ac6c843/bi-components.js"></script>
+<script type="module" src="../../assets/bi-components/bccd9d3a911d/bi-components.js"></script>
 
 
 

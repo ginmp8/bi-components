@@ -4708,7 +4708,7 @@
 <h1 id="cube-metricflow-dbt-semantic-layer">Cube, MetricFlow, dbt Semantic Layer<a class="headerlink" href="#cube-metricflow-dbt-semantic-layer" title="Permanent link">¶</a></h1>
 <p>The three engines of the Python package that answer from a semantic layer, on your server: their install, their arguments, the names they take, what they answer and refuse. Which one to choose, and how a page reaches each: the guide <a href="../../guides/semantic-layers/">Semantic layers and hosted engines</a>.</p>
 <p>The three have the same arguments and the same answers as the engine of a <a href="../measures-file/">file of measures</a> (<code>MeasuresEngine(...)</code>). An application switches from one to another without changing a dashboard: the <a href="https://unytics.io/bi-components/examples/playground/">playground</a> does it from <strong>Measures engine</strong> in its account menu.</p>
-<p>All three are an <code>Engine</code>: <code>engine.answer(body, rights=...)</code> answers a request of <code>&lt;source-api&gt;</code>, and <code>engine.query(spec, *, rights, options=None)</code> one query, <code>{"rows", "meta"}</code>; <code>rights</code>, required, is the rights of the viewer, <code>{dimension: [allowed values]}</code> (<code>None</code> or <code>{}</code>: every row; a name that is no dimension of the engine is refused, "Access denied"). <code>engine.capabilities()</code> is the answer to <code>{"mode": "capabilities"}</code> (see <a href="../query-contract/#capabilities">Capabilities</a>), <code>engine.dictionary</code> is what the validator of dashboards takes, and <code>engine.prompt_text()</code> is the text a model reads, written as for a file of measures.</p>
+<p>All three are an <code>Engine</code>: <code>engine.answer(body, rights=...)</code> answers a request of <code>&lt;source-api&gt;</code>, and <code>engine.query(spec, *, rights, options=None)</code> one query, <code>{"columns", "rows", "meta"}</code>; <code>rights</code>, required, is the rights of the viewer, <code>{dimension: [allowed values]}</code> (<code>None</code> or <code>{}</code>: every row; a name that is no dimension of the engine is refused, "Access denied"). <code>engine.capabilities()</code> is the answer to <code>{"mode": "capabilities"}</code> (see <a href="../query-contract/#capabilities">Capabilities</a>), <code>engine.dictionary</code> is what the validator of dashboards takes, and <code>engine.prompt_text()</code> is the text a model reads, written as for a file of measures.</p>
 <h2 id="which-one">The three engines<a class="headerlink" href="#which-one" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -4767,10 +4767,6 @@ dbt<span class="w"> </span>parse<span class="w">      </span><span class="c1"># 
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>time_column</code></td>
-<td>The name of the time column for the components: <code>"date"</code> by default. MetricFlow calls it <code>metric_time</code>.</td>
-</tr>
 <tr>
 <td><code>params</code></td>
 <td>The <a href="../query-contract/#your-own-parameters"><code>param-*</code></a> the engine reads: <code>{name: {type, where, label, description}}</code>, as in a file of measures. <code>where</code> is a filter of MetricFlow: <code>"{{ Dimension('order__customer_type') }} = 'Returning'"</code>.</td>
@@ -4834,9 +4830,9 @@ dbt<span class="w"> </span>parse<span class="w">      </span><span class="c1"># 
 <span class="n">connection</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"create table orders as "</span> <span class="o">+</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"models/orders.sql"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
 <span class="n">engine</span> <span class="o">=</span> <span class="n">MetricFlowEngine</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="n">connection</span><span class="p">)</span>
 
-<span class="n">engine</span><span class="o">.</span><span class="n">query</span><span class="p">({</span><span class="s2">"contract"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"semantic"</span><span class="p">,</span> <span class="s2">"measures"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"revenue"</span><span class="p">,</span> <span class="s2">"avg_order_value"</span><span class="p">],</span> <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"country"</span><span class="p">],</span> <span class="s2">"sort_by"</span><span class="p">:</span> <span class="s2">"revenue"</span><span class="p">,</span> <span class="s2">"limit"</span><span class="p">:</span> <span class="mi">3</span><span class="p">},</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-<span class="c1"># {"rows": [{"country": "France", "revenue": 417942.98, "avg_order_value": 286.85}, ...],</span>
-<span class="c1">#  "meta": {"formats": {"revenue": "eur", "avg_order_value": "eur"}, "labels": {...}}}</span>
+<span class="n">engine</span><span class="o">.</span><span class="n">query</span><span class="p">({</span><span class="s2">"contract"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"semantic"</span><span class="p">,</span> <span class="s2">"measures"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"revenue"</span><span class="p">,</span> <span class="s2">"avg_order_value"</span><span class="p">],</span> <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"country"</span><span class="p">],</span> <span class="s2">"sort_by"</span><span class="p">:</span> <span class="s2">"revenue"</span><span class="p">,</span> <span class="s2">"limit"</span><span class="p">:</span> <span class="mi">3</span><span class="p">},</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="c1"># {"columns": [{"name": "country", "label": "Country"}, {"name": "revenue", "label": "Revenue", "format": "eur"}, ...],</span>
+<span class="c1">#  "rows": [{"country": "France", "revenue": 417942.98, "avg_order_value": 286.85}, ...], "meta": {...}}</span>
 </code></pre></div>
 <p><code>semantic_manifest.json</code> in the folder is what <code>dbt parse --profiles-dir .</code> writes: the examples read it without dbt. With dbt installed (<code>pip install "dbt-metricflow[dbt-duckdb]"</code>), <code>dbt build --profiles-dir .</code> builds the two models on DuckDB. In the playground, the MetricFlow choice appears when MetricFlow is installed.</p>
 <h2 id="dbt-semantic-layer">dbt Semantic Layer<a class="headerlink" href="#dbt-semantic-layer" title="Permanent link">¶</a></h2>
@@ -4875,10 +4871,6 @@ dbt<span class="w"> </span>parse<span class="w">      </span><span class="c1"># 
 <tr>
 <td><code>dimensions</code></td>
 <td><code>{name: dbt name}</code> to choose the names of the dimensions yourself: <code>{"country": "order__country"}</code>.</td>
-</tr>
-<tr>
-<td><code>time_column</code></td>
-<td>The name of the time column for the components: <code>"date"</code>. dbt calls it <code>metric_time</code>.</td>
 </tr>
 <tr>
 <td><code>params</code></td>
@@ -4946,10 +4938,6 @@ dbt<span class="w"> </span>parse<span class="w">      </span><span class="c1"># 
 <tr>
 <td><code>time_dimension</code></td>
 <td>The Cube time dimension of time series and periods (<code>orders.order_date</code>). By default the only one of <code>/meta</code>; name it when there are several.</td>
-</tr>
-<tr>
-<td><code>time_column</code></td>
-<td>The name of the time column for the components: <code>"date"</code> by default.</td>
 </tr>
 <tr>
 <td><code>cubes</code></td>
@@ -5054,7 +5042,7 @@ npx<span class="w"> </span>bi-components<span class="w"> </span>test-engine<span
 <p>The mapping is two pure functions, with no network, for a Node server, an MCP server, or an app that calls Cube itself (<code>import { cubeModel, toCubeQueries, fromCubeResults } from 'bi-components/cube'</code>):</p>
 <ul>
 <li><code>toCubeQueries(spec, model, { rowLevelFilters, options, period })</code>: a QuerySpec of the components becomes the Cube queries that answer it, in order (the <code>query</code> of <code>POST /cubejs-api/v1/load</code>).</li>
-<li><code>fromCubeResults(spec, results, model, context)</code>: the answers of Cube, one per query, become <code>{ rows, meta }</code>: comparison columns aligned, bins, totals.</li>
+<li><code>fromCubeResults(spec, results, model, context)</code>: the answers of Cube, one per query, become <code>{ contract, columns, rows, meta }</code>: the periods in <code>date</code>, comparison columns aligned, bins, totals.</li>
 </ul>
 <p><code>model</code> is <code>cubeModel(meta, options)</code>, from the answer of <code>/meta</code>. A comparison without a period asks first for the first and last days of the data: <code>fromCubeResults</code> then gives <code>{ period }</code>, to pass back to <code>toCubeQueries</code>. <code>createCubeEngine({ url, token })</code> does the requests around them. The generic parts (the period before, days grouped again into weeks or bins, the order of the rows) are <a href="../../guides/write-a-connector/">the layer of the engines</a>, <code>bi-components/engine-layer</code>.</p>
 <h3 id="in-a-sandboxed-frame">In a sandboxed frame<a class="headerlink" href="#in-a-sandboxed-frame" title="Permanent link">¶</a></h3>
@@ -5114,7 +5102,7 @@ another viewer: another token on your page, then dashboard.setState(...): the fr
 <td>A dimension, <code>orders.country</code></td>
 </tr>
 <tr>
-<td><code>time="month"</code>, in the column <code>date</code> (<code>time_column</code>)</td>
+<td><code>time="month"</code>, in the column <code>date</code></td>
 <td><code>metric_time__month</code></td>
 <td><code>metric_time</code> by <code>month</code></td>
 <td>The time dimension, by <code>month</code> (weeks start on Monday)</td>
@@ -5137,7 +5125,7 @@ another viewer: another token on your page, then dashboard.setState(...): the fr
 <h2 id="what-they-answer">What they answer<a class="headerlink" href="#what-they-answer" title="Permanent link">¶</a></h2>
 <ul>
 <li>Measures and dimensions, by their names.</li>
-<li>Time series by day, week, month, quarter or year.</li>
+<li>Time series by day, week, month, quarter or year, with the periods in the column <code>date</code> (MetricFlow and dbt call it <code>metric_time</code>). With a granularity, no dimension may be named <code>date</code>.</li>
 <li>A period (<code>date_range</code>), day by day: <code>2026-01-15</code> to <code>2026-02-10</code> is those days, also by month. (The time constraint of MetricFlow would widen it to whole months; the engine filters <code>metric_time</code> by day instead.)</li>
 <li>Filters: values, lists, <code>{"between": [a, b]}</code>, <code>{"contains": "text"}</code>. Row-level security with <code>restrict_filters</code>.</li>
 <li><code>sort_by</code>, <code>sort_ascending</code>, <code>limit</code>, in the order of the measures engine.</li>
@@ -5148,7 +5136,7 @@ another viewer: another token on your page, then dashboard.setState(...): the fr
 <li>Named queries, and <code>{"mode": "capabilities"}</code>.</li>
 </ul>
 <h3 id="comparisons-and-histograms">Comparisons and histograms<a class="headerlink" href="#comparisons-and-histograms" title="Permanent link">¶</a></h3>
-<p>A comparison is a second query on the period before, joined in Python on the columns of the query by <a href="../../guides/write-a-connector/">the layer of the engines</a>, as the measures engine joins it in SQL. <code>revenue_prev</code> and <code>revenue_variation</code> are added to each row. dbt has no offset at query time: the second query has a shifted filter on <code>metric_time</code>. Cube has <code>compareDateRange</code>, but it does not move one period onto the other, and it applies the granularity, the order and the limit to both: the engine sends two plain queries and joins them itself.</p>
+<p>A comparison is a second query on the period before, joined in Python on the columns of the query by <a href="../../guides/write-a-connector/">the layer of the engines</a>, as the measures engine joins it in SQL. <code>revenue_prev</code> and <code>revenue_variation</code> are added to each row, described in <code>columns</code> with <code>role: "previous"</code> and <code>role: "variation"</code>. dbt has no offset at query time: the second query has a shifted filter on <code>metric_time</code>. Cube has <code>compareDateRange</code>, but it does not move one period onto the other, and it applies the granularity, the order and the limit to both: the engine sends two plain queries and joins them itself.</p>
 <p>When the periods of the period before are periods of the current one (a month a year before is a month), both queries are grouped the same way, and any measure works. When they are not (a week a year before does not start on a Monday; a month before a quarter is not a quarter), the period before is asked by day, and the engine adds the days up again into the periods of the query. A histogram is added up the same way, from the values of its dimension.</p>
 <p>Adding up again works for sums, counts, minimums, maximums, and the ratios of two of them. Each engine learns it its own way: MetricFlow from the type of the metric; Cube from the type of the measure (<code>sum</code>, <code>count</code>, <code>min</code>, <code>max</code>), and for a <code>number</code> measure from <code>meta.ratio: [revenue, orders]</code>; the dbt Semantic Layer from <code>parts</code> in <a href="#the-allowlist-of-metrics"><code>measures=</code></a>. A distinct count, an average, a percentile, a derived, cumulative or rolling metric cannot be added up: such a query is refused (with the dbt Semantic Layer, before any query is sent).</p>
 <table>

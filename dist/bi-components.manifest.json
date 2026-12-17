@@ -1260,6 +1260,14 @@
           "type": "text",
           "description": "A short text after the change: compare-label=\"vs last year\"."
         },
+        "variation": {
+          "type": "enum",
+          "values": [
+            "ratio",
+            "absolute"
+          ],
+          "description": "How the change reads: ratio (+6.7%, default), or absolute, in the unit of the measure: +2.0 pts for a pct, +3 for a count."
+        },
         "good": {
           "type": "enum",
           "values": [
@@ -1347,6 +1355,14 @@
         "compare-label": {
           "type": "text",
           "description": "A short text after the change: compare-label=\"vs last year\"."
+        },
+        "variation": {
+          "type": "enum",
+          "values": [
+            "ratio",
+            "absolute"
+          ],
+          "description": "How the change reads: ratio (+6.7%, default), or absolute, in the unit of the measure: +2.0 pts for a pct, +3 for a count."
         },
         "good": {
           "type": "enum",
@@ -1457,6 +1473,14 @@
         "max-height": {
           "type": "css-length",
           "description": "The height from which the table scrolls, under a fixed header."
+        },
+        "variation": {
+          "type": "enum",
+          "values": [
+            "ratio",
+            "absolute"
+          ],
+          "description": "How the change reads: ratio (+6.7%, default), or absolute, in the unit of the measure: +2.0 pts for a pct, +3 for a count."
         },
         "totals": {
           "type": "boolean",

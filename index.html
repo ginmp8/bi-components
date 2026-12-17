@@ -82,7 +82,7 @@
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   
 
-    <meta name="bi-components-libraries" content="assets/bi-components/3dab6ac6c843/">
+    <meta name="bi-components-libraries" content="assets/bi-components/bccd9d3a911d/">
 </head>
   
   
@@ -4691,7 +4691,7 @@
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"semantic"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span>
 <span class="w">  </span><span class="nt">"dimensions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"country"</span><span class="p">],</span>
@@ -4701,14 +4701,14 @@
 <span class="w">  </span><span class="nt">"sort_by"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue"</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Names and values, never a query: your engine writes the SQL and answers <code>{ "contract": 1, "rows": [...], "meta": {...} }</code>. See <a href="guides/your-server/">Your server</a>.</p>
+<p>Names and values, never a query: your engine writes the SQL and answers <code>{ "contract": 2, "columns": [...], "rows": [...], "meta": {...} }</code>. See <a href="guides/your-server/">Your server</a>.</p>
 </div>
 <div class="tabbed-block">
 <p>This page has no server: the tags are answered in the browser, from a CSV file and a <a href="guides/measures-and-sql/">file of measures</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">source-table</span> <span class="na">name</span><span class="o">=</span><span class="s">"orders"</span> <span class="na">url</span><span class="o">=</span><span class="s">"orders.csv"</span> <span class="na">date-column</span><span class="o">=</span><span class="s">"date"</span>
               <span class="na">measures-file</span><span class="o">=</span><span class="s">"measures.json"</span><span class="p">&gt;&lt;/</span><span class="nt">source-table</span><span class="p">&gt;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue"</span><span class="p">,</span><span class="w"> </span><span class="nt">"sql"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sum(revenue)"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Revenue"</span><span class="p">,</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eur"</span><span class="w"> </span><span class="p">},</span>
 <span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders"</span><span class="p">,</span><span class="w"> </span><span class="nt">"sql"</span><span class="p">:</span><span class="w"> </span><span class="s2">"count(*)"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Orders"</span><span class="p">,</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"int"</span><span class="w"> </span><span class="p">},</span>
@@ -4798,7 +4798,7 @@
 <p><a href="examples/">All examples</a> · <a href="compare/">When to use something else</a></p>
 <h2 id="open-source">Open source<a class="headerlink" href="#open-source" title="Permanent link">¶</a></h2>
 <p>MIT licensed, on <a href="https://github.com/unytics/bi-components">GitHub</a>, made by <a href="https://unytics.io">Unytics</a>. Built on <a href="https://echarts.apache.org/">Apache ECharts</a>, <a href="https://duckdb.org/docs/api/wasm/overview">DuckDB-WASM</a> and standard <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Components">Web Components</a>. The library and the Python package (<a href="reference/python/"><code>pip install bi-components</code></a>) share one validator.</p>
-<script type="module" src="assets/bi-components/3dab6ac6c843/bi-components.js"></script>
+<script type="module" src="assets/bi-components/bccd9d3a911d/bi-components.js"></script>
 
 
 

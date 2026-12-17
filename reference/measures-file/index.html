@@ -4600,7 +4600,7 @@
 <p>One file is one model: one table, its dimensions, its measures and its params. YAML or JSON, with the same structure. A YAML file needs <code>pip install "bi-components[yaml]"</code>; JavaScript reads the JSON only.</p>
 <h2 id="the-file">The file<a class="headerlink" href="#the-file" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># measures.yaml</span>
-<span class="nt">contract</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">contract</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 <span class="nt">table</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders</span><span class="w">              </span><span class="c1"># or sql: select ... from ... (joins go there)</span>
 <span class="nt">time_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">date</span>
 <span class="nt">dimensions</span><span class="p">:</span>
@@ -4646,7 +4646,7 @@
 <tbody>
 <tr>
 <td><code>contract</code></td>
-<td><code>1</code>: the <a href="../query-contract/#the-contract">contract</a> of this version of BI Components. A file of another contract is refused; a file of before, with <code>version: 1</code>, is refused with <code>version is now contract: write "contract": 1</code>.</td>
+<td><code>2</code>: the <a href="../query-contract/#the-contract">contract</a> of this version of BI Components. A file of another contract is refused; a file of before, with <code>version: 1</code>, is refused with <code>version is now contract: write "contract": 2</code>.</td>
 </tr>
 <tr>
 <td><code>table</code> or <code>sql</code></td>
@@ -4654,7 +4654,7 @@
 </tr>
 <tr>
 <td><code>time_column</code></td>
-<td>The date column: the period of the page, time series and comparisons use it. Without it, a query with a period is refused.</td>
+<td>The date column: the period of the page, time series and comparisons use it. Without it, a query with a period is refused. A time series has its periods in the column <code>date</code> of the answer, whatever this column is called; so with a granularity, no dimension or measure may be named <code>date</code>.</td>
 </tr>
 <tr>
 <td><code>dimensions</code></td>
@@ -4662,7 +4662,7 @@
 </tr>
 <tr>
 <td><code>measures</code></td>
-<td><code>name</code>, <code>sql</code>, <code>filter</code>, <code>label</code>, <code>format</code>, <code>description</code>, <code>synonyms</code>.</td>
+<td><code>name</code>, <code>sql</code>, <code>filter</code>, <code>label</code>, <code>format</code>, <code>variation</code>, <code>description</code>, <code>synonyms</code>.</td>
 </tr>
 <tr>
 <td><code>params</code></td>
@@ -4671,6 +4671,13 @@
 </tbody>
 </table>
 <p><strong>A measure</strong> is an aggregate (<code>sum(revenue)</code>), or a formula on other measures of the file (<code>{revenue} / nullif({orders}, 0)</code>). A formula is written in place: <code>(sum(revenue)) / nullif((count(*)), 0)</code>, so a ratio is computed on the whole group, never added up. <code>filter</code> is a condition on the rows of one aggregate: <code>sum(revenue) filter (where channel = 'Web')</code>. A formula has no filter: put it on the measures it uses. <code>format</code> is <code>eur</code>, <code>pct</code>, <code>int</code>, <code>dec</code>, a currency (<code>usd</code>, <code>gbp</code>, any code of ISO 4217, or <code>currency:USD</code>), or a spreadsheet pattern such as <code>#,##0.00</code>.</p>
+<p><strong>The variation</strong> of a measure (<code>variation</code>) is <code>ratio</code> (the default) or <code>absolute</code>. A comparison (<code>compare="year"</code>) gives a ratio, <code>(N - N-1) / |N-1|</code>, shown "+6.7 %". A rate or a rank reads better in points or in places: <code>variation: absolute</code> gives <code>N - N-1</code>, shown "+2.0 pts" for a <code>pct</code> measure and "+3" for a count.</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">placement_rate</span>
+<span class="w">    </span><span class="nt">sql</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">avg(placed)</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pct</span>
+<span class="w">    </span><span class="nt">variation</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">absolute</span><span class="w">    </span><span class="c1"># 30 % to 32 % reads +2.0 pts, not +6.7 %</span>
+</code></pre></div>
+<p>The engine writes it on the column of the measure, and computes its variation column in that format. The attribute <code>variation</code> of a tag wins. Another value is refused: <code>measure placement_rate: variation is ratio or absolute</code>.</p>
 <p><strong>An attribute</strong> (<code>attribute_of</code>) describes a dimension: the city of a store. A query shows it next to its dimension (<code>&lt;data-table by="store" attributes="city"&gt;</code>), and refuses it alone.</p>
 <p><strong>A param</strong> has a <code>type</code>: <code>boolean</code>, <code>string</code>, <code>number</code>, or a list of values. Its <code>where</code> is added to the query when it is set: a boolean when it is true, the others with <code>{value}</code>, which becomes a query parameter (<code>where: amount &gt;= {value}</code>). A param with no <code>where</code> is accepted and changes nothing in the SQL: your own code reads it.</p>
 <p>Names are letters, digits and <code>_</code>. Measures, dimensions, params and the time column share one list of names, as the columns of an answer do. Synonyms are names too, each of one measure or dimension.</p>

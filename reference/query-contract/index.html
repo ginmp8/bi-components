@@ -4891,8 +4891,8 @@
 <div class="highlight"><span class="filename">sales-dashboard-sandbox/index.html</span><pre><span></span><code><span class="c1">// Each query of the frame: any table, column or function outside the list is refused, then DuckDB runs it</span>
 <span class="k">async</span><span class="w"> </span><span class="nx">resolveQuery</span><span class="p">(</span><span class="nx">spec</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nx">validateTableSpec</span><span class="p">(</span><span class="nx">spec</span><span class="p">,</span><span class="w"> </span><span class="nx">tables</span><span class="p">);</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">rows</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nb">window</span><span class="p">.</span><span class="nx">dashboard</span><span class="p">.</span><span class="nx">query</span><span class="p">(</span><span class="nx">spec</span><span class="p">);</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">rows</span><span class="p">,</span><span class="w"> </span><span class="nx">meta</span><span class="o">:</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">columns</span><span class="p">,</span><span class="w"> </span><span class="nx">rows</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nb">window</span><span class="p">.</span><span class="nx">dashboard</span><span class="p">.</span><span class="nx">query</span><span class="p">(</span><span class="nx">spec</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">columns</span><span class="p">,</span><span class="w"> </span><span class="nx">rows</span><span class="p">,</span><span class="w"> </span><span class="nx">meta</span><span class="o">:</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">};</span>
 <span class="p">},</span>
 </code></pre></div>
 </div>
@@ -4900,7 +4900,7 @@
 <div class="highlight"><span class="filename">fastapi-direct.md</span><pre><span></span><code><span class="p">&lt;</span><span class="nt">source-api</span> <span class="na">url</span><span class="o">=</span><span class="s">"../playground/api/queries"</span> <span class="na">body</span><span class="o">=</span><span class="s">'{"profile": "global_hq"}'</span><span class="p">&gt;&lt;/</span><span class="nt">source-api</span><span class="p">&gt;</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">fastapi-sandbox/index.html</span><pre><span></span><code><span class="c1">// One request per query, with who is looking: each component draws as soon as its own answer arrives.</span>
-<span class="c1">//   POST { profile, queries: { q: { contract: 1, ... } } }  -&gt;  { answers: { q: { contract: 1, rows, meta } | { contract: 1, error } } }</span>
+<span class="c1">//   POST { profile, queries: { q: { contract: 2, ... } } }  -&gt;  { answers: { q: { contract: 2, columns, rows, meta } | { contract: 2, error } } }</span>
 <span class="c1">// A real application identifies the viewer from its session instead (its cookies go with each request).</span>
 <span class="kd">const</span><span class="w"> </span><span class="nx">resolveQuery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">httpResolver</span><span class="p">(</span><span class="nx">QUERIES_URL</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">profile</span><span class="o">:</span><span class="w"> </span><span class="nx">profile</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
@@ -4952,7 +4952,7 @@
 <li><strong>Backends.</strong> One query may run on Snowflake, the next on DuckDB, a cache or an API: route by measure, by size, by freshness.</li>
 <li><strong>Rights.</strong> Your engine knows who is looking, from the session of your app. Apply their rights to every query.</li>
 <li><strong>Your own switches.</strong> <code>param-*</code> attributes (<code>param-calendar="retail_445"</code>: weeks, fiscal years, the comparable stores) and the options of the page reach your engine as <code>params</code> and <code>options</code>: see <a href="#your-own-parameters">Your own parameters</a>. The Host of a sandbox also has <code>variables</code> (<code>embedDashboard(container, { state: { variables: { locale: 'fr', region: 'emea' } } })</code>): who is looking, and how. They never travel in a query; <code>resolveQuery</code> reads them from <code>dashboard.state.variables</code>.</li>
-<li><strong>Formats and labels.</strong> <code>meta.formats</code> and <code>meta.labels</code> of each answer, or <code>format</code> and <code>label</code> in the dictionary of the capabilities: the display follows your definitions.</li>
+<li><strong>Formats, labels and variations.</strong> <code>format</code>, <code>label</code> and <code>variation</code> on the <code>columns</code> of each answer, or <code>format</code> and <code>label</code> in the dictionary of the capabilities: the display follows your definitions.</li>
 </ul>
 <p>A small engine that routes by measure:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
@@ -4978,7 +4978,7 @@
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">bar-chart</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">by</span><span class="o">=</span><span class="s">"country"</span> <span class="na">compare</span><span class="o">=</span><span class="s">"year"</span> <span class="na">sort-by</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">limit</span><span class="o">=</span><span class="s">"10"</span><span class="p">&gt;&lt;/</span><span class="nt">bar-chart</span><span class="p">&gt;</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"semantic"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span>
 <span class="w">  </span><span class="nt">"dimensions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"country"</span><span class="p">],</span>
@@ -5004,7 +5004,7 @@
 <tr>
 <td><code>contract</code></td>
 <td>The version of BI Components</td>
-<td><code>1</code>: the version of this contract. See <a href="#the-contract">The contract</a>.</td>
+<td><code>2</code>: the version of this contract. See <a href="#the-contract">The contract</a>.</td>
 </tr>
 <tr>
 <td><code>mode</code></td>
@@ -5061,54 +5061,112 @@
 <p>The filter on a component's own dimension is left out of its query: a bar chart by country keeps showing every country when one is clicked, with the selection highlighted.</p>
 <h2 id="the-answer">The answer<a class="headerlink" href="#the-answer" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"rows"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"country"</span><span class="p">:</span><span class="w"> </span><span class="s2">"France"</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="mf">417942.98</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue_prev"</span><span class="p">:</span><span class="w"> </span><span class="mf">389120.5</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"country"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Spain"</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="mf">174938.66</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue_prev"</span><span class="p">:</span><span class="w"> </span><span class="mf">181004.1</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"columns"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"country"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Country"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Revenue"</span><span class="p">,</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eur"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue_prev"</span><span class="p">,</span><span class="w"> </span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"previous"</span><span class="p">,</span><span class="w"> </span><span class="nt">"of"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue_variation"</span><span class="p">,</span><span class="w"> </span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"variation"</span><span class="p">,</span><span class="w"> </span><span class="nt">"of"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue"</span><span class="w"> </span><span class="p">}</span>
 <span class="w">  </span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"formats"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eur"</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="nt">"labels"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Revenue"</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="nt">"comparisons"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue_prev"</span><span class="w"> </span><span class="p">}</span>
-<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">"rows"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"country"</span><span class="p">:</span><span class="w"> </span><span class="s2">"France"</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="mf">417942.98</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue_prev"</span><span class="p">:</span><span class="w"> </span><span class="mf">389120.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue_variation"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.074</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"country"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Spain"</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="mf">174938.66</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue_prev"</span><span class="p">:</span><span class="w"> </span><span class="mf">181004.1</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue_variation"</span><span class="p">:</span><span class="w"> </span><span class="mf">-0.0335</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"computed_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-30T09:00:00Z"</span><span class="w"> </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>contract</code> is the contract of the query: <code>1</code>. The page refuses an answer of another contract, or without one.</p>
-<p><code>rows</code> is a list of plain objects, <strong>keyed by the names the query used</strong>: <code>row.country</code>, <code>row.revenue</code>. Values are numbers, strings, booleans or <code>null</code>; dates are <code>"YYYY-MM-DD"</code> strings.</p>
-<p><code>meta</code> is optional help for the display. Everything in it can be left out:</p>
+<p><code>contract</code> is the contract of the query: <code>2</code>. The page refuses an answer of another contract, or without one.</p>
+<p><code>columns</code> describes each column of the rows once, in the order to display. It is required, also when <code>rows</code> is empty. In modes <code>semantic</code> and <code>table</code>, every name of the query (<code>measures</code>, <code>dimensions</code>, <code>breakdown</code>, <code>attributes</code>) has a column, plus <code>date</code> when the query has <code>date_granularity</code>. In mode <code>named</code>, the answer has the columns it wants.</p>
+<p><code>rows</code> is a list of plain objects, <strong>keyed by the names of the columns</strong>: <code>row.country</code>, <code>row.revenue</code>. A row holds no key that <code>columns</code> does not list. Values are numbers, strings, booleans or <code>null</code>; dates are <code>"YYYY-MM-DD"</code> strings.</p>
+<p>A column is <code>{ name, label?, format?, variation?, role?, of?, bin_width? }</code>. Only <code>name</code> is required:</p>
 <table>
 <thead>
 <tr>
-<th></th>
-<th></th>
+<th>Field</th>
+<th>Values</th>
+<th>On</th>
 <th>Used by</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>formats</code></td>
-<td><code>{ column: "eur" \| "pct" \| "int" \| "dec" }</code></td>
-<td>Axes, tooltips, score cards, tables. A <code>format</code> attribute on the tag wins.</td>
+<td><code>name</code></td>
+<td>The key of the column in the rows</td>
+<td>Every column</td>
+<td>Every reader.</td>
 </tr>
 <tr>
-<td><code>labels</code></td>
-<td><code>{ column: "Displayed name" }</code></td>
+<td><code>label</code></td>
+<td>The displayed name</td>
+<td>Any</td>
 <td>Titles of score cards, legends, column headers.</td>
 </tr>
 <tr>
-<td><code>time_col</code></td>
-<td>The name of the time column of a time series</td>
-<td>Charts with <code>time</code> and no <code>by</code>.</td>
+<td><code>format</code></td>
+<td><code>eur</code>, <code>pct</code>, <code>int</code>, <code>dec</code>, a currency, or a spreadsheet pattern such as <code>#,##0.00</code></td>
+<td>Any</td>
+<td>Axes, tooltips, score cards, tables. A <code>format</code> attribute on the tag wins.</td>
 </tr>
 <tr>
-<td><code>comparisons</code></td>
-<td><code>{ measure: column holding its comparison value }</code></td>
-<td>The badge of a score card, the dashed series of a chart, the "Δ" column of a table.</td>
+<td><code>variation</code></td>
+<td><code>ratio</code> (default) or <code>absolute</code></td>
+<td>A measure</td>
+<td>How its variation reads: <code>ratio</code> is <code>(N - N-1) / \|N-1\|</code>, shown "+6.7 %"; <code>absolute</code> is <code>N - N-1</code>, shown "+2.0 pts" for a <code>pct</code> measure and "+3" for a count. A <code>variation</code> attribute on the tag wins.</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td><code>previous</code> or <code>variation</code>, with <code>of</code>; in mode <code>named</code> also <code>measure</code> or <code>dimension</code></td>
+<td>A column the query does not name</td>
+<td><code>previous</code>: the value of the measure on the period compared with, drawn as a second series. <code>variation</code>: its variation, <strong>authoritative</strong>: when the answer has it, every reader shows it as it is and never recomputes it from <code>previous</code> (see <a href="#a-comparison">A comparison</a>).</td>
+</tr>
+<tr>
+<td><code>of</code></td>
+<td>The name of a measure of the query</td>
+<td>With <code>role</code></td>
+<td>Which measure the column belongs to, whatever the name of the column.</td>
+</tr>
+<tr>
+<td><code>bin_width</code></td>
+<td>A number above 0</td>
+<td>The dimension named by <code>bins</code></td>
+<td>The histogram: this dimension was cut into bins of that width. See <a href="#a-histogram">A histogram</a>.</td>
 </tr>
 </tbody>
 </table>
-<p>In a static page, <code>meta.sql</code> holds the SQL that was run. Giving formats and labels from the server keeps them out of every dashboard, which matters most when a model writes them.</p>
-<p>To refuse a query, answer <code>{ "contract": 1, "error": "Unknown measures: margin" }</code> to <code>&lt;source-api&gt;</code>, or throw an <code>Error</code> in <code>resolveQuery</code>. The message is shown in the component that asked.</p>
+<p>No reader guesses a column from its name: <code>revenue_prev</code> and <code>revenue_variation</code> are the names the engines of the package write, never a convention to rely on. A column of your own may be named <code>last_year</code>, with <code>role</code> and <code>of</code>.</p>
+<p><code>meta</code> is about the whole answer, and optional: <code>sql</code> (in a static page, the SQL that was run), <code>certified</code>, <code>view</code>, <code>computed_at</code>, and keys of your engine. Giving formats and labels from the server keeps them out of every dashboard, which matters most when a model writes them.</p>
+<p>The page refuses an answer that does not follow these rules, with a message that says what to change, shown in the component that asked:</p>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <code>columns</code></td>
+<td><code>The answer has no columns: contract 2 describes each column of the rows in "columns" (https://unytics.io/bi-components/reference/query-contract/#the-answer).</code></td>
+</tr>
+<tr>
+<td>A name of the query with no column</td>
+<td><code>The answer does not describe revenue, country in "columns": each name of the query has a column.</code></td>
+</tr>
+<tr>
+<td>A key of <code>meta</code> of contract 1</td>
+<td><code>meta.formats is contract 1: write it as "format" on the column revenue (contract 2).</code> The same for <code>labels</code> (<code>label</code>), <code>comparisons</code> (a column with <code>role: "previous"</code>), <code>bins</code> (<code>bin_width</code>), <code>time_col</code> (the column <code>date</code>).</td>
+</tr>
+<tr>
+<td><code>role</code> without <code>of</code>, or <code>of</code> naming no measure of the query</td>
+<td><code>The column revenue_prev has role "previous" but of names no measure of the query.</code></td>
+</tr>
+<tr>
+<td>A time series without <code>date</code></td>
+<td><code>A query with date_granularity is answered with its periods in the column "date"; this answer has none.</code></td>
+</tr>
+</tbody>
+</table>
+<p>To refuse a query, answer <code>{ "contract": 2, "error": "Unknown measures: margin" }</code> to <code>&lt;source-api&gt;</code>, or throw an <code>Error</code> in <code>resolveQuery</code>. The message is shown in the component that asked.</p>
 <h2 id="what-each-component-expects">What each component expects<a class="headerlink" href="#what-each-component-expects" title="Permanent link">¶</a></h2>
 <h3 id="a-key-figure">A key figure<a class="headerlink" href="#a-key-figure" title="Permanent link">¶</a></h3>
 <p><code>&lt;score-card measure="revenue"&gt;</code> sends <code>measures: ["revenue"]</code> with no dimension, and reads the first row: <code>[{ "revenue": 592881.64 }]</code>. Several score cards of a page may arrive as one query with all their measures (the sandbox groups them): answer one row holding every measure.</p>
@@ -5154,32 +5212,76 @@
 <p><code>subtotals</code>, with <code>by="country, category"</code>, adds one query per level: <code>["country"]</code> (and <code>["country", "channel"]</code> with a breakdown), no attribute, no limit; with <code>totals</code> and a breakdown, also <code>["country"]</code> without it. The order of the groups is the order of that answer.</p>
 <p>Every number of the table comes from an answer: the browser never adds, averages or divides them. Answer each query as the others, with the rate of each group computed on the group. <code>limit</code> counts the rows of the cells query, one per pair: leave it out, or set it high. A query besides the cells that fails leaves its cells empty. With <code>table="..."</code>, the SQL connector answers the cells query with one row per (dimensions, value) for the top values of the breakdown on the first measure (<code>breakdown-limit</code>, 12 for a table).</p>
 <h3 id="a-time-series">A time series<a class="headerlink" href="#a-time-series" title="Permanent link">¶</a></h3>
-<p><code>&lt;line-chart measure="revenue" time="month"&gt;</code> sends <code>date_granularity: "month"</code> and no dimension. Answer one row per period, with the first day of the period in a column of your choice, named in <code>meta.time_col</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"rows"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="mf">31840.2</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-10-01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="mf">35310.9</span><span class="w"> </span><span class="p">}],</span><span class="w"> </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"time_col"</span><span class="p">:</span><span class="w"> </span><span class="s2">"date"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<p><code>&lt;line-chart measure="revenue" time="month"&gt;</code> sends <code>date_granularity: "month"</code> and no dimension. Answer one row per period, with the first day of the period in the column <code>date</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"columns"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"date"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Revenue"</span><span class="p">,</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eur"</span><span class="w"> </span><span class="p">}],</span>
+<span class="w">  </span><span class="nt">"rows"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="mf">31840.2</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-10-01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="mf">35310.9</span><span class="w"> </span><span class="p">}]</span>
+<span class="p">}</span>
 </code></pre></div>
+<p>The column of the periods is always <code>date</code>, in modes <code>semantic</code> and <code>table</code>, whatever the date column of your table is called. So a query with <code>date_granularity</code> and a dimension, an attribute or a measure alias named <code>date</code> is refused: <code>date is the column of the periods of a time series: with date_granularity, no dimension, attribute or measure alias may be named date.</code> <code>sort_by: "date"</code> sorts a time series by its periods.</p>
 <p><code>time</code> written without a value follows the option <code>date_granularity</code> of the page, which an <code>&lt;option-filter option="date_granularity"&gt;</code> drives; the query always holds the resolved value.</p>
 <h3 id="a-comparison">A comparison<a class="headerlink" href="#a-comparison" title="Permanent link">¶</a></h3>
-<p><code>compare="year"</code> sends <code>period_comparison_method: "yoy"</code>, <code>compare="month"</code> sends <code>mom</code>, <code>compare="previous"</code> sends <code>prev_period</code>: see <a href="#comparison-methods">Comparison methods</a>. Add the comparison value to each row and name its column in <code>meta.comparisons</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"rows"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="mf">592881.64</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue_prev"</span><span class="p">:</span><span class="w"> </span><span class="mf">548112.3</span><span class="w"> </span><span class="p">}],</span><span class="w"> </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"comparisons"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue_prev"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<p><code>compare="year"</code> sends <code>period_comparison_method: "yoy"</code>, <code>compare="month"</code> sends <code>mom</code>, <code>compare="previous"</code> sends <code>prev_period</code>: see <a href="#comparison-methods">Comparison methods</a>. Add, for each measure, a column with the value on the period compared with, <code>role: "previous"</code> and <code>of</code> the measure. Optionally, add one with its variation, <code>role: "variation"</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"columns"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Revenue"</span><span class="p">,</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eur"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue_prev"</span><span class="p">,</span><span class="w"> </span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"previous"</span><span class="p">,</span><span class="w"> </span><span class="nt">"of"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue_variation"</span><span class="p">,</span><span class="w"> </span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"variation"</span><span class="p">,</span><span class="w"> </span><span class="nt">"of"</span><span class="p">:</span><span class="w"> </span><span class="s2">"revenue"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"rows"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"revenue"</span><span class="p">:</span><span class="w"> </span><span class="mf">592881.64</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue_prev"</span><span class="p">:</span><span class="w"> </span><span class="mf">548112.3</span><span class="p">,</span><span class="w"> </span><span class="nt">"revenue_variation"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0817</span><span class="w"> </span><span class="p">}]</span>
+<span class="p">}</span>
 </code></pre></div>
-<p>A score card shows the variation as a colored badge; a line or bar chart draws the comparison period as a second series; a table adds a column named "Δ" next to each measure named in <code>meta.comparisons</code>. A column named <code>&lt;measure&gt;_variation</code>, holding a ratio (<code>0.082</code>), is used as the variation when present.</p>
-<p>With <code>table="..."</code>, a query has no <code>period_comparison_method</code>, and your server has nothing to add. A <code>&lt;score-card table="orders" measure="sum(revenue)" compare="year"&gt;</code> sends a second query: the same one, with the period of comparison as <code>date_range</code>. The card computes the variation from the two answers.</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"table"</span><span class="p">,</span><span class="w"> </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders"</span><span class="p">,</span><span class="w"> </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"sum(revenue)"</span><span class="p">],</span><span class="w"> </span><span class="nt">"date_range"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2026-06-01"</span><span class="p">,</span><span class="w"> </span><span class="s2">"2026-11-29"</span><span class="p">],</span><span class="w"> </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">}</span>
-<span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"table"</span><span class="p">,</span><span class="w"> </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders"</span><span class="p">,</span><span class="w"> </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"sum(revenue)"</span><span class="p">],</span><span class="w"> </span><span class="nt">"date_range"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2025-06-01"</span><span class="p">,</span><span class="w"> </span><span class="s2">"2025-11-29"</span><span class="p">],</span><span class="w"> </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">}</span>
+<p>A score card shows the variation as a colored badge; a line or bar chart draws the comparison period as a second series; a table adds a column named "Δ" next to each measure that has a <code>previous</code> column.</p>
+<p><strong>A <code>variation</code> column is authoritative.</strong> When the answer has one, every reader shows its value as it is: the score card, the table, the charts and every output (Teams, email, Slack, Google Chat, xlsx, text). None recomputes or corrects it from <code>previous</code>. It may be computed on another base than the previous value shown. A like-for-like comparison shows the revenue and the previous revenue of all the stores (+8.2 %, new stores included), while its variation covers only the stores open both years (+1.5 %): answer <code>revenue_variation: 0.015</code>, and the card shows <code>+1.5 %</code>. Only when the answer has no <code>variation</code> column does the component compute it from <code>previous</code>.</p>
+<p>The variation is in the format of <code>variation</code> of its measure:</p>
+<table>
+<thead>
+<tr>
+<th><code>variation</code></th>
+<th>Value</th>
+<th>Null when</th>
+<th>Shown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ratio</code> (default)</td>
+<td><code>(N - N-1) / \|N-1\|</code></td>
+<td>N or N-1 is missing, or N-1 = 0</td>
+<td><code>+6.7 %</code></td>
+</tr>
+<tr>
+<td><code>absolute</code></td>
+<td><code>N - N-1</code>, in the unit of the measure (<code>0.02</code> from 30 % to 32 %, stored as fractions)</td>
+<td>N or N-1 is missing</td>
+<td><code>+2.0 pts</code> on a <code>pct</code> measure (the value x 100, one decimal); <code>+3</code>, <code>+€1,200</code> on another format</td>
+</tr>
+</tbody>
+</table>
+<p>A rate read in points, or a rank read in places, says <code>variation: "absolute"</code> on its column (or in the <a href="../measures-file/">file of measures</a>, or with the attribute <code>variation="absolute"</code> of the tag, which wins). The colour follows the sign and <code>good</code>, in both formats.</p>
+<p>With <code>table="..."</code>, a query has no <code>period_comparison_method</code>, and your server has nothing to add. A <code>&lt;score-card table="orders" measure="sum(revenue)" compare="year"&gt;</code> sends a second query: the same one, with the period of comparison as <code>date_range</code>. The card computes the variation from the two answers, as a ratio, or in points with <code>variation="absolute"</code> on the tag: the only way to say it in table mode.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"table"</span><span class="p">,</span><span class="w"> </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders"</span><span class="p">,</span><span class="w"> </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"sum(revenue)"</span><span class="p">],</span><span class="w"> </span><span class="nt">"date_range"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2026-06-01"</span><span class="p">,</span><span class="w"> </span><span class="s2">"2026-11-29"</span><span class="p">],</span><span class="w"> </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">}</span>
+<span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"table"</span><span class="p">,</span><span class="w"> </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders"</span><span class="p">,</span><span class="w"> </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"sum(revenue)"</span><span class="p">],</span><span class="w"> </span><span class="nt">"date_range"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2025-06-01"</span><span class="p">,</span><span class="w"> </span><span class="s2">"2025-11-29"</span><span class="p">],</span><span class="w"> </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>It only does so when a period is selected: without one there is nothing to compare with, and the card shows no badge. Your server must apply <code>date_range</code> to a date column, the one of <code>date_column</code> or the one it knows for the table: otherwise both answers are the same and the variation is always 0.</p>
 <h3 id="a-sparkline">A sparkline<a class="headerlink" href="#a-sparkline" title="Permanent link">¶</a></h3>
 <p>A score card with <code>sparkline</code> sends one more query for the line under its value, with the filters and the period of the card:</p>
 <ul>
-<li>with named measures, <code>sparkline="month"</code> sends a <a href="#a-time-series">time series</a>: <code>date_granularity: "month"</code>, no dimension and no comparison. The card reads <code>meta.time_col</code>, and draws the rows in the order of the answer;</li>
+<li>with named measures, <code>sparkline="month"</code> sends a <a href="#a-time-series">time series</a>: <code>date_granularity: "month"</code>, no dimension and no comparison. The card reads the column <code>date</code>, and draws the rows in the order of the answer;</li>
 <li>with <code>table</code>, it sends <code>date_granularity: "month"</code> too, with no dimension, sorted ascending. <code>compileSQL</code> groups by <code>date_trunc('month', &lt;date column&gt;)</code>.</li>
 </ul>
 <p>So a card sends up to three queries: its value, the comparison and the sparkline. They leave together: one request with <code>&lt;source-api&gt;</code>. An error on the comparison or on the sparkline leaves the value in place, without that part.</p>
 <h3 id="a-histogram">A histogram<a class="headerlink" href="#a-histogram" title="Permanent link">¶</a></h3>
-<p><code>&lt;histogram-chart by="basket_amount" measure="orders" bin-width="50"&gt;</code> sends <code>bins: { "basket_amount": 50 }</code>, with <code>dimensions: ["basket_amount"]</code>, a sort on it and <code>limit: 1000</code>. Group the dimension by bins of this width, <code>floor(basket_amount / 50) * 50</code>: its value in a row is the start of its bin. Answer one row per bin, sorted by it, and say that you computed them in <code>meta.bins</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"rows"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"basket_amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"orders"</span><span class="p">:</span><span class="w"> </span><span class="mi">412</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"basket_amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="nt">"orders"</span><span class="p">:</span><span class="w"> </span><span class="mi">980</span><span class="w"> </span><span class="p">}],</span><span class="w"> </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"bins"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"basket_amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<p><code>&lt;histogram-chart by="basket_amount" measure="orders" bin-width="50"&gt;</code> sends <code>bins: { "basket_amount": 50 }</code>, with <code>dimensions: ["basket_amount"]</code>, a sort on it and <code>limit: 1000</code>. Group the dimension by bins of this width, <code>floor(basket_amount / 50) * 50</code>: its value in a row is the start of its bin. Answer one row per bin, sorted by it, and say that you computed them with <code>bin_width</code> on the column of the dimension:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"columns"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"basket_amount"</span><span class="p">,</span><span class="w"> </span><span class="nt">"bin_width"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders"</span><span class="w"> </span><span class="p">}],</span>
+<span class="w">  </span><span class="nt">"rows"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"basket_amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"orders"</span><span class="p">:</span><span class="w"> </span><span class="mi">412</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"basket_amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="nt">"orders"</span><span class="p">:</span><span class="w"> </span><span class="mi">980</span><span class="w"> </span><span class="p">}]</span>
+<span class="p">}</span>
 </code></pre></div>
-<p><code>bins</code> names one dimension of the query and a number above 0; refuse anything else. A server that ignores the field answers one row per value: without <code>meta.bins</code>, the chart says the server does not compute bins instead of drawing them. If your engine cannot cut a dimension into bins, refuse the query with a message. With <code>table</code>, <code>compileSQL</code> and <code>compile_sql</code> write the expression, and <code>sanitizeSpec</code> and <code>sanitize_spec</code> check the field. A tiny width makes many groups: keep a cap on <code>limit</code>.</p>
+<p><code>bins</code> names one dimension of the query and a number above 0; refuse anything else. A server that ignores the field answers one row per value: without <code>bin_width</code>, the chart says the server does not compute bins instead of drawing them. If your engine cannot cut a dimension into bins, refuse the query with a message. With <code>table</code>, <code>compileSQL</code> and <code>compile_sql</code> write the expression, and <code>sanitizeSpec</code> and <code>sanitize_spec</code> check the field. A tiny width makes many groups: keep a cap on <code>limit</code>.</p>
 <p>With <code>table</code> and <code>bins="20"</code> instead of a width, the chart first sends <code>measures: ["min(amount) as min", "max(amount) as max"]</code> with no dimension and the filters of the chart, then picks a round width.</p>
 <h3 id="the-values-of-a-dimension">The values of a dimension<a class="headerlink" href="#the-values-of-a-dimension" title="Permanent link">¶</a></h3>
 <p><code>&lt;value-filter dimension="channel"&gt;</code> without <code>choices</code> asks which values exist: <code>measures: []</code>, <code>dimensions: ["channel"]</code>, no filter and no period (with <code>depends-on</code>, the filters it depends on). Answer one row per value, <code>[{ "channel": "Web" }, { "channel": "Store" }]</code>, limited to what the viewer may see.</p>
@@ -5187,18 +5289,18 @@
 <p><code>mode</code> says how the query names data. The queries above are <code>"semantic"</code>: named measures. An endpoint, or a <code>resolveQuery</code>, can also accept the two others, and refuses what it does not want. When to use each, and how to check SQL expressions: <a href="../../guides/measures-and-sql/">Measures and SQL</a>.</p>
 <p><strong><code>"table"</code>: SQL expressions.</strong> A tag written with <code>table="orders"</code> sends expressions instead of names:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"table"</span><span class="p">,</span><span class="w"> </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"table"</span><span class="p">,</span><span class="w"> </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"sum(revenue)"</span><span class="p">],</span><span class="w"> </span><span class="nt">"dimensions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"country"</span><span class="p">],</span><span class="w"> </span><span class="nt">"breakdown"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"attributes"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
 <span class="w">  </span><span class="nt">"filters"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="nt">"date_range"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"sort_by"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sum(revenue)"</span><span class="p">,</span><span class="w"> </span><span class="nt">"sort_ascending"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Measures and dimensions are SQL expressions; a trailing alias (<code>measure="sum(ca) as ca"</code>) is the displayed name. <code>breakdown-by</code> adds <code>breakdown</code> and <code>breakdown_limit</code> (6). Optional fields: <code>where</code> (a condition, refused from a sandboxed frame), <code>date_column</code>, <code>normalized</code> (shares of the total instead of values). Rows are keyed by the exact strings of the query: <code>row["sum(revenue)"]</code>. A tag with <code>time</code> adds <code>date_granularity</code>: the rows are then grouped by the first day of each period of the date column, in a column named after it, and sorted by it. In the sandbox, <code>embedDashboard</code> has already refused statements, sub-queries and unsafe functions; a page with <code>&lt;source-api&gt;</code> sends the expressions as written, so your server is their only check: <code>compileSQL(spec, { tables, dateColumns })</code>, in Python <code>compile_sql(spec, tables=..., date_columns=...)</code>, checks them and writes the SQL.</p>
-<p><strong><code>"named"</code>: a query by its name.</strong> A script calls <code>dashboard.query('category_mix')</code>, and your code receives <code>{ "contract": 1, "mode": "named", "name": "category_mix", "filters": ..., "date_range": ... }</code> with the selection of the page. The definition stays on your side; answer <code>{ rows, meta }</code> of any shape, and refuse a name you do not know.</p>
+<p>Measures and dimensions are SQL expressions; a trailing alias (<code>measure="sum(ca) as ca"</code>) is the displayed name, the <code>label</code> of its column. <code>breakdown-by</code> adds <code>breakdown</code> and <code>breakdown_limit</code> (6). Optional fields: <code>where</code> (a condition, refused from a sandboxed frame), <code>date_column</code>, <code>normalized</code> (shares of the total instead of values). Rows are keyed by the exact strings of the query: <code>row["sum(revenue)"]</code>. A tag with <code>time</code> adds <code>date_granularity</code>: the rows are then grouped by the first day of each period of the date column, in the column <code>date</code>, and sorted by it. In the sandbox, <code>embedDashboard</code> has already refused statements, sub-queries and unsafe functions; a page with <code>&lt;source-api&gt;</code> sends the expressions as written, so your server is their only check: <code>compileSQL(spec, { tables, dateColumns })</code>, in Python <code>compile_sql(spec, tables=..., date_columns=...)</code>, checks them and writes the SQL.</p>
+<p><strong><code>"named"</code>: a query by its name.</strong> A script calls <code>dashboard.query('category_mix')</code>, and your code receives <code>{ "contract": 2, "mode": "named", "name": "category_mix", "filters": ..., "date_range": ... }</code> with the selection of the page. The definition stays on your side; answer <code>{ contract, columns, rows, meta }</code> of any shape (each key of the rows with a column; <code>role: "measure"</code> or <code>"dimension"</code> may say which is which), and refuse a name you do not know.</p>
 <h2 id="your-own-parameters">Your own parameters<a class="headerlink" href="#your-own-parameters" title="Permanent link">¶</a></h2>
 <p>Anything the standard fields do not cover travels in <code>params</code>, from <code>param-*</code> attributes:</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">score-card</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">param-scope</span><span class="o">=</span><span class="s">"like_for_like"</span> <span class="na">param-with-tax</span><span class="p">&gt;&lt;/</span><span class="nt">score-card</span><span class="p">&gt;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"semantic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"like_for_like"</span><span class="p">,</span><span class="w"> </span><span class="nt">"with_tax"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"semantic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"measures"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"like_for_like"</span><span class="p">,</span><span class="w"> </span><span class="nt">"with_tax"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>The library carries them without reading them. In the sandbox they are <strong>dropped unless you accept them</strong>: give <code>embedDashboard</code> a <code>sanitizeParams: (params) =&gt; cleanParams</code> function, which returns what it allows or throws.</p>
 <p>A switch for the whole page is an <em>option</em>: <code>&lt;option-filter option="exclude_discounts" type="toggle"&gt;</code>. Options are not part of a query; read them where you send it, and every component asks again when one changes. The engine of a file of measures applies those named in its <code>params</code>.</p>
@@ -5232,27 +5334,28 @@
 <div class="highlight"><pre><span></span><code>POST /api/queries
 {
   "queries": {
-    "q1": { "contract": 1, "mode": "semantic", "measures": ["revenue"], "dimensions": null, "date_range": ["2026-09-01", "2026-11-29"], "filters": null, ... },
-    "q2": { "contract": 1, "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"], ... }
+    "q1": { "contract": 2, "mode": "semantic", "measures": ["revenue"], "dimensions": null, "date_range": ["2026-09-01", "2026-11-29"], "filters": null, ... },
+    "q2": { "contract": 2, "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"], ... }
   }
 }
 
 200
 {
   "answers": {
-    "q1": { "contract": 1, "rows": [{ "revenue": 592881.64 }], "meta": { "formats": { "revenue": "eur" }, "labels": { "revenue": "Revenue" } } },
-    "q2": { "contract": 1, "error": "Unknown names: margin" }
+    "q1": { "contract": 2, "columns": [{ "name": "revenue", "label": "Revenue", "format": "eur" }], "rows": [{ "revenue": 592881.64 }] },
+    "q2": { "contract": 2, "error": "Unknown names: margin" }
   }
 }
 </code></pre></div>
 <ul>
 <li>A query describes a chart: named measures and dimensions, or SQL expressions on a table, with the filters and the period selected in the page. It is never a SQL statement: your server writes it.</li>
-<li>Each query and each answer says its <code>contract</code>, <code>1</code>: a server refuses a query of another contract, or without one.</li>
-<li>An answer is <code>{ contract, rows, meta }</code>, or <code>{ contract, error }</code>. The error text is shown in the component that asked, and nowhere else.</li>
+<li>Each query and each answer says its <code>contract</code>, <code>2</code>: a server refuses a query of another contract, or without one.</li>
+<li>An answer is <code>{ contract, columns, rows, meta }</code>, or <code>{ contract, error }</code>. The error text is shown in the component that asked, and nowhere else.</li>
 <li>A refused request (HTTP 4xx or 5xx) fails every query it held, with the <code>detail</code> or <code>error</code> of its body.</li>
 </ul>
 <p>Here is a complete server for named measures, with FastAPI and DuckDB. It knows two measures and three dimensions, applies filters, the period and a time granularity, and restricts every query to the countries its viewer may see:</p>
 <div class="highlight"><span class="filename">server.py</span><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.answer</span><span class="w"> </span><span class="kn">import</span> <span class="n">columns_for</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">Request</span>
 
 <span class="n">MEASURES</span> <span class="o">=</span> <span class="p">{</span>  <span class="c1"># name: (SQL, label, format)</span>
@@ -5303,8 +5406,9 @@
     <span class="n">cursor</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
     <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">column</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">description</span><span class="p">]</span>
     <span class="k">return</span> <span class="p">{</span>
+        <span class="c1"># date (with a granularity), the dimensions, the measures with their label and format: what the query names</span>
+        <span class="s2">"columns"</span><span class="p">:</span> <span class="n">columns_for</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="n">MEASURES</span><span class="p">[</span><span class="n">m</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">measures</span><span class="p">},</span> <span class="n">formats</span><span class="o">=</span><span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="n">MEASURES</span><span class="p">[</span><span class="n">m</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">measures</span><span class="p">}),</span>
         <span class="s2">"rows"</span><span class="p">:</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()],</span>
-        <span class="s2">"meta"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"formats"</span><span class="p">:</span> <span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="n">MEASURES</span><span class="p">[</span><span class="n">m</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">measures</span><span class="p">},</span> <span class="s2">"labels"</span><span class="p">:</span> <span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="n">MEASURES</span><span class="p">[</span><span class="n">m</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">measures</span><span class="p">},</span> <span class="s2">"time_col"</span><span class="p">:</span> <span class="s2">"date"</span><span class="p">},</span>
     <span class="p">}</span>
 
 
@@ -5314,18 +5418,18 @@
     <span class="n">answers</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="nb">id</span><span class="p">,</span> <span class="n">spec</span> <span class="ow">in</span> <span class="p">(</span><span class="k">await</span> <span class="n">request</span><span class="o">.</span><span class="n">json</span><span class="p">())[</span><span class="s2">"queries"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"contract"</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>  <span class="c1"># written by another version of BI Components</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"This query is of contract </span><span class="si">{</span><span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'contract'</span><span class="p">)</span><span class="si">}</span><span class="s2">: this engine answers contract 1."</span><span class="p">)</span>
-            <span class="n">answers</span><span class="p">[</span><span class="nb">id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"contract"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">answer</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">countries</span><span class="p">)}</span>
+            <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"contract"</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>  <span class="c1"># written by another version of BI Components</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"This query is of contract </span><span class="si">{</span><span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'contract'</span><span class="p">)</span><span class="si">}</span><span class="s2">: this engine answers contract 2."</span><span class="p">)</span>
+            <span class="n">answers</span><span class="p">[</span><span class="nb">id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"contract"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="o">**</span><span class="n">answer</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">countries</span><span class="p">)}</span>
         <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-            <span class="n">answers</span><span class="p">[</span><span class="nb">id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"contract"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)}</span>  <span class="c1"># shown in the component that asked</span>
+            <span class="n">answers</span><span class="p">[</span><span class="nb">id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"contract"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)}</span>  <span class="c1"># shown in the component that asked</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">"answers"</span><span class="p">:</span> <span class="n">answers</span><span class="p">}</span>
 </code></pre></div>
-<p>It runs on the <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/data/orders.csv"><code>orders.csv</code></a> of the examples, with <code>pip install fastapi uvicorn duckdb</code> then <code>uvicorn server:app</code>, and answers the page of <a href="../../guides/your-server/#1-receive-the-queries">Your server</a>. What matters in it:</p>
+<p>It runs on the <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/data/orders.csv"><code>orders.csv</code></a> of the examples, with <code>pip install fastapi uvicorn duckdb bi-components</code> then <code>uvicorn server:app</code>, and answers the page of <a href="../../guides/your-server/#1-receive-the-queries">Your server</a>. What matters in it:</p>
 <ul>
 <li><strong>Names come from lists the server owns.</strong> Nothing a query contains is written into the SQL text: names are looked up, values are query parameters.</li>
 <li><strong>The viewer's rights are added to every query</strong>, whatever it asked. A filter of the page is a value, a list, or a condition (<code>{"between": [10, 100]}</code>, <code>{"contains": "dup"}</code>); a condition on <code>country</code> is added to the rights, never in their place.</li>
-<li><strong><code>meta</code> saves attributes in the page</strong>: the format and the label of each measure, and the name of the time column of a time series.</li>
+<li><strong><code>columns</code> saves attributes in the page</strong>: the label and the format of each measure. <code>columns_for(spec)</code> (<code>columnsFor(spec)</code> in JavaScript) writes them from the query alone, so they always match the rows: <code>date</code> first with a granularity, then the dimensions, then the measures. Forget them and the page refuses the answer with a message.</li>
 </ul>
 <p>It leaves out comparisons (<code>compare="year"</code>), stricter checks and the two other kinds of queries, which the next section adds. In Python, <a href="../measures-file/">a file of measures</a> and the engine of the package answer all of it on DuckDB, as the <a href="https://github.com/unytics/bi-components/blob/main/docs/examples/server/engines/duckdb.py">server of the playground</a> does.</p>
 <h2 id="one-endpoint-for-the-three-kinds">One endpoint for the three kinds<a class="headerlink" href="#one-endpoint-for-the-three-kinds" title="Permanent link">¶</a></h2>
@@ -5337,7 +5441,7 @@
         <span class="k">case</span> <span class="s2">"named"</span><span class="p">:</span> <span class="k">return</span> <span class="n">named</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">countries</span><span class="p">)</span>            <span class="c1"># a query your server holds</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Unsupported query"</span><span class="p">)</span>
 </code></pre></div>
-<p><strong>A named query</strong> is the simplest: the page sends a name, with the filters and the period it selected (<code>spec["filters"]</code>, <code>spec["date_range"]</code>), and your server holds the SQL. Use the selection or not; answer rows of any shape; refuse a name you do not know.</p>
+<p><strong>A named query</strong> is the simplest: the page sends a name, with the filters and the period it selected (<code>spec["filters"]</code>, <code>spec["date_range"]</code>), and your server holds the SQL. Use the selection or not; answer rows of any shape, with a column for each key; refuse a name you do not know.</p>
 <div class="highlight"><pre><span></span><code><span class="n">NAMED</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"category_mix"</span><span class="p">:</span> <span class="s2">"select category, channel, sum(revenue) as revenue from orders where country in (select unnest(?)) group by all"</span><span class="p">,</span>
 <span class="p">}</span>
@@ -5347,13 +5451,14 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown query: </span><span class="si">{</span><span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'name'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">cursor</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">NAMED</span><span class="p">[</span><span class="n">spec</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]],</span> <span class="p">[</span><span class="n">countries</span><span class="p">])</span>
     <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">column</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">description</span><span class="p">]</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">"rows"</span><span class="p">:</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()],</span> <span class="s2">"meta"</span><span class="p">:</span> <span class="p">{}}</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"columns"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">}</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">],</span> <span class="s2">"rows"</span><span class="p">:</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()]}</span>
 </code></pre></div>
 <p><strong>SQL expressions</strong> let the page ask any question of a table: <code>sum(revenue)</code>, <code>date_trunc('month', date)</code>. Anyone can send any text, so your server checks each expression against the tables you expose, and adds the viewer's rights as filters (<a href="../../guides/measures-and-sql/#on-your-api">the rules</a>). The library does both and writes the SQL, in Python (<code>pip install bi-components</code>) and in JavaScript, with the same test cases:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Python</label><label for="__tabbed_3_2">JavaScript</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">restrict_filters</span><span class="p">,</span> <span class="n">sanitize_spec</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.answer</span><span class="w"> </span><span class="kn">import</span> <span class="n">columns_for</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">restrict_filters</span><span class="p">,</span> <span class="n">sanitize_spec</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">compile_sql</span>
 
 <span class="n">TABLES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"orders"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"date"</span><span class="p">,</span> <span class="s2">"country"</span><span class="p">,</span> <span class="s2">"channel"</span><span class="p">,</span> <span class="s2">"category"</span><span class="p">,</span> <span class="s2">"quantity"</span><span class="p">,</span> <span class="s2">"revenue"</span><span class="p">]}</span>
@@ -5364,29 +5469,28 @@
     <span class="n">sql</span> <span class="o">=</span> <span class="n">compile_sql</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">tables</span><span class="o">=</span><span class="n">TABLES</span><span class="p">,</span> <span class="n">date_columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"orders"</span><span class="p">:</span> <span class="s2">"date"</span><span class="p">})</span>       <span class="c1"># raises for anything else</span>
     <span class="n">cursor</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql</span><span class="p">)</span>
     <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">column</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">description</span><span class="p">]</span>                          <span class="c1"># the expressions: row["sum(revenue)"]</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">"rows"</span><span class="p">:</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()],</span> <span class="s2">"meta"</span><span class="p">:</span> <span class="p">{}}</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"columns"</span><span class="p">:</span> <span class="n">columns_for</span><span class="p">(</span><span class="n">spec</span><span class="p">),</span> <span class="s2">"rows"</span><span class="p">:</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()]}</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">compileSQL</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'bi-components/src/connectors/sql_compiler.js'</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">compileSQL</span><span class="p">,</span><span class="w"> </span><span class="nx">columnsFor</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'bi-components/src/connectors/sql_compiler.js'</span><span class="p">;</span>
 <span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">restrictFilters</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'bi-components/src/connectors/host-bridge.js'</span><span class="p">;</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">TABLES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">orders</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'date'</span><span class="p">,</span><span class="w"> </span><span class="s1">'country'</span><span class="p">,</span><span class="w"> </span><span class="s1">'channel'</span><span class="p">,</span><span class="w"> </span><span class="s1">'category'</span><span class="p">,</span><span class="w"> </span><span class="s1">'quantity'</span><span class="p">,</span><span class="w"> </span><span class="s1">'revenue'</span><span class="p">]</span><span class="w"> </span><span class="p">};</span>
 
 <span class="kd">function</span><span class="w"> </span><span class="nx">expressions</span><span class="p">(</span><span class="nx">spec</span><span class="p">,</span><span class="w"> </span><span class="nx">countries</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">compileSQL</span><span class="p">(</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="nx">spec</span><span class="p">,</span><span class="w"> </span><span class="nx">filters</span><span class="o">:</span><span class="w"> </span><span class="nx">restrictFilters</span><span class="p">(</span><span class="nx">spec</span><span class="p">.</span><span class="nx">filters</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">country</span><span class="o">:</span><span class="w"> </span><span class="nx">countries</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">},</span><span class="w">  </span><span class="c1">// the viewer's rights</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">tables</span><span class="o">:</span><span class="w"> </span><span class="nx">TABLES</span><span class="p">,</span><span class="w"> </span><span class="nx">dateColumns</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">orders</span><span class="o">:</span><span class="w"> </span><span class="s1">'date'</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span><span class="w">                         </span><span class="c1">// throws for anything else</span>
-<span class="w">  </span><span class="p">);</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">rows</span><span class="o">:</span><span class="w"> </span><span class="nx">runOnYourDatabase</span><span class="p">(</span><span class="nx">sql</span><span class="p">),</span><span class="w"> </span><span class="nx">meta</span><span class="o">:</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">};</span><span class="w">   </span><span class="c1">// keyed by the expressions: row['sum(revenue)']</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">restricted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="nx">spec</span><span class="p">,</span><span class="w"> </span><span class="nx">filters</span><span class="o">:</span><span class="w"> </span><span class="nx">restrictFilters</span><span class="p">(</span><span class="nx">spec</span><span class="p">.</span><span class="nx">filters</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">country</span><span class="o">:</span><span class="w"> </span><span class="nx">countries</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">};</span><span class="w">  </span><span class="c1">// the viewer's rights</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">compileSQL</span><span class="p">(</span><span class="nx">restricted</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">tables</span><span class="o">:</span><span class="w"> </span><span class="nx">TABLES</span><span class="p">,</span><span class="w"> </span><span class="nx">dateColumns</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">orders</span><span class="o">:</span><span class="w"> </span><span class="s1">'date'</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span><span class="w">       </span><span class="c1">// throws for anything else</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">columns</span><span class="o">:</span><span class="w"> </span><span class="nx">columnsFor</span><span class="p">(</span><span class="nx">restricted</span><span class="p">),</span><span class="w"> </span><span class="nx">rows</span><span class="o">:</span><span class="w"> </span><span class="nx">runOnYourDatabase</span><span class="p">(</span><span class="nx">sql</span><span class="p">)</span><span class="w"> </span><span class="p">};</span><span class="w">   </span><span class="c1">// keyed by the expressions: row['sum(revenue)']</span>
 <span class="p">}</span>
 </code></pre></div>
 </div>
 </div>
 </div>
+<p><code>compile_sql</code> and <code>compileSQL</code> return the SQL text alone; <code>columns_for</code> and <code>columnsFor</code> give the columns of its answer, from the same query, so the two cannot disagree. A time series has its periods in the column <code>date</code>; an alias (<code>sum(revenue) as total</code>) is the label of its column; <code>bins</code> gives <code>bin_width</code>.</p>
 <p>It refuses <code>sum(cost)</code> (unknown column), <code>(select 1)</code>, <code>read_csv('...')</code>, another table, and the <code>where</code> attribute (a free condition). <code>restrict_filters</code> keeps a click on an allowed country and refuses one outside the viewer's scope. What it raises is a <code>QueryError</code>, a <code>ValueError</code>: the endpoint of the complete server already turns it into the error of that query.</p>
 <p>The loop of that endpoint is in the package too: <code>engine.answer(body, rights=rights)</code> of an <code>Engine</code> calls its <code>query</code> for each query, gives each its own error, and makes dates and decimals plain for JSON. See <a href="../../guides/in-your-app/">Python, FastAPI, Streamlit</a>.</p>
-<p>A <code>&lt;source-view&gt;</code> of the page goes with each table-mode query on its name: <code>{ "contract": 1, "mode": "table", "table": "top_days", ..., "view": { "sql": "select ...", "date_column": "day" } }</code>. Refuse it, or run it with <code>ViewRegistry.engine</code> of <code>bi_components.views</code>, which checks its SQL (<code>ViewRegistry</code>: one SELECT, the tables you allow, no table function) and applies the rights of the viewer at each query: <code>engine.answer(body, rights=rights)</code>. See <a href="../../guides/measures-and-sql/#views-written-by-the-model">Views written by the model</a>.</p>
+<p>A <code>&lt;source-view&gt;</code> of the page goes with each table-mode query on its name: <code>{ "contract": 2, "mode": "table", "table": "top_days", ..., "view": { "sql": "select ...", "date_column": "day" } }</code>. Refuse it, or run it with <code>ViewRegistry.engine</code> of <code>bi_components.views</code>, which checks its SQL (<code>ViewRegistry</code>: one SELECT, the tables you allow, no table function) and applies the rights of the viewer at each query: <code>engine.answer(body, rights=rights)</code>. See <a href="../../guides/measures-and-sql/#views-written-by-the-model">Views written by the model</a>.</p>
 <h2 id="how-queries-travel">How queries travel<a class="headerlink" href="#how-queries-travel" title="Permanent link">¶</a></h2>
 <ul>
 <li><strong>One request per render.</strong> The queries asked within 10 ms leave together: the score cards and the charts of a page are one <code>POST</code>, and so is what a click on a filter refreshes. A batch of more than 100 queries is split.</li>
@@ -5396,7 +5500,7 @@
 <h3 id="source-api"><code>&lt;source-api&gt;</code><a class="headerlink" href="#source-api" title="Permanent link">¶</a></h3>
 <p>The tag that sends the queries of a page to your server (<a href="../../guides/your-server/">Your server</a>); its attributes are in <a href="../components/#source-api">Components</a>.</p>
 <div class="highlight"><pre><span></span><code>POST &lt;url&gt;   { ...body, "queries": { "q1": query, "q2": query } }
-         -&gt;  { "answers": { "q1": { "contract": 1, "rows": [...], "meta": {...} }, "q2": { "contract": 1, "error": "Unknown measures: margin" } } }
+         -&gt;  { "answers": { "q1": { "contract": 2, "columns": [...], "rows": [...], "meta": {...} }, "q2": { "contract": 2, "error": "Unknown measures: margin" } } }
 </code></pre></div>
 <table>
 <thead>
@@ -5453,7 +5557,7 @@
 </tr>
 <tr>
 <td><a href="https://unytics.io/bi-components/schema/answer.schema.json"><code>answer.schema.json</code></a></td>
-<td>An answer: <code>rows</code> and <code>meta</code> (formats, labels, time column, comparisons, bins), an error, or the capabilities of the engine. <code>#/$defs/batch</code> is the answer to a request of <code>&lt;source-api&gt;</code>.</td>
+<td>An answer: <code>columns</code> (<code>#/$defs/column</code>: label, format, variation, role, bin width), <code>rows</code> and <code>meta</code>, an error, or the capabilities of the engine. <code>#/$defs/batch</code> is the answer to a request of <code>&lt;source-api&gt;</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -5464,7 +5568,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">jsonschema</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bi_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">Engine</span>
 
-<span class="n">query</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"contract"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"semantic"</span><span class="p">,</span> <span class="s2">"measures"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span> <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"country"</span><span class="p">]}</span>
+<span class="n">query</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"contract"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"semantic"</span><span class="p">,</span> <span class="s2">"measures"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"revenue"</span><span class="p">],</span> <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"country"</span><span class="p">]}</span>
 <span class="n">answer</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">({</span><span class="s2">"queries"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"q"</span><span class="p">:</span> <span class="n">query</span><span class="p">}},</span> <span class="n">rights</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="s2">"answers"</span><span class="p">][</span><span class="s2">"q"</span><span class="p">]</span>
 <span class="n">jsonschema</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">answer</span><span class="p">,</span> <span class="n">Engine</span><span class="o">.</span><span class="n">schema</span><span class="p">(</span><span class="s2">"answer"</span><span class="p">))</span>
 </code></pre></div>
@@ -5474,22 +5578,22 @@
 <span class="k">import</span><span class="w"> </span><span class="nx">querySchema</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'bi-components/schema/query-spec.schema.json'</span><span class="w"> </span><span class="kd">with</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'json'</span><span class="w"> </span><span class="p">};</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">validQuery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Ajv2020</span><span class="p">().</span><span class="nx">compile</span><span class="p">(</span><span class="nx">querySchema</span><span class="p">);</span>
-<span class="nx">validQuery</span><span class="p">({</span><span class="w"> </span><span class="nx">contract</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">mode</span><span class="o">:</span><span class="w"> </span><span class="s1">'semantic'</span><span class="p">,</span><span class="w"> </span><span class="nx">measures</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'revenue'</span><span class="p">],</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="p">});</span><span class="w">  </span><span class="c1">// false: a limit is 1 or more</span>
+<span class="nx">validQuery</span><span class="p">({</span><span class="w"> </span><span class="nx">contract</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="nx">mode</span><span class="o">:</span><span class="w"> </span><span class="s1">'semantic'</span><span class="p">,</span><span class="w"> </span><span class="nx">measures</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'revenue'</span><span class="p">],</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="p">});</span><span class="w">  </span><span class="c1">// false: a limit is 1 or more</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-<p>The schemas say what is accepted <strong>as written</strong>. The checks of the library (<code>sanitizeSpec</code>, <code>sanitize_spec</code>) are more lenient: they repair what they can, such as a limit written as text, and drop unknown fields. A query that follows the schema is one they keep as it is. What a schema cannot say stays on this page: which names exist, what a comparison means, the rights of the viewer.</p>
-<p><strong>Versions.</strong> Every query and every answer says the contract it follows: <code>"contract": 1</code>, at its top level (<code>#/$defs/contract</code> of both files). It is one number for every format two versions of BI Components may exchange: the queries and the answers, the messages between a frame and its Host, the <a href="../measures-file/">file of measures</a> and the <a href="../outputs/#the-answers-file">answers file</a> of the outputs. A new optional field keeps the number. A field removed or changed in a way an engine or a page would notice raises it, said in the changelog.</p>
+<p>The schemas say what is accepted <strong>as written</strong>. The checks of the library (<code>sanitizeSpec</code>, <code>sanitize_spec</code>) are more lenient: they repair what they can, such as a limit written as text, and drop unknown fields. A query that follows the schema is one they keep as it is. What a schema cannot say stays on this page: which names exist, what a comparison means, the rights of the viewer, and that an answer has a column for each name of its query (<code>checkAnswer</code> of <code>src/answer.js</code> and <code>check_answer</code> of <code>bi_components.answer</code> check it, as the page does).</p>
+<p><strong>Versions.</strong> Every query and every answer says the contract it follows: <code>"contract": 2</code>, at its top level (<code>#/$defs/contract</code> of both files). It is one number for every format two versions of BI Components may exchange: the queries and the answers, the messages between a frame and its Host, the <a href="../measures-file/">file of measures</a> and the <a href="../outputs/#the-answers-file">answers file</a> of the outputs. A new optional field keeps the number. A field removed or changed in a way an engine or a page would notice raises it, said in the changelog. Contract 2 describes the columns of an answer in <code>columns</code> (contract 1 had <code>meta.formats</code>, <code>labels</code>, <code>comparisons</code>, <code>bins</code> and <code>time_col</code>), names the periods of a time series <code>date</code>, and adds <code>variation: "absolute"</code>: an answer of contract 1 is refused with a message that says where each key goes.</p>
 <p>Until 2.0.0, there is one contract: each end refuses another, or none, and says what to update. An engine answers a query of another contract with an error, which the component shows:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"This query is of contract 2: this engine answers contract 1. Load a version of BI Components that sends contract 1, or update the engine."</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"This query is of contract 1: this engine answers contract 2. Load a version of BI Components that sends contract 2, or update the engine."</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p>The page refuses an answer of another contract, or without one: <code>The engine answered contract 2, this page reads contract 1: update the engine or the version of BI Components on the page.</code> The engines of the packages make both checks; an engine of your own makes the first (as the <a href="#a-complete-server">complete server</a> does) and stamps <code>"contract": 1</code> on each answer.</p>
+<p>The page refuses an answer of another contract, or without one: <code>The engine answered contract 1, this page reads contract 2: update the engine or the version of BI Components on the page.</code> The engines of the packages make both checks; an engine of your own makes the first (as the <a href="#a-complete-server">complete server</a> does) and stamps <code>"contract": 2</code> on each answer.</p>
 <p><strong>Not in the contract.</strong> The static page also uses two queries of its own, <code>{ "mode": "tables" }</code> and <code>{ "mode": "describe", "table": ... }</code>, which <code>&lt;tables-list&gt;</code>, <code>&lt;table-columns&gt;</code> and <code>&lt;bar-chart-grid&gt;</code> send to DuckDB in the browser. A server does not need to answer them.</p>
 <h2 id="capabilities">Capabilities<a class="headerlink" href="#capabilities" title="Permanent link">¶</a></h2>
-<p>An engine may answer one more query, <code>{ "contract": 1, "mode": "capabilities" }</code>, with what it accepts:</p>
+<p>An engine may answer one more query, <code>{ "contract": 2, "mode": "capabilities" }</code>, with what it accepts:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"contract"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"capabilities"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"modes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"semantic"</span><span class="p">,</span><span class="w"> </span><span class="s2">"named"</span><span class="p">],</span>
 <span class="w">    </span><span class="nt">"comparisons"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -5592,7 +5696,7 @@
 
 <span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ok</span><span class="p">,</span><span class="w"> </span><span class="nx">errors</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">validateDashboard</span><span class="p">(</span><span class="nx">html</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">setup</span><span class="o">:</span><span class="w"> </span><span class="s1">'sandbox'</span><span class="p">,</span><span class="w"> </span><span class="nx">capabilities</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
-<p>With an address, it sends one request of <code>&lt;source-api&gt;</code>: <code>{ ...body, "queries": { "capabilities": { "contract": 1, "mode": "capabilities" } } }</code>. Capabilities of a wrong shape, or an answer of another contract, throw a <code>TypeError</code>: that is a bug of the engine, or an engine of another version, not an engine without capabilities.</p>
+<p>With an address, it sends one request of <code>&lt;source-api&gt;</code>: <code>{ ...body, "queries": { "capabilities": { "contract": 2, "mode": "capabilities" } } }</code>. Capabilities of a wrong shape, or an answer of another contract, throw a <code>TypeError</code>: that is a bug of the engine, or an engine of another version, not an engine without capabilities.</p>
 <p><code>validateDashboard</code> then reports, with the line and a fix:</p>
 <ul>
 <li><code>mode-not-accepted</code>: a tag with <code>table</code> for an engine without <code>table</code>, or a measure or a <code>&lt;value-filter&gt;</code> without <code>choices</code> for an engine without <code>semantic</code>;</li>
@@ -5645,26 +5749,28 @@
 
 <span class="n">comparison_range</span><span class="p">(</span><span class="s2">"yoy_364"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"2026-03-02"</span><span class="p">,</span> <span class="s2">"2026-03-08"</span><span class="p">))</span>   <span class="c1"># ("2025-03-03", "2025-03-09"): Monday to Sunday again</span>
 </code></pre></div>
-<p>A method of your own (<code>comparable_445</code>) is a name the components send as it is: your engine computes the period and answers <code>&lt;measure&gt;_prev</code> (and <code>&lt;measure&gt;_variation</code> if you compute it), named in <code>meta.comparisons</code>, as for the others.</p>
+<p>A method of your own (<code>comparable_445</code>) is a name the components send as it is: your engine computes the period and answers a column of role <code>previous</code> for each measure (and one of role <code>variation</code> if you compute it, on the base it chooses), as for the others.</p>
 <h2 id="test-your-engine">Test your engine<a class="headerlink" href="#test-your-engine" title="Permanent link">¶</a></h2>
 <p>Start your engine, then:</p>
 <div class="highlight"><pre><span></span><code>npx<span class="w"> </span>bi-components<span class="w"> </span>test-engine<span class="w"> </span>http://localhost:8000/api/queries
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>pass  capabilities            modes semantic; 6 measures, 5 dimensions
-pass  contract                contract 1; 99 and none refused
+pass  contract                contract 2; 99 and none refused
 pass  key-figure              revenue = 1121103.01
 pass  rows-by-dimension       5 values of country
 pass  time-series             18 months, 2025-06-01 to 2026-11-01
 pass  comparison              prev_period on 2026-10-01 to 2026-10-31: 5 variations checked
+      note: revenue_variation differs from the variation computed from revenue_prev on 3 rows: fine if it is computed on another base, such as a like-for-like basis
 FAIL  sort-and-limit          sorted descending, limit 3: 5 rows, more than the limit
 pass  dimension-values        5 values of country
 pass  totals                  revenue = 1121103.01, orders = 3836
 pass  filter                  country = "Belgium": revenue = 93248.52
 pass  unknown-name            "Unknown measures: bic_conformance_unknown"
 pass  failing-query-in-batch  one answer with rows, one { "error" }
-http://localhost:8000/api/queries: 11 passed, 1 failed, 0 skipped
+skip  bins                    the engine refuses bins: "Unsupported field: bins"
+http://localhost:8000/api/queries: 11 passed, 1 failed, 1 skipped
 </code></pre></div>
-<p>The command sends the queries the components send, to the address of your <code>&lt;source-api&gt;</code> endpoint, one <code>POST</code> per case: <code>{ "queries": { id: query } }</code>, each query with <code>"contract": 1</code>. It checks each answer against the schemas, and against what must hold on any data. It never expects a value: run it on your own data, in development or against a staging server. The exit code is 1 when a case fails: put it in your continuous integration. Node 18 or later, no install: <code>npx</code> takes the command from the npm package.</p>
+<p>The command sends the queries the components send, to the address of your <code>&lt;source-api&gt;</code> endpoint, one <code>POST</code> per case: <code>{ "queries": { id: query } }</code>, each query with <code>"contract": 2</code>. It checks each answer against the schemas, and against what must hold on any data. It never expects a value: run it on your own data, in development or against a staging server. The exit code is 1 when a case fails: put it in your continuous integration. Node 18 or later, no install: <code>npx</code> takes the command from the npm package.</p>
 <p>Its options (headers, a body, capabilities written by hand, the names of the cases): <a href="../cli/#test-engine"><code>bi-components test-engine</code></a>.</p>
 <p><strong>Names.</strong> The first query asks for the <a href="#capabilities">capabilities</a>. The cases take their names from the answer: the first measure of <code>dictionary.measures</code>, a second one for the totals, the first dimension that is not an attribute. A measure whose sum makes sense and a dimension with a few values give the clearest results.</p>
 <p><strong>What is skipped.</strong> A case that needs what your engine does not claim is skipped, with the reason, and a skipped case is not a failure:</p>
@@ -5672,9 +5778,10 @@ http://localhost:8000/api/queries: 11 passed, 1 failed, 0 skipped
 <li>no answer to the capabilities, and no <code>--capabilities</code>: every case, since none has a name to ask for;</li>
 <li>no <code>semantic</code> in <code>modes</code>: every case (they are semantic queries; <code>table</code> and <code>named</code> are not tested);</li>
 <li>no measure, or no dimension, in the dictionary: the cases that need one;</li>
-<li>no comparison in <code>comparisons</code>: the case <code>comparison</code>. The time series is still asked: if your engine refuses it, it is skipped; if it answers, it is checked.</li>
+<li>no comparison in <code>comparisons</code>: the case <code>comparison</code>. The time series is still asked: if your engine refuses it, it is skipped; if it answers, it is checked;</li>
+<li>an engine that refuses <code>bins</code>: the case <code>bins</code>, optional, since a histogram can say the server does not compute bins.</li>
 </ul>
-<p><strong>What each case checks.</strong> Every answer must follow <code>answer.schema.json</code> (so it says <code>"contract": 1</code>), every batch must have one answer per id, and measures are numbers or <code>null</code>.</p>
+<p><strong>What each case checks.</strong> Every answer must follow <code>answer.schema.json</code> (so it says <code>"contract": 2</code> and has <code>columns</code>), pass the checks of the page (<code>checkAnswer</code>: a column for each name of the query, each <code>role</code> with the <code>of</code> of a measure, no key of a row outside <code>columns</code>), every batch must have one answer per id, and measures are numbers or <code>null</code>.</p>
 <table>
 <thead>
 <tr>
@@ -5686,12 +5793,12 @@ http://localhost:8000/api/queries: 11 passed, 1 failed, 0 skipped
 <tbody>
 <tr>
 <td><code>capabilities</code></td>
-<td><code>{ "contract": 1, "mode": "capabilities" }</code></td>
-<td><code>{ "contract": 1, "capabilities": { "modes": [...] } }</code> of the right shape. Skipped when the engine answers <code>{ "error" }</code>: the query is optional.</td>
+<td><code>{ "contract": 2, "mode": "capabilities" }</code></td>
+<td><code>{ "contract": 2, "capabilities": { "modes": [...] } }</code> of the right shape. Skipped when the engine answers <code>{ "error" }</code>: the query is optional.</td>
 </tr>
 <tr>
 <td><code>contract</code></td>
-<td><code>measures: [m]</code> three times in one request: with <code>"contract": 1</code>, <code>"contract": 99</code>, and without contract</td>
+<td><code>measures: [m]</code> three times in one request: with <code>"contract": 2</code>, <code>"contract": 99</code>, and without contract</td>
 <td>The first has its rows; the two others a readable <code>{ "error" }</code>. An engine that answers any contract would answer a page of another version wrong without a word.</td>
 </tr>
 <tr>
@@ -5707,12 +5814,12 @@ http://localhost:8000/api/queries: 11 passed, 1 failed, 0 skipped
 <tr>
 <td><code>time-series</code></td>
 <td><code>measures: [m], date_granularity: "month"</code></td>
-<td><code>meta.time_col</code> names the column of the periods; each holds the first day of a month (<code>"2026-03-01"</code>), once, in ascending order: a sparkline draws the rows in the order of the answer.</td>
+<td>The column <code>date</code> holds the periods; each holds the first day of a month (<code>"2026-03-01"</code>), once, in ascending order: a sparkline draws the rows in the order of the answer.</td>
 </tr>
 <tr>
 <td><code>comparison</code></td>
 <td><code>measures: [m], dimensions: [d], date_range, period_comparison_method</code></td>
-<td><code>meta.comparisons[m]</code> names a column every row has (usually <code>m_prev</code>). <code>m</code> is the same as without the comparison. When <code>m_variation</code> is there, it is <code>(m - m_prev) / abs(m_prev)</code> (or divided by <code>m_prev</code>), and <code>null</code> when <code>m_prev</code> is <code>null</code> or 0. The period is the month before the last one of the time series.</td>
+<td>A column of role <code>previous</code> and <code>of: m</code> that every row has. <code>m</code> is the same as without the comparison. When a column of role <code>variation</code> is there, every row has it, a number or <code>null</code>; <code>null</code> when <code>m</code> or the previous value is missing, and in <code>ratio</code> when the previous value is 0. Its value is never required to equal the one computed from <code>previous</code>: a like-for-like variation differs by design. Rows where it differs give a note under the case, never a failure. The period is the month before the last one of the time series.</td>
 </tr>
 <tr>
 <td><code>sort-and-limit</code></td>
@@ -5744,6 +5851,11 @@ http://localhost:8000/api/queries: 11 passed, 1 failed, 0 skipped
 <td>A key figure and a query on an unknown dimension, in one request</td>
 <td>The first has its rows, the second its <code>{ "error" }</code>. One query that fails must not fail the request.</td>
 </tr>
+<tr>
+<td><code>bins</code></td>
+<td><code>measures: [m], dimensions: [d], bins: { d: width }</code>, as <code>&lt;histogram-chart&gt;</code> asks</td>
+<td>Optional: skipped when the engine refuses it. The column <code>d</code> has <code>bin_width</code>, the width asked.</td>
+</tr>
 </tbody>
 </table>
 <p>Numbers that two queries compute are compared with a tolerance of one in a million: a sum computed in another order may change its last digits.</p>
@@ -5758,7 +5870,7 @@ http://localhost:8000/api/queries: 11 passed, 1 failed, 0 skipped
 <span class="kd">const</span><span class="w"> </span><span class="nx">report2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">testEngine</span><span class="p">(</span><span class="nx">functionEngine</span><span class="p">(</span><span class="nx">resolveQuery</span><span class="p">),</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">schema</span><span class="w"> </span><span class="p">});</span>
 
 <span class="nx">report</span><span class="p">.</span><span class="nx">ok</span><span class="p">;</span><span class="w">       </span><span class="c1">// false when a case fails</span>
-<span class="nx">report</span><span class="p">.</span><span class="nx">results</span><span class="p">;</span><span class="w">  </span><span class="c1">// [{ id, title, status: 'pass' | 'fail' | 'skip', reason }]</span>
+<span class="nx">report</span><span class="p">.</span><span class="nx">results</span><span class="p">;</span><span class="w">  </span><span class="c1">// [{ id, title, status: 'pass' | 'fail' | 'skip', reason, notes }]: notes, what passes but deserves a look</span>
 </code></pre></div>
 <p>A connector built on <a href="../../guides/write-a-connector/">the layer of the engines</a> is tested the same way: serve it behind an endpoint, then run the command. The repository runs the same cases at each change on the Python engine of a file of measures (<code>python/tests/test_conformance.py</code>), on the engine of the browser, on DuckDB-WASM (<code>tests/e2e/run.mjs</code>), on the Cube and dbt Semantic Layer engines of the package, and on <code>&lt;source-cube&gt;</code> and <code>&lt;source-supabase&gt;</code>.</p>
 

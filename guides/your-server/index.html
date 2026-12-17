@@ -4674,15 +4674,15 @@
 <p>The page has one <code>&lt;source-api url="/api/queries"&gt;</code>. The components of a render send their queries together; your server gives one answer per id, or an error shown in the component that asked.</p>
 <div class="highlight"><pre><span></span><code>POST /api/queries
 { "queries": {
-    "q1": { "contract": 1, "mode": "semantic", "measures": ["revenue"], "date_range": ["2026-09-01", "2026-11-29"] },
-    "q2": { "contract": 1, "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"] } } }
+    "q1": { "contract": 2, "mode": "semantic", "measures": ["revenue"], "date_range": ["2026-09-01", "2026-11-29"] },
+    "q2": { "contract": 2, "mode": "semantic", "measures": ["revenue"], "dimensions": ["country"] } } }
 
 200
 { "answers": {
-    "q1": { "contract": 1, "rows": [{ "revenue": 592881.64 }], "meta": { "formats": { "revenue": "eur" } } },
-    "q2": { "contract": 1, "error": "Unknown names: margin" } } }
+    "q1": { "contract": 2, "columns": [{ "name": "revenue", "label": "Revenue", "format": "eur" }], "rows": [{ "revenue": 592881.64 }] },
+    "q2": { "contract": 2, "error": "Unknown names: margin" } } }
 </code></pre></div>
-<p>Each query and each answer says its <a href="../../reference/query-contract/#the-contract">contract</a>, <code>1</code>: refuse a query of another contract, or without one, with an error; the engines of the Python package do.</p>
+<p>Each query and each answer says its <a href="../../reference/query-contract/#the-contract">contract</a>, <code>2</code>: refuse a query of another contract, or without one, with an error; the engines of the Python package do. An answer describes its columns in <code>columns</code>, one entry per key of the rows, with its label and format: <code>columns_for(spec)</code> of <code>bi_components.answer</code> (<code>columnsFor</code> in JavaScript) writes them from the query.</p>
 <p>What each component asks, field by field: <a href="../../reference/query-contract/#what-each-component-expects">What each component expects</a>.</p>
 <h2 id="2-answer-the-queries">2. Answer the queries<a class="headerlink" href="#2-answer-the-queries" title="Permanent link">¶</a></h2>
 <p>The tags never say how a figure is computed, so your rules stay where they are: one definition of <code>revenue</code>, your calendar for <code>compare="year"</code>, the rights of the viewer. With the Python package and a <a href="../measures-and-sql/#a-file-of-measures">file of measures</a>:</p>
@@ -4700,7 +4700,7 @@
     <span class="n">rights</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"France"</span><span class="p">,</span> <span class="s2">"Spain"</span><span class="p">]}</span>   <span class="c1"># what the signed-in user may see</span>
     <span class="k">return</span> <span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights</span><span class="p">)</span>
 </code></pre></div>
-<p>Names come from the file, values are query parameters, and the rights are added to every query: a click on France stays France, a click outside them is refused. Your own engine is a subclass of <code>Engine</code>, a method from a query to <code>{ rows, meta }</code>: <a href="../../reference/query-contract/#a-complete-server">a complete server in 60 lines</a>.</p>
+<p>Names come from the file, values are query parameters, and the rights are added to every query: a click on France stays France, a click outside them is refused. Your own engine is a subclass of <code>Engine</code>, a method from a query to <code>{ columns, rows, meta }</code>: <a href="../../reference/query-contract/#a-complete-server">a complete server in 60 lines</a>.</p>
 <p><strong>Check everything.</strong> Anyone can call your endpoint with any query. Rebuild each query from names you own, pass values as parameters, add the rights to every query, cap the rows: <a href="../../reference/query-contract/#what-your-server-must-check">What your server must check</a>.</p>
 <h2 id="3-who-is-looking">3. Who is looking<a class="headerlink" href="#3-who-is-looking" title="Permanent link">¶</a></h2>
 <p>Your server decides what each person may see; how it knows who is asking is up to you.</p>

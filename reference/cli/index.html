@@ -4760,7 +4760,7 @@
 </tr>
 <tr>
 <td><code>--capabilities file.json</code></td>
-<td>The <a href="../query-contract/#capabilities">capabilities</a> of the engine (its answer to <code>{ "contract": 1, "mode": "capabilities" }</code>, refused if it is of another contract, or what it holds): its modes, comparisons and params are checked, and its dictionary and tables are used when <code>--dictionary</code>, <code>--measures</code> and <code>--tables</code> are not given.</td>
+<td>The <a href="../query-contract/#capabilities">capabilities</a> of the engine (its answer to <code>{ "contract": 2, "mode": "capabilities" }</code>, refused if it is of another contract, or what it holds): its modes, comparisons and params are checked, and its dictionary and tables are used when <code>--dictionary</code>, <code>--measures</code> and <code>--tables</code> are not given.</td>
 </tr>
 <tr>
 <td><code>--json</code></td>
@@ -4814,7 +4814,7 @@ dashboard.html:2  warning  unknown-attribute  &lt;bar-chart&gt; has no "metric" 
 </tr>
 <tr>
 <td><code>--json</code></td>
-<td>Print <code>{ ok, url, capabilities, names, results: [{ id, title, status, reason }] }</code>.</td>
+<td>Print <code>{ ok, url, capabilities, names, results: [{ id, title, status, reason, notes }] }</code>. <code>notes</code>: what passes but deserves a look, printed under the case otherwise (a <code>variation</code> column that differs from the one computed from <code>previous</code>, for instance).</td>
 </tr>
 </tbody>
 </table>
@@ -4932,7 +4932,7 @@ bi-components render --stdin
 <p>Renders the <a href="../outputs/">outputs</a> a document declares, in three steps. It sends nothing: your server delivers.</p>
 <ol>
 <li><code>plan</code> prints the queries of the outputs, with the filters frozen at their defaults, as JSON: <code>{ as_of, timezone, state, selection, queries: [{ key, spec, components }], outputs: [{ id, kind, queries }] }</code>. Each <code>spec</code> says its <code>contract</code>, as every query. A query the outputs share is in it once.</li>
-<li>Your engine answers <code>plan.queries</code>, with your credentials, into the <a href="../outputs/#the-answers-file">answers file</a>, with <code>"contract": 1</code>. A file of another contract, or without one, is refused with exit code 2.</li>
+<li>Your engine answers <code>plan.queries</code>, with your credentials, into the <a href="../outputs/#the-answers-file">answers file</a>, with <code>"contract": 2</code>. A file of another contract, or without one, is refused with exit code 2.</li>
 <li>Without <code>plan</code>, the outputs are written: <code>email.eml</code>, <code>email.html</code>, <code>teams.json</code>, <code>teams.message.json</code>, <code>slack.json</code>, <code>google_chat.json</code>, <code>&lt;file-name&gt;.xlsx</code>, <code>&lt;file-name&gt;.png</code>, and <code>report.json</code>, the verdicts of each output, its size and its messages.</li>
 </ol>
 <table>
