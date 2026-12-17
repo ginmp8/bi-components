@@ -4713,7 +4713,7 @@
 </code></pre></div>
 <p>An empty list of countries means no access, never no filter. The dbt Semantic Layer bills each metric queried: give it an allowlist. Install, arguments and names: <a href="../../reference/semantic-layers/#metricflow">MetricFlow</a>, <a href="../../reference/semantic-layers/#dbt-semantic-layer">dbt Semantic Layer</a>.</p>
 <h2 id="cube">Cube<a class="headerlink" href="#cube" title="Permanent link">¶</a></h2>
-<p>Through your server, <code>CubeEngine(url, api_secret=...)</code> is the engine above. From the browser, the page asks Cube itself, with a short token your backend signs for the viewer; Cube applies its own rules to every query, and a filter of the page cannot widen them:</p>
+<p>Through your server, <code>CubeEngine(url, api_secret=...)</code> is the engine above: its <code>rights</code> filters add to Cube's own security, they do not replace it. From the browser, the page asks Cube itself, with a short token your backend signs for the viewer; Cube applies its own rules to every query, and a filter of the page cannot widen them (a filter the page adds itself is no security: the viewer can change it):</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">source-cube</span> <span class="na">url</span><span class="o">=</span><span class="s">"https://cube.example.com/cubejs-api/v1"</span> <span class="na">token-url</span><span class="o">=</span><span class="s">"/cube-token"</span><span class="p">&gt;&lt;/</span><span class="nt">source-cube</span><span class="p">&gt;</span>
 <span class="p">&lt;</span><span class="nt">bar-chart</span> <span class="na">measure</span><span class="o">=</span><span class="s">"revenue"</span> <span class="na">by</span><span class="o">=</span><span class="s">"country"</span><span class="p">&gt;&lt;/</span><span class="nt">bar-chart</span><span class="p">&gt;</span>
 </code></pre></div>
@@ -4760,6 +4760,10 @@
 <tr>
 <td>Another layer</td>
 <td><a href="../write-a-connector/">Write a connector</a></td>
+</tr>
+<tr>
+<td>Give an engine a user or a token instead of filters</td>
+<td><a href="../../reference/python/engines/#rights">Rights</a></td>
 </tr>
 <tr>
 <td>Run Cube on your machine</td>

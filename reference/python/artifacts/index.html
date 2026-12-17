@@ -4574,7 +4574,7 @@
 
 
 <h1 id="artifacts-and-stores">Artifacts and stores<a class="headerlink" href="#artifacts-and-stores" title="Permanent link">¶</a></h1>
-<p><code>bi_components</code> (<code>Artifact</code>) and <code>bi_components.store</code>: a dashboard, its check, and where the dashboards, the conversations and the results of <code>query_data</code> are kept. Guides: <a href="../../../guides/claude-chatgpt/">Claude and ChatGPT</a>, <a href="../../../guides/generative-ai/">Generative AI</a>. The other pages of the <a href="../">Python library</a>: its layers, its objects and the <a href="../#rights">rights</a> every path takes.</p>
+<p><code>bi_components</code> (<code>Artifact</code>) and <code>bi_components.store</code>: a dashboard, its check, and where the dashboards, the conversations and the results of <code>query_data</code> are kept. Guides: <a href="../../../guides/claude-chatgpt/">Claude and ChatGPT</a>, <a href="../../../guides/generative-ai/">Generative AI</a>. The other pages of the <a href="../">Python library</a>: its layers, its objects and the <a href="../engines/#rights">rights</a> every path takes.</p>
 <h2 id="artifact">Artifact<a class="headerlink" href="#artifact" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components</span>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -4830,13 +4830,13 @@
 <h3 id="resultstore">ResultStore<a class="headerlink" href="#resultstore" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components; MemoryResultStore() by default</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ResultStore</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>  <span class="c1"># PermissionError: kept for other rights</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span>          <span class="c1"># None for other rights</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights_key</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>  <span class="c1"># PermissionError: kept for another key</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights_key</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span>          <span class="c1"># None for another key</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">spec</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">create_mcp_server</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="n">rights_of_caller</span><span class="p">,</span> <span class="n">results</span><span class="o">=</span><span class="n">MyRedisResults</span><span class="p">())</span>  <span class="c1"># shared by the instances of a server</span>
 </code></pre></div>
-<p>The results of <code>query_data</code>, kept with the rights they were computed with: <code>results</code> of <a href="../conversation/#mcp"><code>create_mcp_server</code></a>.</p>
+<p>The results of <code>query_data</code>, kept with the key of the rights they were computed with (<code>rights_key</code>, a text: <a href="../engines/#rights"><code>engine.rights_key(rights)</code></a>): <code>results</code> of <a href="../conversation/#mcp"><code>create_mcp_server</code></a>. A store never receives the rights themselves, so it never serializes an identity.</p>
 <h3 id="write-a-storage">Write a storage<a class="headerlink" href="#write-a-storage" title="Permanent link">¶</a></h3>
 <p>Another storage, a database or object storage, is a subclass that writes a few primitives, the extension points of its class, and the base class does the rest (new ids, version numbers, <code>created_at</code>, <code>library_version</code>, the order of <code>list</code>, pagination, <code>limit</code>):</p>
 <table>
@@ -4857,7 +4857,7 @@
 </tr>
 <tr>
 <td><code>ResultStore</code></td>
-<td><code>save(name, spec, result, *, rights)</code> (raises <code>PermissionError</code> when <code>name</code> is kept for other rights), <code>get(name, *, rights)</code> (None for other rights) and <code>spec(name)</code>; compare the rights as <code>bi_components.store.canonical_rights(rights)</code> writes them (<code>None</code> and <code>{}</code> are the same)</td>
+<td><code>save(name, spec, result, *, rights_key)</code> (raises <code>PermissionError</code> when <code>name</code> is kept for another key), <code>get(name, *, rights_key)</code> (None for another key) and <code>spec(name)</code>; keep <code>rights_key</code> with the result and compare it as a text</td>
 </tr>
 </tbody>
 </table>

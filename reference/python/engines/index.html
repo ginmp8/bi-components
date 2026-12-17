@@ -3693,6 +3693,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#rights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#semantic-layers" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4631,6 +4642,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#rights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#semantic-layers" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4809,6 +4831,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Engine</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>  <span class="c1"># yours: {"columns", "rows", "meta"}</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">capabilities</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>                               <span class="c1"># yours</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rights_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rights</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>                          <span class="c1"># yours when rights are not a dict or None</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">check_select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sql</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>                          <span class="c1"># optional: one SELECT for query_data</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sql</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]]</span>  <span class="c1"># optional</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">answer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(),</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">on_event</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>
@@ -4822,7 +4845,7 @@
 <div class="highlight"><pre><span></span><code><span class="n">answers</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">answer</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="p">{</span><span class="s2">"region"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"West"</span><span class="p">]})</span>   <span class="c1"># {"answers": {id: answer}}</span>
 <span class="n">system</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">reference</span><span class="p">(</span><span class="n">setup</span><span class="o">=</span><span class="s2">"sandbox"</span><span class="p">)</span> <span class="o">+</span> <span class="n">engine</span><span class="o">.</span><span class="n">prompt_text</span><span class="p">()</span>
 </code></pre></div>
-<p>The base of every engine. Write <code>query(spec, *, rights, options=None) -&gt; {"columns", "rows", "meta"}</code> (<code>columns_for(spec)</code> of <code>bi_components.answer</code> writes the columns of a query) and <code>capabilities() -&gt; dict</code>; it gives <code>answer(batch, ...)</code> (a request of <code>&lt;source-api&gt;</code>, <code>{"answers": {id: answer}}</code>: it checks the <code>contract</code> of each query before <code>query</code> and writes it in each answer, so <code>query</code> returns no contract), <code>reference(*, setup=None, outputs=True)</code> and <code>prompt_text()</code> (the tags it accepts and its names, for a model), <code>dictionary</code> (the names, for the validator), <code>validation_options()</code> (what <a href="../artifacts/#check-a-dashboard-before-you-show-it"><code>Artifact.validate(engine)</code></a> gives the validator) and <code>Engine.schema(name)</code> (the JSON Schemas of the contract). Optional: <code>check_select(sql) -&gt; None</code> (raises <code>QueryError</code>) and <code>select(sql, *, rights) -&gt; (columns, rows)</code>, one <code>SELECT</code> for <code>query_data</code>. <code>rights</code>: see <a href="../#rights">Rights</a>.</p>
+<p>The base of every engine. Write <code>query(spec, *, rights, options=None) -&gt; {"columns", "rows", "meta"}</code> (<code>columns_for(spec)</code> of <code>bi_components.answer</code> writes the columns of a query) and <code>capabilities() -&gt; dict</code>; it gives <code>answer(batch, ...)</code> (a request of <code>&lt;source-api&gt;</code>, <code>{"answers": {id: answer}}</code>: it checks the <code>contract</code> of each query before <code>query</code> and writes it in each answer, so <code>query</code> returns no contract), <code>reference(*, setup=None, outputs=True)</code> and <code>prompt_text()</code> (the tags it accepts and its names, for a model), <code>dictionary</code> (the names, for the validator), <code>validation_options()</code> (what <a href="../artifacts/#check-a-dashboard-before-you-show-it"><code>Artifact.validate(engine)</code></a> gives the validator) and <code>Engine.schema(name)</code> (the JSON Schemas of the contract). Optional: <code>check_select(sql) -&gt; None</code> (raises <code>QueryError</code>) and <code>select(sql, *, rights) -&gt; (columns, rows)</code>, one <code>SELECT</code> for <code>query_data</code>. <code>rights_key(rights) -&gt; str</code>: the key of the rights, required when they are neither a dict nor None. <code>rights</code>: see <a href="#rights">Rights</a>.</p>
 <p>Every engine of the package is a subclass of <code>Engine</code> (<code>MeasuresEngine</code> in <code>bi_components.measures</code>, <code>CubeEngine</code>, <code>MetricFlowEngine</code>, <code>DbtSemanticLayerEngine</code>), made by its class: subclass one to change a step. The contract: <a href="../../query-contract/">Query contract</a>.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components; None: no limit</span>
@@ -4841,6 +4864,45 @@
 <div class="highlight"><pre><span></span><code><span class="n">engine</span> <span class="o">=</span> <span class="n">MeasuresEngine</span><span class="p">(</span><span class="s2">"measures.yaml"</span><span class="p">,</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"sales.duckdb"</span><span class="p">))</span>
 </code></pre></div>
 <p>For named measures, <code>MeasuresEngine("measures.yaml", connection)</code> reads a <a href="../../measures-file/">file of measures</a> (a path, a dict or a <code>Measures</code>) on DuckDB, and is an engine that makes all the <a href="#what-each-function-checks">checks</a> and looks the names up in the file. <code>Measures.load(path_or_dict)</code> reads and checks a file of measures. <code>MeasuresEngine.combine(a, b)</code> of <code>bi_components.measures</code> answers with several files (a <code>CombinedEngine</code>).</p>
+<h2 id="rights">Rights<a class="headerlink" href="#rights" title="Permanent link">¶</a></h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># bi_components</span>
+<span class="n">Rights</span> <span class="o">=</span> <span class="n">Any</span>                                   <span class="c1"># whatever the host and its engine agree on</span>
+<span class="n">Engine</span><span class="o">.</span><span class="n">rights_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rights</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>         <span class="c1"># the key of the rights: what results are bound to</span>
+</code></pre></div>
+<p>Every path that reads data takes <code>rights</code>, a required keyword with no default: <code>engine.query</code>, <code>engine.answer</code>, <code>engine.select</code>, <code>plan.answers</code>, <code>artifact.render</code>, <code>streamlit.dashboard</code>, and a function for <code>create_mcp_server</code> and <code>create_chat_app</code>. The library carries them without reading them: it hands them to the engine, as they are, on every path. What they are is agreed between the host and its engine: a dict, a user object, a token.</p>
+<p><strong>Whose rights.</strong> Not always the viewer's: the rights a query runs with. A page sends those of who looks at it; a scheduled send runs with those of its owner, or renders once per recipient with each one's; a shared artifact may run with those of its author. Hence the name <code>rights</code>, not <code>viewer</code>.</p>
+<p><strong><code>rights_key</code>.</strong> Where the library keeps or signs a result (the <a href="../artifacts/#resultstore"><code>ResultStore</code></a> of <code>query_data</code> and the names <code>q_...</code> of its results, the answers <a href="../streamlit/"><code>streamlit.dashboard</code></a> keeps between reruns), it binds it to <code>engine.rights_key(rights)</code>, never to the rights. These paths call it first, so an engine without the key it needs fails on its first query, with a <code>TypeError</code>. By default, <code>rights_key</code> gives a canonical text of None or a mapping (the same for the same rights in any order; None and <code>{}</code> alike), and refuses any other object: <code>TypeError("your engine receives rights of type User: define rights_key(rights) to give their cache key")</code>. It never falls back on <code>str(rights)</code> or <code>id(rights)</code>. The key you write must be:</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deterministic across processes and restarts</td>
+<td>The names of results are HMACs that every instance sharing <code>result_secret</code> computes alike, and a <code>ResultStore</code> may be shared. Never <code>id()</code> or <code>hash()</code>.</td>
+</tr>
+<tr>
+<td>Different for rights that may see different rows</td>
+<td>Two callers with the same key share results. Equal for equal rights, or results are computed again for nothing.</td>
+</tr>
+<tr>
+<td>Without a secret in clear</td>
+<td>Result stores keep it and it is signed into the names: hash a token (<code>hashlib.sha256</code>), or give the stable id of the user and of their groups.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Warehouse</span><span class="p">(</span><span class="n">Engine</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>   <span class="c1"># rights: the User of your sign-in</span>
+        <span class="k">return</span> <span class="n">run</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">as_user</span><span class="o">=</span><span class="n">rights</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>              <span class="c1"># the row access policies of the warehouse apply</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rights_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rights</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"user:"</span> <span class="o">+</span> <span class="n">rights</span><span class="o">.</span><span class="n">id</span>
+</code></pre></div>
+<p>An engine that wraps others hands them the rights, and returns their key: <code>ViewsEngine</code> returns the key of the engine it wraps; <code>CombinedEngine</code> (<code>MeasuresEngine.combine</code>) the key of its engines, or their keys in order as a JSON list when they differ. Write yours the same way.</p>
+<p><code>None</code> means nothing to the library. The engines of the package read it as every row, written on purpose; an engine of yours decides, and may refuse it.</p>
+<p><strong>The dimension-filter convention.</strong> The engines of the package (<code>MeasuresEngine</code>, <code>CubeEngine</code>, <code>MetricFlowEngine</code>, <code>DbtSemanticLayerEngine</code>, and <code>ViewsEngine</code> for the tables its views read) take <code>rights</code> as <code>{dimension: [allowed values]}</code>, applied inside each engine with <code>restrict_filters</code>. A help for engines without security of their own, not a rule: a source with its own (Cube's security context, row access policies of a warehouse, row level security) expects an identity, and your engine passes it. With this convention, <code>rights=None</code> and <code>rights={}</code> read every row. A dimension with no value (<code>{"country": []}</code>) is refused ("Access denied"). A key that names no dimension of the engine (no column of the tables a view reads) is refused too, <a href="../errors/"><code>QueryError</code></a><code>("Access denied: ...")</code>: a typo never reads every row. Anything but a mapping or None: <code>TypeError</code>. For <code>CubeEngine</code>, these filters add to Cube's own security, they do not replace it. <code>ViewsEngine</code> filters the tables a view reads by column: a table-mode query or a <code>SELECT</code> needs this convention, and other rights are refused there with a <code>TypeError</code>, while its other queries go to your engine with the rights as they came.</p>
 <h2 id="semantic-layers">CubeEngine, MetricFlowEngine, DbtSemanticLayerEngine<a class="headerlink" href="#semantic-layers" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># bi_components</span>
 <span class="n">CubeEngine</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">api_secret</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">security_context</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CubeEngine</span>

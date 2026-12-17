@@ -4562,7 +4562,7 @@
 </tr>
 <tr>
 <td><code>engine</code>, <code>rights</code></td>
-<td>The engine that answers, and the rights of the viewer (required with an engine; <code>rights=None</code> reads every row). The answers are kept per <code>rights</code>.</td>
+<td>The engine that answers, and the rights of the viewer, handed to it as they are (required with an engine; with the engines of the package, <code>rights=None</code> reads every row). The answers are kept per <code>engine.rights_key(rights)</code>, called first: an engine whose rights are not a dict defines it (<a href="../engines/#rights">Rights</a>).</td>
 </tr>
 <tr>
 <td><code>resolve_query</code></td>

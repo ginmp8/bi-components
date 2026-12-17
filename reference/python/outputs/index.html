@@ -4689,7 +4689,7 @@
 </tr>
 <tr>
 <td><code>artifact.render(engine, *, rights, outputs=None, ...)</code></td>
-<td>Plan, answer with the engine and <code>rights</code> (those of whoever the output is for; see <a href="../#rights">Rights</a>), and render. The outputs say "Query failed"; <code>result.query_errors</code> gives the host each exception, by query key. <code>artifact.outputs</code> lists the outputs a dashboard declares.</td>
+<td>Plan, answer with the engine and <code>rights</code>, handed to <code>engine.query</code> as they are: those of whoever the output is for, the owner of a scheduled send, each recipient in turn, or the author of a shared artifact (see <a href="../engines/#rights">Rights</a>), and render. The outputs say "Query failed"; <code>result.query_errors</code> gives the host each exception, by query key. <code>artifact.outputs</code> lists the outputs a dashboard declares.</td>
 </tr>
 <tr>
 <td><code>EmailOutput</code></td>

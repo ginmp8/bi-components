@@ -4950,7 +4950,7 @@
 <li><strong>Definitions.</strong> <code>revenue</code>, <code>margin_rate</code>, <code>like_for_like_sales</code>: one definition, yours. A tag asks for the name.</li>
 <li><strong>Calendars and comparisons.</strong> <code>compare="year"</code> arrives as <code>"period_comparison_method": "yoy"</code>. What the year before is (the same days, the same weekdays, the comparable stores, a retail calendar of 4-4-5 weeks) is for your engine to decide. It may answer methods of its own, declared in its <a href="#capabilities">capabilities</a> with a label: <code>&lt;option-filter option="period_comparison_method" choices="year:Last year, comparable_445:Comparable period"&gt;</code>, or <code>compare="comparable_445"</code> on a card.</li>
 <li><strong>Backends.</strong> One query may run on Snowflake, the next on DuckDB, a cache or an API: route by measure, by size, by freshness.</li>
-<li><strong>Rights.</strong> Your engine knows who is looking, from the session of your app. Apply their rights to every query.</li>
+<li><strong>Rights.</strong> Your engine knows who is looking, from the session of your app. Apply their rights to every query: as filters on dimensions, or by passing an identity to a source with its own security (<a href="#rights">Rights</a>).</li>
 <li><strong>Your own switches.</strong> <code>param-*</code> attributes (<code>param-calendar="retail_445"</code>: weeks, fiscal years, the comparable stores) and the options of the page reach your engine as <code>params</code> and <code>options</code>: see <a href="#your-own-parameters">Your own parameters</a>. The Host of a sandbox also has <code>variables</code> (<code>embedDashboard(container, { state: { variables: { locale: 'fr', region: 'emea' } } })</code>): who is looking, and how. They never travel in a query; <code>resolveQuery</code> reads them from <code>dashboard.state.variables</code>.</li>
 <li><strong>Formats, labels and variations.</strong> <code>format</code>, <code>label</code> and <code>variation</code> on the <code>columns</code> of each answer, or <code>format</code> and <code>label</code> in the dictionary of the capabilities: the display follows your definitions.</li>
 </ul>
@@ -5542,6 +5542,31 @@
 </ul>
 <p>In Python, the package (<code>pip install bi-components</code>) makes the checks that do not depend on your data: <code>sanitize_spec</code> for the shape and the bounds of a query, <code>restrict_filters</code> for the rights, <code>compile_sql</code> for SQL expressions. See <a href="../python/engines/#what-each-function-checks">Python, FastAPI, Streamlit</a>. Its engines make them all: the engine of a <a href="../measures-file/">file of measures</a>, which the playground runs on, and those of <a href="../../guides/semantic-layers/">MetricFlow, the dbt Semantic Layer and Cube</a>. When you have an engine of your own, keep it: the <a href="#a-complete-server">backend guide</a> has a short endpoint to start from, in any language.</p>
 <p>These checks are the security boundary. The browser checks queries too (the Host of a sandbox rebuilds each one, and refuses statements in SQL expressions), to give a quick error to the author or to a model: a first line, never a reason to check less here. See <a href="../../guides/security/">Security model</a>.</p>
+<h3 id="rights">Rights: who reads which rows<a class="headerlink" href="#rights" title="Permanent link">¶</a></h3>
+<p>The rights are your server's, never the page's. The contract carries none: a query says what to compute, the server adds with which rights. Two ways, both valid:</p>
+<table>
+<thead>
+<tr>
+<th>Your source</th>
+<th>The rights</th>
+<th>Who applies them</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No security of its own (a file of measures, MetricFlow, the dbt Semantic Layer, the SQL of a view)</td>
+<td>Filters on dimensions, <code>{"country": ["France"]}</code></td>
+<td>Your engine, with <code>restrict_filters</code>: the convention of the engines of the Python package</td>
+</tr>
+<tr>
+<td>Security of its own (Cube's security context, row access policies of a warehouse, row level security of Postgres or Supabase)</td>
+<td>An identity: a user, a token</td>
+<td>The source; your engine passes the identity, and may add filters on top</td>
+</tr>
+</tbody>
+</table>
+<p>In Python, <code>rights</code> is opaque to the library: it hands them to your engine on every path, and binds the results it keeps (the results of <code>query_data</code>, the answers of Streamlit) to <code>engine.rights_key(rights)</code>, a key your engine gives for rights that are not a dict. Not always the viewer's: a scheduled send runs with the rights of its owner or of each recipient, a shared artifact may run with those of its author. See <a href="../python/engines/#rights">Rights</a>.</p>
+<p>A filter the page applies itself (<code>rowLevelFilters</code> of a connector in the browser, <code>restrictFilters</code> in the Host) is security only when the query is checked again on the server, or the source applies the rights of a token it verifies (Cube, Supabase): anyone can change what runs in their own browser.</p>
 <h2 id="the-contract">The contract<a class="headerlink" href="#the-contract" title="Permanent link">¶</a></h2>
 <p>The same contract is two files, <a href="https://json-schema.org/">JSON Schema</a> 2020-12:</p>
 <table>

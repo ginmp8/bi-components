@@ -2491,6 +2491,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#rights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#without-run" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4587,6 +4598,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#rights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#without-run" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4705,6 +4727,20 @@
 <h2 id="what-the-layer-does">What the layer does<a class="headerlink" href="#what-the-layer-does" title="Permanent link">¶</a></h2>
 <p>In short: a comparison is a second query, moved onto the current period; periods that do not match are asked by day and added up again from <code>parts</code>; a measure that cannot be added up is refused, or asked again for the days that need it; a histogram is cut into bins; and the order and the limit are those of the measures engine. Each rule, case by case: <a href="../../reference/python/engines/#what-the-layer-does">What the layer does</a>.</p>
 <p>Why not the comparison of the engine itself, such as Cube's <code>compareDateRange</code>? It gives the rows of two periods in one request, but by day where the periods do not match, and with the order and the limit of the first period applied to both. Two plain queries give the answer of the measures engine.</p>
+<h2 id="rights">Rights<a class="headerlink" href="#rights" title="Permanent link">¶</a></h2>
+<p><code>rights</code> is what your server and your engine agree on: the library hands it to <code>query</code> on every path (a page, a tool of a model, a scheduled send) and never reads it. The example above takes the convention of the engines of the package, <code>{dimension: [values]}</code>, applied with <code>restrict_filters</code>: right for an engine with no security of its own. When your engine has its own (a security context, row access policies, row level security), give it the user, and say how the library keys what it keeps for them:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SecuredEngine</span><span class="p">(</span><span class="n">MyEngine</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rights</span><span class="p">:</span> <span class="n">User</span><span class="p">,</span> <span class="n">options</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+        <span class="n">spec</span> <span class="o">=</span> <span class="n">sanitize_spec</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">comparisons</span><span class="o">=</span><span class="p">[</span><span class="s2">"yoy"</span><span class="p">,</span> <span class="s2">"mom"</span><span class="p">,</span> <span class="s2">"prev_period"</span><span class="p">,</span> <span class="s2">"yoy_364"</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">LAYER</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">simple</span><span class="p">:</span> <span class="n">run_as</span><span class="p">(</span><span class="n">simple</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">rights</span><span class="o">.</span><span class="n">token</span><span class="p">))</span>  <span class="c1"># the engine applies its rules</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">rights_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rights</span><span class="p">:</span> <span class="n">User</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="c1"># Deterministic across processes, different for users who see different rows, never the token in clear</span>
+        <span class="k">return</span> <span class="s2">"user:"</span> <span class="o">+</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">rights</span><span class="o">.</span><span class="n">token</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+</code></pre></div>
+<p>Without <code>rights_key</code>, the MCP tools and Streamlit refuse a <code>User</code> on the first query (<code>TypeError</code>): their results are bound to that key, never to <code>str(rights)</code>. An engine that wraps another returns the key of the engine it hands the rights to. Each rule: <a href="../../reference/python/engines/#rights">Rights</a>.</p>
 <h2 id="without-run">Without <code>run</code><a class="headerlink" href="#without-run" title="Permanent link">¶</a></h2>
 <p>The layer is two pure steps, for a connector that sends its queries itself (in a batch, from a worker): <code>LAYER.plan(spec)</code> gives <code>{"queries": [...]}</code>, and <code>LAYER.compose(plan, rows_of_each_query)</code> the answer. After <code>first_day</code> and <code>last_day</code>, <code>compose</code> gives <code>{"period": [first, last]}</code>: plan again with <code>LAYER.plan(spec, period)</code>. In JavaScript, <code>planQueries(spec, engine, { period })</code> and <code>composeAnswer(plan, rows)</code>; the Cube connector's <code>toCubeQueries</code> and <code>fromCubeResults</code> are built on them.</p>
 <p>The two languages give the same queries and the same answers: <a href="https://github.com/unytics/bi-components/blob/main/tests/fixtures/engine_layer.json"><code>tests/fixtures/engine_layer.json</code></a> holds cases both run.</p>
@@ -4718,6 +4754,7 @@
 <span class="p">});</span>
 <span class="nx">installDashboard</span><span class="p">(</span><span class="nx">dashboard</span><span class="p">);</span>
 </code></pre></div>
+<p>A connector in the browser runs in the viewer's browser: a filter it adds for the rights (<code>rowLevelFilters</code>, <code>restrictFilters</code>) is security only when the query is checked again on a server, or when the engine applies the rights of a token it verifies itself (Cube, Supabase). Anyone can change what runs in their own page.</p>
 <p><a href="https://github.com/unytics/bi-components/blob/main/src/dashboard.js"><code>createDashboard</code></a> provides everything else: the filters, the period, the options, the theme and the subscriptions. Add <code>download: saveFile</code> (from <a href="https://github.com/unytics/bi-components/blob/main/src/export.js"><code>src/export.js</code></a>) next to <code>query</code> for the components to offer their <a href="../../reference/components/#download">download</a> button; without it they show none. The <a href="https://github.com/unytics/bi-components/tree/main/src/connectors">existing connectors</a> are the examples to read. The <a href="https://github.com/unytics/bi-components/blob/main/src/connectors/supabase.js">Supabase connector</a> is one, built on the layer: its engine checks each query, then calls <code>answerQuery(spec, engine, run)</code>. Load your connector with the modules of the components you use, instead of <code>bi-components.js</code>, which would install its own:</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">script</span> <span class="na">type</span><span class="o">=</span><span class="s">"module"</span> <span class="na">src</span><span class="o">=</span><span class="s">"my-connector.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
 <span class="p">&lt;</span><span class="nt">script</span> <span class="na">type</span><span class="o">=</span><span class="s">"module"</span> <span class="na">src</span><span class="o">=</span><span class="s">"https://unytics.io/bi-components/src/components/echarts.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
