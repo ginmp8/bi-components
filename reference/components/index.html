@@ -86,7 +86,7 @@
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   
 
-    <meta name="bi-components-libraries" content="../../assets/bi-components/7e2faf5aadb3/">
+    <meta name="bi-components-libraries" content="../../assets/bi-components/a59dcb557d0d/">
 </head>
   
   
@@ -6836,7 +6836,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 <summary>What the button saves</summary>
 <p>The button shows when the pointer is over the component, or when it has the focus. It saves what the component shows:</p>
 <ul>
-<li><code>csv</code>, for all: the rows of the last answer, so at most <code>limit</code> rows, with no new query. The columns are in the order the component shows them, under the same names. Values are raw (<code>1234.5</code>, not <code>€1,235</code>), so a spreadsheet reads numbers as numbers. A text that a spreadsheet would run as a formula (<code>=1+1</code>) gets a leading apostrophe;</li>
+<li><code>csv</code>, for all: the rows of the last answer, so at most <code>limit</code> rows, with no new query. The columns are in the order the component shows them, under the same names: the periods of a time series first (headed as on the chart, "Day", "Month"), then the dimensions, the attributes and the measures, each followed by its comparison when there is one (the period compared with, its variation). Values are raw (<code>1234.5</code>, not <code>€1,235</code>), so a spreadsheet reads numbers as numbers. A text that a spreadsheet would run as a formula (<code>=1+1</code>) gets a leading apostrophe;</li>
 <li><code>xlsx</code>, for all: the same rows as an Excel sheet, which LibreOffice and Google Sheets open too. Numbers are numbers with the format of their column (<code>eur</code>, <code>pct</code>, <code>int</code>, <code>dec</code>, or the spreadsheet pattern of a key figure), <code>YYYY-MM-DD</code> values are dates, the header row is bold and stays in view. A cell is never a formula: <code>=1+1</code> is a text;</li>
 <li><code>png</code>, for charts: the image of the chart, on the background of the theme.</li>
 </ul>
@@ -6928,7 +6928,7 @@ Revenue reached **<span class="p">&lt;</span><span class="nt">bi-value</span> <s
 <li><strong>It is read by screen readers</strong>: a chart is an image whose text says what it shows (its measures, its extremes, its total); the headers of a table are buttons that sort from the keyboard. See <a href="../theme/#accessibility">Accessibility</a>.</li>
 </ul>
 <p>When no component fits, write the chart yourself: <a href="../../guides/custom-charts/">Custom charts and scripts</a>.</p>
-<script type="module" src="../../assets/bi-components/7e2faf5aadb3/bi-components.js"></script>
+<script type="module" src="../../assets/bi-components/a59dcb557d0d/bi-components.js"></script>
 
 
 
