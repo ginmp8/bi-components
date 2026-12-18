@@ -4,7 +4,7 @@
 
 The first tab is a conversation, in the way of the playground and of Claude. The model calls the tools of the MCP
 server of the example (docs/examples/server/tools.py, imported, never copied), through the loop of the playground
-(server/agent.py): bi_components_reference, query_data, show_dashboard and save_artifact.
+(server/agent.py): describe_data, bi_components_reference, query_data, show_dashboard and save_artifact.
 
 - query_data reads the figures, with the rights of the viewer chosen above;
 - each visual of show_dashboard is a `visual` of the Python package: a sandboxed frame of its own, its figures frozen;
@@ -47,7 +47,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "server"))  # the tools, the engine and the data are those of the example server
 
 from agent import Agent, model_from_env  # noqa: E402
-from demo_data import contexts, data_dates, orders_connection  # noqa: E402
+from demo_data import data_dates, data_instructions, orders_connection  # noqa: E402
 from engines import Engines  # noqa: E402
 from engines.duckdb import NAMED_QUERIES, ORDERS_MEASURES, PlaygroundEngine  # noqa: E402
 from identity import PROFILES, DemoIdentity  # noqa: E402
@@ -105,11 +105,11 @@ def server():
     orders = orders_connection()
     engine = PlaygroundEngine(orders, ORDERS_MEASURES, named_queries=NAMED_QUERIES)
     first_day, last_day = data_dates(orders)
-    context = (f"{contexts(first_day, last_day, (first_day, last_day))[0]} A period-filter of a live dashboard: presets and no "
-               "default (the page opens on the last 26 weeks of the data).")
+    instructions = (f"{data_instructions(first_day, last_day, (first_day, last_day))[0]} A period-filter of a live dashboard: presets and no "
+                    "default (the page opens on the last 26 weeks of the data).")
     model, name = model_from_env()
     agent = Agent(model or toy_model, name or "a toy model (no key needed)", engines=Engines().add("duckdb", "DuckDB", "The sample orders", engine),
-                  identity=DemoIdentity(), artifacts=artifact_store("streamlit-artifacts"), context=context)
+                  identity=DemoIdentity(), artifacts=artifact_store("streamlit-artifacts"), instructions=instructions)
     return engine, agent, opening_range(last_day)
 
 
