@@ -18,7 +18,9 @@ classes, and their implementations on the file system and in memory; and the res
 
 An artifact has immutable versions, numbered from 1: its HTML never changes once saved; its `metadata` (a JSON object
 of the application: a status, a pull request...) may (`update_metadata`). A conversation is a list of messages, JSON
-objects with a `role`, whatever their format (that of your model), and the artifacts saved in it, by id and version.
+objects with a `role`, whatever their format (that of your model), and the artifacts saved in it, by id and version;
+it is saved with `"contract": 2` (`bi_components.contract.CONTRACT`), and a store refuses to read one of another
+contract, or of none (`Invalid`, which says what to do).
 `list()` gives summaries (`ArtifactSummary`, `ConversationSummary`), never the HTML or the messages: `get()` reads them.
 
 Another storage (a database, object storage): a subclass of `ArtifactStore` or `ConversationStore` writes the few
@@ -41,6 +43,7 @@ import re
 import secrets
 import shutil
 import tempfile
+import logging
 import threading
 from abc import ABC, abstractmethod
 from collections import OrderedDict
@@ -50,8 +53,11 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Iterable, Mapping
 
 from ._rights import Rights
+from .contract import CONTRACT, _is_contract, _show_contract
 from .errors import Invalid, NotFound
 from .origin import _serving
+
+log = logging.getLogger("bi_components")
 
 if TYPE_CHECKING:  # imported for the annotations only: the engine and the outputs import this module
     from .engine import Engine
@@ -596,9 +602,18 @@ class FileSystemArtifactStore(ArtifactStore):
         _write(self.root / INDEX, index)
         return index
 
+    def _readable(self, conversation_id: str) -> Conversation | None:
+        """The conversation of a file, for the index; one this version cannot read (another contract) stays out of it,
+        with its reason in the log, and is refused when asked for (`get`): one old file never stops the store."""
+        try:
+            return self.read(conversation_id)
+        except Invalid as error:
+            log.warning("%s: left out of the index of %s", error, self.root)
+            return None
+
     def rebuild_index(self) -> None:
         """Reads every file again to write the index: after files were copied into the folder, or written by another
-        process at the same time."""
+        process at the same time. A file of another contract is left out of the index (see `_readable`)."""
         with self._lock:
             self._rebuilt()
 
@@ -641,11 +656,20 @@ class Conversation:
             self.artifacts.append(link)
 
     def to_dict(self) -> dict:
-        return {"id": self.id, "title": self.title, "created_at": self.created_at, "updated_at": self.updated_at,
+        """The conversation as it is saved: with `contract`, read again by `from_dict`."""
+        return {"contract": CONTRACT, "id": self.id, "title": self.title, "created_at": self.created_at, "updated_at": self.updated_at,
                 "metadata": self.metadata, "artifacts": self.artifacts, "messages": self.messages}
 
     @classmethod
     def from_dict(cls, data: dict) -> Conversation:
+        """A saved conversation (`to_dict`). Raises `Invalid` for one of another contract, or of none: saved by another
+        version of BI Components."""
+        if not isinstance(data, dict):
+            raise Invalid("A saved conversation is a JSON object")
+        if not _is_contract(data.get("contract")):
+            raise Invalid(f"The conversation {str(data.get('id'))[:80]!r} is saved with contract {_show_contract(data.get('contract'))[:50]}: this "
+                          f"version of BI Components reads contract {CONTRACT}. Save it again with this version (\"contract\": {CONTRACT} "
+                          "at the top of the file when nothing else changed), or read it with the version that saved it.")
         return cls(id=data["id"], title=str(data.get("title") or ""), messages=list(data.get("messages") or []),
                    artifacts=list(data.get("artifacts") or []), metadata=dict(data.get("metadata") or {}),
                    created_at=str(data.get("created_at") or _now()), updated_at=str(data.get("updated_at") or ""))
@@ -816,16 +840,25 @@ class FileSystemConversationStore(ConversationStore):
         return index if index is not None else self._rebuilt()
 
     def _rebuilt(self) -> dict:
-        found = [self.read(path.stem) for path in self.root.glob("*.json") if ID.fullmatch(path.stem)]
+        found = [self._readable(path.stem) for path in self.root.glob("*.json") if ID.fullmatch(path.stem)]
         ordered = sorted((ConversationSummary.of(c) for c in found if c is not None), key=lambda c: (c.updated_at, c.id))
         index = {"format": 1, "seq": len(ordered), "conversations": {summary.id: {**summary.to_dict(), "seq": seq}
                                                                      for seq, summary in enumerate(ordered, start=1)}}
         _write(self.root / INDEX, index)
         return index
 
+    def _readable(self, conversation_id: str) -> Conversation | None:
+        """The conversation of a file, for the index; one this version cannot read (another contract) stays out of it,
+        with its reason in the log, and is refused when asked for (`get`): one old file never stops the store."""
+        try:
+            return self.read(conversation_id)
+        except Invalid as error:
+            log.warning("%s: left out of the index of %s", error, self.root)
+            return None
+
     def rebuild_index(self) -> None:
         """Reads every file again to write the index: after files were copied into the folder, or written by another
-        process at the same time."""
+        process at the same time. A file of another contract is left out of the index (see `_readable`)."""
         with self._lock:
             self._rebuilt()
 
