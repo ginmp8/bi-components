@@ -4,8 +4,14 @@ The API is still settling: until 2.0.0, a minor version (1.x.0) may change it, a
 
 ## Unreleased
 
+An engine that chooses its comparison rule itself says which in a `note` on its columns, shown as a tooltip on the comparison instead of weighing on its labels.
+
 ### Added
 
+- `note` on a column of an answer (`columns[i].note`, a text, not empty): how the engine compared ("date to date", "comparable days, constant scope"), meant for the columns of role `previous` and `variation`. Allowed on any column, shown only for a comparison, and only when it is hovered: the badge of `<score-card>`, the change or the previous value of `<bi-value>`, the header and the cells of the "Δ" column of `<data-table>` (and a column of role `previous` or `variation` it shows), one more line under the period compared with in the tooltip of the charts, the change of `<measures-explorer>`. A native `title`, and a description for screen readers (`aria-description`, or the words read with `<bi-value>`); nothing more is written on the page. The outputs (email, chat cards, xlsx, PNG) leave it out. The note of the `variation` column wins over that of `previous`. Write it there rather than in the `label` of those columns, which weighs on legends and headers.
+- `comparisonNote(answer, measure)` in `src/answer.js` and `bi_components.answer.comparison_note`: the note of the comparison of a measure, or null.
+- `query_data` keeps the `note` of the columns in its result, and `show_dashboard` in the frozen state: a frozen visual shows the tooltip too.
+- The checks of an answer (`checkAnswer`, `check_answer`, `schema/answer.schema.json`) accept `note` and refuse one that is not a text or is empty, with what to write. An optional field: the contract stays 2, and an answer without `note` is read as before.
 - The chat kit (`createChat` of `bi-components/chat`, and `textHtml`) shows the Markdown tables of the model as tables: a header row, the row of alignments (`---`, `:---`, `:---:`, `---:`), the rows of the body, pipes at the ends optional, `\|` and a pipe inside `` `code` `` kept in their cell, a short row padded and the cells past the header dropped, bold, italic and code in the cells. Everything stays escaped. In `chat.css`, `.bic-chat-table` scrolls sideways when the table is wider than the message. While an answer streams, the start of a table is held back until its row of alignments is complete, so that it never shows as text first. `<bi-markdown>` is unchanged: it reads no table, and the validator still notes one (`markdown-table`).
 
 ## 1.23.0 (2026-12-18)
