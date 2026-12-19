@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { MANIFEST, componentsReference } from '../src/manifest.js';
 import { validateDashboard } from '../src/validate.js';
+import { definitions } from '../src/registry.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const sources = [
@@ -43,8 +44,10 @@ function attributesRead() {
   return new Set([...names].filter((name) => !NOT_ATTRIBUTES.has(name)));
 }
 
+// The tags of the elements of the page: customElements.define in a component, or a definition (src/registry.js),
+// whose element src/components/defined.js defines
 function tagsDefined() {
-  const names = new Set();
+  const names = new Set(definitions().map((definition) => definition.tag));
   for (const source of sources) {
     for (const [, name] of source.matchAll(/customElements\.define\(\s*["']([\w-]+)["']/g)) {
       names.add(name);
@@ -164,8 +167,11 @@ test('docs/reference/components.md mentions every tag and attribute a dashboard 
 // commentary in Markdown with its figures, in place of <inline-value>, 756 more (21,838); a line that repeats the line of
 // an earlier tag is printed "as <tag>". <output-chat> renamed <output-google-chat>, its kind google_chat: 29 more (21,879).
 // The tag of the explorer named after its measures (1.18.0): 3 more (21,882). The attribute variation of <score-card>,
-// <bi-value> and <data-table>, a change read in points (answer contract 2): 210 more (22,092).
-const REFERENCE_BUDGET = 22092;
+// <bi-value> and <data-table>, a change read in points (answer contract 2): 210 more (22,092). The explorer made of
+// components (view values, the prototype of a composed definition): <leaderboard-table>, <period-table> and
+// <active-filters>, option-filter variable, score-card compact, delta, sets, selected and sparkline-compare: 2,936
+// more (25,028).
+const REFERENCE_BUDGET = 25028;
 
 test('the reference for a model is short and leaves out what is internal', () => {
   const reference = componentsReference(MANIFEST, { version: '0.0.0' });

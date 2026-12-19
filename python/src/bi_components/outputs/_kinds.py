@@ -67,8 +67,9 @@ def is_content(node: Node) -> bool:
 FILTER_TAGS = ["period-filter", "value-filter", "option-filter"]
 CHART_TAGS = ["bar-chart", "line-chart", "area-chart", "pie-chart", "doughnut-chart", "scatter-chart", "histogram-chart", "heatmap-chart", "funnel-chart", "waterfall-chart"]
 DATA_TAGS = [*CHART_TAGS, "bar-chart-grid", "score-card", "bi-value", "data-table"]
-SLACK_CHARTS = ["bar-chart", "line-chart", "area-chart", "pie-chart", "doughnut-chart", "histogram-chart", "funnel-chart"]
-TEAMS_CHARTS = ["bar-chart", "line-chart", "area-chart", "pie-chart", "doughnut-chart", "histogram-chart", "funnel-chart"]
+# (and the definitions whose outputs.shape is horizontal-bars: funnel-chart, leaderboard-table, as src/outputs/kinds.js)
+SLACK_CHARTS = ["bar-chart", "line-chart", "area-chart", "pie-chart", "doughnut-chart", "histogram-chart", "funnel-chart", "leaderboard-table"]
+TEAMS_CHARTS = ["bar-chart", "line-chart", "area-chart", "pie-chart", "doughnut-chart", "histogram-chart", "funnel-chart", "leaderboard-table"]
 
 
 def _has(attrs: dict, name: str) -> bool:
@@ -193,6 +194,14 @@ _TABLE: dict[str, Callable[[dict], dict]] = {
         "slack": _cannot("Slack", "a bar-chart per dimension"),
         "google_chat": _cannot("Google Chat", "a bar-chart per dimension"),
     },
+    "leaderboard-table": lambda attrs: {
+        **_ALL_FILES,
+        "teams": _simplified("is drawn as horizontal bars of its values in Teams, without its shares and changes"),
+        "slack": _simplified("is drawn as bars of its values in Slack, without its shares and changes"),
+        "google_chat": _simplified("is drawn as text bars in Google Chat"),
+    },
+    "period-table": _everywhere("is a table of the page only, for now"),
+    "active-filters": _everywhere("is a control of the live page: the outputs say the filters in their own header"),
     "measures-explorer": _everywhere("is an exploration of the live page: a static output cannot draw it"),
     "tables-list": _everywhere("describes the tables of the page: a static output cannot draw it"),
     "table-columns": _everywhere("describes the tables of the page: a static output cannot draw it"),
