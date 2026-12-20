@@ -40,7 +40,7 @@ The tag starts with a prefix of your own. The default export takes what the libr
 **Without a bundle**, the page loads the library as it is, then your module:
 
 ``` html
-<script src="https://cdn.jsdelivr.net/npm/bi-components@1.25.0/dist/bi-components.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/bi-components@1.30.0/dist/bi-components.js" defer></script>
 <script type="module">
   import defineAcme from '/js/acme-components.mjs';
   (window.BIComponentsReady ||= []).push(defineAcme);

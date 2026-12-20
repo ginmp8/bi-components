@@ -2,6 +2,244 @@
 
 The API is still settling: until 2.0.0, a minor version (1.x.0) may change it, and its section says what to change. Pin a version for a page that must not change. From 2.0.0, versions will follow [semantic versioning](https://semver.org/): only a new major version breaks an existing dashboard or integration.
 
+## 1.30.0 (2026-12-20)
+
+Components of your own: a definition is one object that says the attributes of a tag, its query, what it draws and
+what the outputs do with it, and `BIComponents.define` adds it next to the components of the library. View values tie
+the components of a page together: `<measures-explorer>` is now a composition of components of the page, with no class
+of its own. The guide: docs/guides/own-components.md.
+
+Every data component of the library is now a definition, as a component of your own is (`BIComponents.define`):
+`<bar-chart>`, `<data-table>`, `<histogram-chart>`, `<bi-value>` and the others, one folder each
+(`src/components/<tag>/`), listed once (`src/components/index.js`). What the library kept as lists of tags (the
+cards of `layout.css` and `chat.css`, the names of the charts read by screen readers, what the outputs and the
+validator of the Python package do with each tag) comes from the definitions. The validator, the outputs and the Host
+load the declarations only (`declaration.js` of each folder), not what draws.
+
+A company builds its own bundle: the core of the library, the components of the library it chooses and its own, in
+one script, with a manifest that the validator, the reference a model reads, the Host and the outputs read. A model
+defines a component of its own in a dashboard when no tag fits: its data in a block of JSON, which the validators
+read, and what draws it in a script, which they never run. The page bundle leaves out the texts a model reads.
+
+The package says which of its modules a program imports: each has an entry of its own, and `src/` is no longer one.
+The frame of a dashboard and its Host refuse a key of the state they do not know, so that two versions never drop
+one in silence.
+
+### Added
+
+- `BIComponents.define({ tag, manifest, query, option | figure | element, outputs })`: a component of your own, with a
+  tag of your own prefix (`acme-gauge`). What it cannot draw is data, `query.check`, a list of rules
+  (`{ if: { measure: 'count>1', by: 'written' }, code: 'several-measures', message: '...' }`) that the page, the
+  validator and the validator of the Python package read the same; the components of the library write theirs so. It draws an ECharts option (`option(answer, ctx)`), a key figure
+  (`figure: { css, html(figure, ctx) }`) or an element of its own (`element`, a class that extends
+  `BIComponents.Component`). Its attributes are checked as those of the library, it is in the manifest and the
+  reference, and the outputs write it: a table of its answer in a message, an image of its option in an email and a
+  PNG, unless its `outputs` say otherwise. `BIComponents.attributes`: the attributes the components share.
+- Two more levels for `BIComponents.define`: `html: { css, render(answer, ctx), actions }`, a component that writes its
+  HTML from its answer and the answers of `query.extras(spec, attrs, state)`, its marks wired by the library
+  (`data-value` filters the page, `data-set="name" data-to="value"` writes a view value, `data-action` calls one of
+  `actions`); and `compose: { css, template(attrs, ctx) }`, a component made of other tags, its HTML laid again over
+  the one shown (only what changed is touched) when the view, the options or the filters change.
+- View values: an attribute written `$name` or `$name|fallback` reads the value `name` of the view of the page. They
+  are written by `<option-filter variable="name">`, `sets="name"` on a `<score-card>` (its measure) or a
+  `<leaderboard-table>` (its dimension), and `dashboard.filters.setView(name, value)`; read by `getView()`. With
+  `<url-state>`, in the address as `v.<name>=<value>`. They cross a sandbox in `FILTER_SET` and `STATE_SYNC`
+  (`view`, next to `options`). A composed component (level `compose`) has view values of its own, `<scope>.<name>`, its scope being its `id`, else its tag
+  (`measures-explorer`, then `measures-explorer-2`...): two explorers of one page are independent, and the address
+  says `v.sales.measure=orders` for `<measures-explorer id="sales">`. `compose.scope: 'page'` keeps the names of a
+  template in the view of the page.
+- `<leaderboard-table measure by>`: the values of a dimension ranked by a measure, a bar each, the share and the change;
+  a click filters the page. `columns`, a sortable `sort-by="$sort|..."`, `search="$search"`, `tools` (Select all,
+  Exclude), `sets`. Sent as bars in Teams, Slack and Google Chat.
+- `<period-table measure time>`: a column per period, the total and its change, or a row per value of `by`.
+- `<active-filters>`: the filters of the page as pills, which turn into an exclusion and back.
+- `outputs.svg(answer, ctx, { width, height })` of a definition: the text of an `<svg>`, its image in an email and a
+  PNG, for a component that does not draw with ECharts (a map, a chart of another library). Pure: it runs in Node.
+- `BIComponents.Component`, the class of the level `element`, asks the query of its definition (`query`, as the outputs
+  do), and gives `this.context(answer, spec)` (the `ctx` of the other levels), `this.select(value, event)` (a click
+  filters the page, Ctrl / Cmd + click keeps only that value) and `this.stateOf(value)` (`{ checked, excluded }`).
+- `images` of `embedDashboard`: the places (an origin or a folder of `https`) a sandboxed frame may show images from,
+  such as the tiles of a map: `images: ['https://tile.openstreetmap.org/']`. None by default; each one is a channel out
+  of the frame (docs/reference/security-controls.md).
+- `bi-components validate --components file.mjs` and `bi-components reference --components file.mjs`: the components
+  of a module (its default export, `({ define, attributes, Component }) => ...`) are checked, and printed in the
+  reference a model reads, with those of the library.
+- An example of components written outside the library (`docs/examples/custom-components/`): a choropleth map and a
+  bubble map (d3-geo), a map on OpenStreetMap tiles (Leaflet), a beeswarm (Observable Plot) and bars against targets
+  (HTML and CSS), in a page and in a sandboxed frame.
+- `<score-card>`: `compact` (€190.5K), `delta` (+€5,951 before +3.2%), `sets`, `selected`, and `sparkline-compare`
+  (with named measures, the period compared dashed behind the sparkline).
+- `bi-components manifest --components file.mjs`: the components a module defines, as JSON
+  (`{ contract, library_version, tags, components }`). The Python package reads it with `components=`, without Node:
+  `Artifact.validate`, `Engine.reference`, `create_mcp_server` (its reference and `save_artifact`), `create_chat_server`
+  and `HtmlPrompt.for_engine`. A file of another `contract`, or of none, is refused with what to write again.
+- `bi-components render --components file.mjs` and the renderer of the Python package (`bic-render`) load the modules
+  of components of your own: `Artifact.plan(components=[...])` and `Artifact.render(..., components=[...])`.
+- `requires: ['score-card', 'line-chart']` of a definition of level `compose`: the tags its template uses. A page that
+  has not defined one shows a message that names it, instead of tags that stay empty.
+- The `ctx` of the level `option`: `selectionOf(dimension)`, `legend(values, dimension)` (a click on the legend
+  filters), `color(written, fallback)`, `width`, `locale` and `send(type, detail)`.
+- `outputs.problems` of a definition: what no static output can draw, `[{ needs: 'bin-width', if: 'table', reason }]`.
+- `outputs.verdicts` of a definition is data, so that the Python package reads it without running JavaScript:
+  `{ email: 'pass', teams: { simplified: [{ if: 'stacked', reason: 'is drawn without its stack in Teams' }] }, png: { refused: 'is not a chart' } }`.
+  `'*'` is the entry of every channel not written; a condition is an attribute written and not `"false"`, `'!stacked'`
+  one not written, a list all of them; `{ drops: ['reference'] }` says "drops reference in Slack" when `reference` is
+  written; `{channel}` in a reason is the name of the channel. A function is refused by `define`, with the data to write.
+- `bi-components.manifest.json` has `components`: per tag its level, its verdict in each channel, its shape, its
+  block, whether the outputs draw its parts, its problems.
+- `bi-components bundle entry.js -o public/bi/bi-components-acme.js`: a bundle of your own, from an entry that imports
+  `bi-components/core`, `bi-components/tags/<tag>` for each component of the library it holds, and its own
+  components (`define` of `bi-components/core`). It writes the bundle, its manifest
+  `bi-components-acme.manifest.json` (`{ contract, library_version, builtins, tags, components }`) and the files it
+  loads from its folder. A composition whose components are not in the bundle, or a tag that is not one of the
+  library, fails the build with the imports to add. It needs `esbuild` in your project (an optional peer dependency).
+  A bundle without a chart of ECharts never loads `echarts.js`. docs/reference/bundle.md, and the example
+  docs/examples/custom-bundle.
+- The entries `bi-components/core` and `bi-components/tags/<tag>` of the npm package.
+- `--bundle file.manifest.json` of `bi-components validate`, `reference` and `render`; `validateDashboard(html,
+  { bundle })`; `bundleManifest(bundle)` of `bi-components/manifest`, for `componentsReference`; `planOutputs`,
+  `renderOutputs` and `checkOutputs` of `bi-components/render` take `bundle`. A tag of the library the bundle does not
+  hold is an error, `not-in-bundle`, which names the import to add. In Python, `components=` takes the manifest of a
+  bundle (its `builtins`) as it takes the file of `bi-components manifest`.
+- `embedDashboard(element, { components, bundle })`: the handle validates with the components of the bundle,
+  `dashboard.validate(html)`. `createConversation({ bundle })`: the reference in the prompt and the validator of the
+  bundle.
+- A component a dashboard defines itself: `<script type="application/json" data-bi-definition>` holds its `tag`, its
+  `manifest` (its `attributes` an object, or a list of groups of `BIComponents.attributes` such as `"SHAPE_CHART"` and
+  objects) and the data of its `query` (`multi`, `breakdownLimit`, `check`); a script gives `define({ tag, option })`,
+  what draws it. The page joins the two by tag. The validators, in JavaScript and in Python, read the block only, as
+  JSON: its tag and attributes are checked as those of the library, `<my-gauge maxi="5">` is an `unknown-attribute`,
+  what `define` would refuse (a tag or a prefix of the library, a rule of `check` written wrong) an error
+  `invalid-definition`. A script that defines a component with its `manifest` in the code is refused, with the block to
+  write instead. The outputs made on a server show a table of its data.
+- `componentsReference(manifest, { define: true })`, `engine.reference(define=True)` in Python and
+  `bi-components reference --define`: the reference a model reads ends with how a dashboard defines a component of its
+  own, and what it costs in the outputs, for a Host that shows such dashboards. Not by default.
+- In a page, `BIComponents.definitions()` and `BIComponents.onDefine(listener)` give the components the page defined
+  itself (`define`, a bundle of your own), as written; `BIComponents.builtins()` the tags of the library it holds.
+- `bi-components.manifest.json` has `attributes` (the attributes the components share), `builtins` (the components of
+  the library) and `define` (that part of the reference): the Python package reads them. `dist/bi-components.js` and a
+  bundle of your own leave out the texts of the declarations of the library, which a page draws without: in a page,
+  `BIComponents.attributes` has no `description`; read them from `attributes` of `dist/bi-components.manifest.json`, or
+  `src/attributes.js` in Node. A component of your own keeps its texts.
+- A guide, Add your own components (docs/guides/own-components.md): one module of definitions, loaded by a page with
+  the stock `bi-components.js` or built into a bundle of your own, and given to the validator, the reference, the
+  render and the Python package. The example A bundle of your own has its page and its card in the gallery.
+
+### Fixed
+
+- The labels of a time axis by `week` crowded ("Jul 6 8"): the ticks of ECharts fell between the weekly points. A
+  chart whose periods have a grain (day, week, month, quarter, year) labels a few of its own points, "Jul 6",
+  "Jul 2026", "Q3 2026", "2026", as many as its width holds.
+- A change that rounds to zero read "0%", or a red "-0%": a key figure (`<score-card>`, a `figure` of your own) says
+  "no change"; a cell of `<leaderboard-table>` and `<period-table>` and a `<bi-value>` keep their "0%", without the
+  colour of a rise or a fall.
+- In `<measures-explorer>`, the grain chosen by the period (days up to two months, then weeks...) stopped following
+  the period once drawn: it follows it until the viewer picks one.
+- At load, a card no longer asks its query before `<period-filter>` gives the period of the page: the filters are
+  defined before the data components. Two cards with the same query (`<score-card measure="revenue">` with and
+  without `target`) no longer send a stale query without a period in the first request.
+
+### Changed: the address and the controls of `<measures-explorer>`
+
+| Before | Now |
+|---|---|
+| `x.view=dimension&x.dimension=country` | `v.measures-explorer.dimension=country` |
+| `x.view=measure&x.measure=orders&x.rows=country` | `v.measures-explorer.detail=measure&v.measures-explorer.measure=orders&v.measures-explorer.rows=country` |
+| `x.sort=ratio:asc`, `x.search=...` | `v.measures-explorer.sort=ratio asc`, `v.measures-explorer.search=...` |
+| `x.compare=none`, `x.compare=yoy`, `x.grain=month` | `v.measures-explorer.compare=none`, `...compare=yoy`, `...grain=month` |
+| `x.exclude=country` (and its values) | `v.exclude=country`, the page's; the filter holds the values kept, as before |
+| A switch "Comparing" and a select of the method | One select: "No comparison", then the methods |
+| `[data-action="..."]` and `.mx-*` classes in its shadow root | Its parts: `<score-card>`, `<line-chart>`, `<leaderboard-table>`, `<period-table>`, `<active-filters>`, `<option-filter>` |
+
+`measures-explorer` is the scope of an explorer without an `id` (the second one without an id is `measures-explorer-2`);
+with `id="sales"`, write `v.sales.measure=orders`. An address with `x.` keys opens the overview, and the console says
+which keys to write instead (`x.measure=orders: write v.measures-explorer.measure=orders`).
+
+With `table`, the chart of the explorer draws no line for the period compared, as before (a chart compares with an
+engine of named measures only); the key figures, the leaderboards and the table by period do.
+
+### Changed: `<option-filter>` takes `option` or `variable`
+
+`<option-filter>` without `option` was an error "needs a "option" attribute"; it is now "needs one of these
+attributes: option, variable". A page that writes `option` does not change.
+
+With `variable`, `default` is what the control shows until the viewer picks a value; it is never written in the view
+(an option keeps writing its default). An attribute that reads the value says the same default as its fallback:
+`<option-filter variable="grain" default="week">` and `time="$grain|week"`.
+
+### Changed: `view` in the state of a dashboard
+
+`dashboard.state`, `STATE_SYNC` and `FILTER_SET` carry `view` (`{}` when none), next to `options`; the `contract` does
+not change. A Host that compares the keys of the state, or rebuilds `FILTER_SET` with its own keys, adds `view`. A Host
+of an older version drops it: the view values of a sandboxed frame then do not survive a reload by the Host. A name of
+the view is a word, or a scope and a word (`sales.measure`): a Host that checks the names of `view` as those of
+`options` (`\w{1,100}`) drops the values of a composed component.
+
+A key of the state that one end does not know is no longer dropped in silence: see "a key of another version in the
+messages of a frame and its Host", below.
+
+### Changed: the modules of the components, one folder per tag
+
+The modules a page loads without `bi-components.js` (a connector of your own, a test) changed: each tag has its own,
+and `src/components/index.js` loads them all.
+
+| Before | After |
+|---|---|
+| `src/components/echarts.js` (the charts), `src/components/chart_types.js` | `src/components/bar-chart/index.js`, `line-chart/index.js`... or `src/components/index.js` |
+| `src/components/score_cards.js` (`<score-card>`, `<bi-value>`) | `src/components/score-card/index.js`, `src/components/bi-value/index.js` |
+| `src/components/datatable.js` (`<data-table>`, `<tables-list>`, `<table-columns>`) | `src/components/data-table/index.js`, `tables-list/index.js`, `table-columns/index.js` |
+| `src/components/measures_explorer.js` | `src/components/measures-explorer/index.js` |
+
+`echarts.js`, `score_cards.js` and `datatable.js` still exist, as the shared code of those modules: loaded alone, they
+define no tag.
+
+### Changed: the names of the charts read by screen readers are in their definitions
+
+`BIComponents.messages.en` no longer has `describe.bar-chart`, `describe.line-chart`... : the name of each chart is
+`describe.name` of its definition, in English and French. `setMessages('de', { 'describe.bar-chart': 'Balkendiagramm' })`
+still gives it in another language, and wins over the definition.
+
+### Changed: the card of a component comes when it is defined
+
+`layout.css` and `chat.css` draw the card of a component from `[data-component]`, which every data component sets once
+its script has defined it, instead of a list of tags: a component of your own gets the same card, and a tag whose
+script has not run yet has none. A page that styled the cards through the list (`bar-chart, line-chart, ...`) writes
+`[data-component]`.
+
+### Changed: the package exports its entries, not `src/`
+
+`bi-components/src/*` is no longer exported: a module of `src/` changes with the library, without notice. The ones a
+program imports have an entry:
+
+| Before | Now |
+|---|---|
+| `bi-components/src/dashboard.js` | `bi-components/dashboard` |
+| `bi-components/src/answer.js` | `bi-components/answer` |
+| `bi-components/src/dashboard_json.js` | `bi-components/dashboard-json` |
+| `bi-components/src/measures.js` | `bi-components/measures` |
+| `bi-components/src/connectors/measures_engine.js` | `bi-components/measures-engine` |
+| `bi-components/src/connectors/sql_compiler.js` | `bi-components/sql` |
+| `bi-components/src/connectors/host-bridge.js` | `bi-components/host-bridge` |
+| `bi-components/src/conformance.js` | `bi-components/conformance` |
+| `bi-components/src/json-schema.js` | `bi-components/json-schema` |
+| `bi-components/src/manifest.js`, `validate.js`, `outputs/index.js` | `bi-components/manifest`, `bi-components/validate`, `bi-components/render`, as before |
+| `bi-components/src/components/<file>.js` | `bi-components/components` (every component), or `bi-components/core` and `bi-components/tags/<tag>` for a [bundle of your own](docs/reference/bundle.md) |
+
+Another module of `src/` is not part of the API: tell us which one you import, in an issue. The modules stay on the
+site as before (`https://unytics.io/bi-components/src/...`), for a page that loads them without a build.
+
+### Changed: a key of another version in the messages of a frame and its Host
+
+| Before | Now |
+|---|---|
+| A `STATE_SYNC` with a key the frame does not know: the key ignored | The message is not read, and the frame reports it to the Host as a runtime error that names the key: `STATE_SYNC has "layout", which this version of BI Components does not read: the Host and the dashboard frame load different versions of it. Load the same version in both.` |
+| A `FILTER_SET` with a key the Host does not know: the key ignored | Refused the same way: `Rejected FILTER_SET: FILTER_SET has "layout", ...` |
+| `handle.setState({ layout: 'wide' })`, `embedDashboard(element, { state: { layout } })`, `handle.load(html, { layout })`: kept, and sent to the frame | Throws: `The state of a dashboard has filters, dateRange, options, view, variables, theme, not layout.` |
+
+The keys are those of docs/reference/window-dashboard.md; the `contract` does not change. A key added later is
+reported by both ends, instead of being lost between two versions.
+
 ## 1.25.0 (2026-12-18)
 
 How a live dashboard is shown depends on the entry point, never on `tools`. Through `create_mcp_server`, a client such as claude.ai shows it as a Claude artifact, which loads its figures through `run_queries`: the server always has it, and `save_artifact` when it is given `artifact_url`. The chat app (`create_chat_app`) has no Claude artifact: its server never has `run_queries` (the panel asks `api/queries`) and always has `save_artifact`, with which the model saves a dashboard to filter, explore or keep, and the page opens it in its panel; its instructions and the description of `save_artifact` say so. In 1.24.0, the chat app had `run_queries` by default, and its instructions told the model to write a Claude artifact, which the page cannot show.
