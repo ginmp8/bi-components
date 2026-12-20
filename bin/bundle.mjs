@@ -16,18 +16,19 @@
 //
 // The components of the entry are read in Node too, to write the manifest: the entry is bundled a second time for
 // Node, where bi-components/core gives define (the registry of this process) and bi-components/tags/<tag> the
-// declaration only. A module of components must then not use the page when it is imported (draw in render; import a
+// definition this process registered. A module of components must then not use the page when it is imported (draw in render; import a
 // library that needs the page inside it). The tags a component writes (uses of measures-explorer...) must be in
 // the bundle: else it fails, with the imports to add.
 //
-// esbuild is a dependency of the project that builds the bundle, not of the library: npm install --save-dev esbuild.
+// esbuild and acorn are dependencies of the project that builds the bundle, not of the library: npm install --save-dev esbuild acorn.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { stripTextsPlugin } from './strip_texts.mjs';
-import { BUILTIN_TAGS } from '../src/components/declarations.js';
+import { componentModules, definitionKeysPlugin } from './define_keys.mjs';
+import { BUILTIN_TAGS } from '../src/components/index.js';
 import { CONTRACT } from '../src/capabilities.js';
 import { definitionOf, definitions } from '../src/registry.js';
 import { MANIFEST } from '../src/manifest.js';
@@ -91,7 +92,8 @@ export function leaveImportsToTheBrowser(code) {
 // The options of a page bundle, dist/bi-components.js as a bundle of your own
 export const pageOptions = {
   bundle: true, minify: true, target: 'es2020', format: 'iife', legalComments: 'inline', logLevel: 'silent',
-  plugins: [librariesPlugin, stripTextsPlugin(PACKAGE)],
+  // (the components of the library without outputs.block, which only the outputs run, and without their texts)
+  plugins: [librariesPlugin, definitionKeysPlugin('page', { filter: componentModules(PACKAGE), texts: {}, prune: true }), stripTextsPlugin(PACKAGE)],
 };
 
 // The files a page bundle loads from its own folder (src/libraries.js, src/page_style.js), copied next to it
@@ -143,7 +145,7 @@ const pagePlugin = {
 };
 
 // In Node, to read the definitions: bi-components/core gives define of the registry of this process, a component of
-// the library its declaration, and window.BIComponentsReady runs at once. The modules of src/ stay those this process
+// the library its module (registered already by this process: src/components/index.js), and window.BIComponentsReady runs at once. The modules of src/ stay those this process
 // loaded (external, by their file address), so that what the entry defines is in its registry.
 const NODE = 'bi-components-node';
 function nodePlugin(entry) {
@@ -200,7 +202,7 @@ function nodePlugin(entry) {
         }
         const tag = args.path.slice('tag:'.length);
         return {
-          contents: `import { declareBuiltin } from ${registry};\nimport declaration from ${JSON.stringify(fileUrl(`src/components/${tag}/declaration.js`))};\ndeclareBuiltin(declaration);\n`,
+          contents: `import ${JSON.stringify(fileUrl(`src/components/${tag}/index.js`))};\n`,
           loader: 'js',
         };
       });
@@ -217,7 +219,7 @@ async function loadEsbuild() {
       // the next place
     }
   }
-  throw new BundleError('bi-components bundle builds with esbuild, a dependency of your project: npm install --save-dev esbuild');
+  throw new BundleError('bi-components bundle builds with esbuild, a dependency of your project: npm install --save-dev esbuild acorn');
 }
 
 // The messages of a failed build of esbuild, one line each
@@ -343,8 +345,8 @@ Builds a page bundle of your own: the core of the library and the components the
 
 Writes, in the folder of the bundle: the bundle; its manifest, bi-components-<name>.manifest.json, for the validator
 (--bundle), the reference of a model, the outputs and the Python package (components=); and the files it loads from
-its folder (echarts.js, ssf.js, bi-components-outputs.js, layout.css, inter.woff2). Needs esbuild in your project:
-npm install --save-dev esbuild.
+its folder (echarts.js, ssf.js, bi-components-outputs.js, layout.css, inter.woff2). Needs esbuild and acorn in your project:
+npm install --save-dev esbuild acorn.
 
 Options:
   -o, --out file.js              The bundle to write, named bi-components-<name>.js
