@@ -2,6 +2,134 @@
 
 The API is still settling: until 2.0.0, a minor version (1.x.0) may change it, and its section says what to change. Pin a version for a page that must not change. From 2.0.0, versions will follow [semantic versioning](https://semver.org/): only a new major version breaks an existing dashboard or integration.
 
+## 1.31.0 (2026-12-21)
+
+Every chart, value and composition of the library is now written with `BIComponents.define`, with nothing a
+definition of your own cannot write: `<histogram-chart>`, `<bar-chart-grid>` and `<bi-value>` lost their classes. A
+definition of your own gets what they needed, and the reference [Components of your own](https://unytics.io/bi-components/reference/define/)
+starts with the essentials, the rest under "Go further".
+
+Each data component of the library is now one object in one file, `src/components/<tag>/index.js`: the same object
+`BIComponents.define` takes. The build gives each bundle the keys it runs: the Host and the validators the data, the
+outputs the data and `outputs.block`, the page the data and what draws. The weights of `bi-components.js`,
+`bi-components-host.js` and `bi-components-outputs.js` stay the same (a few hundred bytes less).
+
+A component of your own is now one flat object with two types: `echarts`, whose `render` returns an ECharts option,
+and `element`, whose `render` returns HTML. The five levels, `manifest`, `BIComponents.attributes` and
+`BIComponents.Component` are gone. Every component of the library is written this way, and the guide
+[Add your own components](https://unytics.io/bi-components/guides/own-components/) is now a tutorial: a first
+component, then how to give it to every dashboard of a company, with or without a bundle.
+
+### Added
+
+- `inline: true` (`element`): a value in a sentence, as `<bi-value>`: no card, no title, no overlay, no download
+  button; "…" while it loads, "—" for no value or an error, the message on hover and for screen readers.
+- `ctx.query(spec)` in an `echarts` too: its `render` may be `async` and draw other answers.
+- `query.answer(spec, attrs, query)`: the answer of a component that takes several queries in a row (the bounds of
+  `by`, then the bins of `<histogram-chart bins="20">`), downloaded and described as any answer.
+- `click(params, ctx)` (`echarts`): a click on a mark, in place of the filter on its value of `by`; and
+  `ctx.filter(dimension, condition)` (both types, and `page.filter` of an action) sets any filter of the page:
+  `{ between: [a, b] }` for the bin of a histogram. `ctx.filters` holds the filters of the page.
+- An event a tag of its HTML sends (`ctx.send` of an `echarts`) calls the action of that name of an `element`.
+- For a composition of other tags (`query: false`), in `ctx`: `dictionary()` (the measures and dimensions it shows,
+  with their labels, from its attributes or the engine, and the comparisons of the engine), `comparison(dictionary)`
+  and `grain()` (those in force), `period(comparison)` (the period as text) and `forward(...names)` (the attributes
+  each part takes, ready for its tag). `<measures-explorer>` is now its layout only.
+- `type: 'echarts'` takes `maps: { name: GeoJSON }`, registered on ECharts before `render` in the page and in the
+  images of the outputs: a choropleth of your own shapes in a few lines (`<my-choropleth-map>` of the example
+  Components of your own, now drawn by ECharts).
+- `render(data, ctx)` gets the answer read: `data.rows` by the names of the columns, `data.measure`, `data.measures`,
+  `data.by`, `data.value` and `data.text` (the measure in the first row), `data.attrs` (typed, with their `default`).
+  An `element` of one measure also gets `data.comparison`, `data.trend` and `data.title`, as a key figure.
+- `kind`, `example`, `table`, `where`, `title`, `format`, `download` (and `height`, `sort-by`, `limit`) are derived when
+  not written; an attribute of the library is written by its name: `measure: { required: true }`.
+- The example Components of your own has `<my-gauge>`, a gauge of ECharts in one short file.
+
+### Changed: an element that keeps a display another library built writes update alone
+
+`update(el, data, ctx)` replaces `render` in such an element; `el` stays the same while the element is in the page,
+so the first call builds what the library keeps and the others change it. `mount` is gone; `unmount(el)` stays, to
+free what was built (the next `update` then gets a new `el`).
+
+| Before | After |
+|---|---|
+| `mount(el, ctx) { el.map = L.map(el); }` and `update(el, data, ctx) { ... }` | `update(el, data, ctx) { el.map ||= L.map(el); ... }` |
+| `unmount(el) { el.map.remove(); el.map = null; }` | `unmount(el) { el.map.remove(); }` |
+| `render` and `update` both written (`render` ignored) | One of the two: `render` describes the HTML, `update` changes a display another library built |
+
+A definition with `mount` is refused by `define`, the validators and `bi-components`: `mount(el, ctx) is now
+update(el, data, ctx) alone: el stays the same from one answer to the next, build on the first call (el.map ||=
+L.map(el)); unmount(el) frees what it built.` One with both `render` and `update`: `render describes the HTML, update
+changes a display another library built: one of the two.`
+
+### Changed: `bi-components/tags/<tag>` needs `bi-components/core`
+
+The module of a component is its definition only: the classes it is drawn with (ECharts, HTML) are in the core. A
+bundle of your own already starts with `import 'bi-components/core'` (`bi-components bundle` requires it); a page that
+loads the modules of `src/` itself loads `src/core.js` first.
+
+| Before | After |
+|---|---|
+| `import 'bi-components/tags/bar-chart';` alone draws `<bar-chart>` | `import 'bi-components/core';` then `import 'bi-components/tags/bar-chart';` |
+| `<script type="module" src=".../src/components/index.js">` | `import '.../src/core.js'; import '.../src/components/index.js';` |
+
+### Changed: the entries that read the components are built files
+
+`bi-components/manifest`, `/validate`, `/render`, `/conversation`, `/dashboard-json`, `/a2ui`, `/a2ui/lit`,
+`/json-render`, `/json-render/react` and `/markdoc` now point to `dist/lib/` (built by `npm run build`, in the package
+on npm), where the components have no drawing code: an application that bundles one gets what it got before, with any
+bundler. Their exports are the same. Every other module stays the one of `src/`, so that an application that also
+imports `bi-components/core` still shares one registry.
+
+| Before | After |
+|---|---|
+| `"./manifest": "./src/manifest.js"` (and the others above, from `src/` or `packages/`) | `"./manifest": "./dist/lib/manifest.js"`: from a clone of the repository, run `npm run build` first |
+
+### Changed: `bi-components bundle` needs acorn
+
+The command reads the definitions of the components of the library with acorn, to leave out of the page what only the
+outputs draw. Like esbuild, acorn is a dependency of the project that builds the bundle: the library does not install
+it. The other commands of the CLI need neither.
+
+| Before | After |
+|---|---|
+| `npm install --save-dev esbuild` | `npm install --save-dev esbuild acorn` |
+
+### Changed: a definition has a type and its data at the top
+
+| Before | After |
+|---|---|
+| `manifest: { kind, summary, example, requires, attributes }` | `summary`, `attributes` at the top; `kind` and `example` derived, written to override |
+| `requires: [['measure'], ['by', 'time']]` | `attributes: { measure: { required: true }, by: { required: 'or time' } }` |
+| `attributes: { ...BIComponents.attributes.SHAPE_QUERY, max: {...} }` | `attributes: { measure: {}, by: {}, max: {...} }`: a name of the library takes its attribute, `null` removes one of its keys (`compare: { only: null }`) |
+| `query: { multi: true }` | `attributes: { measures: {} }` |
+| `query: { check: [...] }` | `check: [...]` |
+| `query: { none: true }` | `query: false` |
+| `option: (answer, ctx) => option` | `type: 'echarts', render: (data, ctx) => option` |
+| `html: { css, render(answer, ctx), actions }` | `type: 'element', css, render(data, ctx), actions` |
+| `figure: { css, html(figure, ctx) }` | `type: 'element', render(data, ctx)` with one `measure`: `data.value`, `data.text`, `data.comparison`, `data.trend` |
+| `compose: { css, template(attrs, ctx), scope }`, `requires: ['score-card']` | `type: 'element', query: false, render(data, ctx), scope`, `uses: ['score-card']` |
+| `element: class extends BIComponents.Component` | `type: 'element', update(el, data, ctx)`, and `unmount(el)` to free what it built |
+| `({ define, attributes, Component }) => ...`, `import { define, attributes, Component } from 'bi-components/core'` | `({ define }) => ...`, `import { define } from 'bi-components/core'` |
+| `"components": { "acme-gauge": { "level": "option", ... } }` in the file of `bi-components manifest` and of a bundle | `"type": "echarts"`: write the file again, build the bundle again |
+
+A definition in the earlier shape is refused by `define`, by the validators (`invalid-definition`, for a block
+`<script type="application/json" data-bi-definition>`) and by `bi-components`, with the form to write. The messages:
+
+- `manifest is not written any more: kind, summary, example and attributes go at the top of the definition, and requires is required: true on an attribute: { tag, type: 'echarts', summary, attributes: { measure: { required: true } }, render }.`
+- `option(answer, ctx) is now type: 'echarts' with render(data, ctx), which returns the option.`
+- `html: { render, css, actions } is now type: 'element' with render(data, ctx), css and actions at the top.`
+- `figure: { html, css } is now type: 'element' with render(data, ctx): one measure gets data.value, data.text, data.comparison.`
+- `compose: { template, css } is now type: 'element', query: false, render(data, ctx) and uses: the tags it writes.`
+- `element (a class) is now type: 'element' with update(el, data, ctx), and unmount(el) to free what it built.`
+- `requires is now uses: the tags render writes.`, `query.multi is now attributes: { measures: {} } for several measures.`, `query.check is now check, at the top.`, `query: { none: true } is now query: false.`
+- Without a type: `type is 'echarts' (render returns an ECharts option) or 'element' (render returns HTML), not undefined.`
+- `BIComponents.attributes` and `BIComponents.Component` throw when read: `BIComponents.attributes was removed: a definition names the attributes of the library it takes, attributes: { measure: { required: true }, by: {} }`.
+- A manifest of components or of a bundle written by an earlier version: `<acme-gauge> has level, written by an earlier version (type now): write the file again with bi-components manifest --components file.mjs` (Python), `build it again with this version` (JavaScript).
+
+The block of a component a dashboard defines itself holds the same data: `{"tag": "my-gauge", "type": "echarts",
+"summary": "...", "attributes": {"measure": {"required": true}}}`, and its script `define({ tag: 'my-gauge', render })`.
+
 ## 1.30.0 (2026-12-20)
 
 Components of your own: a definition is one object that says the attributes of a tag, its query, what it draws and
