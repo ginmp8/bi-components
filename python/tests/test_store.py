@@ -18,6 +18,7 @@ from dataclasses import replace
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "src"))
 
 import bi_components  # noqa: E402
@@ -34,6 +35,7 @@ from bi_components import (  # noqa: E402
     ResultStore,
 )
 from bi_components._mcp_app import _library_version as library_version  # noqa: E402
+from bi_components._outline import outline  # noqa: E402
 from bi_components.store import ArtifactSummary, ConversationSummary, _check_id as check_id  # noqa: E402
 from bi_components.errors import Forbidden, Invalid, NotFound  # noqa: E402
 
@@ -96,13 +98,32 @@ class ArtifactStoreTest(Folder):
         self.assertEqual(summary, ArtifactSummary("a", "A2", 2, "ana", a.created_at, a2.created_at, dict(a2.metadata), owner="ana",
                                                   actions=("edit", "delete")))
         self.assertEqual(summary.to_dict(), {"id": "a", "title": "A2", "version": 2, "author": "ana", "owner": "ana", "created_at": a.created_at,
-                                             "updated_at": a2.created_at, "metadata": a2.metadata, "actions": ["edit", "delete"]})
+                                             "updated_at": a2.created_at, "metadata": a2.metadata, "actions": ["edit", "delete"],
+                                             "outline": [], "outputs": []})
         self.assertEqual([summary.id for summary in store.list(owner="bob")], ["b"])
         self.assertEqual(store.list(owner="nobody"), [])
         self.assertTrue(store.delete(b.id))
         self.assertFalse(store.delete(b.id))
         self.assertEqual([summary.id for summary in store.list()], ["a"])
         self.assertEqual(a.version, 1)
+
+    def test_a_summary_gives_the_outline_and_the_outputs_of_the_latest_version(self):
+        """Read from its HTML once, when it is saved: the list reads the index only. The same outline as artifactOutline
+        of bi-components-chat.js, on the same HTML (tests/fixtures/outlines.json, read by both tests)."""
+        store = FileSystemArtifactStore(self.root)
+        store.save(Artifact(html="<bar-chart></bar-chart>", title="A", id="a"))
+        store.save(Artifact(html='<score-card></score-card><score-card></score-card><line-chart></line-chart><output-email></output-email><output-xlsx for="#t"></output-xlsx>',
+                            title="A", id="a"))
+        summary = store.list()[0]
+        self.assertEqual((summary.outline, summary.outputs), ([["kpi", "kpi"], ["line"]], ["email", "xlsx"]))
+        self.assertEqual(FileSystemArtifactStore(self.root).list()[0].outline, [["kpi", "kpi"], ["line"]])   # kept in the index
+        # An index of another format (an older version, without them) is rebuilt from the files
+        index = json.loads((Path(self.root) / ".index.json").read_text())
+        (Path(self.root) / ".index.json").write_text(json.dumps({**index, "format": 1, "artifacts": {"a": {**index["artifacts"]["a"], "outline": []}}}))
+        self.assertEqual(FileSystemArtifactStore(self.root).list()[0].outline, [["kpi", "kpi"], ["line"]])
+        for name, (html, shape) in json.loads((ROOT / "tests" / "fixtures" / "outlines.json").read_text()).items():
+            self.assertEqual(outline(html), shape, name)
+        self.assertEqual(outline("no tags <"), [])
 
     def test_list_reads_an_index_not_the_files(self):
         store = FileSystemArtifactStore(self.root)
@@ -357,7 +378,7 @@ class ConversationStoreTest(Folder):
         artifacts = FileSystemArtifactStore(self.root / "artifacts")
         store = FileSystemConversationStore(self.root / "conversations")
         self.assertIsInstance(store, ConversationStore)
-        conversation = Conversation(title="Sales", metadata={"engine": "measures"})
+        conversation = Conversation(title="Sales", metadata={"engine": "measures"}, model="Deep")
         self.assertRegex(conversation.id, r"^[0-9a-f]{16}$")
         conversation.add_message({"role": "user", "content": "How are sales?"})
         conversation.add_message({"role": "assistant", "content": "", "tool_calls": [{"id": "1", "name": "save_artifact", "arguments": {}}]})
@@ -368,6 +389,10 @@ class ConversationStoreTest(Folder):
         again = store.get(conversation.id)
         self.assertEqual(again, conversation)
         self.assertEqual(again.artifacts, [{"id": saved.id, "version": 1}])
+        conversation.history = [{"role": "user", "content": "How are sales?"}]
+        store.save(conversation)
+        self.assertEqual((store.get(conversation.id).history, store.get(conversation.id).model), (conversation.history, "Deep"))
+        self.assertEqual(store.list()[0].metadata, {"engine": "measures"})
         self.assertEqual(json.loads((self.root / "conversations" / f"{conversation.id}.json").read_text()), conversation.to_dict())
         self.assertIsNone(store.get("nothing"))
         with self.assertRaises(ValueError):
@@ -393,6 +418,16 @@ class ConversationStoreTest(Folder):
                 store.get("old")
         with self.assertRaisesRegex(Invalid, "reads contract 2"):
             Conversation.from_dict({"id": "x"})
+        # Saved before 1.34, the history of the model and the model in its metadata: refused, with what to move
+        data = {k: v for k, v in Conversation(id="old", title="Old").to_dict().items() if k not in ("history", "model")}
+        data["metadata"] = {"history": [], "model": None}
+        bi_components.store._write(self.root / "old.json", data)
+        with self.assertRaisesRegex(Invalid, re.escape('saved without "history": saved before BI Components 1.34, whose "metadata" held the '
+                                                       'history of the model and the model chosen. Move "metadata"."history"')):
+            store.get("old")
+        for wrong in ({"history": {}}, {"history": [], "model": 1}):
+            with self.assertRaisesRegex(Invalid, "not a list, or a"):
+                Conversation.from_dict({**Conversation(id="x").to_dict(), **wrong})
         # An old file never stops the store: the index leaves it out (with the reason in the log), get still refuses it
         with self.assertLogs("bi_components", "WARNING") as logged:
             store.rebuild_index()
