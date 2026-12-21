@@ -2,6 +2,14 @@
 
 The API is still settling: until 2.0.0, a minor version (1.x.0) may change it, and its section says what to change. Pin a version for a page that must not change. From 2.0.0, versions will follow [semantic versioning](https://semver.org/): only a new major version breaks an existing dashboard or integration.
 
+## 1.31.1 (2026-12-21)
+
+### Fixed
+
+- The build on Windows: `npm run build` (and the Windows wheel of the Python package) failed while writing `dist/lib/`,
+  the entries `manifest`, `validate`, `render`... taken for packages. 1.31.0 was not published for that reason: its
+  changes are in this version.
+
 ## 1.31.0 (2026-12-21)
 
 Every chart, value and composition of the library is now written with `BIComponents.define`, with nothing a
