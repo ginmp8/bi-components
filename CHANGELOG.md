@@ -2,6 +2,17 @@
 
 The API is still settling: until 2.0.0, a minor version (1.x.0) may change it, and its section says what to change. Pin a version for a page that must not change. From 2.0.0, versions will follow [semantic versioning](https://semver.org/): only a new major version breaks an existing dashboard or integration.
 
+## 1.38.0 (2026-12-22)
+
+### Changed: `onRetry` of the chat kit is gone
+
+An answer that ended has no **Retry** any more. The kit shows its own under the last answer when an error or Stop cut
+it, and asks its question again in its place. `createChat` refuses `onRetry`, with a message.
+
+| Before | After |
+|---|---|
+| `createChat(root, { onRetry(message) { ... } })` | remove `onRetry`: nothing to declare |
+
 ## 1.37.0 (2026-12-22)
 
 ### Added
