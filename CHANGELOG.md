@@ -2,6 +2,17 @@
 
 The API is still settling: until 2.0.0, a minor version (1.x.0) may change it, and its section says what to change. Pin a version for a page that must not change. From 2.0.0, versions will follow [semantic versioning](https://semver.org/): only a new major version breaks an existing dashboard or integration.
 
+## 1.41.0 (2026-12-22)
+
+### Added
+
+- The page of a new conversation in the chat kit: a greeting, the composer in the middle and the three most recent
+  artifacts of the person, each opened alone, over a tinted ground. From the first question, the thread takes its place
+  and the composer goes back to the bottom. `recentArtifacts: false` leaves the cards out; `onViewArtifacts()` adds
+  **View all**, for a host with a page of the artifacts. The words, in `texts`: `greeting` (with the name of the person,
+  if you like), `newPlaceholder`, `recentArtifacts`, `viewArtifacts`. The colours, in CSS: `--bic-chat-new-ground` and
+  `--bic-chat-tint-1`, `-2`, `-3`.
+
 ## 1.40.0 (2026-12-22)
 
 ### Added
