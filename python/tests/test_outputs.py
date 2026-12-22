@@ -26,8 +26,9 @@ sys.path.insert(0, str(HERE.parent / "src"))
 from bi_components import Artifact, MeasuresEngine, columns_for, outputs  # noqa: E402
 from datetime import date  # noqa: E402
 
-from bi_components.errors import RenderError  # noqa: E402
+from bi_components.errors import QueryError, RenderError  # noqa: E402
 from bi_components.outputs._api import _render as render, _renderer_command as renderer_command  # noqa: E402
+from bi_components.spec import restrict_filters  # noqa: E402
 from bi_components.outputs._key import canonical_json, query_key  # noqa: E402
 
 
@@ -271,6 +272,64 @@ class RenderTest(unittest.TestCase):
         self.assertTrue(all("Access denied" in str(error) for error in denied.query_errors.values()))
         with self.assertRaisesRegex(TypeError, "rights"):
             Artifact(html=WEEKLY).render(engine, outputs="teams", today="2026-12-01")
+
+    SCRIPT_ROWS = [{"country": "France", "revenue": 30, "orders": 4, "margin": 0.2}, {"country": "Italy", "revenue": 50, "orders": 2, "margin": 0.1}]
+
+    def script_answer(self, spec):
+        names = [*(spec.get("dimensions") or []), *spec["measures"]]
+        return {"contract": 2, "columns": [{"name": name} for name in names], "rows": [{name: row[name] for name in names} for row in self.SCRIPT_ROWS], "meta": {}}
+
+    def test_a_dashboard_script(self):
+        """Its queries first, then those of the page it leaves; its error is the one of the render."""
+        html = (FIXTURES / "dashboard_script" / "sales.html").read_text(encoding="utf-8")
+        first = plan(html, "email", today="2026-12-01")
+        self.assertEqual((first.complete, [query.components for query in first.queries]), (False, [["dashboard script"]]))
+        file = first.answers_from(self.script_answer)
+        with self.assertRaisesRegex(RenderError, "asks a query that has no answer .*plan again with these answers"):
+            first.render({**file, "answers": {}})
+        second = first.next(file)
+        self.assertEqual((second.complete, [query.spec["measures"] for query in second.queries]), (True, [["revenue"], ["orders"], ["margin"]]))
+        file = second.answers_from(self.script_answer)
+        self.assertEqual(len(file["answers"]), 4)
+        result = second.render(file, now=NOW)
+        self.assertIn("Italy leads", result.email.html)
+        self.assertEqual(len(result.email.images), 3)
+        with self.assertRaisesRegex(RenderError, "dashboard script did not end within 1000 ms"):
+            plan(html.replace("const { rows }", "while (true) {} const { rows }"), today="2026-12-01")
+
+    def test_a_link_of_a_dashboard_script_needs_link_hosts(self):
+        html = """<h1>Sales</h1><p id="more">More</p><output-email></output-email><script type="dashboard">
+          document.getElementById('more').innerHTML = '<a href="https://example.com/?r=50">More</a>';</script>"""
+        refused = Artifact(html=html).render(mock.Mock(), rights=None, today="2026-12-01", now=NOW)
+        self.assertEqual((refused.ok, refused.email), (False, None))
+        self.assertIn("a link to example.com, which an output refuses", json.dumps(refused.report))
+        self.assertIn('href="https://example.com/?r=50"', Artifact(html=html).render(mock.Mock(), rights=None, today="2026-12-01", now=NOW, link_hosts=["example.com"]).email.html)
+
+    def test_the_queries_of_a_dashboard_script_have_the_rights_of_the_reader(self):
+        asked = []
+
+        class OneEngine:
+            def query(_, spec, *, rights, options=None):
+                asked.append((spec["measures"], rights))
+                if "margin" in spec["measures"]:
+                    raise QueryError("Access denied: margin")
+                return self.script_answer({**spec, "filters": restrict_filters(spec.get("filters"), rights)})
+
+        html = """<h1 id="head">Sales</h1><output-email></output-email><score-card measure="orders"></score-card><script type="dashboard">
+          const { rows } = await dashboard.query({ measures: ['revenue'], dimensions: ['country'] });
+          let margin = 'none';
+          %s
+          document.getElementById('head').textContent = rows[0].country + ' ' + margin;</script>"""
+        margin = "margin = (await dashboard.query({ measures: ['margin'] })).rows[0].margin;"
+        rights = {"country": ["France"]}
+        result = Artifact(html=html % ("try { " + margin + " } catch (error) { margin = error.message; }")).render(OneEngine(), rights=rights, today="2026-12-01", now=NOW)
+        self.assertEqual((result.ok, result.email.subject), (True, "France Query failed"))
+        self.assertEqual([str(error) for error in result.query_errors.values()], ["Access denied: margin"])
+        self.assertEqual(asked, [(["revenue"], rights), (["margin"], rights), (["orders"], rights)])
+        with self.assertRaisesRegex(RenderError, "The dashboard script failed.*Query failed") as caught:
+            Artifact(html=html % margin).render(OneEngine(), rights=rights, today="2026-12-01", now=NOW)
+        self.assertNotIn("denied", str(caught.exception))
+        self.assertEqual(str(caught.exception.__cause__), "Access denied: margin")
 
     def test_commentary_with_an_engine(self):
         # A <bi-markdown> and its <bi-value>s through the same API: one query per distinct value, the text in each

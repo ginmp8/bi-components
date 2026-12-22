@@ -15,12 +15,16 @@
 import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch, startServer, open, settle, dashboardFrame, HELPERS, ROOT } from './harness.mjs';
 import { assignShards, readTimings } from './shards.mjs';
+import { parseTree } from '../../src/outputs/tree.js';
+import { readScript } from '../../src/dashboard_script.js';
+import { scriptPage } from '../../src/outputs/dashboard_script.js';
+import { runDashboardScript } from '../../src/outputs/dashboard_script_node.js';
 
 // JOBS: each process is a part of this part. Two on a machine of the CI (4 cores) take about 60 % of the time of one;
 // more gain nothing (DuckDB-WASM and the drawing take the cores) and slow checks then time out
@@ -1513,6 +1517,349 @@ await checkInEachBrowser('sandbox: the iframe cannot navigate itself away, and f
   }));
   assert.deepEqual(received, ['/?control']);
   sink.close();
+});
+
+// A dashboard with a dashboard script (src/dashboard_script_dom.js) in the frame of embedDashboard: the one tests/dashboard_script.test.mjs renders
+const SALES_PAGE = readFileSync(path.join(ROOT, 'tests/fixtures/dashboard_script/sales.html'), 'utf8');
+const mountScript = async (page, html) => {
+  await page.waitForFunction(() => window.mounted);
+  await page.evaluate((text) => window.mount(text), html);
+  return dashboardFrame(page);
+};
+const scriptText = (page, selector) => page.evaluate((one) => document.querySelector(one)?.textContent.trim().replace(/\s+/g, ' ') ?? null, selector);
+
+await checkInEachBrowser('dashboard script · a loop writes charts, again when a filter changes, and the outputs show the same', async () => {
+  const page = await open(context, `${url}/tests/e2e/pages/dashboard_script_host.html`);
+  const filtered = SALES_PAGE.replace('<div id="by-measure"', '<value-filter dimension="channel" type="select" label="Channel"></value-filter><div id="by-measure"');
+  const frame = await mountScript(page, filtered);
+  await frame.waitForSelector('#by-measure bar-chart:nth-of-type(3)[data-state="ready"]');
+  await settle(frame);
+  const drawn = () => frame.evaluate(() => [...document.querySelectorAll('#by-measure bar-chart')].map((chart) => { const { series, xAxis } = chart.chart.getOption(); return [series.length, series[0].data.map((value) => value?.value ?? value), xAxis[0].data]; }));
+  assert.equal(await scriptText(frame, '#head'), 'Italy leads');
+  assert.equal(await scriptText(frame, '#by-measure p'), 'Italy makes 50% of €100.00.');
+  assert.deepEqual(await drawn(), [[1, [30, 50, 20], ['France', 'Italy', 'Spain']], [1, [4, 2, 9], ['France', 'Italy', 'Spain']], [1, [0.2, 0.1, 0.3], ['France', 'Italy', 'Spain']]]);
+  // The script asks once, the table and each chart ask their own
+  const asked = () => page.evaluate(() => window.asked.filter((spec) => spec.measures?.length).length);
+  assert.equal(await asked(), 5);
+  assert.equal(await frame.evaluate(() => getComputedStyle(document.getElementById('stock')).display !== 'none'), true);
+
+  step('a filter');
+  await frame.evaluate(() => { window.charts = [...document.querySelectorAll('#by-measure bar-chart')]; dashboard.filters.set('channel', 'Web'); });
+  await frame.waitForFunction(() => document.getElementById('head').textContent === 'France leads');
+  assert.equal(await frame.evaluate(() => document.getElementById('stock')), null);
+  // The same charts, which ask again
+  assert.equal(await frame.evaluate(() => window.charts.every((chart, index) => chart === document.querySelectorAll('#by-measure bar-chart')[index])), true);
+  await settle(frame);
+  assert.deepEqual((await drawn()).map(([, values]) => values), [[25, 5, 6], [2, 1, 4], [0.2, 0.1, 0.3]]);
+  assert.equal(await scriptText(frame, '#by-measure p'), 'France makes 69.4% of €36.00.');
+  assert.equal(await asked(), 10);
+  assert.equal(await frame.evaluate(() => document.querySelectorAll('script').length === 0 || !document.querySelector('script[type="text/javascript"]')), true);
+  await frame.evaluate(() => dashboard.filters.set('channel', null));
+  await frame.waitForFunction(() => document.getElementById('head').textContent === 'Italy leads');
+
+  step('the outputs');
+  await frame.locator('.bic-outputs-bar [role="tab"]', { hasText: 'Email' }).click();
+  const panel = frame.locator('.bic-outputs-panel:not([hidden])');
+  await panel.locator('.bic-outputs-status').waitFor({ state: 'attached', timeout: 60000 });
+  assert.match(await panel.textContent(), /Italy: €50\.00/);
+  assert.equal(await panel.locator('.bic-outputs-errors').count(), 0);
+  assert.deepEqual(page.problems, []);
+  await page.close();
+});
+
+await checkInEachBrowser('dashboard script · the page takes what differs only: components, focus and the changes of an ordinary script stay', async () => {
+  const page = await open(context, `${url}/tests/e2e/pages/dashboard_script_host.html`);
+  const html = `<value-filter dimension="channel" label="Channel"></value-filter><h1 id="head">Sales</h1><p id="note" class="a">As written</p><p id="clock">0</p>
+    <section id="stock"><h2>Stock</h2><score-card id="kept" measure="orders"></score-card></section>
+    <section id="other"><h2>Other</h2><score-card id="lost" measure="margin" title="Lost"></score-card><p id="gone">Text</p></section>
+    <ul id="list"><li>Written</li></ul><div id="form"><input id="own"></div><bar-chart id="aside" measure="orders" by="country"></bar-chart>
+    <bar-chart id="sales" title="By country" measure="revenue, orders" by="country"></bar-chart>
+    <script type="dashboard">
+      const { rows } = await dashboard.query({ measures: ['revenue'], dimensions: ['country'] });
+      const all = rows[0].revenue === 30;
+      document.getElementById('head').textContent = all ? 'All channels' : dashboard.filters.get('channel') + ' only';
+      if (all) {
+        document.getElementById('stock').remove();
+        document.getElementById('gone').remove();
+        document.getElementById('lost').remove();
+        document.getElementById('note').className = 'b';
+        document.getElementById('sales').title = 'All';
+      }
+      document.getElementById('form').insertAdjacentHTML('beforeend', '<label>Goal <input id="goal"></label>');
+      document.getElementById('list').insertAdjacentHTML('beforeend', rows.map((row) => '<li>' + row.country + ' ' + row.revenue + '</li>').join(''));
+    </script>`;
+  const frame = await mountScript(page, html);
+  const head = (text) => frame.waitForFunction((expected) => document.getElementById('head').textContent === expected, text);
+  const channel = (value) => frame.evaluate((one) => dashboard.filters.set('channel', one), value);
+  const list = () => frame.evaluate(() => [...document.querySelectorAll('#list li')].map((item) => item.textContent));
+  await head('All channels');
+  await settle(frame);
+  const queries = () => page.evaluate(() => window.asked.filter((spec) => spec.measures?.length).length);
+  const before = await queries();
+  const state = () => frame.evaluate(() => [!document.getElementById('stock'), !document.getElementById('gone'), !document.getElementById('lost'), document.getElementById('note').className, document.getElementById('sales').getAttribute('title')]);
+  assert.deepEqual(await state(), [true, true, true, 'b', 'All']);
+  assert.deepEqual(await list(), ['Written', 'France 30', 'Italy 50', 'Spain 20']);
+
+  step('an ordinary script writes, a viewer types');
+  await frame.evaluate(() => {
+    window.seen = Object.fromEntries(['sales', 'aside', 'goal', 'note'].map((id) => [id, document.getElementById(id)]));
+    window.item = document.querySelector('#list li:nth-child(2)');
+    window.canvas = document.getElementById('aside').shadowRoot.querySelector('canvas, svg');
+    window.connected = [];
+    new MutationObserver((records) => records.forEach((record) => [...record.addedNodes, ...record.removedNodes].forEach((node) => window.connected.push(node.id || node.nodeName)))).observe(document.body, { childList: true, subtree: true });
+    document.getElementById('clock').textContent = '1';
+    document.getElementById('note').className = 'mine';
+    document.getElementById('note').dataset.seen = 'yes';
+    document.querySelector('#list li').after(Object.assign(document.createElement('li'), { textContent: 'Added' }));
+    document.getElementById('goal').focus();
+    document.getElementById('goal').value = '12';
+  });
+  await channel('Web');
+  await head('Web only');
+  await settle(frame);
+  assert.deepEqual(await frame.evaluate(() => [document.activeElement.id, document.activeElement.value, document.getElementById('clock').textContent, document.getElementById('note').dataset.seen,
+    ...['sales', 'aside', 'goal', 'note'].map((id) => window.seen[id] === document.getElementById(id)), window.item.isConnected, window.canvas.isConnected]), ['goal', '12', '1', 'yes', true, true, true, true, true, true]);
+  // What was removed is back, in its place, and the class the ordinary script wrote is the one of the page
+  assert.deepEqual(await state(), [false, false, false, 'mine', 'By country']);
+  assert.deepEqual(await frame.evaluate(() => [...document.getElementById('other').children].map((child) => child.id || child.localName)), ['h2', 'lost', 'gone']);
+  assert.deepEqual(await list(), ['Written', 'Added', 'France 25', 'Italy 5', 'Spain 6']);
+  assert.deepEqual(await frame.evaluate(() => window.connected.filter((name) => ['sales', 'aside', 'goal', 'form'].includes(name))), []);
+
+  // The script, the two charts and the two key figures, back
+  assert.ok(await queries() <= before + 5);
+
+  step('back, many times');
+  for (let time = 0; time < 5; time += 1) {
+    await channel(null);
+    await head('All channels');
+    await channel('Web');
+    await head('Web only');
+  }
+  await channel(null);
+  await head('All channels');
+  await settle(frame);
+  assert.deepEqual(await state(), [true, true, true, 'b', 'All']);
+  assert.deepEqual(await list(), ['Written', 'Added', 'France 30', 'Italy 50', 'Spain 20']);
+  assert.equal(await frame.evaluate(() => document.querySelectorAll('#goal').length + document.querySelectorAll('#head').length), 2);
+  assert.equal(await frame.evaluate(() => document.activeElement.id), 'goal');
+  assert.deepEqual(page.problems, []);
+  await page.close();
+});
+
+await checkInEachBrowser('dashboard script · an error is said, and the page is as it was written', async () => {
+  const page = await open(context, `${url}/tests/e2e/pages/dashboard_script_host.html`);
+  const html = (script) => `<h1 id="head">Sales</h1><p id="note">As written</p><div id="slot"><p>Loading</p></div>
+    <bar-chart id="sales" title="By country" measure="revenue, orders" by="country"></bar-chart><script type="dashboard">${script}</script>`;
+  const none = /is not available in a dashboard script/;
+  for (const [script, message] of [
+    ['\nnull.x', /^The dashboard script failed \(line 2\): TypeError/],
+    ['\nconst = 1', process.env.BROWSER === 'webkit' ? /^The dashboard script failed: SyntaxError: this browser does not say where/ : /^The dashboard script failed \(line 2\): SyntaxError/],
+    ["document.getElementById('note').textContent = 'changed'; fetch('/x')", /fetch is not available in a dashboard script: it has no network/],
+    ['window.location.href', /window\.location is not available/], ['try { setTimeout(() => {}); } catch {}', /setTimeout is not available/],
+    ["dashboard.query('stores')", /write the query/], ["await dashboard.query({ measures: ['secret'] })", /secret is not allowed/], ['await new Promise(() => {})', /never ends/],
+    ["for (let n = 0; n < 6; n++) await dashboard.query({ measures: ['orders'], params: { n } })", /more than 5 rounds/], ["await Promise.all(Array.from({ length: 21 }, (_, n) => dashboard.query({ measures: ['orders'], params: { n } })))", /more than 20 different queries/],
+    ["document.getElementById('slot').innerHTML = '<score-card measure=\"orders\"></score-card>'.repeat(21)", /more than 20 charts/], ["dashboard.filters.set('channel', 'Web')", /never changes it/], ["dashboard.rows('sales')", /it has query, format/],
+    ['new Intl.NumberFormat()', none], ['(1).toLocaleString()', none], ["document.body.addEventListener('click', () => {})", none], ['document.body.onclick = 1', none], ['document.body.offsetWidth', none], ['document.defaultView', none], ["document.write('x')", none],
+    ["document.body.append(document.createElement('script'))", /<script> cannot be added/], ["document.getElementById('slot').innerHTML = '<iframe></iframe>'", /<iframe> cannot be added/],
+    ["document.getElementById('note').setAttribute('onclick', 'x')", /onclick on <p id="note">/],
+  ]) {
+    step(script);
+    const frame = await mountScript(page, html(script));
+    await frame.waitForSelector('#bic-dashboard-script-error');
+    assert.match(await frame.evaluate(() => document.querySelector('#bic-dashboard-script-error').textContent), message);
+    assert.deepEqual(await frame.evaluate(() => ['note', 'slot'].map((id) => document.getElementById(id).textContent)), ['As written', 'Loading']);
+    // What the script is refused is still the page's
+    assert.equal(await frame.evaluate(() => { let count = 0; document.body.addEventListener('ping', () => { count += 1; }); document.body.dispatchEvent(new Event('ping')); return typeof (1.5).toLocaleString() + typeof document.body.offsetWidth + count; }), 'stringnumber1');
+  }
+
+  step('the clock');
+  const frame = await mountScript(page, html("document.getElementById('note').textContent = [new Date().toISOString().slice(10), new Date(2026, 0, 31).toISOString(), new Date().getTimezoneOffset(), Math.random() === Math.random(), document === window.document, dashboard === window.dashboard].join()"));
+  await frame.waitForFunction(() => document.getElementById('note').textContent !== 'As written');
+  assert.equal(await scriptText(frame, '#note'), 'T00:00:00.000Z,2026-01-31T00:00:00.000Z,0,false,true,true');
+  await page.close();
+});
+
+// The same script gives the same page in a browser and on a server (linkedom in QuickJS): pages a model wrote, on two sets
+// of answers, and the parts of the DOM and of the language where the two could differ
+await checkInEachBrowser('dashboard script · the same page in the browser and on a server', async () => {
+  const folder = new URL('../fixtures/dashboard_script/pages/', import.meta.url);
+  const by = {
+    country: [[['Spain', 40, 4, 50, 30], ['France', 100, 10, 12, 120], ['Italy', 60, 6, 15, 90]], [['Spain', 40, 4, 50, 30], ['France', 100, 10, 52, 90]]],
+    month: [[['2026-09', 120], ['2026-10', 110], ['2026-11', 88]], [['2026-10', 110], ['2026-11', 132]]],
+    city: [[['Lyon', 50, 5, 9, 80], ['Paris', 90, 9, 9, 95], ['Nice', 20, 2, 9, 60], ['Lille', 30, 3, 9, 40], ['Metz', 70, 7, 9, 60]], [['Lyon', 80, 5, 9, 80], ['Metz', 70, 7, 9, 60]]],
+  };
+  const measures = ['revenue', 'orders', 'stock', 'target'];
+  const cases = [];
+  for (const file of readdirSync(folder).sort()) {
+    const root = parseTree(readFileSync(new URL(file, folder), 'utf8'));
+    const script = readScript(root);
+    for (const set of [0, 1]) {
+      const answer = ({ dimensions: [dimension], measures: asked }) => ({ columns: [dimension, ...asked].map((name) => ({ name })), rows: by[dimension][set].map(([name, ...values]) => ({ [dimension]: name, ...Object.fromEntries(asked.map((measure) => [measure, values[measures.indexOf(measure)] ?? null])) })) });
+      cases.push({ name: `${file} ${set}`, code: script.code, answer, input: { html: scriptPage(root).html } });
+    }
+  }
+  const html = '<!DOCTYPE html><html lang="en"><head><title>T</title></head><body><main id="m" class="a b"><p data-x="1">One &amp; <b>two</b></p><table><tbody><tr><td>1</td></tr></tbody></table></main></body></html>';
+  for (const code of [
+    "const m = document.querySelector('#m > p[data-x]'); m.dataset.long = 'é\"<'; m.classList.toggle('z'); m.style.color = 'red'; m.append(' & <', document.createElement('br')); m.normalize();",
+    "const t = document.querySelector('table'); t.createTHead().insertRow().insertCell().textContent = 'h'; t.insertRow(0).insertCell(-1).innerHTML = '<i>a</i>'; t.insertRow(); t.tBodies[0].rows[1].insertCell(0); t.createCaption().textContent = String(t.rows.length); t.deleteRow(0);",
+    "document.body.innerHTML = document.body.innerHTML.replace('One', 'Four'); document.title = 'New'; document.querySelector('b').outerHTML = '<ul><li>1<li>2</ul>';",
+    "const f = document.createDocumentFragment(); for (const x of [3, 1, 2].sort()) { const e = document.createElement('li'); e.textContent = x; f.append(e); } const u = document.createElement('ul'); u.append(f); document.getElementById('m').before(u); u.after(u.cloneNode(true)); document.querySelector('p').replaceWith(...document.querySelectorAll('td'));",
+    "const e = document.getElementById('m'); e.insertAdjacentHTML('afterbegin', '<svg viewBox=\"0 0 1 1\"><path d=\"M0 0\"/></svg><img src=\"a.png\" hidden>'); e.insertAdjacentText('beforeend', String(new Date(2026, 1, 3)) + Math.random() + [...'ba'].sort((a, b) => (a < b ? -1 : 1))); e.id = 'n'; e.removeAttribute('class'); e.toggleAttribute('hidden');",
+    "document.getElementById('m').textContent = JSON.stringify([dashboard.format(1234.5, 'eur'), dashboard.format(0.5, 'pct'), dashboard.format(null, 'eur'), dashboard.format(12, '#,##0.0'), dashboard.filters.getAll(), dashboard.variables, dashboard.escape('<')]);",
+    "const e = document.getElementById('m'); e.textContent = [e.children.length, e.firstElementChild.tagName, e.matches('.a'), !!document.querySelector('td').closest('main'), e.querySelectorAll('td, b').length, e.contains(document.querySelector('b')), document.querySelector('p').nextElementSibling.localName, e.childNodes.length, document.querySelector('p').textContent, document.querySelector('b').parentElement.innerText].join();",
+  ]) {
+    cases.push({ name: code, code, input: { html } });
+  }
+  // An order of promises, a query refused and caught
+  cases.push({ name: 'promises', input: { html }, answer: ({ measures: [name] }) => (name === 'no' ? null : { columns: [{ name }], rows: [{ [name]: 1 }] }), code: `const said = [];
+    const ask = (name) => dashboard.query({ measures: [name] }).then(({ rows }) => said.push(name + rows[0][name]), (error) => said.push(error.message));
+    await Promise.all([ask('a').then(() => ask('c')), ask('no'), Promise.resolve().then(() => said.push('now')), ask('b')]);
+    document.getElementById('m').textContent = said.join();` });
+  const page = await open(context, `${url}/tests/e2e/pages/dashboard_script_host.html`);
+  for (const { name, code, input, answer } of cases) {
+    const whole = { day: '2026-12-22', lang: 'en', answers: {}, errors: {}, state: { filters: { channel: ['Web'] }, dateRange: null, options: {} }, ...input };
+    let server;
+    for (;;) {
+      const { html: left, missing } = await runDashboardScript(code, whole);
+      if (!missing) {
+        server = left;
+        break;
+      }
+      missing.forEach(({ key, spec }) => { const one = answer(spec); (one ? whole.answers : whole.errors)[key] = one || { message: 'Query failed' }; });
+    }
+    const [browser, same] = await page.evaluate(async ([text, given, other]) => {
+      const { runInPage } = await import('/src/outputs/dashboard_script_page.js');
+      // (the attributes in one order, a style as this browser writes it)
+      const read = (one) => {
+        const doc = new DOMParser().parseFromString(one, 'text/html');
+        for (const element of doc.querySelectorAll('*')) {
+          const attributes = [...element.attributes].sort((a, b) => (a.name < b.name ? -1 : 1));
+          attributes.forEach((attribute) => element.removeAttributeNode(attribute));
+          attributes.forEach((attribute) => element.setAttributeNode(attribute));
+          if (element.hasAttribute('style')) {
+            element.setAttribute('style', element.style.cssText);
+          }
+        }
+        return doc.documentElement.outerHTML;
+      };
+      return [read((await runInPage(text, given)).html), read(other)];
+    }, [code, whole, server]);
+    assert.equal(browser, same, name);
+    assert.notEqual(browser, input.html, name);
+  }
+  await page.close();
+});
+
+// The example of the guide, then what happens while a query waits
+await checkInEachBrowser('dashboard script · its queries: a chart per country, a refusal caught, a filter changed during a run', async () => {
+  const page = await open(context, `${url}/tests/e2e/pages/dashboard_script_host.html`);
+  const guide = /```html\n(<h1 id="head">[\s\S]*?)```/.exec(readFileSync(path.join(ROOT, 'docs/guides/outputs.md'), 'utf8'))[1];
+  let frame = await mountScript(page, guide);
+  await frame.waitForSelector('#charts line-chart:nth-of-type(2)[data-state="ready"]');
+  assert.match(await scriptText(frame, '#head'), /^Spain loses the most$/);
+  assert.deepEqual(await page.evaluate(() => window.asked.filter((spec) => spec.date_granularity).map((spec) => spec.params.only_country).sort()), ['Italy', 'Spain']);
+
+  const html = (script) => `<value-filter dimension="channel" label="Channel"></value-filter><h1 id="head">Sales</h1><p id="note">As written</p><input id="own"><script type="dashboard">${script}</script>`;
+  step('refused, and caught');
+  frame = await mountScript(page, html("try { await dashboard.query({ measures: ['secret'] }); } catch (error) { document.getElementById('head').textContent = 'Caught: ' + error.message; }"));
+  await frame.waitForFunction(() => document.getElementById('head').textContent !== 'Sales');
+  assert.match(await scriptText(frame, '#head'), /^Caught: .*secret is not allowed/);
+  assert.equal(await frame.evaluate(() => document.getElementById('bic-dashboard-script-error')), null);
+
+  step('a link it writes: not in the preview of an output');
+  frame = await mountScript(page, `<h1>Sales</h1><p id="note"><a href="https://saved.example/">Saved</a></p><output-google-chat></output-google-chat><output-teams></output-teams><script type="dashboard">document.getElementById('note').insertAdjacentHTML('beforeend', ' <a href="https://other.example/?r=50">Written</a>');</script>`);
+  await frame.locator('.bic-outputs-bar [role="tab"]', { hasText: 'Chat' }).click();
+  const panel = frame.locator('.bic-outputs-panel:not([hidden])');
+  await panel.locator('.bic-outputs-status').waitFor({ state: 'attached', timeout: 60000 });
+  const preview = await panel.evaluate((element) => {
+    const walk = (node) => [node, ...[...(node.shadowRoot?.children || []), ...(node.children || [])].flatMap(walk)];
+    return walk(element).map((node) => node.getAttribute('href') || node.getAttribute('srcdoc') || '').join(' ');
+  });
+  assert.match(preview, /saved\.example/);
+  assert.doesNotMatch(preview, /other\.example/);
+  assert.match(await panel.textContent(), /wrote a link to other\.example, which an output refuses/);
+
+  step('a filter changed during a run');
+  frame = await mountScript(page, html(`const channel = dashboard.filters.get('channel') || 'all';
+    const { rows } = await dashboard.query({ measures: ['revenue'], dimensions: ['country'] });
+    if (channel === 'Web') await dashboard.query({ measures: ['orders'] });
+    document.getElementById('head').textContent = channel + ' ' + rows[0].revenue;`));
+  const head = (text) => frame.waitForFunction((expected) => document.getElementById('head').textContent === expected, text);
+  await head('all 30');
+  await page.evaluate(() => { window.held.orders = new Promise((resolve) => { window.release = resolve; }); });
+  await frame.evaluate(() => {
+    window.heads = [];
+    new MutationObserver(() => window.heads.push(document.getElementById('head').textContent)).observe(document.getElementById('head'), { childList: true, characterData: true, subtree: true });
+    dashboard.filters.set('channel', 'Web');
+  });
+  await page.waitForFunction(() => window.asked.some((spec) => spec.measures?.[0] === 'orders'));
+  // The result before stays until the new one is ready; what an ordinary script writes meanwhile is kept
+  assert.equal(await scriptText(frame, '#head'), 'all 30');
+  await frame.evaluate(() => { document.getElementById('note').textContent = 'Mine'; document.getElementById('note').after(Object.assign(document.createElement('p'), { id: 'late' })); document.getElementById('own').focus(); });
+  await frame.evaluate(() => dashboard.filters.set('channel', null));
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.release());
+  await page.waitForTimeout(300);
+  assert.equal(await scriptText(frame, '#head'), 'all 30');
+  assert.equal(await frame.evaluate(() => window.heads.some((text) => text.startsWith('Web'))), false);
+  await frame.evaluate(() => dashboard.filters.set('channel', 'Web'));
+  await head('Web 25');
+  assert.deepEqual(await frame.evaluate(() => [document.getElementById('note').textContent, !!document.getElementById('late'), document.activeElement.id]), ['Mine', true, 'own']);
+  await page.close();
+});
+
+// The frame is what protects: a dashboard script that gets out of its wrapper (an unbalanced brace) is a script of the
+// page, and reaches no more than one. Counted by a server that would receive what leaves
+await checkInEachBrowser('dashboard script · in the frame, nothing it writes or runs leaves', async () => {
+  const received = [];
+  const sink = createServer((request, response) => { received.push(request.url); response.end(); });
+  await new Promise((resolve) => sink.listen(0, '127.0.0.1', resolve));
+  const address = `http://127.0.0.1:${sink.address().port}/`;
+  const page = await open(context, `${url}/tests/e2e/pages/dashboard_script_host.html`);
+  await page.evaluate((to) => fetch(`${to}?control`, { mode: 'no-cors' }), address);
+  assert.deepEqual(received, ['/?control']);
+  const html = (script) => `<h1 id="head">Sales</h1><div id="slot"></div><bar-chart id="sales" measure="revenue" by="country"></bar-chart><script type="dashboard">${script}</script>`;
+  // By the names of the page, which a script does not have
+  let frame;
+  for (const name of ['fetch', 'self', 'top', 'parent', 'globalThis', 'navigator', 'location', 'XMLHttpRequest', 'WebSocket', 'Image', 'eval', 'Function', 'setTimeout', 'localStorage']) {
+    frame = await mountScript(page, html(name));
+    await frame.waitForSelector('#bic-dashboard-script-error');
+    assert.match(await frame.evaluate(() => document.querySelector('#bic-dashboard-script-error').textContent), new RegExp(`: ${name} is not available in a dashboard script`));
+  }
+  // By what it writes: the policy of the frame refuses every address
+  const write = (markup) => html(`document.getElementById('slot').innerHTML = ${JSON.stringify(markup).replace(/<\//g, '<\\/')}`);
+  for (const markup of [`<p style="background:url(${address}?css)">x</p>`, `<img src="${address}?img">`, `<svg><image href="${address}?svg"></image></svg>`, `<video src="${address}?video" poster="${address}?poster"></video>`, `<style>@import "${address}?import"; p { background: url(${address}?style) }</style><p>x</p>`]) {
+    frame = await mountScript(page, write(markup));
+    await frame.waitForFunction(() => document.getElementById('slot').childNodes.length > 0);
+    await page.waitForTimeout(700);
+  }
+  for (const markup of [`<iframe src="${address}?frame"></iframe>`, `<link rel="prefetch" href="${address}?link">`, `<meta http-equiv="refresh" content="0;url=${address}?meta">`, '<p onclick="x">x</p>']) {
+    frame = await mountScript(page, write(markup));
+    await frame.waitForSelector('#bic-dashboard-script-error');
+    assert.equal(await frame.evaluate(() => document.getElementById('slot').childNodes.length), 0, markup);
+  }
+  // Out of its wrapper
+  const out = (code) => html(`}).call(undefined); } })); console.log('escaped'); ${code}; ((function (scope) { with (scope) { return (async function () {`);
+  let escaped = 0;
+  page.on('console', (message) => { escaped += message.text() === 'escaped' ? 1 : 0; });
+  for (const code of [
+    `fetch('${address}?fetch').catch(() => {}); new Image().src = '${address}?image'; navigator.sendBeacon?.('${address}?beacon'); try { new WebSocket('${address.replace('http', 'ws')}?socket'); } catch {}`,
+    `const x = new XMLHttpRequest(); x.open('GET', '${address}?xhr'); x.send(); document.body.insertAdjacentHTML('beforeend', '<img src="${address}?html">')`,
+    `const a = document.createElement('a'); a.href = '${address}?link'; document.body.append(a); a['click']()`,
+    `location.href = '${address}?location'`,
+    `try { top.location.href = '${address}?top'; } catch {}`,
+    `import('${address}?import').catch(() => {})`,
+  ]) {
+    // (not the frame: one that leaves is gone before it is found)
+    const before = escaped;
+    await page.evaluate((text) => window.mount(text), out(code));
+    await waitUntil(() => escaped > before);
+    assert.ok(escaped > before, `the script did get out of its wrapper: ${code}`);
+    await page.waitForTimeout(700);
+  }
+  assert.deepEqual(received, ['/?control']);
+  sink.close();
+  await page.close();
 });
 
 // What a score card shows, read in its shadow root

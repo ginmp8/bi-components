@@ -160,6 +160,7 @@ VOID = ("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
 DATA_KINDS = ("chart", "value", "table", "explore")
 PAGE_FILTERS = ("period-filter", "value-filter", "option-filter")
 FROZEN_FILTER = 'Frozen figures (table="q_…") cannot be filtered: remove the filters, or make a live dashboard / artifact to explore.'
+FROZEN_SCRIPT = 'A visual of the conversation has no <script type="dashboard">: its figures never change, and it asks no query. Write the texts from the results of query_data; a script is for an artifact.'
 
 
 def _not_frozen(name: str) -> str:
@@ -1302,6 +1303,21 @@ def _validate_dashboard(
             report(errors if problem["level"] == "error" else warnings, problem["code"], line_of(text, problem["offset"]), problem["tag"], problem.get("attribute"), problem["message"])
             if problem.get("output"):
                 (errors if problem["level"] == "error" else warnings)[-1]["output"] = problem["output"]
+
+    # The dashboard script (outputs/_dashboard_script.py)
+    if re.search(r"<script", text, re.IGNORECASE):
+        from .outputs._dashboard_script import check_dashboard_script, check_ordinary_scripts, find_dashboard_script
+        from .outputs._tree import line_of, parse_tree
+
+        tree = parse_tree(text)
+        _with_view_defaults(tree)
+        refused = find_dashboard_script(tree) if frozen_only else None
+        if refused:
+            report(errors, "frozen-script", line_of(text, refused.offset), "script", None, FROZEN_SCRIPT)
+        for problem in [] if refused else check_dashboard_script(tree):
+            report(errors, problem["code"], line_of(text, problem["offset"]), problem["tag"], problem["attribute"], problem["message"])
+        for problem in check_ordinary_scripts(tree):
+            report(warnings, problem["code"], line_of(text, problem["offset"]), problem["tag"], None, problem["message"])
 
     # <bi-markdown> and <bi-value> (_markdown_check.py): where they are, and what the text holds
     if re.search(r"<bi-(markdown|value)(?![\w-])", text, re.IGNORECASE):

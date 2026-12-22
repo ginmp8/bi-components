@@ -1,7 +1,7 @@
 {
   "bi-components.js": {
-    "bytes": 416118,
-    "gzip": 139003
+    "bytes": 443021,
+    "gzip": 149906
   },
   "echarts.js": {
     "bytes": 1121883,
@@ -12,27 +12,27 @@
     "gzip": 7576
   },
   "bi-components-outputs.js": {
-    "bytes": 234324,
-    "gzip": 80092
+    "bytes": 263187,
+    "gzip": 91047
   },
   "bi-components-host.js": {
-    "bytes": 248217,
-    "gzip": 89852
+    "bytes": 258977,
+    "gzip": 93654
   },
   "bi-components-duckdb.js": {
-    "bytes": 78996,
+    "bytes": 79000,
     "gzip": 27751
   },
   "bi-components-chat.js": {
-    "bytes": 34252,
-    "gzip": 12046
+    "bytes": 91580,
+    "gzip": 31289
   },
   "layout.css": {
-    "bytes": 19079,
-    "gzip": 3670
+    "bytes": 19071,
+    "gzip": 3664
   },
   "chat.css": {
-    "bytes": 31440,
-    "gzip": 7539
+    "bytes": 47004,
+    "gzip": 10397
   }
 }
