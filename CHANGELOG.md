@@ -2,6 +2,14 @@
 
 The API is still settling: until 2.0.0, a minor version (1.x.0) may change it, and its section says what to change. Pin a version for a page that must not change. From 2.0.0, versions will follow [semantic versioning](https://semver.org/): only a new major version breaks an existing dashboard or integration.
 
+## 1.37.0 (2026-12-22)
+
+### Added
+
+- The chat kit shows **Retry** under the last answer when an error (the model, the server, the network) or Stop cut
+  it: it asks the question again in its place. A host with `onRetry` keeps its own under each answer. A query the
+  model got wrong is no such error: the model reads the refusal and goes on.
+
 ## 1.36.0 (2026-12-22)
 
 The chat kit: a sidebar that behaves the same in every view, closing an artifact goes back to what opened it, and a
