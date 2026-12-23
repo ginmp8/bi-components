@@ -4305,15 +4305,45 @@ await checkInEachBrowser('chat kit: history: an artifact sent, tested, and the d
   await page.close();
 });
 
+await checkInEachBrowser('chat kit: history: Send appears when a new version of the artifact brings an output', async () => {
+  // Opened alone first: what the person may do with it is read with it
+  const page = await historyPage('/hist/artifact/a-linked', { storageKey: 'hist-actions' });
+  await page.locator('[data-action="share-artifact"]').waitFor();
+  const send = page.locator('[data-action="send-artifact"]');
+  assert.equal(await send.isVisible(), false);
+  await page.evaluate(() => window.chat.openConversation('c-old'));
+  await page.locator('.bic-chat-composer textarea').fill('Add a Teams card');
+  await page.evaluate(() => { window.CHAT_SETTINGS.sends = true; });
+  await page.keyboard.press('Enter');
+  // The panel shows the artifact just saved, though another was first saved after it
+  await page.locator('[data-action="show-artifact"][data-id="a-linked"][data-version="3"][aria-current="true"]').waitFor({ timeout: 5000 });
+  await send.waitFor({ timeout: 5000 });
+  const asked = await page.evaluate(() => window.requests.filter(([, path]) => path === '/artifacts/a-linked/versions').length);
+  assert.equal(asked, 1);   // once for the new version
+});
+
 await checkInEachBrowser('chat kit: history: the quota of the person under the composer, read again after a question', async () => {
   const page = await historyPage('/hist/new', { storageKey: 'hist-quota', quota: true });
   const quota = page.locator('.bic-chat-quota');
-  await quota.getByText('40% of your quota used').waitFor();
-  assert.equal(await quota.getAttribute('title'), 'It starts again on January 1, 2027');
+  // Two quotas: the most used
+  await page.locator('.bic-chat-quota', { hasText: /^This month: 50% used$/ }).waitFor();
+  assert.equal(await quota.getAttribute('title'), 'This month: 50% used · It starts again on January 1, 2027\nToday: 40% used · It starts again on December 24, 2026');
   await page.locator('.bic-chat-composer textarea').fill('Sales?');
   await page.keyboard.press('Enter');
-  await quota.getByText('80% of your quota used').waitFor();
+  await page.locator('.bic-chat-quota', { hasText: /^Today: 80% used$/ }).waitFor();
   assert.equal(await quota.getAttribute('data-exceeded'), null);
+  // The gauge and the bars of quotaHtml, where the host puts them
+  await page.evaluate(async () => {
+    const { quotaHtml } = await import('/dist/bi-components-chat.js');
+    const place = document.body.appendChild(document.createElement('div'));
+    place.style.cssText = 'position: fixed; inset: 0 auto auto 0; width: 260px; z-index: 99';
+    place.innerHTML = quotaHtml(await window.chat.client.quota(), { lang: 'en' });   // the day is then at 100%
+  });
+  const drawn = page.locator('.bic-quota');
+  assert.equal(await drawn.locator('.bic-quota-gauge').getAttribute('aria-label'), 'Today: 100% used');
+  const [half, full] = await drawn.locator('.bic-quota-bar i').evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().width / bar.parentElement.getBoundingClientRect().width));
+  assert.ok(Math.abs(half - 0.5) < 0.02 && full === 1, `${half}, ${full}`);
+  assert.equal(await drawn.locator('li[data-exceeded]').count(), 1);
   // Without the setting, it is neither asked nor shown
   const without = await historyPage('/hist/new', { storageKey: 'hist-no-quota' });
   await without.locator('.bic-chat-composer').waitFor();
@@ -8474,7 +8504,7 @@ await check('outputs · a message first (preview), then the Dashboard tab: « La
   await page.close();
 });
 
-await checkInEachBrowser('outputs · in a sandboxed frame: the Host saves the .eml and the .xlsx and copies the JSON; one output, no tab bar; no downloads, no button', async () => {
+await checkInEachBrowser('outputs · in a sandboxed frame: the Host saves the .eml and the .xlsx and copies the JSON; one output, its tab; no downloads, no button', async () => {
   if (CHROMIUM) {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: url });
   }
@@ -8517,12 +8547,12 @@ await checkInEachBrowser('outputs · in a sandboxed frame: the Host saves the .e
   assert.deepEqual(page.problems, []);
   await page.close();
 
-  step('one output: the dashboard only');
+  step('one output: the dashboard and its tab');
   page = await open(context, `${url}/tests/e2e/pages/outputs_host.html?one=1`);
   frame = await dashboardFrame(page);
   await settle(frame);
-  await page.waitForTimeout(500);
-  assert.equal(await frame.locator('.bic-outputs').count(), 0);
+  await frame.locator('.bic-outputs-bar [role="tab"]').first().waitFor({ timeout: 30000 });
+  assert.deepEqual(await frame.locator('.bic-outputs-bar [role="tab"]').allTextContents(), ['Dashboard', 'Excel']);
   assert.deepEqual(page.problems, []);
   await page.close();
 
