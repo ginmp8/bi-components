@@ -2,6 +2,44 @@
 
 The API is still settling: until 2.0.0, a minor version (1.x.0) may change it, and its section says what to change. Pin a version for a page that must not change. From 2.0.0, versions will follow [semantic versioning](https://semver.org/): only a new major version breaks an existing dashboard or integration.
 
+## 1.49.0 (2026-12-23)
+
+### Added
+
+- Several quotas per person, a day and a month for instance: `Policy.chat_quota` returns a `Quota` or a list of them, each with its `label`. A question is refused as soon as one is reached, with its `message` (of several, that of the last to start again). The page shows the most used under the composer.
+- `quotaHtml(quotas, { texts, lang })`: a round gauge and a bar per quota with the date it starts again, for the account menu of your shell.
+
+### Fixed
+
+- The chat kit asks again what a person may do with an artifact each time a new version of it is saved: **Send** appears as soon as a version brings an output, without a reload.
+- A new version of an artifact opens in the panel even when the conversation has another artifact, first saved after it. `artifactsOf` gives last the artifact saved last.
+
+### Changed: the tabs of the outputs from the first output
+
+A page with one output tag shows its tabs, **Dashboard** then the output (Dashboard opens), in the chat, in `embedDashboard` and in a page of its own: it took two before. The value that asked for it is gone: `embedDashboard` refuses `outputs: 'always'`, and a page that still has it in its `<meta>` says so in the console.
+
+``` js
+// Before
+embedDashboard(place, { outputs: 'always', ...options });   // or <meta name="bi-components-outputs" content="always">
+
+// After: the default
+embedDashboard(place, options);
+```
+
+To show the dashboard only: `outputs: false`, or `<meta name="bi-components-outputs" content="off">`, as before.
+
+### Changed: `api/quota` and `chat.client.quota()` give a list
+
+``` js
+// Before
+const quota = await chat.client.quota();              // { percent, exceeded, resets_at }, or null
+
+// After
+const quotas = await chat.client.quota();             // [{ label, percent, exceeded, resets_at }], [] without a quota
+```
+
+`GET api/quota` answers `{contract, quotas: [...]}` in place of `{contract, quota}`. In Python, `quota.check()` is gone: an `api/ask` of yours calls `check_chat_quota(person)`, which reads the policy and checks every quota.
+
 ## 1.48.0 (2026-12-23)
 
 ### Added
