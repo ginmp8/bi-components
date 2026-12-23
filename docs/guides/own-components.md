@@ -72,7 +72,7 @@ An `element` of one measure and no `by` is a key figure: `data` also has `text` 
 ### Try it
 
 ``` html
-<script src="https://cdn.jsdelivr.net/npm/bi-components@1.46.0/dist/bi-components.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/bi-components@1.47.0/dist/bi-components.js" defer></script>
 <script type="module">
   import defineAcme from './acme-components.mjs';
   (window.BIComponentsReady ||= []).push(defineAcme);

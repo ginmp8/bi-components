@@ -307,7 +307,7 @@ module (write it again when a definition changes):
 ``` json
 {
   "contract": 2,
-  "library_version": "1.46.0",
+  "library_version": "1.47.0",
   "tags": { "acme-gauge": { "kind": "chart", "summary": "...", "example": "...", "requires": [["measure"]], "attributes": {} } },
   "components": {
     "acme-gauge": {
